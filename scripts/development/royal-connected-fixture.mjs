@@ -2,7 +2,29 @@
 // No change to production generation, admission, meters or connectivity policy.
 import assert from 'node:assert/strict';
 import {nwCreateEditorHost} from '../../src/native/preview-host.js';
-import {nwEncodeNativeDocument} from '../../src/native/world-archive.js';
+import {nwEncodeNativeDocument,nwDecodeNativeDocument} from '../../src/native/world-archive.js';
+import {nwCreateStructureMeter} from '../../src/native/world-structure.js';
+import {nwCreateGeometryIndexContext,nwOpenGeometryReview,nwResetGeometryIndexContext} from '../../src/native/world-geometry.js';
+import {nwWithResearchRelationshipGrid} from '../../src/native/world-relationships.js';
+
+// Fresh, full-world admission contender: no localBase, no seal, no prior
+// validation receipt. All exact geometry, relationship and archive checks run.
+// Each encode or decode receives its own ordinary 6M meter and fresh index.
+export function withUnitedAdmissionGrid(m,run){
+ const token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token);
+ try{return nwWithResearchRelationshipGrid(m,run);}
+ finally{scope.close();nwResetGeometryIndexContext(token);}
+}
+export function encodeUnitedAdmission(document,m=nwCreateStructureMeter(),mode='scan'){
+ assert(['scan','grid'].includes(mode));
+ const run=()=>nwEncodeNativeDocument(document,m);
+ return mode==='grid'?withUnitedAdmissionGrid(m,run):run();
+}
+export function decodeUnitedAdmission(bytes,m=nwCreateStructureMeter(),mode='scan'){
+ assert(['scan','grid'].includes(mode));
+ const run=()=>nwDecodeNativeDocument(bytes,m);
+ return mode==='grid'?withUnitedAdmissionGrid(m,run):run();
+}
 
 // A separate graph witness: relationship validity alone does not require
 // all independent road components to be connected to one another.
@@ -35,7 +57,7 @@ export function assertUnitedRoadNetwork(project){
  return {components:1,reachableJunctions:seen.size,servedBuildings:buildings.length,entities:w.entities.length,relations:w.relations.length,buildings:buildings.length,roads:roads.length,junctions:junctions.length,accessPaths:paths.length};
 }
 
-export function unitedCityFixture(tiles,{columns=Math.min(4,tiles)}={}){
+export function unitedCityFixture(tiles,{columns=Math.min(4,tiles),admission='scan'}={}){
  assert(Number.isSafeInteger(tiles)&&tiles>=1&&tiles<=128);assert(Number.isSafeInteger(columns)&&columns>=1&&columns<=tiles);
  let n=0;const host=nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
  const doc=structuredClone(host.generate({preset:'small',seed:42,name:'United Kingdom'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
@@ -73,5 +95,5 @@ export function unitedCityFixture(tiles,{columns=Math.min(4,tiles)}={}){
  const road=w.entities.find(e=>e.kind==='road'),connection=w.relations.find(r=>r.kind==='connection'&&r.targetId===road.id&&r.payload.targetPort.side==='left'),binding=w.relations.find(r=>r.kind==='access-binding'&&r.targetId===connection.sourceId);
  assert(binding);
  const requests={move:{targetId:binding.sourceId,dx:1,dy:0,allowClearance:false},copy:{operation:'replicate',targetIds:[binding.sourceId],mode:'copy',dx:24-connection.payload.targetPort.distance,dy:0},split:{operation:'road-split',targetId:road.id,distance:24}};
- return {document:doc,bytes:nwEncodeNativeDocument(doc),counts,requests,bridges,columns};
+ return {document:doc,bytes:encodeUnitedAdmission(doc,nwCreateStructureMeter(),admission),counts,requests,bridges,columns};
 }

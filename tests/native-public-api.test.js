@@ -2422,7 +2422,7 @@ test('Royal Guardians II: research road proof grid preserves consent, authority 
 });
 
 
-import {unitedCityFixture,assertUnitedRoadNetwork} from '../scripts/development/royal-connected-fixture.mjs';
+import {unitedCityFixture,assertUnitedRoadNetwork,encodeUnitedAdmission,decodeUnitedAdmission,withUnitedAdmissionGrid} from '../scripts/development/royal-connected-fixture.mjs';
 test('United Kingdom A: deterministic connected city fixtures and independent network witness',()=>{
  for(const tiles of [1,4,8,16]){
   const a=unitedCityFixture(tiles),b=unitedCityFixture(tiles);
@@ -2447,4 +2447,31 @@ test('United Kingdom A: connector split preserves network service through apply 
  nwValidateRelationships(after.document.project);
  assert.deepEqual(assertUnitedRoadNetwork(h.undo().document.project),input.counts);
  assert.deepEqual(assertUnitedRoadNetwork(h.redo().document.project),counts);
+});
+
+
+test('United Kingdom B: fresh full admission grids preserve canonical archive bytes and independent decode',()=>{
+ for(const tiles of [4,16]){
+  const a=unitedCityFixture(tiles),b=unitedCityFixture(tiles,{admission:'grid'});
+  assert.deepEqual(b.bytes,a.bytes);assert.deepEqual(b.counts,a.counts);
+  const m=nwCreateStructureMeter(),n=nwCreateStructureMeter();
+  const scan=decodeUnitedAdmission(a.bytes,m),grid=decodeUnitedAdmission(a.bytes,n,'grid');
+  assert.deepEqual(grid.document,scan.document);
+  assert.deepEqual(assertUnitedRoadNetwork(grid.document.project),a.counts);
+  assert.deepEqual([grid.evidence.entityCount,grid.evidence.relationCount,grid.evidence.requiredBindings],[scan.evidence.entityCount,scan.evidence.relationCount,scan.evidence.requiredBindings]);
+  if(tiles===16)assert(n.snapshot().spent<m.snapshot().spent,'fresh grid must reduce full admission work');
+  // A fresh grid must reject changed invalid geometry, not reuse the proof
+  // from a previous successful archive. Both paths see identical diagnostics.
+  const invalid=structuredClone(a.document),buildings=invalid.project.world.entities.filter(e=>e.kind==='building');
+  buildings[1].geometry=structuredClone(buildings[0].geometry);
+  const reject=mode=>{try{encodeUnitedAdmission(invalid,nwCreateStructureMeter(),mode);assert.fail('invalid geometry admitted');}catch(e){const d=nwGetDiagnostic(e);if(!d)throw e;return d;}};
+  const expected=reject('scan');assert.equal(expected.code,'GEOMETRIC_CONFLICT');assert.deepEqual(reject('grid'),expected);
+  const badArchive=JSON.stringify(invalid);
+  const rejectDecode=mode=>{try{decodeUnitedAdmission(new TextEncoder().encode(badArchive),nwCreateStructureMeter(),mode);assert.fail('invalid archive admitted');}catch(e){const d=nwGetDiagnostic(e);if(!d)throw e;return d;}};
+  assert.deepEqual(rejectDecode('grid'),rejectDecode('scan'));
+ }
+ const low=nwCreateStructureMeter(1);
+ assert.throws(()=>encodeUnitedAdmission(unitedCityFixture(1).document,low,'grid'),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+ // Both geometry and relationship scopes must close even on refusal.
+ assert.equal(withUnitedAdmissionGrid(low,()=>true),true);
 });
