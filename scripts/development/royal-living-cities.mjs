@@ -10,7 +10,8 @@ import {nwGetDiagnostic} from '../../src/native/world-diagnostic.js';
 import {nwCreateStructureMeter} from '../../src/native/world-structure.js';
 import {nwValidateRelationships} from '../../src/native/world-relationships.js';
 import {nwCreateRoyalLedger} from '../../src/native/world-ledger.js';
-import {unitedCityFixture,assertUnitedRoadNetwork} from './royal-connected-fixture.mjs';
+import {unitedCityFixture,assertUnitedRoadNetwork,buildUnitedCityDocument,encodeUnitedAdmission,decodeUnitedAdmission} from './royal-connected-fixture.mjs';
+import {createHash} from 'node:crypto';
 const rows=[],dir='artifacts/royal-inquisition';
 await mkdir(dir,{recursive:true});
 const save=()=>writeFile(dir+'/living-cities.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,rows},null,2)+'\n');
@@ -357,3 +358,53 @@ for(const tiles of [16,32,64,128]){
  }
 }
 assert.equal(united.length,32);assert.equal(unitedPreparation.length,4);
+
+
+// VII-09D: one detached document per population. Identical inputs to both
+// encoders; both decoders receive identical bytes from a successful encoder.
+// No host adoption, scope reuse, changed limits, or skipped validation.
+const gatehouse=[],gatehousePreparation=[];
+const saveGatehouse=()=>writeFile(dir+'/royal-gatehouse.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,preparation:gatehousePreparation,rows:gatehouse},null,2)+'\n');
+const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+function gatehouseAttempt(row,fn){
+ const m=nwCreateStructureMeter();let result=null;
+ try{result=timed(row,'admission',()=>fn(m));row.status='accepted';}
+ catch(e){const d=nwGetDiagnostic(e);if(d?.code!=='RESOURCE_EXHAUSTED')throw e;row.status='resource-refusal';row.code=d.code;row.diagnosticWork=d.work??null;}
+ row.work={limit:6000000,...m.snapshot()};
+ return result;
+}
+for(const tiles of [16,32,64,128]){
+ const preparation={tiles,buildings:tiles*8};
+ const input=timed(preparation,'fixture',()=>buildUnitedCityDocument(tiles));preparation.counts=input.counts;
+ gatehousePreparation.push(preparation);await saveGatehouse();
+ let scanBytes=null,gridBytes=null,scanDocument=null;
+ for(const contender of ['scan','grid']){
+  const row={tiles,buildings:tiles*8,phase:'encode',contender};
+  const bytes=gatehouseAttempt(row,m=>encodeUnitedAdmission(input.document,m,contender));
+  if(bytes){row.bytes=bytes.byteLength;row.sha256=digest(bytes);if(contender==='scan')scanBytes=bytes;else gridBytes=bytes;}
+  if(contender==='grid'&&scanBytes){
+   assert(bytes,'Grid encode admission regression');assert.deepEqual(bytes,scanBytes,'Canonical archive bytes changed');row.parity='exact';
+  }
+  gatehouse.push(row);await saveGatehouse();console.log('ROYAL_GATEHOUSE '+JSON.stringify(row));
+ }
+ const bytes=scanBytes??gridBytes;
+ for(const contender of ['scan','grid']){
+  const row={tiles,buildings:tiles*8,phase:'decode',contender};
+  if(!bytes){row.status='blocked';row.reason='no-encoded-archive';}
+  else{
+   row.bytes=bytes.byteLength;row.sha256=digest(bytes);row.encodedBy=scanBytes?'scan':'grid';
+   const result=gatehouseAttempt(row,m=>decodeUnitedAdmission(bytes,m,contender));
+   if(result){
+    row.network=assertUnitedRoadNetwork(result.document.project);assert.deepEqual(row.network,input.counts);
+    // Independently compare every native record against the source, ignoring
+    // only canonical inventory ordering, never vertex or route ordering.
+    const normalize=d=>{const x=structuredClone(d),w=x.project.world;const order=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0;w.entities.sort(order);w.relations.sort(order);return x;};
+    assert.deepEqual(normalize(result.document),normalize(input.document),'Decoded source changed');row.sourceParity='exact';
+    if(contender==='scan')scanDocument=result.document;
+   }
+   if(contender==='grid'&&scanDocument){assert(result,'Grid decode admission regression');assert.deepEqual(result.document,scanDocument);row.parity='exact';}
+  }
+  gatehouse.push(row);await saveGatehouse();console.log('ROYAL_GATEHOUSE '+JSON.stringify(row));
+ }
+}
+assert.equal(gatehouse.length,16);assert.equal(gatehousePreparation.length,4);

@@ -57,7 +57,7 @@ export function assertUnitedRoadNetwork(project){
  return {components:1,reachableJunctions:seen.size,servedBuildings:buildings.length,entities:w.entities.length,relations:w.relations.length,buildings:buildings.length,roads:roads.length,junctions:junctions.length,accessPaths:paths.length};
 }
 
-export function unitedCityFixture(tiles,{columns=Math.min(4,tiles),admission='scan'}={}){
+export function buildUnitedCityDocument(tiles,{columns=Math.min(4,tiles)}={}){
  assert(Number.isSafeInteger(tiles)&&tiles>=1&&tiles<=128);assert(Number.isSafeInteger(columns)&&columns>=1&&columns<=tiles);
  let n=0;const host=nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
  const doc=structuredClone(host.generate({preset:'small',seed:42,name:'United Kingdom'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
@@ -95,5 +95,9 @@ export function unitedCityFixture(tiles,{columns=Math.min(4,tiles),admission='sc
  const road=w.entities.find(e=>e.kind==='road'),connection=w.relations.find(r=>r.kind==='connection'&&r.targetId===road.id&&r.payload.targetPort.side==='left'),binding=w.relations.find(r=>r.kind==='access-binding'&&r.targetId===connection.sourceId);
  assert(binding);
  const requests={move:{targetId:binding.sourceId,dx:1,dy:0,allowClearance:false},copy:{operation:'replicate',targetIds:[binding.sourceId],mode:'copy',dx:24-connection.payload.targetPort.distance,dy:0},split:{operation:'road-split',targetId:road.id,distance:24}};
- return {document:doc,bytes:encodeUnitedAdmission(doc,nwCreateStructureMeter(),admission),counts,requests,bridges,columns};
+ return {document:doc,counts,requests,bridges,columns};
+}
+export function unitedCityFixture(tiles,{columns=Math.min(4,tiles),admission='scan'}={}){
+ const input=buildUnitedCityDocument(tiles,{columns});
+ return {...input,bytes:encodeUnitedAdmission(input.document,nwCreateStructureMeter(),admission)};
 }
