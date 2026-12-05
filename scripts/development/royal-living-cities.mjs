@@ -10,6 +10,7 @@ import {nwGetDiagnostic} from '../../src/native/world-diagnostic.js';
 import {nwCreateStructureMeter} from '../../src/native/world-structure.js';
 import {nwValidateRelationships} from '../../src/native/world-relationships.js';
 import {nwCreateRoyalLedger} from '../../src/native/world-ledger.js';
+import {unitedCityFixture,assertUnitedRoadNetwork} from './royal-connected-fixture.mjs';
 const rows=[],dir='artifacts/royal-inquisition';
 await mkdir(dir,{recursive:true});
 const save=()=>writeFile(dir+'/living-cities.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,rows},null,2)+'\n');
@@ -215,6 +216,7 @@ function neighborhoodTrial(row,input){
  const research=row.contender!=='reference';const h=host(research,research,research,'adaptive-seal',row.contender==='connected-locality'||row.radius!==undefined,row.radius??null,['highway-grid','highway-proof-grid'].includes(row.contender),row.contender==='highway-proof-grid',row.budgetFactor===2);row.phase='open';
  try{timed(row,'open',()=>h.open(input.bytes));}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.status='resource-refusal';row.code=code(e);return null;}
  const base=h.view(),history=h.history(),q=input.requests[row.operation];
+ if(row.connected===true)assert.deepEqual(assertUnitedRoadNetwork(base.document.project),input.counts);
  let review,after;row.phase='review';
  try{
   review=measured(row,'review',()=>row.operation==='move'?h.previewCoordinated(q):row.operation==='copy'?h.previewReplication(q):h.previewRoad(q));
@@ -249,7 +251,9 @@ function neighborhoodTrial(row,input){
  const m=nwCreateStructureMeter();
  try{timed(row,'oracle',()=>nwValidateRelationships(after.document.project,m));row.oracle='passed';}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.oracle='resource-refusal';}
  row.oracleWork=m.snapshot().spent;
+ if(row.connected===true){row.network=assertUnitedRoadNetwork(after.document.project);assert.equal(row.network.servedBuildings,input.counts.buildings+(row.operation==='copy'?1:0));}
  row.replay=replayWitness(h,base,after);
+ if(row.connected===true&&row.replay.status==='passed')assert.deepEqual(assertUnitedRoadNetwork(h.view().document.project),row.network);
  return {project:after.document.project,effects:review.effects,connectivity:review.connectivity};
 }
 for(const tiles of [1,4,16,32]){
@@ -306,3 +310,50 @@ for(const tiles of [1,4,16,32]){
  }
 }
 assert.equal(neighborhoods.length,52);assert.equal(treasury.length,12);
+
+ 
+// VII-09B: independent connected-city frontier, retain the original isolated
+// neighborhood and Treasury controls unchanged. Never raise native limits.
+const united=[],unitedPreparation=[];
+const saveUnited=()=>writeFile(dir+'/united-kingdom.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,preparation:unitedPreparation,rows:united},null,2)+'\n');
+const unitedContenders={move:['reference','research'],copy:['reference','research','radius-100'],split:['reference','research','highway-proof-grid'],'connector-split':['reference','highway-proof-grid']};
+for(const tiles of [16,32,64,128]){
+ const preparation={tiles,buildings:tiles*8};let input;
+ try{
+  input=timed(preparation,'fixture',()=>unitedCityFixture(tiles));preparation.status='prepared';preparation.counts=input.counts;
+  input.requests['connector-split']={operation:'road-split',targetId:input.bridges[0],distance:52};
+ }catch(e){
+  if(code(e)!=='RESOURCE_EXHAUSTED')throw e;
+  preparation.status='resource-refusal';preparation.code=code(e);preparation.diagnosticWork=nwGetDiagnostic(e)?.work??null;
+ }
+ unitedPreparation.push(preparation);await saveUnited();
+ // At 1024 buildings, 4095 entities leave no room for two-entity edits.
+ for(const [operation,contenders] of Object.entries(unitedContenders)){
+  if(tiles===128&&operation!=='move')continue;
+  let reference=null,referenceRow=null,research=null,researchRow=null;
+  for(const contender of contenders){
+   const row={tiles,buildings:tiles*8,operation,contender,connected:true,fixtureMs:preparation.fixtureMs};
+   if(contender==='radius-100')row.radius=100;
+   let outcome=null;
+   if(!input)Object.assign(row,{phase:'fixture',status:'resource-refusal',code:'RESOURCE_EXHAUSTED'});
+   else{row.counts=input.counts;outcome=neighborhoodTrial(row,input);}
+   // Exact result comparison for unchanged policy. Radius is a separate
+   // discovery policy, and its differences must remain visible.
+   function compare(prior,priorRow,key){
+    if(!priorRow)return;
+    if(prior){assert(outcome,'United Kingdom admission regression');assert.deepEqual(outcome,prior);row[key]='exact';if(priorRow.replay?.status==='passed')assert.equal(row.replay.status,'passed','United Kingdom replay regression');}
+    else if(priorRow.status==='semantic-refusal'&&row.status!=='resource-refusal'){assert.equal(row.status,priorRow.status);assert.equal(row.code,priorRow.code);row[key]='semantic';}
+   }
+   if(contender==='reference'){reference=outcome;referenceRow=row;}
+   else if(contender==='radius-100'){
+    row.controlStatus=researchRow.status;row.controlComparison=research?(outcome?(JSON.stringify(outcome)===JSON.stringify(research)?'exact':'changed-result'):'lost-accepted-control'):(outcome?'new-acceptance':'both-refused');
+   }else{
+    compare(reference,referenceRow,'parity');
+    if(contender==='research'){research=outcome;researchRow=row;}
+    else compare(research,researchRow,'researchParity');
+   }
+   united.push(row);await saveUnited();console.log('ROYAL_UNITED_KINGDOM '+JSON.stringify(row));
+  }
+ }
+}
+assert.equal(united.length,32);assert.equal(unitedPreparation.length,4);

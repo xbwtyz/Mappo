@@ -341,6 +341,55 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
       }
       engine.treasury={planned:treasuryKeys.length,observed:treasury.rows.length,rows:treasury.rows};
       await copyFile(join(folder,'royal-treasury.json'),join(dir,'royal-treasury.json'));
+      const united=JSON.parse(await readFile(join(folder,'united-kingdom.json'),'utf8'));
+      const unitedSizes=[16,32,64,128],unitedContenders={move:['reference','research'],copy:['reference','research','radius-100'],split:['reference','research','highway-proof-grid'],'connector-split':['reference','highway-proof-grid']};
+      const unitedKeys=unitedSizes.flatMap(tiles=>Object.entries(unitedContenders).filter(([operation])=>tiles!==128||operation==='move').flatMap(([operation,cs])=>cs.map(contender=>({tiles,buildings:tiles*8,operation,contender}))));
+      if(united.source!==source||!equal(united.timing,connected.timing)||!Array.isArray(united.rows)||!equal(united.rows.map(({tiles,buildings,operation,contender})=>({tiles,buildings,operation,contender})),unitedKeys))throw Error('United Kingdom coverage mismatch');
+      if(!Array.isArray(united.preparation)||!equal(united.preparation.map(v=>v.tiles),unitedSizes))throw Error('United Kingdom fixture coverage mismatch');
+      const validNetwork=(v,buildings)=>v&&v.components===1&&v.buildings===buildings&&v.servedBuildings===buildings&&v.accessPaths===buildings&&v.reachableJunctions===v.junctions&&Number.isSafeInteger(v.junctions)&&v.junctions>0&&Number.isSafeInteger(v.roads)&&v.roads>=v.junctions-1;
+      for(const p of united.preparation){
+       validTiming(p,['fixture']);
+       if(p.buildings!==p.tiles*8||!['prepared','resource-refusal'].includes(p.status))throw Error('United Kingdom fixture result mismatch');
+       if(p.status==='prepared'&&(!validNetwork(p.counts,p.buildings)||p.counts.entities!==p.tiles*32-1||p.counts.junctions!==p.tiles*3||p.counts.roads!==p.tiles*3-1))throw Error('United Kingdom fixture network proof missing');
+       if(p.status==='resource-refusal'&&p.code!=='RESOURCE_EXHAUSTED')throw Error('United Kingdom fixture refusal mismatch');
+      }
+      for(const row of united.rows){
+       validRowTiming(row);validDetail(row);
+       const p=united.preparation.find(v=>v.tiles===row.tiles);
+       if(row.connected!==true||row.fixtureMs!==p.fixtureMs||!['accepted','semantic-refusal','resource-refusal'].includes(row.status)||!['fixture','open','review','apply'].includes(row.phase))throw Error('Invalid United Kingdom outcome');
+       if(p.status==='resource-refusal'&&(row.phase!=='fixture'||row.status!=='resource-refusal'||row.code!=='RESOURCE_EXHAUSTED'))throw Error('United Kingdom fixture refusal lost');
+       if(p.status==='prepared'&&(row.phase==='fixture'||!equal(row.counts,p.counts)))throw Error('United Kingdom fixture identity mismatch');
+       if(row.work?.review&&row.work.review.limit!==2000000||row.work?.apply&&row.work.apply.limit!==4000000)throw Error('United Kingdom allowance changed');
+       if(row.status==='accepted'){
+        if(row.phase!=='apply'||row.work?.review?.success!==true||row.work?.apply?.success!==true||!['passed','resource-refusal'].includes(row.oracle)||!['passed','resource-refusal'].includes(row.replay?.status))throw Error('Incomplete United Kingdom acceptance');
+        if(!validNetwork(row.network,row.buildings+(row.operation==='copy'?1:0)))throw Error('United Kingdom committed connectivity proof missing');
+        const delta=row.operation.includes('split')?1:0;
+        if(row.network.roads!==p.counts.roads+delta||row.network.junctions!==p.counts.junctions+delta)throw Error('United Kingdom topology delta mismatch');
+        validReplayTiming(row.replay);
+        if(row.replay.status==='passed'&&(!equal(row.replay.steps,['undo','redo'])||row.replay.undo?.success!==true||row.replay.redo?.success!==true))throw Error('United Kingdom exact replay missing');
+        if(row.replay.status==='resource-refusal'&&(!['undo','redo'].includes(row.replay.phase)||row.replay.refusalWork?.success!==false))throw Error('United Kingdom replay refusal proof missing');
+       }else if(['review','apply'].includes(row.phase)&&row.work?.[row.phase]?.success!==false)throw Error('United Kingdom atomic refusal evidence missing');
+       const prior=c=>united.rows.find(v=>v.tiles===row.tiles&&v.operation===row.operation&&v.contender===c);
+       const parity=(control,key)=>{
+        if(!control)return;
+        if(control.status==='accepted'&&(row.status!=='accepted'||row[key]!=='exact'))throw Error('United Kingdom parity regression');
+        if(control.replay?.status==='passed'&&row.replay?.status!=='passed')throw Error('United Kingdom replay regression');
+        if(control.status==='semantic-refusal'&&row.status!=='resource-refusal'&&(row.status!==control.status||row.code!==control.code||row[key]!=='semantic'))throw Error('United Kingdom semantic parity regression');
+       };
+       if(row.contender==='radius-100'){
+        const control=prior('research');
+        if(row.radius!==100||row.controlStatus!==control.status||!(control.status==='accepted'?(row.status==='accepted'?['exact','changed-result']:['lost-accepted-control']):(row.status==='accepted'?['new-acceptance']:['both-refused'])).includes(row.controlComparison))throw Error('United Kingdom radius comparison missing');
+        if(row.status==='accepted'&&(!Number.isFinite(row.serviceDistance)||row.serviceDistance>100))throw Error('United Kingdom radius exceeded');
+       }else if(row.contender!=='reference'){parity(prior('reference'),'parity');if(row.contender==='highway-proof-grid')parity(prior('research'),'researchParity');}
+       const grid=row.accounting?.review?.detailByKind?.['research-relationship-grid'],applyGrid=row.accounting?.apply?.detailByKind?.['research-relationship-grid'];
+       if(row.contender==='highway-proof-grid'){
+        if(['review','apply'].includes(row.phase)&&(!(grid?.calls>=1)||grid.calls>3))throw Error('United Kingdom proof scope missing');
+        if(row.phase==='apply'&&(grid?.calls!==3||grid.failed!==0||row.work?.sealReview!==false))throw Error('United Kingdom Review proof incomplete');
+        if(row.status==='accepted'&&(applyGrid?.calls!==4||applyGrid.failed!==0||row.work?.sealApply!==false))throw Error('United Kingdom Apply proof incomplete');
+       }else if(grid||applyGrid)throw Error('Unexpected United Kingdom proof-grid scope');
+      }
+      engine.unitedKingdom={planned:unitedKeys.length,observed:united.rows.length,accepted:united.rows.filter(r=>r.status==='accepted').length,oraclePassed:united.rows.filter(r=>r.oracle==='passed').length,reversible:united.rows.filter(r=>r.replay?.status==='passed').length,preparation:united.preparation,rows:united.rows};
+      await copyFile(join(folder,'united-kingdom.json'),join(dir,'united-kingdom.json'));
      }catch(e){fail('engine living cities',String(e.message));}
     }
     if(r.summary?.coverageComplete!==true||r.refusals.length||r.failures.length)fail(label,'Engine coverage/refusal/failure gate');
@@ -367,7 +416,7 @@ if(witnessCount!==expectedWitness)fail('engine witness','Independent geometry wi
 if(!sensitivityComplete)fail('engine sensitivity','Missing, inconclusive or surviving mutants: '+engine.sensitivity.filter(r=>!['detected-by-assertion','detected-by-engine-rejection'].includes(r.status)).map(r=>r.id+' ('+r.status+')').join(', '));
 const urbanStatuses=engine.urban.reduce((a,r)=>(a[r.status]=(a[r.status]??0)+1,a),{}),urbanComplete=engine.urban.length===p.count*urbanTrials.length&&engine.urban.every(r=>['accepted','expected-refusal'].includes(r.status));
 if(!urbanComplete)fail('engine urban','Urban coverage requires review: '+JSON.stringify(urbanStatuses));
-engine.summary={...(profile==='deep'?{living:engine.living??null,livingCities:engine.livingCities??null,unitedNeighborhoods:engine.unitedNeighborhoods??null,treasury:engine.treasury??null,immortal:engine.immortal??null,thousand:engine.thousand??null,multiplicationIV:engine.multiplicationIV??null,census:engine.census??null,multiplicationII:engine.multiplicationII??null,multiplication:engine.multiplication??null,replication:engine.replication?{planned:engine.replication.planned,observed:engine.replication.observed,accepted:engine.replication.accepted,resourceRefusals:engine.replication.resourceRefusals}:null}:{}),urbanComplete,urban:{planned:p.count*urbanTrials.length,observed:engine.urban.length,statuses:urbanStatuses},sensitivityComplete,sensitivity:{planned:expectedMutants.length,detected:engine.sensitivity.filter(r=>r.status.startsWith('detected-')).length,assertionDetected:engine.sensitivity.filter(r=>r.status==='detected-by-assertion').length,survived:engine.sensitivity.filter(r=>r.status==='survived').length,inconclusive:engine.sensitivity.filter(r=>r.status==='inconclusive').length},independentWitness:{actual:witnessCount,expected:expectedWitness},passed:engine.cases.filter(r=>r.status==='passed').length,failed:engine.failures.length,coverageComplete,coverage:engine.coverage,reviewableRefusals:engine.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
+engine.summary={...(profile==='deep'?{living:engine.living??null,livingCities:engine.livingCities??null,unitedNeighborhoods:engine.unitedNeighborhoods??null,treasury:engine.treasury??null,unitedKingdom:engine.unitedKingdom??null,immortal:engine.immortal??null,thousand:engine.thousand??null,multiplicationIV:engine.multiplicationIV??null,census:engine.census??null,multiplicationII:engine.multiplicationII??null,multiplication:engine.multiplication??null,replication:engine.replication?{planned:engine.replication.planned,observed:engine.replication.observed,accepted:engine.replication.accepted,resourceRefusals:engine.replication.resourceRefusals}:null}:{}),urbanComplete,urban:{planned:p.count*urbanTrials.length,observed:engine.urban.length,statuses:urbanStatuses},sensitivityComplete,sensitivity:{planned:expectedMutants.length,detected:engine.sensitivity.filter(r=>r.status.startsWith('detected-')).length,assertionDetected:engine.sensitivity.filter(r=>r.status==='detected-by-assertion').length,survived:engine.sensitivity.filter(r=>r.status==='survived').length,inconclusive:engine.sensitivity.filter(r=>r.status==='inconclusive').length},independentWitness:{actual:witnessCount,expected:expectedWitness},passed:engine.cases.filter(r=>r.status==='passed').length,failed:engine.failures.length,coverageComplete,coverage:engine.coverage,reviewableRefusals:engine.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
 const keys=browser.cases.flatMap(r=>r.keys);
 browser.summary={passed:browser.cases.filter(r=>r.status==='passed').length,failed:browser.cases.filter(r=>r.status==='failed').length,keys:keys.reduce((a,r)=>(a[r.key]=(a[r.key]??0)+1,a),{}),committed:keys.filter(r=>r.status==='committed').length,canceled:keys.filter(r=>r.status==='canceled').length};
 if(browser.cases.length!==browser.plannedCases||browser.summary.committed+browser.summary.canceled!==browser.plannedCases*p.keyTrials||['a','d','w','s'].some(k=>browser.summary.keys[k]!==browser.plannedCases*p.keyTrials/4))fail('browser aggregate','Global mounted coverage incomplete');
