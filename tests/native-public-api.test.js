@@ -522,6 +522,7 @@ async function calamityHostFactory(){
  inject('const project=p.base.document.project;','const project=p.base.document.project;calamity("apply-before-replay",m);');
  inject('if(p.service)nwVerifyAccessServiceDelta(project,next.project','calamity("apply-verifier",m);\n   if(p.service)nwVerifyAccessServiceDelta(project,next.project');
  inject('const encodeApply=()=>nwRequireIndependentVerification(()=>canonicalApply(next.project));','const encodeApply=()=>nwRequireIndependentVerification(()=>{calamity("apply-canonical",m);return canonicalApply(next.project);});');
+ inject('const run=()=>nwCanonicalWorldBytes(project,m);','const run=()=>{calamity("history-canonical",m);return nwCanonicalWorldBytes(project,m);};');
  inject('if(accepted!==p.base)throw new NwDiagnosticError','calamity("apply-before-cache",m);\n   if(accepted!==p.base)throw new NwDiagnosticError');
  inject('undoStack=history;redoStack=[];revision++;accepted=staged;','calamity("apply-after-cache",m);\n   undoStack=history;redoStack=[];revision++;accepted=staged;');
  return (await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))).nwCreatePreviewHost;
@@ -2943,4 +2944,113 @@ test('Royal Integration V: 1024-building Review and Apply succeed; replay exhaus
   assert.equal(host.view(),after);assert.deepEqual(host.history(),acceptedHistory);
   console.log('ROYAL_INTEGRATION_1024_MOVEMENT '+JSON.stringify({buildings:input.counts.buildings,strategy:review.strategy,setup,stats,work,undo,phases,atomicReplayRefusal:true,redo:'unavailable-after-refused-undo'}));
  }
+});
+
+
+// Writer data survives with a history entry, never a validation receipt.
+test('Royal Integration VI: history fragments preserve exact replay and account for retained bytes',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const input=unitedCityFixture(16,{admission:'grid'});
+ for(const q of [input.requests.move,{...input.requests.move,dx:0,dy:1}]){
+  let control=null;
+  for(const researchHistoryScribe of [false,true]){
+   let n=10000;const host=nwCreatePreviewHost({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,researchHistoryScribe,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
+   host.open(input.bytes);const base=host.view();host.prepareJurisdiction();const stats=host.jurisdictionStats();
+   const review=host.previewCoordinated(q),after=host.applyMove(review,review.effects.map(e=>e.id)),work=host.attemptWork(),history=host.history();
+   let start=performance.now();const undone=host.undo(),undoMs=performance.now()-start,undo=host.historyWork();
+   assert.deepEqual(undone.document.project,base.document.project);nwValidateRelationships(undone.document.project,nwCreateStructureMeter());
+   start=performance.now();const redone=host.redo(),redoMs=performance.now()-start,redo=host.historyWork();
+   assert.deepEqual(redone.document.project,after.document.project);nwValidateRelationships(redone.document.project,nwCreateStructureMeter());
+   assert.deepEqual(assertUnitedRoadNetwork(redone.document.project),assertUnitedRoadNetwork(base.document.project));
+   for(const row of [undo,redo]){
+    assert.equal(row.success,true);assert.equal(row.limit,4000000);
+    for(const kind of ['stored-expected','stored-target','live-base-law','target-law'])assert(row.scopes.some(s=>s.kind===kind&&s.success));
+    if(researchHistoryScribe){assert.equal(row.scribe.calls,2);assert(row.scribe.reused>0);}
+   }
+   const result={project:redone.document.project,bytes:host.save(),effects:review.effects,connectivity:review.connectivity,work};
+   if(!control)control={result,history,undo,redo};else{
+    assert.deepEqual(result,control.result);
+    assert(undo.spent<control.undo.spent);assert(redo.spent<control.redo.spent);
+    assert.equal(history.bytes,control.history.bytes+stats.scribe.retainedBytes);
+    assert.equal(history.byteLimit,control.history.byteLimit);assert.equal(history.limit,control.history.limit);
+   }
+   console.log('ROYAL_HISTORY_SCRIBE_WITNESS '+JSON.stringify({buildings:input.counts.buildings,strategy:review.strategy,researchHistoryScribe,history,retainedBytes:stats.scribe.retainedBytes,undo,undoMs,redo,redoMs}));
+  }
+ }
+ // No prepared writer is available for this edit: retain the full writer.
+ let n=10000;const fallback=nwCreatePreviewHost({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchHistoryScribe:true,entropy:()=>String(++n).padStart(32,'0')});
+ fallback.open(input.bytes);const base=fallback.view(),review=fallback.previewCoordinated(input.requests.move),after=fallback.applyMove(review,review.effects.map(e=>e.id));
+ assert.deepEqual(fallback.undo().document.project,base.document.project);assert.equal(fallback.historyWork().scribe,undefined);
+ assert.deepEqual(fallback.redo().document.project,after.document.project);
+ assert.throws(()=>nwCreatePreviewHost({researchHistoryScribe:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreateEditorHost({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchHistoryScribe:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
+
+test('Royal Integration VI: cached history canonical failures remain atomic and recoverable',async()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const create=await calamityHostFactory(),input=unitedCityFixture(16,{admission:'grid'});
+ for(const direction of ['undo','redo'])for(const fault of ['budget','exception']){
+  let n=10000,armed=false,hits=0;const injected=new Error('History Scribe fault');
+  const host=create({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,researchHistoryScribe:true,entropy:()=>String(++n).padStart(32,'0'),calamity(stage,m){
+   if(!armed||stage!=='history-canonical')return;
+   if(++hits!==2)return;
+   if(fault==='budget')m.spend(m.snapshot().remaining+1);else throw injected;
+  }});
+  host.open(input.bytes);const original=host.view();host.prepareJurisdiction();
+  const review=host.previewCoordinated(input.requests.move),after=host.applyMove(review,review.effects.map(e=>e.id));
+  if(direction==='redo')host.undo();
+  const base=host.view(),history=host.history(),bytes=nwCanonicalWorldBytes(base.document.project);
+  armed=true;
+  assert.throws(()=>host[direction](),e=>nwGetDiagnostic(e)?.code===(fault==='budget'?'RESOURCE_EXHAUSTED':'INTERNAL_VERIFICATION_DEFECT'));
+  armed=false;assert.equal(hits,2);
+  assert.equal(host.view(),base);assert.deepEqual(host.history(),history);assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),bytes);
+  assert.equal(host.historyWork().success,false);assert.equal(host.historyWork().scribe.calls,1);
+  const result=host[direction]();assert.equal(host.historyWork().success,true);assert.equal(host.historyWork().scribe.calls,2);
+  assert.deepEqual(result.document.project,(direction==='undo'?original:after).document.project);
+ }
+});
+
+test('Royal Integration VI: 1024 history clears serialization and fails atomically at remaining full target law',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const input=unitedCityFixture(128,{admission:'grid'});
+ const canonical=project=>{const m=nwCreateStructureMeter();return withUnitedAdmissionGrid(m,()=>nwCanonicalWorldBytes(project,m));};
+ for(const q of [input.requests.move,{...input.requests.move,dx:0,dy:1}]){
+  let control=null;
+  for(const researchHistoryScribe of [false,true]){
+   let n=10000;const host=nwCreatePreviewHost({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,researchHistoryScribe,entropy:()=>String(++n).padStart(32,'0')});
+   host.open(input.bytes);host.prepareJurisdiction();const review=host.previewCoordinated(q),after=host.applyMove(review,review.effects.map(e=>e.id)),history=host.history(),work=host.attemptWork();
+   const bytes=canonical(after.document.project),ledger=nwCreateRoyalLedger({detail:true}),start=performance.now();
+   ledger.observe(()=>assert.throws(()=>host.undo(),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED'));
+   const undoMs=performance.now()-start,undo=host.historyWork();
+   assert.equal(ledger.stats().dropped,0);assert.equal(undo.success,false);assert.equal(undo.limit,4000000);
+   assert.equal(host.view(),after);assert.deepEqual(host.history(),history);assert.deepEqual(canonical(host.view().document.project),bytes);
+   const expected=undo.scopes.find(s=>s.kind==='stored-expected');assert(expected.success);
+   if(!control)control={expected,work,bytes};else{
+    assert.deepEqual(work,control.work);assert.deepEqual(bytes,control.bytes);
+    assert(expected.work<control.expected.work);
+    for(const kind of ['stored-target','live-base-law'])assert(undo.scopes.some(s=>s.kind===kind&&s.success));
+    assert(undo.scopes.some(s=>s.kind==='target-law'&&!s.success));
+    assert.equal(undo.scribe.calls,2);assert(undo.scribe.reused>0);
+   }
+   console.log('ROYAL_HISTORY_SCRIBE_CAPACITY '+JSON.stringify({strategy:review.strategy,researchHistoryScribe,history,undo,undoMs,ledger:ledger.stats()}));
+  }
+ }
+});
+
+
+test('Royal Integration VI: mixed cached movement and uncached allocation history retain consumed IDs',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const input=unitedCityFixture(16,{admission:'grid'});let n=10000;
+ const host=nwCreatePreviewHost({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,researchHistoryScribe:true,entropy:()=>String(++n).padStart(32,'0')});
+ host.open(input.bytes);const original=host.view();host.prepareJurisdiction();
+ const move=host.previewCoordinated(input.requests.move),moved=host.applyMove(move,move.effects.map(e=>e.id));
+ const road=host.previewRoad({operation:'road-draw',nodes:[{x:500,y:500},{x:540,y:500}],width:6}),drawn=host.applyMove(road,road.effects.map(e=>e.id));
+ const allocation=drawn.document.project.world.allocation;
+ const withAllocation=project=>({...project,world:{...project.world,allocation}});
+ assert.deepEqual(host.undo().document.project,withAllocation(moved.document.project));assert.equal(host.historyWork().scribe,undefined);
+ assert.deepEqual(host.undo().document.project,withAllocation(original.document.project));assert(host.historyWork().scribe.reused>0);
+ assert.deepEqual(host.redo().document.project,withAllocation(moved.document.project));assert(host.historyWork().scribe.reused>0);
+ assert.deepEqual(host.redo().document.project,drawn.document.project);assert.equal(host.historyWork().scribe,undefined);
+ assert.equal(host.history().undo,2);assert.equal(host.history().redo,0);
+ nwValidateRelationships(host.view().document.project,nwCreateStructureMeter());
 });

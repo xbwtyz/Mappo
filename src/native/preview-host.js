@@ -65,7 +65,8 @@ function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
  }
  return false;
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false,researchAccessRadius=null,researchRelationshipGrid=false,researchHighwayProofGrid=false,researchDoubleWork=false,researchConnectedLocality=false,researchGridSize=null,researchJurisdiction=false,researchJurisdictionProof=false,researchJurisdictionScribe=false,researchJurisdictionLifecycle=false,researchMovementPreflight=false,researchHistoryGrid=false,researchGridSeal=false,researchMovementDiscovery=null,researchMovementProofGrid=false,researchMovementBounds=false,researchMovementGrid=false,researchAdmissionGrid=false}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false,researchAccessRadius=null,researchRelationshipGrid=false,researchHighwayProofGrid=false,researchDoubleWork=false,researchConnectedLocality=false,researchGridSize=null,researchJurisdiction=false,researchJurisdictionProof=false,researchJurisdictionScribe=false,researchJurisdictionLifecycle=false,researchHistoryScribe=false,researchMovementPreflight=false,researchHistoryGrid=false,researchGridSeal=false,researchMovementDiscovery=null,researchMovementProofGrid=false,researchMovementBounds=false,researchMovementGrid=false,researchAdmissionGrid=false}={}){
+ if(typeof researchHistoryScribe!=='boolean'||researchHistoryScribe&&(!researchJurisdictionScribe||!researchHistoryGrid))throw new NwDiagnosticError('INVALID_INPUT','History Scribe requires research canonical fragments and history grid');
  if(typeof researchJurisdictionLifecycle!=='boolean'||researchJurisdictionLifecycle&&!researchJurisdictionProof)throw new NwDiagnosticError('INVALID_INPUT','Jurisdiction lifecycle requires research proof integration');
  if(typeof researchJurisdictionScribe!=='boolean'||researchJurisdictionScribe&&!researchJurisdictionProof)throw new NwDiagnosticError('INVALID_INPUT','Jurisdiction Scribe requires research proof integration');
  if(typeof researchJurisdictionProof!=='boolean'||researchJurisdictionProof&&!researchJurisdiction)throw new NwDiagnosticError('INVALID_INPUT','Jurisdiction proof requires research candidate integration');
@@ -196,7 +197,14 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
     historyScopes.push({kind,success:passed,work:m.snapshot().spent-before,index:scope?.stats()??null});
    }
   }
-  const canonical=(kind,project)=>historyProof(kind,()=>nwCanonicalWorldBytes(project,m));
+  // Serialization data only; every canonical call still runs its fresh
+  // complete relationship/geometry gate inside the original replay meter.
+  const historyScribe=researchHistoryScribe?entry.scribe:null;
+  const scribeStats={calls:0,reused:0,bytes:0};
+  const canonical=(kind,project)=>historyProof(kind,()=>{
+   const run=()=>nwCanonicalWorldBytes(project,m);
+   return historyScribe?nwWithResearchCanonicalScribe(m,historyScribe,scribeStats,run):run();
+  });
   try{
   const {document,plan}=nwRequireIndependentVerification(()=>{
   const expected=direction==='undo'?entry.after:entry.before,target=direction==='undo'?entry.before:entry.after;
@@ -235,7 +243,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   if(facts){const before=m.snapshot().spent;facts.registerWorld(document.project,m);maintenanceWork+=m.snapshot().spent-before;}
   if(direction==='undo'){undoStack=remaining;redoStack=destination;}else{redoStack=remaining;undoStack=destination;}
   revision++;accepted=staged;jurisdiction=null;success=true;return accepted;
-  }finally{lastHistoryWork=nwHostFreeze({direction,success,limit:APPLY_WORK,...m.snapshot(),scopes:historyScopes});}
+  }finally{lastHistoryWork=nwHostFreeze({direction,success,limit:APPLY_WORK,...m.snapshot(),scopes:historyScopes,...(historyScribe?{scribe:{...scribeStats}}:{})});}
  }
  function prepare(request,kind,allowGroupClearance=false,directOnly=false){
   pending=null;if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');
@@ -363,6 +371,10 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    if(!Array.isArray(approvedIds)||approvedIds.length!==expected.length||approvedIds.some((id,i)=>id!==expected[i]))throw new NwDiagnosticError('CONSENT_REQUIRED','Exact affected-record consent required');
    const m=editMeter(APPLY_WORK);let success=false;
    const applyScribe=researchJurisdictionScribe&&p.movementProof&&jurisdiction?.base===p.base?jurisdiction.scribe:null;
+   // A bounded immutable writer cache may follow this entry through replay.
+   // It grants no validation authority and is counted in history capacity.
+   const historyScribe=researchHistoryScribe?applyScribe:null;
+   const historyCacheBytes=historyScribe?.retainedBytes??0;
    const scribeApplyStats={calls:0,reused:0,bytes:0};
    const canonicalApply=project=>{const run=()=>applyProof(()=>nwCanonicalWorldBytes(project,m));return applyScribe?nwWithResearchCanonicalScribe(m,applyScribe,scribeApplyStats,run):run();};
    const eligible=optimizedApply&&p.indexEligible&&(p.gridSeal||p.localityEligible||researchReplicationIndex&&p.replication||nwHostProofEligible({...p,intent:review.intent}));
@@ -417,12 +429,12 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
     if(JSON.stringify(next.policyTransfers??[])!==JSON.stringify(review.policyTransfers??[]))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed policy transfers differ');
    const beforeBytes=nwRequireIndependentVerification(()=>canonicalApply(p.base.document.project));
    m.spend(Math.ceil((bytes.length+beforeBytes.length)/64));
-   if(beforeBytes.length+bytes.length>HISTORY_BYTES)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','History capacity exceeded');
+   if(beforeBytes.length+bytes.length+historyCacheBytes>HISTORY_BYTES)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','History capacity exceeded');
    const document=nwHostFreeze({...p.base.document,project:next.project}),plan=nwRequireIndependentVerification(()=>nwHostFreeze(nwRenderPlan(document.project,m)));
    const staged=Object.freeze({document,plan,session:p.base.session,revision:revision+1});
    // Private immutable snapshots and exact bytes; discard redo only after
    // successful new commit. Evict oldest undo entries at explicit limits.
-   const entry=Object.freeze({before:p.base.document.project,after:document.project,beforeBytes,afterBytes:bytes,session:p.base.session,effects:review.effects,bytes:beforeBytes.length+bytes.length});
+   const entry=Object.freeze({before:p.base.document.project,after:document.project,beforeBytes,afterBytes:bytes,session:p.base.session,effects:review.effects,bytes:beforeBytes.length+bytes.length+historyCacheBytes,...(historyScribe?{scribe:historyScribe}:{})});
    const history=[...undoStack,entry];let total=history.reduce((n,e)=>n+e.bytes,0);
    while(history.length>HISTORY_ENTRIES||total>HISTORY_BYTES){total-=history.shift().bytes;}
    if(accepted!==p.base)throw new NwDiagnosticError('STALE_REVIEW','Stale accepted world');
