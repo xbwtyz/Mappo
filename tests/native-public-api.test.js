@@ -620,7 +620,7 @@ test('replication refuses copying protected source, duplicate roots and unsuppor
 
 import {nwEncodeNativeDocument,nwDecodeNativeDocument} from '../src/native/world-archive.js';
 import {nwCreateStructureMeter,nwCreateResearchEditMeter} from '../src/native/world-structure.js';
-import {nwGeometryWorldPolygons,nwBuildObstructionGrid,nwQueryObstructionGrid} from '../src/native/world-geometry.js';
+import {nwGeometryWorldPolygons,nwBuildObstructionGrid,nwQueryObstructionGrid,nwValidateGeometry as nwGuardianGeometry} from '../src/native/world-geometry.js';
 import {nwPosePoint} from '../src/native/world-pose.js';
 import {nwChooseReplication,nwBuildReviewedReplication,nwVerifyReplicationDelta} from '../src/native/world-replication.js';
 // Controlled sparse city retains a real generated road and exclusive
@@ -2386,7 +2386,8 @@ test('Royal Guardians I: independent grid rejects changed path obstacles, width 
  const p=add({...structuredClone(path),geometry:{kind:'freePath',points:[{x:-50,y:-16,z:0},{x:-10,y:-16,z:0}]}});
  const makeBuilding=(x,y)=>add({...structuredClone(b),geometry:{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:2,y:0},{x:2,y:2},{x:0,y:2}],holes:[]}],transform:{x,y,z:0,rotation:0}},payload:{...b.payload,functionalClass:'decorative',ports:[]}});
  for(let i=0;i<40;i++)makeBuilding(2000+(i%8)*32,2000+Math.floor(i/8)*32);
- const first=makeBuilding(-40,-30),second=makeBuilding(-20,-30);
+ // Resting footprints must stay clear even of the widened road corridor.
+ const first=makeBuilding(-40,-50),second=makeBuilding(-20,-50);
  const template=w.entities.find(e=>e.id===connection.targetId),junction=w.entities.find(e=>e.id===template.payload.startId);
  function road(x,y,width){const a=add({...structuredClone(junction),geometry:{kind:'point',position:{x,y,z:0}}}),z=add({...structuredClone(junction),geometry:{kind:'point',position:{x:x+12,y,z:0}}});
   return add({...structuredClone(template),geometry:{kind:'path',interior:[]},payload:{...template.payload,startId:a.id,endId:z.id,width}});
@@ -2400,9 +2401,11 @@ test('Royal Guardians I: independent grid rejects changed path obstacles, width 
  };
  check();first.geometry.transform.y=-17;check(first.id);
  second.geometry.transform.y=-17;check(first.id);
- first.geometry.transform.y=-30;check(second.id);
- second.geometry.transform.y=-30;check();
- other.payload.width=16;check(other.id);
+ first.geometry.transform.y=-50;check(second.id);
+ second.geometry.transform.y=-50;check();
+ // Confirm the widened road is geometrically admissible before testing
+ // its relationship-only interference with the unbound access route.
+ other.payload.width=16;nwGuardianGeometry(project,nwCreateStructureMeter());check(other.id);
  other.payload.width=2;check();
 });
 
