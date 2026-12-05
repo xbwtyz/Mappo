@@ -2475,3 +2475,29 @@ test('United Kingdom B: fresh full admission grids preserve canonical archive by
  // Both geometry and relationship scopes must close even on refusal.
  assert.equal(withUnitedAdmissionGrid(low,()=>true),true);
 });
+
+
+test('Royal Gatehouse E: research host independently adopts and saves full connected cities',()=>{
+ const opts={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true};
+ const create=()=>{let n=10000;return nwCreatePreviewHost({...opts,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});};
+ const h=create();
+ for(const tiles of [16,64,128]){
+  const input=unitedCityFixture(tiles,{admission:'grid'}),before=h.view(),next=h.open(input.bytes);
+  assert.equal(h.view(),next);assert.equal(next.revision,(before?.revision??0)+1);assert(Object.isFrozen(next.document.project.world.entities));
+  assert.deepEqual(assertUnitedRoadNetwork(next.document.project),input.counts);
+  assert.deepEqual(next.document,decodeUnitedAdmission(input.bytes,nwCreateStructureMeter(),'grid').document);
+  assert(next.plan);assert.equal(h.history().undo,0);assert.equal(h.history().redo,0);
+  assert(h.factStats().adoptionWork<=6000000);
+  assert.deepEqual(h.save(),input.bytes);
+ }
+ // Malformed or invalid imports must preserve the accepted session and history.
+ const before=h.view(),history=h.history(),facts=h.factStats();
+ const bad=structuredClone(before.document),buildings=bad.project.world.entities.filter(e=>e.kind==='building');
+ buildings[1].geometry=structuredClone(buildings[0].geometry);
+ assert.throws(()=>h.open(new TextEncoder().encode(JSON.stringify(bad))),e=>nwGetDiagnostic(e)?.code==='GEOMETRIC_CONFLICT');
+ assert.equal(h.view(),before);assert.deepEqual(h.history(),history);assert.deepEqual(h.factStats(),facts);
+ assert.throws(()=>h.open(new TextEncoder().encode('{')),e=>!!nwGetDiagnostic(e));
+ assert.equal(h.view(),before);assert.deepEqual(h.history(),history);
+ assert.throws(()=>nwCreatePreviewHost({researchAdmissionGrid:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreatePreviewHost({...opts,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});

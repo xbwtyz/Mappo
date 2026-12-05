@@ -65,7 +65,8 @@ function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
  }
  return false;
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false,researchAccessRadius=null,researchRelationshipGrid=false,researchHighwayProofGrid=false,researchDoubleWork=false,researchConnectedLocality=false}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false,researchAccessRadius=null,researchRelationshipGrid=false,researchHighwayProofGrid=false,researchDoubleWork=false,researchConnectedLocality=false,researchAdmissionGrid=false}={}){
+ if(typeof researchAdmissionGrid!=='boolean'||researchAdmissionGrid&&(qualifiedOnly||!researchLocality||geometryMode!=='adaptive-seal'))throw new NwDiagnosticError('INVALID_INPUT','Admission grid contender is research-only');
  if(typeof researchDoubleWork!=='boolean'||researchDoubleWork&&(qualifiedOnly||!researchLocality||geometryMode!=='adaptive-seal'))throw new NwDiagnosticError('INVALID_INPUT','Double work allowance is research-only');
  if(typeof researchHighwayProofGrid!=='boolean'||researchHighwayProofGrid&&(!researchRelationshipGrid||qualifiedOnly))throw new NwDiagnosticError('INVALID_INPUT','Highway proof grid contender is research-only');
  if(typeof researchRelationshipGrid!=='boolean'||researchRelationshipGrid&&(qualifiedOnly||!researchLocality||geometryMode!=='adaptive-seal'))throw new NwDiagnosticError('INVALID_INPUT','Highway grid contender is research-only');
@@ -94,7 +95,15 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   for(let i=0;i<16;i++){const n=entropy();if(typeof n!=='string'||!/^[a-f0-9]{32}$/.test(n))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Invalid secure namespace');if(!used.has(n)&&!excluded.has(n)){excluded.add(n);return n;}}
   throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Unable to allocate a distinct secure namespace');
  }
- function stage(document,extra){
+ // Full admission proofs are independent of edit scopes and each other.
+ // No localBase, retained seal or proof from the archive decoder.
+ function admissionProof(m,run){
+  if(!researchAdmissionGrid)return run();
+  const token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token);
+  try{return nwWithResearchRelationshipGrid(m,run);}
+  finally{scope.close();nwResetGeometryIndexContext(token);}
+ }
+ function stage(document,extra,imported=false){
   // All fallible validation, identity creation and render preparation precede publication.
   const ex=new Set(extra),w=document.project.world;
   ex.add(w.id.slice(2));ex.add(document.documentId.slice(2));
@@ -104,7 +113,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const nextFacts=factMode==='off'?null:nwCreateFactCache();
   if(nextFacts)nextFacts.registerWorld(detached.project,m);
   if(factMode==='warm')nwAttachFacts(m,nextFacts);
-  nwValidateRelationships(detached.project,m);
+  if(imported)admissionProof(m,()=>nwValidateRelationships(detached.project,m));
+  else nwValidateRelationships(detached.project,m);
   const plan=nwHostFreeze(nwRenderPlan(detached.project,m));
   const next=Object.freeze({document:detached,plan,session,revision:revision+1});
   used=new Set([...used,...ex]);revision++;accepted=next;pending=null;undoStack=[];redoStack=[];
@@ -285,7 +295,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    const time=now(),document={format:'mappo-project',formatVersion:1,documentId:'d:'+docNamespace,appVersion:'0.4.0-dev',createdAt:time,savedAt:time,project:r.project};
    return stage(document,ex);
   },
-  open(bytes){const r=nwDecodeNativeDocument(bytes);return stage(r.document,[]);},
+  open(bytes){const m=nwCreateStructureMeter(),r=admissionProof(m,()=>nwDecodeNativeDocument(bytes,m));return stage(r.document,[],true);},
   previewReplication(request){return prepare(request,'replication');},
   previewFormation(request){return prepare(request,'formation');},
   previewVertex(request){return prepare(request,'vertex');},
@@ -379,7 +389,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');
    const document={...accepted.document,savedAt:now()};
    if(workspace!==undefined)document.workspace=workspace;
-   return nwEncodeNativeDocument(document);
+   const m=nwCreateStructureMeter();return admissionProof(m,()=>nwEncodeNativeDocument(document,m));
   }
  });
 }
