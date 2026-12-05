@@ -401,3 +401,6 @@ VII-08C — Royal Dependency Charter: authoritative obstacle geometry is the act
 
 
 VII-08C qualification correction — native qualification 47471663258, shard 7 job 145521572504 failed at the new detached route witness with TypeError Invalid native diagnostic record ID. The overlapping obstacle was detected, but synthetic labels research-obstacle/research-road were not valid native addresses. Use distinct namespace/high-water-derived detached entity IDs; assert both exact affected record IDs as well as full reference/research diagnostic parity. No validator, budget, production behavior or existing test expectation relaxed. Correction pending ordinary qualification.
+
+
+VII-08C qualified at f36c366 (Native Qualification 47472062642; Sentinel 47472062641). VII-08D first integration: Connected Locality is an explicit non-qualified adaptive-seal research host option requiring the existing Locality research chain. It enables detached spatial filtering only during replication candidate construction. Independent verification, Apply and replay retain their existing paths. Added exact functional copy and replay comparison and qualified-mount exclusion tests. Expanded connected city timing tournament remains next. No production activation or budget change. Ordinary qualification pending.

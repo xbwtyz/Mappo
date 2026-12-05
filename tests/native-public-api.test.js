@@ -2251,3 +2251,19 @@ test('Royal Dependency Charter: detached route bounds preserve reference route d
  const low=nwCreateStructureMeter(1);assert.throws(()=>nwWithResearchRouteBounds(low,()=>nwValidateExclusiveAccessRoute(path,binding,connection,entities,low)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
  assert.equal(nwWithResearchRouteBounds(low,()=>true),true);
 });
+
+
+test('Connected Locality candidate-only research preserves exact functional copy and replay',()=>{
+ const {host:original,b}=replicationFunctionalFixture(),bytes=original.save(),q={operation:'replicate',targetIds:[b.id],mode:'copy',dx:20,dy:0};
+ const opts={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true};
+ const results=[];
+ for(const researchConnectedLocality of [false,true]){
+  let n=100;const h=nwCreatePreviewHost({...opts,researchConnectedLocality,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});h.open(bytes);
+  const base=h.view(),review=h.previewReplication(q);assert.equal(h.view(),base);const after=h.applyMove(review,review.effects.map(e=>e.id));
+  nwValidateRelationships(after.document.project);results.push({project:after.document.project,effects:review.effects,connectivity:review.connectivity});
+  assert.deepEqual(h.undo().document.project,{...base.document.project,world:{...base.document.project.world,allocation:after.document.project.world.allocation}});assert.deepEqual(h.redo().document.project,after.document.project);
+ }
+ assert.deepEqual(results[1],results[0]);
+ assert.throws(()=>nwCreatePreviewHost({...opts,researchConnectedLocality:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreatePreviewHost({researchConnectedLocality:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
