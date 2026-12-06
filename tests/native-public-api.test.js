@@ -2109,7 +2109,7 @@ test('Abolition of Eight: public 16-root distant paste, repeat, undo/redo and bo
  const before=host.view(),history=host.history();
  assert.throws(()=>api.edit.preview(q),e=>nwGetDiagnostic(e)?.code==='GEOMETRIC_CONFLICT');assert.equal(host.view(),before);assert.deepEqual(host.history(),history);
  assert.throws(()=>nwChooseReplication(base.document.project,q,nwCreateStructureMeter(8)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
- assert.throws(()=>api.edit.preview({...q,targetIds:Array.from({length:4097},(_,i)=>'e:'+ns.namespace+':'+(i+1))}),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+ assert.throws(()=>api.edit.preview({...q,targetIds:Array.from({length:4609},(_,i)=>'e:'+ns.namespace+':'+(i+1))}),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
  assert.throws(()=>api.edit.preview({...q,dy:200001}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>api.edit.preview({...q,dy:100000}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT'&&/transform y/.test(e.message));assert.equal(host.view(),before);
 });
@@ -3429,7 +3429,7 @@ test('Royal Ratification: fixed editor profile owns revision preparation and1024
    const times={},measure=(key,run)=>{const start=performance.now();try{return run();}finally{times[key]=performance.now()-start;}};
    measure('open',()=>h.open(input.bytes));const base=h.view(),history=h.history(),before=canonical(base.document.project);
    assert.equal(h.preparationWork(),null);
-   let review;
+   let review,transactionWork=null;
    if(operation==='copy'){
     assert.throws(()=>measure('review',()=>h.previewReplication(input.requests.copy)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED'&&nwGetDiagnostic(e).work.budget===2000000);
     assert.equal(h.view(),base);assert.deepEqual(h.history(),history);assert.deepEqual(canonical(h.view().document.project),before);
@@ -3443,7 +3443,7 @@ test('Royal Ratification: fixed editor profile owns revision preparation and1024
     review=preview();assert.equal(h.preparationWork(),preparation);
     assert.throws(()=>h.applyMove(review,[]),e=>nwGetDiagnostic(e)?.code==='CONSENT_REQUIRED');assert.equal(h.view(),base);review=preview();
     const after=measure('apply',()=>h.applyMove(review,review.effects.map(e=>e.id))),project=after.document.project;
-    assertUnitedRoadNetwork(project);const bytes=canonical(project);
+    assertUnitedRoadNetwork(project);const bytes=canonical(project);transactionWork=h.attemptWork();
     assert.deepEqual(canonical(decodeUnitedAdmission(measure('save',()=>h.save()),nwCreateStructureMeter(),'grid').document.project),bytes);
     const undo=measure('undo',()=>h.undo()),undoWork=h.historyWork();
     assert.deepEqual(undo.document.project,{...base.document.project,world:{...base.document.project.world,allocation:project.world.allocation}});
@@ -3452,7 +3452,7 @@ test('Royal Ratification: fixed editor profile owns revision preparation and1024
     // New accepted revision must prepare again, never reuse a candidate proof.
     const prior=h.preparationWork();h.previewCoordinated({...input.requests.move,dx:0,dy:1});assert.notEqual(h.preparationWork(),prior);assert.equal(h.preparationWork().revision,h.view().revision);h.cancelMove();
    }
-   console.log('ROYAL_RATIFICATION_1024 '+JSON.stringify({columns,operation,outcome:review?'complete-roundtrip':'review-work-refusal',times,preparation:h.preparationWork(),work:h.attemptWork(),history:h.historyWork()}));
+   console.log('ROYAL_RATIFICATION_1024 '+JSON.stringify({columns,operation,outcome:review?'complete-roundtrip':'review-work-refusal',times,preparation:h.preparationWork(),work:transactionWork??h.attemptWork(),history:h.historyWork()}));
    h.open(input.bytes);assert.equal(h.preparationWork(),null);assert.equal(h.history().undo,0);
   }
  }
@@ -3461,4 +3461,10 @@ test('Royal Ratification: fixed editor profile owns revision preparation and1024
 test('Royal Ratification: caller cannot select private editor research policy or proof authority',()=>{
  for(const options of [{editorProfile:Symbol('qualified-editor-profile')},{researchDoubleWork:true},{researchAccessRadius:100},{researchConnectedLocality:true},{researchGridSize:8},{researchMovementAgenda:true},{researchJurisdiction:true}])assert.throws(()=>nwCreateEditorHost(options),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({qualifiedOnly:true,researchReplicationIndex:true,geometryMode:'adaptive-seal'}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
+
+test('Royal Ratification: current manifest entity and selection ceilings match the approved structural policy',async()=>{
+ const {readFile}=await import('node:fs/promises'),manifest=JSON.parse(await readFile(new URL('../docs/api/0.43.0/manifest.json',import.meta.url),'utf8'));
+ assert.equal(manifest.limits.entities,4608);assert.equal(manifest.limits.relations,8192);assert.equal(manifest.limits.reviewWork,2000000);assert.equal(manifest.limits.applyWork,4000000);
+ let selections=0;const todo=[manifest];while(todo.length){const v=todo.pop();if(!v||typeof v!=='object')continue;if(v.properties?.targetIds?.maxItems>12){assert.equal(v.properties.targetIds.maxItems,4608);selections++;}todo.push(...Object.values(v));}assert.equal(selections,12);
 });

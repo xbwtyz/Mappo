@@ -157,7 +157,7 @@
   "limits": {
     "coordinateMeters": 100000,
     "displacementMetersPerAxis": 200000,
-    "entities": 4096,
+    "entities": 4608,
     "relations": 8192,
     "verticesPerRing": 128,
     "ringsPerPolygon": 16,
@@ -545,7 +545,7 @@
                       "minLength": 1
                     },
                     "minItems": 2,
-                    "maxItems": 4096,
+                    "maxItems": 4608,
                     "uniqueItems": true
                   },
                   "dx": {
@@ -589,7 +589,7 @@
                       "minLength": 1
                     },
                     "minItems": 1,
-                    "maxItems": 4096,
+                    "maxItems": 4608,
                     "uniqueItems": true
                   },
                   "angleDegrees": {
@@ -651,7 +651,7 @@
                       "minLength": 1
                     },
                     "minItems": 1,
-                    "maxItems": 4096,
+                    "maxItems": 4608,
                     "uniqueItems": true
                   },
                   "factor": {
@@ -713,7 +713,7 @@
                       "minLength": 1
                     },
                     "minItems": 1,
-                    "maxItems": 4096,
+                    "maxItems": 4608,
                     "uniqueItems": true
                   },
                   "pivot": {
@@ -837,7 +837,7 @@
                       "minLength": 1
                     },
                     "minItems": 1,
-                    "maxItems": 4096,
+                    "maxItems": 4608,
                     "uniqueItems": true
                   },
                   "dx": {
@@ -1023,7 +1023,7 @@
                   "targetIds": {
                     "type": "array",
                     "minItems": 2,
-                    "maxItems": 4096,
+                    "maxItems": 4608,
                     "uniqueItems": true,
                     "items": {
                       "type": "string",
@@ -3138,7 +3138,7 @@
               "minLength": 1
             },
             "minItems": 2,
-            "maxItems": 4096,
+            "maxItems": 4608,
             "uniqueItems": true
           },
           "dx": {
@@ -3188,7 +3188,7 @@
               "minLength": 1
             },
             "minItems": 1,
-            "maxItems": 4096,
+            "maxItems": 4608,
             "uniqueItems": true
           },
           "angleDegrees": {
@@ -3256,7 +3256,7 @@
               "minLength": 1
             },
             "minItems": 1,
-            "maxItems": 4096,
+            "maxItems": 4608,
             "uniqueItems": true
           },
           "factor": {
@@ -3324,7 +3324,7 @@
               "minLength": 1
             },
             "minItems": 1,
-            "maxItems": 4096,
+            "maxItems": 4608,
             "uniqueItems": true
           },
           "pivot": {
@@ -3460,7 +3460,7 @@
               "minLength": 1
             },
             "minItems": 1,
-            "maxItems": 4096,
+            "maxItems": 4608,
             "uniqueItems": true
           },
           "dx": {
@@ -3678,7 +3678,7 @@
           "targetIds": {
             "type": "array",
             "minItems": 2,
-            "maxItems": 4096,
+            "maxItems": 4608,
             "uniqueItems": true,
             "items": {
               "type": "string",

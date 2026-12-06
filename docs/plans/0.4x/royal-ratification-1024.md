@@ -75,8 +75,22 @@ Stop and report if completion requires additional capacity/work/byte ceilings,a 
 
 Rollback:revert the integration/headroom commits to qualified154e7f0 while retaining experimental evidence and this decision record. For saves exceeding4096 entities,explain that the older build safely refuses them;do not silently truncate or migrate them.
 
-## Approval requested
+## Approval record
 
-Explicitly approve R1 development-editor integration,R2 entity ceiling4608,and R3 bounded full-native qualification together. Existing branch-push authorization then covers in-scope implementation,tests,documentation,diagnosis and corrections. Approval does not grant merge/release/deployment authority.
+The owner explicitly approved R1 development-editor integration,R2 entity ceiling4608,and R3 bounded full-native qualification together. Existing branch-push authorization covers in-scope implementation,tests,documentation,diagnosis and corrections. Approval does not grant merge/release/deployment authority.
 
 Why a decision is required:AGENTS.md reserves new implementation scope and data-contract changes for owner approval;its latest decree makes deeper qualification opt-in. The completed experimental campaign also explicitly excluded editor activation and structural-cap increases.
+
+## Implementation and qualification record
+
+Routine preflight source:2d71a1619116ffed565a12f65a188140abdc08c7. Native Qualification47586283649:15/16 Node shards passed,both browser Scout witnesses passed,aggregate correctly refused;Sentinel47586283663 passed. Shard7 had184/185 passing tests:the historical4,097-root oversize input now lies below the approved4,608 ceiling and reached an unsupported-kind guard. Update that exact limit+1 witness to4,609 roots,retain its RESOURCE_EXHAUSTED assertion,and run a focused reproduction before the approved full candidate. This failed first submission remains in the record. These are preflight runs,not full mounted1,024 qualification.
+
+Fixed editor profile now owns full-grid admission,accepted-revision preparation,ranked movement,canonical fragments and exact replay. Caller research flags and forged private profile authority remain rejected. Review/Apply transaction-local law reuse for road splits authenticates a fresh full-law immutable candidate;independent reconstruction,delta/effect/connectivity/authority verification,canonical equality and consumed allocation remain mandatory. No proof survives the invocation.
+
+Local focused engine evidence:1,024 buildings across1/4-column layouts;direct/access movement and both splits pass Review,Apply,Undo,Redo and independent canonical/save verification. Cancel reuses only baseline data;accepted revision changes force fresh preparation. Copy still safely refuses at2M Review during exhaustive provider route search;4608 entity headroom alone does not remove that computational barrier. The current ratification does not claim universal1,024 editing or successful copying.
+
+The new mounted cohort adds near/far actual canvas selection/hover/Q-drag and release Review,pan/zoom,numeric Cancel,keyboard direct Apply/history,mounted access repair,explicit atomic copy refusal,both inspector splits and consumed-ID replay,save/reopen. Its four browser/layout receipts and operation/timing/work fields are mandatory in full candidate evidence. Existing48 browser witnesses and144 rotation trials remain. Actual full execution remains pending until exact same-run evidence passes.
+
+Preparation is charged separately under the existing6M baseline cap. It is synchronous on the first supported Review of each accepted revision;release timing includes it. Local preparation is approximately430–460ms,not a hosted latency guarantee. Split history retains full allocation-adjusted law fallback and currently has only about100k work spare under4M;continued growth/complexity may still refuse atomically.
+
+Owner-approved full-native qualification is requested by the next exact head marker,nothing here grants a release or merge. Candidate-controlled CI does not establish protected repository settings or manual owner acceptance.

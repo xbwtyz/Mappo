@@ -137,14 +137,16 @@ export function verifyRatificationPayload(rows){
  const seen=new Set(),finite=n=>Number.isFinite(n)&&n>=0;
  for(const r of rows){
   const key=r.browser+':'+r.columns;
-  if(!['chromium','firefox'].includes(r.browser)||![1,4].includes(r.columns)||seen.has(key)||r.buildings!==1024||r.initialEntities!==4095||r.entityLimit!==4608||r.panZoom!==true||r.saveReopen!==true||!finite(r.times?.open)||!finite(r.times?.save)||!Array.isArray(r.operations)||r.operations.length!==8)throw Error('Invalid Ratification layout');seen.add(key);
-  const expected=['drag-cancel:near','drag-cancel:far','numeric-cancel','keyboard-direct','access','copy','road-split','connector-split'];
+  if(!['chromium','firefox'].includes(r.browser)||![1,4].includes(r.columns)||seen.has(key)||r.buildings!==1024||r.initialEntities!==4095||r.entityLimit!==4608||r.panZoom!==true||r.saveReopen!==true||!finite(r.times?.open)||!finite(r.times?.save)||!Array.isArray(r.operations)||r.operations.length!==9)throw Error('Invalid Ratification layout');seen.add(key);
+  const expected=['drag-cancel:near','drag-cancel:far','numeric-cancel','keyboard-direct','access','copy','unsupported-road-copy','road-split','connector-split'];
   if(!same(r.operations.map(o=>o.operation+(o.operation==='drag-cancel'?':'+o.target:'')),expected))throw Error('Missing Ratification operation');
   for(const o of r.operations){
    if(o.operation==='drag-cancel'){
     if(o.acceptedUnchanged!==true||![o.pickingMs,o.visualDragMs,o.releaseReviewMs].every(finite))throw Error('Invalid Ratification drag');
    }else if(o.operation==='numeric-cancel'){
     if(o.acceptedUnchanged!==true||!finite(o.ms))throw Error('Invalid Ratification numeric cancel');
+   }else if(o.operation==='unsupported-road-copy'){
+    if(o.code!=='UNSUPPORTED_CAPABILITY'||o.acceptedUnchanged!==true)throw Error('Invalid Ratification unsupported refusal');
    }else if(o.operation==='copy'){
     if(o.outcome!=='review-work-refusal'||o.acceptedUnchanged!==true||o.diagnostic?.code!=='RESOURCE_EXHAUSTED'||o.diagnostic?.work?.budget!==2000000||!integerWithin(o.diagnostic?.work?.spent,2000000)||!finite(o.ms))throw Error('Invalid Ratification copy refusal');
    }else{
