@@ -269,3 +269,7 @@ test('Royal Acceleration BatchD rectangle world law preserves holes,general shap
   }products.push(rows);
  }assert.deepEqual(products[1],products[0]);
 });
+
+test('Royal Acceleration numeric activation preserves uncached copy and access lifecycle outputs and every charged work unit',async()=>{
+ const {qualifyNumericActivation}=await import('../scripts/development/royal-memory-baseline.mjs'),r=await qualifyNumericActivation({tiles:1});assert.equal(r.layouts.length,1);assert(r.layouts[0].cases.every(c=>c.exactParity));await assert.rejects(()=>qualifyNumericActivation({tiles:256}));
+});

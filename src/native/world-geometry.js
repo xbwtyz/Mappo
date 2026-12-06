@@ -15,7 +15,7 @@ function nwGeoPoint(p){
     Math.abs(p.x)>NW_LIMITS.coordinate||Math.abs(p.y)>NW_LIMITS.coordinate)nwGeoFail('coordinate outside envelope');
  return p;
 }
-function nwGeoDyadic(n){
+function nwGeoDyadicExact(n){
  nwGeoBits.setFloat64(0,n,false);
  const bits=nwGeoBits.getBigUint64(0,false),exp=Number((bits>>52n)&2047n);
  const f=bits&((1n<<52n)-1n);
@@ -604,7 +604,7 @@ function nwGeoLocalBuildings(project,boundary,structure,m,counts,indexContext){
  }
  return Object.freeze({stage:'geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,roads:0,buildings:es.length,work:m.snapshot(),locality:Object.freeze({pairs,unchanged:unchanged.size,changed:changed.length}),...(counts?{pairTelemetry:Object.freeze(counts)}:{}),...(indexContext!==null?{indexLifecycle:Object.freeze({roads:'scan',buildings:'scan'})}:{})});
 }
-export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelemetry=false,broadPhase='scan',indexContext=null,localBase=null}={}){
+function nwValidateGeometryUnmemoized(project,m=nwCreateStructureMeter(),{pairTelemetry=false,broadPhase='scan',indexContext=null,localBase=null}={}){
  return nwLedgerMeasure(m,'geometry',()=>{
  if(broadPhase!=='scan'&&broadPhase!=='adaptive')nwGeoFail('unsupported internal broad phase','INVALID_INPUT');
  // Detach the previous state before any validation or mutation. A refusal,
@@ -922,3 +922,25 @@ export function nwLandCensus(project,containerId,revision){
  buildings.sort(order);roads.sort(order);
  return {containerId,revision,buildings,roads,counts,work:{...m.snapshot(),budget}};
 }
+
+// Numeric-only arithmetic scope BEGIN
+// Exact scalar conversion only: no geometry,validation or authority receipts.
+// Each synchronous validator owns a fresh bounded map; exhaustion falls back.
+let nwGeoNumbers=null;
+export function nwWithGeometryNumbers(run){
+ const previous=nwGeoNumbers;nwGeoNumbers=new Map();
+ try{return run();}finally{nwGeoNumbers=previous;}
+}
+function nwGeoDyadic(n){
+ const cache=nwGeoNumbers;
+ if(cache?.has(n))return cache.get(n);
+ const value=nwGeoDyadicExact(n);
+ if(cache&&cache.size<2048)cache.set(n,value);
+ return value;
+}
+// Numeric-only arithmetic scope END
+// Numeric-only validation wrapper BEGIN
+export function nwValidateGeometry(project,m=nwCreateStructureMeter(),options={}){
+ return nwWithGeometryNumbers(()=>nwValidateGeometryUnmemoized(project,m,options));
+}
+// Numeric-only validation wrapper END

@@ -686,3 +686,16 @@ test('compact snapshot transport wrapper returns full records only at requested 
   state.project.world.entities[0].metadata.text='mutated';await assert.rejects(()=>w.unchanged('initial'),/differs/);assert.equal(w.rows.length,3);assert.deepEqual(window.__nwSnapshotWitness.failure().actual,state);
  }finally{if(prior===undefined)delete globalThis.window;else globalThis.window=prior;}
 });
+
+test('Royal Acceleration numeric activation: compiled scalar cache is bounded,exact and discarded across nesting and failures',async()=>{
+ const {buildNativePreview}=await import('../scripts/development/native-standalone.mjs'),html=await buildNativePreview(),script=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>')),anchor='\nnwMountPreview();\n})();';assert.equal(script.split(anchor).length,2);
+ const runtime=new vm.Script(script.replace(anchor,'\nreturn {scope:nwWithGeometryNumbers,number:nwGeoDyadic,exact:nwGeoDyadicExact,active:()=>nwGeoNumbers,validate:nwValidateGeometry,relationships:nwValidateRelationships,meter:nwCreateStructureMeter,diagnostic:nwGetDiagnostic,create:nwCreateEditorHost};\n})();')).runInThisContext();
+ assert.equal(runtime.active(),null);
+ const values=[0,-0,Number.MIN_VALUE,-Number.MIN_VALUE,.01,.0001,Math.PI,-Math.PI,1+Number.EPSILON,1e-300,Number.MAX_VALUE,-Number.MAX_VALUE];
+ runtime.scope(()=>{for(const n of values)assert.equal(runtime.number(n),runtime.exact(n));const size=runtime.active().size;for(const n of values)runtime.number(n);assert.equal(runtime.active().size,size);});assert.equal(runtime.active(),null);
+ runtime.scope(()=>{for(let i=0;i<4096;i++)assert.equal(runtime.number(i+.125),runtime.exact(i+.125));assert.equal(runtime.active().size,2048);assert(!runtime.active().has(4095.125));const parent=runtime.active();runtime.scope(()=>{assert.notEqual(runtime.active(),parent);assert.equal(runtime.active().size,0);runtime.number(2);});assert.equal(runtime.active(),parent);});assert.equal(runtime.active(),null);
+ const fault=new Error('scope interruption');assert.throws(()=>runtime.scope(()=>{runtime.number(1);runtime.scope(()=>{runtime.number(2);throw fault;});}),e=>e===fault);assert.equal(runtime.active(),null);
+ let n=270000;const h=runtime.create({entropy:()=>String(++n).padStart(32,'0')});const project=h.generate({preset:'small',seed:42,name:'Numeric activation'}).document.project;
+ for(const validate of [runtime.validate,runtime.relationships]){assert.throws(()=>validate(project,runtime.meter(1)),e=>runtime.diagnostic(e)?.code==='RESOURCE_EXHAUSTED');assert.equal(runtime.active(),null);validate(project,runtime.meter());assert.equal(runtime.active(),null);}
+ assert(!html.includes('nwAccelerationNumbers'));assert(!html.includes('nwAccelerationEdgeFloor'));assert(!html.includes('if(r.length===4){'));
+});

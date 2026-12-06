@@ -456,6 +456,20 @@ export async function accelerationLawFactory({numbers=false,constants=false,capa
   for(const name of await readdir(root)){
    if(!name.endsWith('.js'))continue;let source=await readFile(new URL(name,root),'utf8');const original=source;
    for(const match of source.matchAll(/from ['"]([^'"]+)['"]/g))assert(match[1].startsWith('./'),'Private runtime dependency escapes native graph');
+   // Retain the uncached qualified algorithm as a detached control after
+   // numeric-only activation; browser replacement still matches actual source.
+   if(name==='world-geometry.js'||name==='world-relationships.js'){
+    const count=(source.match(/\/\/ Numeric-only [^\n]+ BEGIN/g)||[]).length;
+    if(count){
+     assert.equal(count,name==='world-geometry.js'?2:1);
+     source=source.replace(/\/\/ Numeric-only (arithmetic scope|validation wrapper) BEGIN[\s\S]*?\/\/ Numeric-only \1 END\n/g,'');
+     const fn=name==='world-geometry.js'?'nwValidateGeometry':'nwValidateRelationships',anchor='function '+fn+'Unmemoized(';
+     assert.equal(source.split(anchor).length,2);source=source.replace(anchor,'export function '+fn+'(');
+     if(name==='world-geometry.js'){assert.equal(source.split('function nwGeoDyadicExact(').length,2);source=source.replace('function nwGeoDyadicExact(','function nwGeoDyadic(');}
+     else{assert.equal(source.split('nwWithGeometryNumbers,').length,2);source=source.replace('nwWithGeometryNumbers,','');}
+    }
+   }
+
    if(name==='world-ledger.js'){
     source="import {accelerationClock} from './acceleration-clock.js';\n"+source;
     for(const name of ['nwLedgerMeasure','nwLedgerDetail']){
@@ -738,4 +752,17 @@ export async function qualifyAccelerationCombined({tiles=8,steps=40}={}){
   layouts.push({columns,buildings:tiles*8,exactOutputArchiveHistoryParity:true,modes});
  }
  return {version:1,source:process.env.GITHUB_SHA??null,diagnosticSha256:createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex'),scope:'Detached numeric plus rectangle contender;40-move retained-history floor,32Undo/Redo,branch disposal,consent/stale/invalid-import refusals,exact archives/reopening/subsequent copy',limits:{review:2000000,applyReplay:4000000,preparation:6000000,historyEntries:32,historyBytes:16777216},layouts};
+}
+
+export async function qualifyNumericActivation({tiles=128}={}){
+ assert([1,128].includes(tiles));const control=await accelerationLawFactory(),layouts=[];
+ for(const columns of tiles===1?[1]:[1,4]){
+  const input=unitedCityFixture(tiles,{columns,admission:'grid'}),cases=[];
+  for(const kind of ['copy','access']){
+   const uncached=accelerationSequence(control.create,input,kind),active=accelerationSequence(nwCreateEditorHost,input,kind);
+   const {times:before,...a}=uncached,{times:after,...b}=active;assert.deepEqual(b,a,'Numeric activation changed exact output,effects,history or charged work');
+   cases.push({kind,exactParity:true,uncached:{times:before,work:uncached.work,undoWork:uncached.undoWork,redoWork:uncached.redoWork},active:{times:after,work:active.work,undoWork:active.undoWork,redoWork:active.redoWork},finalSha256:createHash('sha256').update(JSON.stringify(active.product)).digest('hex')});
+  }layouts.push({columns,buildings:tiles*8,cases});
+ }
+ return {version:1,source:process.env.GITHUB_SHA??null,diagnosticSha256:createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex'),scope:'Active numeric-only host versus detached uncached original algorithms;one functional pair per cell,not a latency benchmark',layouts};
 }

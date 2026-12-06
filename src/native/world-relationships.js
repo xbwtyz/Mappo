@@ -4,7 +4,7 @@ import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal } from './world-dia
 // NW-01c C: native relation and initial authority semantics, read-only.
 // Not an Apply gate: trusted session, deltas and lifecycle remain NW-04/07.
 import { nwCreateStructureMeter,nwValidateStructure,nwIsNativeWorkMeter } from './world-structure.js';
-import { nwValidateGeometryForReview,nwReviewObstructionMode,nwRecordReviewObstructions,nwBeginReviewObstructions,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition,nwRoadCentreline,nwRoadSegmentLength,nwRoadSegmentMetrics,nwRoadLocateStation,nwBuildObstructionGrid,nwQueryObstructionGrid,nwCreateResearchLocalGeometry,nwCreateGeometryIndexContext,nwOpenGeometryReview,nwResetGeometryIndexContext } from './world-geometry.js';
+import { nwWithGeometryNumbers,nwValidateGeometryForReview,nwReviewObstructionMode,nwRecordReviewObstructions,nwBeginReviewObstructions,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition,nwRoadCentreline,nwRoadSegmentLength,nwRoadSegmentMetrics,nwRoadLocateStation,nwBuildObstructionGrid,nwQueryObstructionGrid,nwCreateResearchLocalGeometry,nwCreateGeometryIndexContext,nwOpenGeometryReview,nwResetGeometryIndexContext } from './world-geometry.js';
 
 const NW_ACCESS_TOL=0.001;
 function nwLawFail(message,code='RELATIONSHIP_CONFLICT',evidence={}){throw new NwDiagnosticError(code,('Native world relationships: '+message).slice(0,1000),evidence,'relationships');}
@@ -356,7 +356,7 @@ export function nwWithResearchRelationshipGrid(m,run){
  NW_RESEARCH_RELATIONSHIP_GRID.add(m);
  try{return nwLedgerDetail(m,'research-relationship-grid',run);}finally{NW_RESEARCH_RELATIONSHIP_GRID.delete(m);}
 }
-export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{strictConnectivity=false,obstructionMode=NW_RESEARCH_RELATIONSHIP_GRID.has(m)?'grid':nwReviewObstructionMode(m),obstructionTelemetry=false}={}){
+function nwValidateRelationshipsUnmemoized(project,m=nwCreateStructureMeter(),{strictConnectivity=false,obstructionMode=NW_RESEARCH_RELATIONSHIP_GRID.has(m)?'grid':nwReviewObstructionMode(m),obstructionTelemetry=false}={}){
  const result=nwLedgerMeasure(m,'relationships',()=>{
  const local=NW_LOCAL_CANDIDATE_SCOPES.get(m);
  const applyLaw=NW_RESEARCH_TRANSACTION_LAW.get(m);
@@ -668,3 +668,9 @@ export function nwRetainRoadStation(oldRoad,newRoad,locator,entities,m,split=fal
  if(matches.length!==1)nwLawFail('road reshape requires a unique continuing access station','RELATIONSHIP_CONFLICT',{affectedRecordIds:[oldRoad.id]});
  return matches[0];
 }
+
+// Numeric-only validation wrapper BEGIN
+export function nwValidateRelationships(project,m=nwCreateStructureMeter(),options={}){
+ return nwWithGeometryNumbers(()=>nwValidateRelationshipsUnmemoized(project,m,options));
+}
+// Numeric-only validation wrapper END
