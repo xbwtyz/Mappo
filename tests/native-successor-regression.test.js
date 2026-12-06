@@ -120,6 +120,7 @@ test('full successor candidate independently binds full native Node and both com
  assert.equal(result.fullBrowserCoverage,true);assert.equal(result.fullExperimentalCorpus,true);assert.equal(result.legacyGateCredit,false);
  assert.equal(result.browser.rotationTrials,144);assert.equal(result.node.activeFiles,p.tests.length);
  assert.equal(FULL_BROWSER_WITNESSES.length,49);
+ assert.throws(()=>verifySuccessorFull(p,reports,{version:1,browser:'chromium',source,qualification:false,message:'diagnostic only'},manifest,inventory,weights,id));
  for(const mutate of [b=>b.tier='scout',b=>b.mode='scout',b=>b.attempt='2',b=>b.source='d'.repeat(40),b=>b.manifest.sha256='d'.repeat(64),b=>b.results.pop(),b=>b.results[0].publicApi=false,b=>delete b.ratification,b=>b.ratification.pop(),b=>b.ratification[1].columns=1,b=>b.ratification[0].operations.pop(),b=>b.ratification[0].operations[0].acceptedUnchanged=false,b=>b.ratification[0].operations[4].work.apply.spent=4000001,b=>b.ratification[0].operations[5].diagnostic.code='INVALID_INPUT',b=>delete b.results[1].roadSplit,b=>b.rotation.totalTrials=48,b=>b.rotation.browsers[0].trials.pop(),b=>b.rotation.browsers[0].trials[0].applyWork=4000001,b=>b.rotation.browsers.forEach(r=>r.trials[0].effects[0].action='retire')]){
   const bad=structuredClone(browser);mutate(bad);assert.throws(()=>verifySuccessorFull(p,reports,bad,manifest,inventory,weights,id));
  }
@@ -135,4 +136,13 @@ test('full successor candidate independently binds full native Node and both com
  assert.throws(()=>verifySuccessorFull(p,reports,refused,manifest,inventory,weights,id));
  const workflow=readFileSync(new URL('../.github/workflows/native-successor.yml',import.meta.url),'utf8');
  for(const part of ['[native-successor-full]','full-browser','browser-full-evidence.json','needs.plan.outputs.tier','needs: [plan, node, browser]'])assert(workflow.includes(part),part);
+});
+
+
+test('browser diagnostics upload on failure while all qualification job results remain mandatory',()=>{
+ const workflow=readFileSync(new URL('../.github/workflows/native-successor.yml',import.meta.url),'utf8'),browser=workflow.slice(workflow.indexOf('  browser:'),workflow.indexOf('  complete:'));
+ assert.match(browser,/- uses: actions\/upload-artifact@[a-f0-9]{40}[^\n]*\n        if: always\(\)\n        with:\n          name: successor-browser-/);
+ assert(!workflow.includes('continue-on-error:'));
+ for(const result of ['PLAN_RESULT','NODE_RESULT','BROWSER_RESULT'])assert(workflow.includes('test "$'+result+'" = success'));
+ assert(workflow.includes('needs: [plan, node, browser]'));
 });

@@ -120,3 +120,27 @@ Corrective full attempt006a245839ec0a850a874ac7c71c883de55cca92,Native Qualifica
 
 
 Corrective full attempt16ba4ef8515db5ee6ede02579c0271d056a6ed64,Native Qualification47591609229:all16 Node shards passed;Sentinel47591609221 passed. Pointer evidence confirmed the post-Focus preferred point hit nw-connectivity-review,while the visible canvas point allowed the pending menu to reopen;R4 completed every witness. R5 next failed an obsolete disabled road-create toolbar expectation during width Review. Current command definitions make tool navigation review-safe;workbench busy excludes a mere Review and onToolChange cancels it. This behavior is also explicitly required by retained R7/R8 tool-switch cases. Reconcile both duplicate R5 width/R6 split guards together:competing edit fields stay disabled;tool navigation is enabled and actually exercised;switch cancels Apply without accepted-state/history change;return/re-review and retain the existing explicit Cancel and Apply/history tests. Do not alter runtime tool policy. Also calibrate R5's duplicate exact220,200 insertion fixture through native archive camera zoom8/integer CSS projection,using the already-passing Curvature A2 method rather than weakening exact geometry assertions. Import establishes a fresh insertion snapshot/reference and verifies canonical city equality. All existing road insertion/move/delete/reshape/topology witnesses remain. Full qualification still pending.
+
+
+## Owner-requested CI integrity review —2026-12-05 Pacific
+
+Audited exact9d414d54e01cb4f2572baa1ba19e7690008a1ffa,PR165 open/draft,Native Qualification47592295303 and Sentinel47592295252. All16 Node jobs passed;browser failed;combined gate correctly failed. Native Preview was intentionally skipped because this head requests native-successor-full,whose own browser job runs the full harness. It is not missing mandatory browser credit.
+
+| Contract | Review finding |
+| --- | --- |
+| Source/artifact identity | Checkout is exact GITHUB_SHA;PR head/draft/branch verified;standalone rebuilt and digest/bytes/source checked across jobs |
+| Node coverage | All active native/shared files classified,16 exact measured shards;unexpected/missing/duplicate reports,wrong source/run/attempt/lane,skips/TODO/zero-case and inconsistent totals rejected |
+| Full browser evidence | Both Chromium/Firefox,49 explicit witnesses,144 rotation trials,four1,024 layout receipts required;failure/refusal semantics remain explicit,no diagnostic credit |
+| Aggregate | Always runs after required jobs;requires plan,node,browser success before independent payload reconstruction;browser red correctly makes aggregate red |
+| Supply chain/permissions | Read-only contents/pull-requests,nonpersisted checkout token,immutable Actions/image pins,matching exactPlaywright1.56.1 lockfile,pinned Node22.23.5/npm10.9.9;no deployment/merge writes |
+| Failure artifact retention | Defect:browser upload was success-only. Actual failed run retained17 artifacts(plan+16 Node reports),no browser archive or screenshots |
+| Scenario reliability | One long shared-page browser sequence fails early;later scenarios/Firefox/1,024 remain unexecuted. State dependencies and historical expectations are qualification debt |
+| Repository protection | Main protection endpoint returned403 Resource not accessible by integration. Protection remains unverified;candidate-owned verifiers are not independent branch enforcement |
+
+Corrective diagnostics within the requested CI review:existing browser artifact upload uses always(),while required success gates remain unchanged. Full harness captures a failure-only viewport screenshot and bounded UI/error/source/run/attempt JSON,marks qualification:false,rethrows the original exception,and treats capture failures as secondary diagnostics. Failed/partial artifacts cannot become full-success evidence. Preserve all jobs,tiers,shards,tests,assertions,limits and permissions;no continue-on-error,no new routine job,no Inquisition dispatch.
+
+Latest failure is the compact R5 calibration's pre-import pixel comparison442!=388 after a toolbar/canvas reflow. The world target is still220,200 and final pointer has integer CSS coordinates. Require integer final projection from the freshly sampled camera,not equality to a screen coordinate from the prior layout. Exact accepted220,200 insertion,subsequent220,198 move and API effects/history assertions remain unchanged.
+
+Local review validation:29 focused CI/security/evidence/workbench/camera tests passed;syntax and whitespace checks passed. A fault-injected execution of the actual harness capture block preserved the original exception,wrote identity-bound nonqualifying JSON,and recorded screenshot failure without replacing the original error. Actual hosted screenshot/upload execution and corrected full browser qualification remain pending. Do not certify browser readiness or universal security from this review.
+
+Recommended structural follow-up:independent browser fixtures/cohorts with explicit state setup and failure collection across both engines,retaining all mandatory witnesses and aggregate rejection on any failure. This is a proposed harness restructuring,not an implemented coverage or routing change. Owner-directed CI cadence remains push/report,then owner returns with results;no waiting/polling of future runs.

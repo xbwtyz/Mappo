@@ -144,6 +144,7 @@ jobs:
           test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
           node scripts/development/native-standalone.mjs --verify
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (reviewed immutable commit)
+        if: always()
         with:
           name: successor-browser-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifacts/native-preview/

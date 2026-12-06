@@ -25,9 +25,9 @@ function lcTiming(values){
  return {samples:sorted.length,p50:percentile(.5),p95:percentile(.95),max:percentile(1)};
 }
 for(const engine of [chromium,firefox]){
- const browser=await engine.launch({headless:true});
+ const browser=await engine.launch({headless:true});let page=null;
  try{
-  const page=await browser.newPage({viewport:{width:1600,height:900},offline:true,acceptDownloads:true});
+  page=await browser.newPage({viewport:{width:1600,height:900},offline:true,acceptDownloads:true});
   const errors=[],network=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
   // Test-only frame instrumentation. Count actual canvas redraw callbacks,
   // not pointer events or synthetic FPS estimates. No app/API telemetry.
@@ -2303,7 +2303,7 @@ for(const engine of [chromium,firefox]){
    const insertionBase=await snapshot();assert.deepEqual(nwCanonicalWorldBytes(insertionBase.project),nwCanonicalWorldBytes(straight.project));
    await get('nw-vertex-mode').selectOption('insert');await get('nw-vertex-fraction').fill('0.5');
    const {camera,rect}=await captureCameraFrame();
-   const at={x:rect.x+rect.width/2+(220-camera.x)*camera.zoom,y:rect.y+rect.height/2-(200-camera.y)*camera.zoom};assert.equal(at.x,px);assert.equal(at.y,py);assert(await page.evaluate(p=>document.elementFromPoint(p.x,p.y)?.id==='nw-map',at));
+   const at={x:rect.x+rect.width/2+(220-camera.x)*camera.zoom,y:rect.y+rect.height/2-(200-camera.y)*camera.zoom};assert(Number.isInteger(at.x)&&Number.isInteger(at.y),'Final compact projection must use integer CSS pixels: '+JSON.stringify({at,calibrated:{x:px,y:py},camera,rect}));assert(await page.evaluate(p=>document.elementFromPoint(p.x,p.y)?.id==='nw-map',at));
    const insertedReview=await probe({operation:'path-point-insert',targetId,segmentIndex:0,fraction:.5});
    await page.mouse.click(at.x,at.y);await reviewMatches(insertionBase,insertedReview);await applyKey();
    const inserted=await snapshot();assert.deepEqual(find(inserted).geometry.interior,[{x:220,y:200,z:0}]);
@@ -3050,6 +3050,20 @@ for(const engine of [chromium,firefox]){
   }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true,largeCityRatification:true});
+ }catch(error){
+  // Failure diagnostics are never qualification evidence. Preserve the
+  // original failure even if screenshot/state collection also fails.
+  const failure={version:1,browser:engine.name(),source:process.env.GITHUB_SHA||null,runId:process.env.GITHUB_RUN_ID||null,attempt:process.env.GITHUB_RUN_ATTEMPT||null,qualification:false,message:String(error?.message||error).slice(0,12000),stack:String(error?.stack||'').slice(0,16000),captureErrors:[]};
+  if(page){
+   try{failure.ui=await page.evaluate(()=>{
+    const text=id=>document.getElementById(id)?.textContent?.slice(0,1600)||'',value=id=>document.getElementById(id)?.value??null,map=document.getElementById('nw-map')?.getBoundingClientRect();
+    return {url:location.href,viewport:{width:innerWidth,height:innerHeight},activeElement:document.activeElement?.id||'',bodyClasses:document.body.className,status:text('nw-status'),counts:text('nw-counts'),selection:text('nw-selection-count'),selectedId:text('nw-selected-id'),review:text('nw-preview-label'),effects:text('nw-effects'),hover:text('nw-hover'),vertexMode:value('nw-vertex-mode'),workspaceSection:value('nw-workspace-section'),pivotMode:value('nw-pivot-mode'),zoom:text('nw-zoom'),map:map?{x:map.x,y:map.y,width:map.width,height:map.height}:null};
+   });}catch(capture){failure.captureErrors.push('state: '+String(capture?.message||capture).slice(0,1000));}
+   try{await page.screenshot({path:new URL(engine.name()+'-failure.png',dir).pathname});failure.screenshot=engine.name()+'-failure.png';}catch(capture){failure.captureErrors.push('screenshot: '+String(capture?.message||capture).slice(0,1000));}
+  }
+  try{await writeFile(new URL(engine.name()+'-failure.json',dir),JSON.stringify(failure,null,2)+'\n');}catch(capture){console.error('BROWSER_FAILURE_CAPTURE '+String(capture?.message||capture).slice(0,1000));}
+  console.error('NATIVE_BROWSER_FAILURE '+JSON.stringify({browser:failure.browser,source:failure.source,qualification:false,message:failure.message,captureErrors:failure.captureErrors}));
+  throw error;
  }finally{await browser.close();}
 }
 assert.equal(lcPerfResults.length,16);
