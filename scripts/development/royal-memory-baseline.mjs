@@ -441,8 +441,8 @@ export async function measureAcceleration({samples=3,tiles=128}={}){
 
 // BatchB contenders live in a disposable,complete module graph so private
 // meter,fact,index and seal identities never mix with another implementation.
-export async function accelerationLawFactory({numbers=false,constants=false,capacity=2048,rectangles=false,browserHtml=null,historicalCapacity=false}={}){
- assert([numbers,constants,rectangles,historicalCapacity].every(v=>typeof v==='boolean'));assert(browserHtml===null||typeof browserHtml==='string');assert(Number.isInteger(capacity)&&capacity>=0&&capacity<=2048);
+export async function accelerationLawFactory({numbers=false,constants=false,capacity=2048,rectangles=false,browserHtml=null,historicalCapacity=false,preparationFacts=false,movementApplyFacts=false,stableGeometryFacts=false,batchedWriter=false,sharedFrozenPreparation=false,preparationGeometryOnly=false,warmAcceptedFacts=false,descriptorSeal=false}={}){
+ assert([numbers,constants,rectangles,historicalCapacity,preparationFacts,movementApplyFacts,stableGeometryFacts,batchedWriter,sharedFrozenPreparation,preparationGeometryOnly,warmAcceptedFacts,descriptorSeal].every(v=>typeof v==='boolean'));assert(browserHtml===null||typeof browserHtml==='string');assert(Number.isInteger(capacity)&&capacity>=0&&capacity<=2048);
  const root=new URL('../../src/native/',import.meta.url),directory=await mkdtemp(join(tmpdir(),'mappo-acceleration-'));
  try{
   await writeFile(join(directory,'package.json'),'{"type":"module","private":true}');
@@ -481,6 +481,19 @@ export async function accelerationLawFactory({numbers=false,constants=false,capa
    if(name==='world-geometry.js'){
     source="import {accelerationClock} from './acceleration-clock.js';\n"+source;
     for(const [fn,meter,kind,exported]of [['nwValidateGeometry',1,'full-geometry',true],['nwGeoCheckPolygons',1,'polygon-check',false],['nwGeoTransformPolygons',2,'world-transform',false],['nwGeoCheckPath',1,'path-check',false],['nwGeoGridBuild',1,'grid-build',false],['nwGeoRoadsMeet',2,'road-pair',false],['nwGeoRoadHitsPolygon',2,'road-building-pair',false],['nwGeoPolygonsMeet',2,'building-pair',false]])source=wrap(source,fn,meter,kind,exported);
+    if(stableGeometryFacts){
+     const a="return nwPureFact(m,'world-polygons-v1',[g],0,()=>nwGeoTransformPolygons(g.polygons,g.transform,m));";assert.equal(source.split(a).length,2);source=source.replace(a,"const ps=nwGeoTransformPolygons(g.polygons,g.transform,m);m.spend();nwTwoKGeometryOrigins.set(ps,g);return ps;");
+     const b="return nwPureFact(m,'polygon-valid-v1',[ps],0,()=>{nwGeoCheckPolygons(ps,m);return true;});";assert.equal(source.split(b).length,2);source=source.replace(b,"m.spend();const origin=nwTwoKGeometryOrigins.get(ps);return nwPureFact(m,origin?'world-polygon-valid-v1':'polygon-valid-v1',[origin??ps],0,()=>{nwGeoCheckPolygons(ps,m);return true;});");
+     const c="return nwPureFact(m,'corridor-contact-v1',[points,polygons],radius,()=>{";assert.equal(source.split(c).length,2);source=source.replace(c,"m.spend();return nwPureFact(m,'corridor-contact-v1',[points,nwTwoKGeometryOrigins.get(polygons)??polygons],radius,()=>{");
+     if(preparationGeometryOnly){
+      source=source.replace("const ps=nwGeoTransformPolygons(g.polygons,g.transform,m);m.spend();","if(!nwPreparationFrozenActive(m)){"+a+"}const ps=nwGeoTransformPolygons(g.polygons,g.transform,m);m.spend();");
+      source=source.replace("m.spend();const origin=nwTwoKGeometryOrigins.get(ps);","if(!nwPreparationFrozenActive(m)){"+b+"}m.spend();const origin=nwTwoKGeometryOrigins.get(ps);");
+      source=source.replace("m.spend();return nwPureFact(m,'corridor-contact-v1',[points,nwTwoKGeometryOrigins.get(polygons)??polygons],radius,()=>{","if(nwPreparationFrozenActive(m))m.spend();return nwPureFact(m,'corridor-contact-v1',[points,nwPreparationFrozenActive(m)?nwTwoKGeometryOrigins.get(polygons)??polygons:polygons],radius,()=>{");
+      source="import {nwPreparationFrozenActive} from './acceleration-clock.js';\n"+source;
+     }
+     source+='\nconst nwTwoKGeometryOrigins=new WeakMap();\n';
+    }
+    source=wrap(source,'nwCreateResearchLocalGeometry',1,'preparation-geometry-guardian',true);
     const anchor='function nwGeoDyadic(n){';assert.equal(source.split(anchor).length,2);source=source.replace(anchor,'function nwAccelerationDyadicOriginal(n){');
     source+=`\nlet accelerationNumbers=null,accelerationNumberRows=[],accelerationNumberDrops=0;
 export function nwAccelerationNumbers(kind,run){const prior=accelerationNumbers,row={kind,calls:0,hits:0,misses:0,overflow:0,maxSize:0,capacity:${capacity}},scope={row,cache:${numbers?'new Map()':'null'}};accelerationNumbers=scope;try{return run();}finally{accelerationNumbers=prior;if(accelerationNumberRows.length<64)accelerationNumberRows.push({...row});else accelerationNumberDrops++;}}
@@ -511,21 +524,40 @@ export function nwAccelerationNumberStats(reset=false){const result={rows:accele
    }
    if(name==='world-relationships.js'){
     source="import {accelerationClock} from './acceleration-clock.js';\nimport {nwAccelerationNumbers} from './world-geometry.js';\n"+source;
-    source=wrap(source,'nwValidateRelationships',1,'full-law',true);source=wrap(source,'nwSealImmutable',1,'seal-authentication');
+    if(descriptorSeal){const start=source.indexOf('function nwSealImmutable('),end=source.indexOf('export function nwWithCanonicalSeal(',start);assert(start>=0&&end>start);source=source.slice(0,start)+NW_TWO_K_DESCRIPTOR_SEAL+'\n'+source.slice(end);}
+    source=wrap(source,'nwValidateRelationships',1,'full-law',true);source=wrap(source,'nwSealImmutable',1,'seal-authentication');source+='\nexport function nwTwoKSeal(value,m,freeze=false){return nwSealImmutable(value,m,freeze); }\n';source=wrap(source,'nwCreateResearchLocalRelationships',1,'preparation-relationship-district',true);
     const a='return accelerationClock("full-law",args[1],()=>nwAccelerationOriginalnwValidateRelationships(...args));';assert.equal(source.split(a).length,2);source=source.replace(a,'return nwAccelerationNumbers("relationships",()=>'+a.slice(7,-1)+');');
    }
+   if(name==='world-archive.js'){source+='\nexport function nwTwoKWriter(value,m,cache=null,details=false){return nwArchiveWrite(value,m,cache,details); }\n';if(batchedWriter){const start=source.indexOf('function nwArchiveWrite('),end=source.indexOf('// Detached Royal Scribe experiment:',start);assert(start>=0&&end>start);source=source.slice(0,start)+NW_TWO_K_BATCHED_WRITER+'\n'+source.slice(end);}source="import {accelerationClock} from './acceleration-clock.js';\n"+source;source=wrap(source,'nwCreateResearchCanonicalScribe',1,'preparation-scribe',true);}
+   if(name==='preview-host.js'){
+    const replace=(a,b)=>{assert.equal(source.split(a).length,2,'Two Thousand host anchor changed');source=source.replace(a,b);};
+    if(warmAcceptedFacts){assert(preparationFacts&&stableGeometryFacts&&!preparationGeometryOnly);replace('const base=accepted,light=editorQualifiedProfile&&scribeOnly;', 'const base=accepted,light=false;');}
+    if(preparationFacts){
+     replace('preparationBudget={base,m:nwCreateStructureMeter(),fullAttempted:false,ms:0}', 'preparationBudget={base,m:nwCreateStructureMeter(),fullAttempted:false,ms:0,facts:'+(warmAcceptedFacts?'facts':'nwCreateFactCache()')+'}');
+     replace("{kind:light?'scribe':'district'}", "{kind:light?'scribe':'district',preparationFacts:preparationBudget.facts.stats()}");
+    }
+    if(sharedFrozenPreparation){source="import {nwTwoKBeginFrozen} from './acceleration-clock.js';\n"+source;replace('if(editorQualifiedProfile&&!light)preparationBudget.fullAttempted=true;', 'if(editorQualifiedProfile&&!light)preparationBudget.fullAttempted=true;let closeFrozen=()=>{};');replace('}finally{lastPreparationBase=base;', '}finally{closeFrozen();lastPreparationBase=base;');}
+    if(preparationFacts||sharedFrozenPreparation)replace('try{\n    // Copy consumes', 'try{\n'+(sharedFrozenPreparation?'if(editorQualifiedProfile)closeFrozen=nwTwoKBeginFrozen(m);\n':'')+(preparationFacts?'if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationBudget.facts.registerWorld(base.document.project,m);}\n':'')+'    // Copy consumes');
+    if(movementApplyFacts)replace('if(compactCopy){const applyFacts=nwCreateFactCache();','if(compactCopy||p.movementProof){const applyFacts=nwCreateFactCache();');
+   }
+   if(sharedFrozenPreparation&&['world-geometry.js','world-archive.js'].includes(name)){const anchor='const seen=new Set(),todo=[base];';assert.equal(source.split(anchor).length,2);source=source.replace(anchor,'const seen=nwPreparationFrozenSeen(m),todo=[base];');source="import {nwPreparationFrozenSeen} from './acceleration-clock.js';\n"+source;}
    if(name==='world-structure.js'){source="import {accelerationClock} from './acceleration-clock.js';\n"+source;source=wrap(source,'nwValidateStructure',1,'structure',true);}
    if(html!==null&&source!==original){const before=strip(original),after=strip(source);assert.equal(html.split(before).length,2,'Private bundle source changed: '+name);html=html.replace(before,()=>after);}
    await writeFile(join(directory,name),source);
   }
-  await writeFile(join(directory,'acceleration-clock.js'),`let active=null;
+  await writeFile(join(directory,'acceleration-clock.js'),`let active=null,last=null;
+export function readAccelerationObservation(){return last;}
+const frozenScopes=new WeakMap();
+export function nwTwoKBeginFrozen(m){if(frozenScopes.has(m))throw Error('Nested immutable-property scope');m.spend(2);frozenScopes.set(m,new WeakSet());return ()=>frozenScopes.delete(m);}
+export function nwPreparationFrozenSeen(m){m.spend();return frozenScopes.get(m)??new Set();}
+export function nwPreparationFrozenActive(m){return frozenScopes.has(m);}
 export function accelerationClock(kind,m,run){if(!active)return run();const state=active,parent=state.stack.at(-1),frame={kind,childMs:0,childWork:0},root=state.stack[0]?.kind??kind,depth=state.stack.length,start=performance.now(),before=m?.snapshot().spent;state.stack.push(frame);let success=false;try{state.fault?.(kind,m);const value=run();success=true;return value;}finally{const elapsedMs=performance.now()-start,work=m?m.snapshot().spent-before:null;state.stack.pop();if(parent){parent.childMs+=elapsedMs;parent.childWork+=work??0;}const key=JSON.stringify([root,parent?.kind??null,kind,depth]);let row=state.rows.get(key);if(!row){if(state.rows.size>=512)throw Error('Private law clock category cap');row={root,parent:parent?.kind??null,kind,depth,calls:0,failed:0,elapsedMs:0,selfElapsedMs:0,work:work===null?null:0,selfWork:work===null?null:0};state.rows.set(key,row);}row.calls++;row.failed+=success?0:1;row.elapsedMs+=elapsedMs;row.selfElapsedMs+=Math.max(0,elapsedMs-frame.childMs);if(work!==null){row.work+=work;row.selfWork+=work-frame.childWork;}}}
-export function observeAcceleration(run,{fault=null}={}){if(active)throw Error('Nested law observation');if(fault!==null&&typeof fault!=='function')throw Error('Invalid law fault hook');const state={stack:[],rows:new Map(),fault};active=state;try{const value=run();return {value,rows:[...state.rows.values()]};}finally{active=null;}}
+export function observeAcceleration(run,{fault=null}={}){if(active)throw Error('Nested law observation');if(fault!==null&&typeof fault!=='function')throw Error('Invalid law fault hook');const state={stack:[],rows:new Map(),fault};last=null;active=state;try{const value=run();return {value,rows:[...state.rows.values()]};}finally{last={rows:[...state.rows.values()]};active=null;}}
 `);
-  if(html!==null){const clock=strip(await readFile(join(directory,'acceleration-clock.js'),'utf8')).replace(/\bactive\b/g,'nwAccelerationClockActive'),anchor="(function(){\n'use strict';\n";assert.equal(html.split(anchor).length,2);html=html.replace(anchor,()=>anchor+clock+'\n');}
+  if(html!==null){const clock=strip(await readFile(join(directory,'acceleration-clock.js'),'utf8')).replace(/\bactive\b/g,'nwAccelerationClockActive').replace(/\blast\b/g,'nwAccelerationClockLast').replace(/\bfrozenScopes\b/g,'nwAccelerationFrozenScopes'),anchor="(function(){\n'use strict';\n";assert.equal(html.split(anchor).length,2);html=html.replace(anchor,()=>anchor+clock+'\n');}
   const at=name=>import(pathToFileURL(join(directory,name)).href),[host,geometry,structure,diagnostic,relationships,clock,archive]=await Promise.all([at('preview-host.js'),at('world-geometry.js'),at('world-structure.js'),at('world-diagnostic.js'),at('world-relationships.js'),at('acceleration-clock.js'),at('world-archive.js')]);
   const admission=(m,mode,run)=>{assert(['scan','grid'].includes(mode));if(mode==='scan')return run();const token=geometry.nwCreateGeometryIndexContext(),scope=geometry.nwOpenGeometryReview(m,token);try{return relationships.nwWithResearchRelationshipGrid(m,run);}finally{scope.close();geometry.nwResetGeometryIndexContext(token);}};
-  return {create:host.nwCreateEditorHost,meter:structure.nwCreateStructureMeter,diagnostic:diagnostic.nwGetDiagnostic,geometry:geometry.nwValidateGeometry,relationships:relationships.nwValidateRelationships,dyadic:geometry.nwAccelerationExactNumber,ring:geometry.nwAccelerationRing,withNumbers:geometry.nwAccelerationNumbers,numberStats:geometry.nwAccelerationNumberStats,observe:clock.observeAcceleration,structure:structure.nwValidateStructure,html,limits:structure.NW_LIMITS,decode:archive.nwDecodeNativeDocument,encodeAdmission:(doc,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwEncodeNativeDocument(doc,m)),decodeAdmission:(bytes,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwDecodeNativeDocument(bytes,m)),options:{numbers,constants,capacity,rectangles,historicalCapacity}};
+  return {create:host.nwCreateEditorHost,meter:structure.nwCreateStructureMeter,diagnostic:diagnostic.nwGetDiagnostic,geometry:geometry.nwValidateGeometry,relationships:relationships.nwValidateRelationships,dyadic:geometry.nwAccelerationExactNumber,ring:geometry.nwAccelerationRing,withNumbers:geometry.nwAccelerationNumbers,numberStats:geometry.nwAccelerationNumberStats,observe:clock.observeAcceleration,observations:clock.readAccelerationObservation,frozenActive:clock.nwPreparationFrozenActive,beginFrozen:clock.nwTwoKBeginFrozen,writer:archive.nwTwoKWriter,seal:relationships.nwTwoKSeal,structure:structure.nwValidateStructure,html,limits:structure.NW_LIMITS,decode:archive.nwDecodeNativeDocument,encodeAdmission:(doc,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwEncodeNativeDocument(doc,m)),decodeAdmission:(bytes,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwDecodeNativeDocument(bytes,m)),options:{numbers,constants,capacity,rectangles,historicalCapacity,preparationFacts,movementApplyFacts,stableGeometryFacts,batchedWriter,sharedFrozenPreparation,preparationGeometryOnly,warmAcceptedFacts,descriptorSeal}};
  }finally{await rm(directory,{recursive:true,force:true});}
 }
 
@@ -807,4 +839,104 @@ export async function measureTwoThousandBatchA({populations=[1024,1536,2048],col
  const proposal={status:historicalCapacity?'proposed-not-applied':'approved-applied',current:{entities:runtime.limits.entities,relations:runtime.limits.relations},target:{entities:target.entities,relations:target.relations,buildings:2048},minimumToOpen:{entities:target.entities,relations:target.relations},minimumForOneCopy:{entities:target.entities+c.entities,relations:target.relations+c.relations},recommended:{entities:e,relations:r},freeSlots:{entities:e-target.entities,relations:r-target.relations},deltas,cardinalityOnlyExamples:[{copies:512,splits:0,entities:target.entities+512*c.entities,relations:target.relations+512*c.relations},{copies:256,splits:128,entities:target.entities+256*c.entities+128*s.entities,relations:target.relations+256*c.relations+128*s.relations}],caveat:'Raw cardinality arithmetic only;neither proposal nor examples grant admission,work,history capacity or successful editing. Operation deltas are measured on the representative unmodified small fixture,not all policy/ownership configurations.'};
  assert(proposal.cardinalityOnlyExamples.every(x=>x.entities<=e&&x.relations<=r));
  return {version:1,source:process.env.GITHUB_SHA??null,diagnosticSha256:createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex'),environment:{node:process.version,platform:process.platform,arch:process.arch},limits:{...runtime.limits,archive:{...NW_ARCHIVE_LIMITS},review:2000000,applyReplay:4000000,historyEntries:32,historyBytes:16777216},proposal,rows,caveats:['Only the two owner-approved structural caps change;all work/history/archive limits are unchanged.','Failed opens block all target-city actions;no substitute-city interaction credit.','Raw JSON is deliberately unadmitted input,not an accepted native archive.','Decode uses the ordinary independent scan entry point;host open uses its qualified admission path.','Single local samples are a gate baseline,not stable-tail/browser latency evidence.']};
+}
+
+// Detached serialization contender. Combine value prefixes into one emit;
+// all value/depth/token/Unicode/unsafe-key/byte and canonical-law gates remain.
+const NW_TWO_K_BATCHED_WRITER=String.raw`function nwArchiveWrite(root,m,fragmentCache=null,details=false){
+ const encoder=new TextEncoder(),parts=[];let size=0,nodes=0,maxDepth=0,reused=0;
+ function emit(s){m.spend(1+Math.ceil(s.length/64));const len=/[^\x00-\x7f]/.test(s)?encoder.encode(s).byteLength:s.length;if(len>NW_ARCHIVE_LIMITS.bytes-size)nwArchiveFail('output byte limit','RESOURCE_EXHAUSTED');size+=len;parts.push(s);}
+ function write(v,depth,prefix=''){
+  m.spend();if(depth>NW_ARCHIVE_LIMITS.depth||++nodes>NW_ARCHIVE_LIMITS.values)nwArchiveFail('output depth or value limit','RESOURCE_EXHAUSTED');maxDepth=Math.max(maxDepth,depth);
+  if(fragmentCache&&v&&typeof v==='object'){m.spend();const f=fragmentCache.get(v);if(f){nodes+=f.nodes-1;maxDepth=Math.max(maxDepth,depth+f.maxDepth);if(nodes>NW_ARCHIVE_LIMITS.values||maxDepth>NW_ARCHIVE_LIMITS.depth)nwArchiveFail('output depth or value limit','RESOURCE_EXHAUSTED');reused++;emit(prefix+f.text);return;}}
+  if(v===null||typeof v==='boolean'){emit(prefix+JSON.stringify(v));return;}
+  if(typeof v==='string'){nwArchiveUnicode(v);const s=JSON.stringify(v);if(s.length>NW_ARCHIVE_LIMITS.token)nwArchiveFail('output token limit','RESOURCE_EXHAUSTED');emit(prefix+s);return;}
+  if(typeof v==='number'){if(!Number.isFinite(v)||Object.is(v,-0))nwArchiveFail('output number','INTERNAL_VERIFICATION_DEFECT');emit(prefix+JSON.stringify(v));return;}
+  if(Array.isArray(v)){emit(prefix+'[');for(let i=0;i<v.length;i++)write(v[i],depth+1,i?',':'');emit(']');return;}
+  if(!v||typeof v!=='object')nwArchiveFail('unsupported output value','INTERNAL_VERIFICATION_DEFECT');const keys=Object.keys(v).sort((a,b)=>nwArchiveOrder(a,b,m));emit(prefix+'{');
+  for(let i=0;i<keys.length;i++){const k=keys[i];if(NW_BAD_KEYS.has(k))nwArchiveFail('unsafe output key','INTERNAL_VERIFICATION_DEFECT');write(v[k],depth+1,(i?',':'')+JSON.stringify(k)+':');}emit('}');
+ }
+ write(root,0);const result=parts.join(''),bytes=encoder.encode(result);if(bytes.byteLength!==size)nwArchiveFail('output byte accounting','INTERNAL_VERIFICATION_DEFECT');return details?{bytes,text:result,nodes,maxDepth,reused}:bytes;
+}`;
+
+// Authenticate descriptors and primitive types in one pass over each object.
+// Every object still checks freeze, prototype, all own keys and descriptors.
+// Primitive children no longer require a second stack visit.
+const NW_TWO_K_DESCRIPTOR_SEAL=String.raw`function nwSealImmutable(root,m,freeze=false){
+ const primitive=v=>v===null||['string','number','boolean'].includes(typeof v);
+ if(root===null||typeof root!=='object'){m.spend();return primitive(root);}
+ const seen=new Set(),todo=[root];
+ while(todo.length){
+  const v=todo.pop();m.spend();if(seen.has(v))continue;if(freeze)Object.freeze(v);
+  const array=Array.isArray(v);
+  if(!Object.isFrozen(v)||!(array?Object.getPrototypeOf(v)===Array.prototype:[Object.prototype,null].includes(Object.getPrototypeOf(v))))return false;
+  seen.add(v);const keys=Reflect.ownKeys(v);m.spend(1+keys.length);
+  for(const k of keys){
+   if(typeof k!=='string')return false;const d=Object.getOwnPropertyDescriptor(v,k);
+   if(!d||!Object.hasOwn(d,'value')||(!d.enumerable&&!(array&&k==='length')))return false;
+   if(array&&k==='length')continue;
+   if(d.value!==null&&typeof d.value==='object')todo.push(d.value);else if(!primitive(d.value))return false;
+  }
+ }
+ return true;
+}`;
+
+export const TWO_K_PREPARATION_OPTIONS=Object.freeze({numbers:true,preparationFacts:true,movementApplyFacts:true,stableGeometryFacts:true,batchedWriter:true,sharedFrozenPreparation:true,warmAcceptedFacts:true,descriptorSeal:true});
+
+// Current qualified engine remains the control. No research option is exposed
+// by the playable build, API or workflow. Refusals remain failed capabilities.
+export async function measureTwoThousandBatchB({populations=[1024,1536,2048],columns=[1,4,16],profiles=true}={}){
+ assert(Array.isArray(populations)&&populations.length&&new Set(populations).size===populations.length&&populations.every(n=>[8,1024,1536,2048].includes(n)));
+ assert(Array.isArray(columns)&&columns.length&&new Set(columns).size===columns.length&&columns.every(n=>[1,4,16].includes(n)));assert.equal(typeof profiles,'boolean');assert(populations.every(n=>columns.every(c=>c<=n/8)));
+ const reference=await accelerationLawFactory({numbers:true}),candidate=await accelerationLawFactory(TWO_K_PREPARATION_OPTIONS),rows=[],traces=[];
+ for(const buildings of populations)for(const count of columns){
+  const input=buildUnitedCityDocument(buildings/8,{columns:count,capacityAudit:true}),bytes=encoder.encode(JSON.stringify(input.document)),source=input.document.project.world.entities.find(e=>e.id===input.requests.move.targetId),lastTile=buildings/8-1,last=input.document.project.world.entities.find(e=>e.kind==='building'&&e.geometry.transform.x===source.geometry.transform.x+lastTile%count*200&&e.geometry.transform.y===source.geometry.transform.y+Math.floor(lastTile/count)*64);assert(last);
+  const positions=[{position:'first',requests:input.requests},{position:'last',requests:{...input.requests,move:{...input.requests.move,targetId:last.id},copy:{...input.requests.copy,targetIds:[last.id]}}}];
+  const row={buildings,columns:count,counts:input.counts,rawInputBytes:bytes.length,cases:[]};
+  for(const {position,requests}of positions)for(const kind of ['copy','access','direct']){
+   const cell={position,kind},products={};
+   for(const [mode,runtime]of Object.entries({qualified:{create:nwCreateEditorHost,diagnostic:nwGetDiagnostic},candidate})){
+    let preparation=null;const create=options=>{const h=runtime.create(options),observe=name=>(...args)=>{try{return h[name](...args);}finally{preparation=h.preparationWork();}};return {...h,previewReplication:observe('previewReplication'),previewCoordinated:observe('previewCoordinated')};};
+    const {product,...result}=accelerationSequence(create,{...input,bytes,requests},kind,{diagnostic:runtime.diagnostic});
+    if(result.refusal?.code==='INTERNAL_VERIFICATION_DEFECT')throw Error('Unexpected Batch B internal defect');
+    cell[mode]={status:result.refusal?'refused':'passed',preparation,...result,...(product?{finalSha256:createHash('sha256').update(JSON.stringify(product)).digest('hex')}:{} )};products[mode]=product;
+   }
+   if(products.qualified&&products.candidate){assert.deepEqual(products.candidate,products.qualified,'Contender changed output/effects/history');cell.exactParity=true;}
+   row.cases.push(cell);
+  }
+  rows.push(row);
+ }
+ if(profiles)traces.push(...await measureTwoThousandProfiles({reference,candidate}));
+ return {version:1,source:process.env.GITHUB_SHA??null,diagnosticSha256:createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex'),environment:{node:process.version,platform:process.platform,arch:process.arch},options:candidate.options,limits:{...NW_LIMITS,archive:{...NW_ARCHIVE_LIMITS},review:2000000,applyReplay:4000000,preparation:6000000,historyEntries:32,historyBytes:16777216,factEntries:8192,factEstimatedBytes:2097152},scope:'Detached Batch B04–06;qualified playable host is control;exact products compared wherever both complete;no activation',caveats:['One quiet local sample per matrix cell;no stable-tail or browser/UI latency claim.','Observed traces are separate hosts,with clock overhead and nested overlapping spans;use root or self totals,never sum inclusive nested rows.','Collision rows count calls of the named exact pair predicates,not every primitive arithmetic comparison.','Preparation uses the existing accepted-geometry pure-fact cache;Apply gets a fresh cache and full independent reconstruction/law. No world proof crosses phases.','Passed Review is not Apply or full interaction. Replays are attempted only after successful Apply;resource failures retain accepted city and history.','No budget renewal,no weakened guard,rectangle remains detached.'] ,rows,traces};
+}
+
+// Matched quiet/observed disposable graphs isolate total observation overhead.
+// One local pair is a diagnostic cost sample, not a stable speed estimate.
+export async function measureTwoThousandProfiles({reference=null,candidate=null}={}){
+ reference??=await accelerationLawFactory({numbers:true});candidate??=await accelerationLawFactory(TWO_K_PREPARATION_OPTIONS);const traces=[];
+ for(const [buildings,kind]of [[2048,'copy'],[2048,'access'],[1536,'direct']]){
+  const input=buildUnitedCityDocument(buildings/8,{columns:4,capacityAudit:true}),bytes=encoder.encode(JSON.stringify(input.document));
+  for(const [mode,runtime]of Object.entries({reference,candidate}))for(const observed of [false,true]){
+   let n=240000;const h=runtime.create({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-06T00:00:00.000Z'});h.open(bytes);const trace={buildings,columns:4,kind,mode,observed,phases:{}};let review;
+   for(const phase of ['firstReview','apply']){
+    if(phase==='apply'&&!review)break;
+    const before=h.view(),history=h.history();let error=null;const start=performance.now();
+    const run=()=>phase==='firstReview'?(kind==='copy'?h.previewReplication(input.requests.copy):h.previewCoordinated(kind==='access'?input.requests.move:{...input.requests.move,dx:0,dy:1})):h.applyMove(review,review.effects.map(e=>e.id));
+    try{const value=observed?runtime.observe(run).value:run();if(phase==='firstReview')review=value;}
+    catch(e){error=runtime.diagnostic(e);if(!error||error.code==='INTERNAL_VERIFICATION_DEFECT')throw e;assert.equal(h.view(),before);assert.deepEqual(h.history(),history);}
+    const elapsedMs=performance.now()-start,spans=observed?runtime.observations().rows:[];assert(spans.length<512);assert(spans.every(r=>r.selfWork===null||r.selfWork>=0));
+    assert.equal(spans.filter(r=>r.depth===0).reduce((n,r)=>n+(r.work??0),0),spans.reduce((n,r)=>n+(r.selfWork??0),0));
+    trace.phases[phase]={elapsedMs,status:error?'refused':'passed',diagnostic:error,rows:spans,preparation:h.preparationWork(),work:h.attemptWork()};
+   }
+   if(observed){
+    const quiet=traces.at(-1);assert.equal(quiet.observed,false);assert.equal(quiet.mode,mode);assert.deepEqual(Object.keys(trace.phases),Object.keys(quiet.phases));
+    for(const [phase,p]of Object.entries(trace.phases)){
+     const q=quiet.phases[phase];assert.deepEqual(p.work,q.work);assert.deepEqual(p.diagnostic,q.diagnostic);assert.deepEqual({...p.preparation,ms:0},{...q.preparation,ms:0});
+     p.observationComparison={quietMs:q.elapsedMs,observedMs:p.elapsedMs,signedDifferenceMs:p.elapsedMs-q.elapsedMs,ratio:p.elapsedMs/q.elapsedMs,exactWorkAndRefusalParity:true,samples:1};
+    }
+   }
+   traces.push(trace);
+  }
+ }
+ return traces;
 }

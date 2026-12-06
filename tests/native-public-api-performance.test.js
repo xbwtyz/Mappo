@@ -286,3 +286,69 @@ test('Royal Two Thousand approved headroom admits the complete2048-city and pres
  let review,error;try{review=h.previewReplication(input.requests.copy);}catch(e){error=e;assert.equal(nwGetDiagnostic(e)?.code,'RESOURCE_EXHAUSTED');}
  assert.equal(h.view(),accepted);assert.deepEqual(h.history(),history);assert.equal(h.attemptWork().review.limit,2000000);assert(h.attemptWork().review.spent<=2000000);if(review)h.cancelMove();else assert(error);assert.equal(h.view(),accepted);assert.deepEqual(h.history(),history);
 });
+
+test('Royal Two Thousand B writer batches syntax with exact bytes and unchanged token/depth/value/byte refusals',async()=>{
+ const {accelerationLawFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),a=await accelerationLawFactory(),b=await accelerationLawFactory({batchedWriter:true});
+ const valid=[null,true,false,42,'雪🌿\n"',[],{},[1,'two',{z:false,a:null}],Object.assign(Object.create(null),{z:3,a:2})];
+ for(let i=0;i<120;i++)valid.push({z:Array.from({length:i%11},(_,j)=>({n:i+j,text:'東京🌿'.repeat(j)})),a:i/8});
+ let savings=0;
+ for(const value of valid){const am=a.meter(),bm=b.meter(),x=a.writer(value,am,null,true),y=b.writer(value,bm,null,true);assert.deepEqual(y,x);assert(bm.snapshot().spent<=am.snapshot().spent);savings+=am.snapshot().spent-bm.snapshot().spent;}
+ assert(savings>0);
+ let deep=null;for(let i=0;i<66;i++)deep=[deep];
+ const sparse=Array(2),unsafe=JSON.parse('{"__proto__":0}'),invalid=[undefined,()=>{},1n,NaN,Infinity,-0,'\ud800','x'.repeat(4095),deep,sparse,unsafe,Array(1200001).fill(null),Array(4700).fill('字'.repeat(1500))];
+ const codes=new Set();
+ for(const value of invalid){const errors=[];for(const rt of [a,b])assert.throws(()=>rt.writer(value,rt.meter()),e=>{const d=rt.diagnostic(e);assert(d);errors.push({code:d.code,message:d.message});codes.add(d.code);return true;});assert.deepEqual(errors[1],errors[0]);}
+ assert(codes.has('RESOURCE_EXHAUSTED'));assert(codes.has('INTERNAL_VERIFICATION_DEFECT'));
+ for(const rt of [a,b]){const m=rt.meter();m.spend(5999999);assert.throws(()=>rt.writer({a:[1]},m),e=>rt.diagnostic(e)?.code==='RESOURCE_EXHAUSTED');}
+});
+
+test('Royal Two Thousand B descriptor traversal preserves complete deep authentication including hostile children',async()=>{
+ const {accelerationLawFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),a=await accelerationLawFactory(),b=await accelerationLawFactory({descriptorSeal:true});let getters=0;
+ const shapes=[()=>Object.freeze({a:Object.freeze([1,'x',null,true])}),()=>Object.freeze({a:{b:1}}),()=>Object.freeze(Object.create({inherited:true})),()=>Object.freeze(Object.defineProperty({},'x',{get(){getters++;return 1;},enumerable:true})),()=>Object.freeze(Object.defineProperty({},'hidden',{value:1})),()=>Object.freeze({[Symbol('x')]:1}),()=>Object.freeze({a:undefined}),()=>Object.freeze({a:1n}),()=>Object.freeze({a:()=>{}}),()=>Object.freeze(Object.assign(Object.create(null),{x:1})),()=>{const v={};v.v=v;return Object.freeze(v);}];
+ for(const shape of shapes)for(const freeze of [false,true]){const am=a.meter(),bm=b.meter();assert.equal(b.seal(shape(),bm,freeze),a.seal(shape(),am,freeze));assert(bm.snapshot().spent<=am.snapshot().spent);}
+ assert.equal(getters,0);
+ for(const rt of [a,b]){const m=rt.meter();m.spend(5999999);assert.throws(()=>rt.seal(Object.freeze({a:1}),m),e=>rt.diagnostic(e)?.code==='RESOURCE_EXHAUSTED');}
+});
+
+test('Royal Two Thousand B detached lifecycle keeps exact projects effects archives and history',async()=>{
+ const {measureTwoThousandBatchB,TWO_K_PREPARATION_OPTIONS}=await import('../scripts/development/royal-memory-baseline.mjs');const report=await measureTwoThousandBatchB({populations:[8],columns:[1],profiles:false});
+ assert.equal(TWO_K_PREPARATION_OPTIONS.rectangles,undefined);assert.equal(report.options.rectangles,false);assert.equal(report.rows[0].cases.length,6);
+ for(const c of report.rows[0].cases){assert(c.exactParity);assert.equal(c.candidate.status,'passed');assert(c.candidate.preparation.success);assert.equal(c.candidate.work.review.limit,2000000);assert.equal(c.candidate.work.apply.limit,4000000);assert(c.candidate.undoWork.success&&c.candidate.redoWork.success);assert(c.candidate.preparation.preparationFacts.estimatedBytes<=2097152);}
+ await assert.rejects(()=>measureTwoThousandBatchB({populations:[4096]}));await assert.rejects(()=>measureTwoThousandBatchB({columns:[3]}));await assert.rejects(()=>measureTwoThousandBatchB({profiles:1}));
+});
+
+test('Royal Two Thousand B preparation scope closes after injected failure and retains exact control work when disabled',async()=>{
+ const {accelerationLawFactory,TWO_K_PREPARATION_OPTIONS}=await import('../scripts/development/royal-memory-baseline.mjs'),rt=await accelerationLawFactory(TWO_K_PREPARATION_OPTIONS),input=unitedCityFixture(1,{admission:'grid'});let n=340000,preparationMeter=null;
+ const h=rt.create({entropy:()=>String(++n).padStart(32,'0')});h.open(input.bytes);const before=h.view(),history=h.history();let hit=false;
+ try{rt.observe(()=>h.previewCoordinated({...input.requests.move,dx:0,dy:1}),{fault(kind,m){if(kind==='preparation-scribe'&&!hit){hit=true;preparationMeter=m;throw Error('injected preparation fault');}}});}catch(e){assert.match(e.message,/injected preparation fault/);}
+ assert(hit);assert.equal(rt.frozenActive(preparationMeter),false);assert.equal(h.view(),before);assert.deepEqual(h.history(),history);h.cancelMove();
+ const control=await accelerationLawFactory({numbers:true}),products=[];
+ for(const runtime of [{create:nwCreateEditorHost},control]){let k=350000;const host=runtime.create({entropy:()=>String(++k).padStart(32,'0')});host.open(input.bytes);const review=host.previewCoordinated({...input.requests.move,dx:0,dy:1});host.applyMove(review,review.effects.map(e=>e.id));products.push({project:host.view().document.project,work:host.attemptWork(),preparation:{...host.preparationWork(),ms:0}});}
+ assert.deepEqual(products[1],products[0]);
+});
+
+test('Royal Two Thousand B private compiled graph preserves exact small-city behavior and qualified artifact',async()=>{
+ const {accelerationLawFactory,TWO_K_PREPARATION_OPTIONS}=await import('../scripts/development/royal-memory-baseline.mjs'),{buildNativePreview}=await import('../scripts/development/native-standalone.mjs'),{Script}=await import('node:vm'),html=await buildNativePreview(),rt=await accelerationLawFactory({...TWO_K_PREPARATION_OPTIONS,browserHtml:html}),script=rt.html.slice(rt.html.lastIndexOf('<script>')+8,rt.html.lastIndexOf('</script>')),anchor='\nnwMountPreview();\n})();';
+ assert.equal(script.split(anchor).length,2);const create=new Script(script.replace(anchor,'\nreturn nwCreateEditorHost;\n})();')).runInThisContext(),input=unitedCityFixture(1,{admission:'grid'}),products=[];
+ for(const factory of [rt.create,create]){let n=360000;const h=factory({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-06T00:00:00.000Z'});h.open(input.bytes);const r=h.previewReplication(input.requests.copy);h.applyMove(r,r.effects.map(e=>e.id));h.undo();h.redo();products.push({project:h.view().document.project,work:h.attemptWork(),history:h.history()});}
+ assert.deepEqual(products[1],products[0]);assert.equal(await buildNativePreview(),html);
+});
+
+test('Royal Two Thousand B 1536 direct Apply fits unchanged budgets and fresh independent admission confirms result',async()=>{
+ const {accelerationLawFactory,TWO_K_PREPARATION_OPTIONS}=await import('../scripts/development/royal-memory-baseline.mjs'),{buildUnitedCityDocument}=await import('../scripts/development/royal-connected-fixture.mjs'),rt=await accelerationLawFactory(TWO_K_PREPARATION_OPTIONS),oracle=await accelerationLawFactory({numbers:true}),input=buildUnitedCityDocument(192,{columns:4,capacityAudit:true});let n=370000;
+ const h=rt.create({entropy:()=>String(++n).padStart(32,'0')});h.open(new TextEncoder().encode(JSON.stringify(input.document)));const before=h.view(),r=h.previewCoordinated({...input.requests.move,dx:0,dy:1});assert.equal(h.view(),before);const after=h.applyMove(r,r.effects.map(e=>e.id)),work=h.attemptWork();assert(work.review.success&&work.apply.success);assert.equal(work.review.limit,2000000);assert.equal(work.apply.limit,4000000);assert(h.preparationWork().success);
+ const independentlyRead=oracle.decodeAdmission(new TextEncoder().encode(JSON.stringify(after.document)),oracle.meter(),'grid');assert.deepEqual(independentlyRead.document.project,after.document.project);
+});
+
+test('Royal Two Thousand B warmed geometry facts do not authorize stale or unconsented edits across revisions',async()=>{
+ const {accelerationLawFactory,TWO_K_PREPARATION_OPTIONS}=await import('../scripts/development/royal-memory-baseline.mjs'),rt=await accelerationLawFactory(TWO_K_PREPARATION_OPTIONS),input=unitedCityFixture(1,{admission:'grid'}),products=[];
+ for(const runtime of [{create:nwCreateEditorHost,diagnostic:nwGetDiagnostic},rt]){
+  let n=380000;const h=runtime.create({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-06T00:00:00.000Z'});h.open(input.bytes);
+  const refuse=(run,code)=>{const before=h.view(),history=h.history();assert.throws(run,e=>runtime.diagnostic(e)?.code===code);assert.equal(h.view(),before);assert.deepEqual(h.history(),history);};
+  let r=h.previewReplication(input.requests.copy);refuse(()=>h.applyMove(r,[]),'CONSENT_REQUIRED');h.cancelMove();refuse(()=>h.applyMove(r,r.effects.map(e=>e.id)),'STALE_REVIEW');
+  const apply=r=>h.applyMove(r,r.effects.map(e=>e.id));apply(h.previewReplication(input.requests.copy));
+  apply(h.previewCoordinated({...input.requests.move,dx:0,dy:1}));apply(h.previewCoordinated({...input.requests.move,dx:0,dy:-1}));const last=h.view().document.project;h.undo();assert.deepEqual(h.redo().document.project,last);h.undo();apply(h.previewCoordinated({...input.requests.move,dx:0,dy:2}));assert.equal(h.history().redo,0);
+  refuse(()=>h.open(new Uint8Array([123])),'INVALID_INPUT');const bytes=h.save();h.open(bytes);assert.equal(h.history().undo,0);assert.equal(h.history().redo,0);apply(h.previewCoordinated({...input.requests.move,dx:0,dy:1}));products.push({bytes:h.save(),project:h.view().document.project,history:h.history()});
+ }
+ assert.deepEqual(products[1],products[0]);
+});
