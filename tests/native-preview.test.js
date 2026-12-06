@@ -612,3 +612,9 @@ test('compiled standalone1024 copies match module Apply budgets and exact three-
   assert.deepEqual(products[1],products[0]);
  }
 });
+
+test('Royal Quickening UI observer is a bounded test-only derivative with unchanged original standalone',async()=>{
+ const {quickeningUiHtml}=await import('../scripts/development/royal-memory-baseline.mjs'),original=await buildNativePreview(),observed=quickeningUiHtml(original);
+ assert(!original.includes('__nwQuickeningUi'));assert(observed.includes('qUi.rows.length<256'));assert(observed.includes('nwQuickeningOriginalshow'));assert(observed.includes('nwQuickeningOriginalinspectSelection'));assert(observed.includes('nwQuickeningOriginalpaintScene'));
+ new vm.Script(observed.match(/<script>([\s\S]*?)<\/script>/)[1]);assert.equal(await buildNativePreview(),original);assert.throws(()=>quickeningUiHtml('invalid'));
+});

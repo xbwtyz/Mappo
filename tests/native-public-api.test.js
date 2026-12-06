@@ -3837,3 +3837,15 @@ test('Royal Memory and Momentum batch4: packed staging and replay budget or exce
  }
  console.log('ROYAL_MOMENTUM_FAILURES '+JSON.stringify(rows));
 });
+
+test('Royal Quickening batch1: four matched cold/warm workloads preserve exact engine work and expose bounded phase costs',async()=>{
+ const {measureQuickening}=await import('../scripts/development/royal-memory-baseline.mjs');const r=await measureQuickening({samples:1,tiles:1});
+ assert.deepEqual(r.limits,{review:2000000,applyReplay:4000000,preparation:6000000,historyEntries:32,historyBytes:16777216});assert.equal(r.layouts.length,1);
+ assert.deepEqual(r.layouts[0].cases.map(c=>c.kind),['copy','direct','access','mixed']);
+ for(const c of r.layouts[0].cases){const p=c.pairs[0];assert(p.exactParity);assert.equal(c.quietTiming.apply.samples,1);for(const rows of Object.values(p.observed.phases)){assert(rows.length<512);assert(rows.every(x=>x.success));}
+  assert(p.observed.phases.apply.some(x=>x.kind==='canonical-writer'&&x.calls>0));assert(p.observed.phases.apply.some(x=>x.kind==='freeze'&&x.work===null));
+  assert(p.observed.accounting.apply.observedTopLevelMs<=p.observed.times.apply+.1);
+  if(c.kind==='copy')assert(p.observed.phases.apply.some(x=>x.kind==='history-pack'));
+ }
+ await assert.rejects(()=>measureQuickening({samples:0}));await assert.rejects(()=>measureQuickening({tiles:2}));
+});
