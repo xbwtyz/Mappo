@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "kind": "detached-native-research-evidence",
+  "source": "1568874eebbec9040cc83408a19f090f44694a99",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner approved detached2KcopyRedo/headroom pass;all tests/limits and playable unchanged;no CI waiting",
+  "startingQualification": {
+    "scout": 47713650168,
+    "sentinel": 47713650331,
+    "combinedJob": 146285782295,
+    "files": 77,
+    "tests": 799,
+    "browsers": 2
+  },
+  "artifact": {
+    "sha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+    "bytes": 1142592,
+    "changed": false
+  },
+  "status": "submission-pending-not-qualified",
+  "activeCandidate": false,
+  "completed": [
+    "All54tested1024/1536/2048complete Review/Apply/Undo/Redo workflows",
+    "All6tested2KcopyRedo now under4M",
+    "2KcopyApplyheadroom at least211298",
+    "All18existing1Kproducts exact"
+  ],
+  "pending": [
+    "Broader operations/history and actual2Kbrowser proof",
+    "Separate activation review"
+  ],
+  "limits": {
+    "coordinate": 100000,
+    "entities": 9216,
+    "relations": 10240,
+    "namespaces": 256,
+    "vertices": 128,
+    "rings": 16,
+    "polygons": 8,
+    "path": 128,
+    "ports": 64,
+    "rules": 8192,
+    "locks": 8192,
+    "work": 6000000,
+    "archive": {
+      "bytes": 20971520,
+      "depth": 64,
+      "values": 1200000,
+      "token": 4096,
+      "zoomMin": 0.0001,
+      "zoomMax": 10000
+    },
+    "review": 2000000,
+    "applyReplay": 4000000,
+    "preparation": 6000000,
+    "historyEntries": 32,
+    "historyBytes": 16777216,
+    "factEntries": 8192,
+    "factEstimatedBytes": 2097152
+  },
+  "evidence": "docs/development/metrics/royal-two-thousand-copy-redo.json",
+  "localTests": {
+    "cases": 69,
+    "passed": 69,
+    "failed": 0,
+    "skipped": 0,
+    "added": 5
+  },
+  "rollback": "Remove detached pass;retain historical evidence and byte-identical qualified playable engine",
+  "next": "Verify submitted exact-head routine CI;broader operation/history and actual2Kbrowser proof before activation. No automatic activation,merge,release or deeper CI."
+}
