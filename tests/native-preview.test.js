@@ -582,12 +582,13 @@ test('Abolition of Eight: clipboard and stamp accept 16 roots and distant placem
  assert(sample.valid);assert.equal(sample.areas.length,16);assert.equal(JSON.stringify(plan),before);
 });
 
-async function compiledHistoryRuntime(){
- const html=await buildNativePreview(),script=html.match(/<script>([\s\S]*?)<\/script>/)[1],anchor='\nnwMountPreview();\n})();';
+async function compiledHistoryRuntime(freezePrototype=false){
+ let html=await buildNativePreview();if(freezePrototype){const {quickeningFreezeHtml}=await import('../scripts/development/royal-memory-baseline.mjs');html=quickeningFreezeHtml(html);}
+ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1],anchor='\nnwMountPreview();\n})();';
  assert.equal(script.split(anchor).length,2);
  // Execute the real concatenated script in the same JS realm. Replace only
  // DOM bootstrap with a private return;no helper implementation is replaced.
- return new vm.Script(script.replace(anchor,'\nreturn {pack:nwPackHistoryBytes,unpack:nwUnpackHistoryBytes,storage:nwHistoryStorage,meter:nwCreateStructureMeter,diagnostic:nwGetDiagnostic,create:nwCreateEditorHost};\n})();')).runInThisContext();
+ return new vm.Script(script.replace(anchor,'\nreturn {pack:nwPackHistoryBytes,unpack:nwUnpackHistoryBytes,storage:nwHistoryStorage,meter:nwCreateStructureMeter,diagnostic:nwGetDiagnostic,freeze:nwHostFreeze,create:nwCreateEditorHost};\n})();')).runInThisContext();
 }
 test('compiled standalone history codec preserves module bytes,metering and branded refusal',async()=>{
  const bundle=await compiledHistoryRuntime(),source=await import('../src/native/world-history-bytes.js'),{nwCreateStructureMeter}=await import('../src/native/world-structure.js');
@@ -617,4 +618,11 @@ test('Royal Quickening UI observer is a bounded test-only derivative with unchan
  const {quickeningUiHtml}=await import('../scripts/development/royal-memory-baseline.mjs'),original=await buildNativePreview(),observed=quickeningUiHtml(original);
  assert(!original.includes('__nwQuickeningUi'));assert(observed.includes('qUi.rows.length<256'));assert(observed.includes('nwQuickeningOriginalshow'));assert(observed.includes('nwQuickeningOriginalinspectSelection'));assert(observed.includes('nwQuickeningOriginalpaintScene'));
  new vm.Script(observed.match(/<script>([\s\S]*?)<\/script>/)[1]);assert.equal(await buildNativePreview(),original);assert.throws(()=>quickeningUiHtml('invalid'));
+});
+
+test('Royal Quickening detached freeze contender has no shallow-frozen shortcut or partial-walk trust',async()=>{
+ const runtime=await compiledHistoryRuntime(true),child={nested:{value:1}},shallow=Object.freeze({child});assert(!Object.isFrozen(child));assert.equal(runtime.freeze(shallow),shallow);assert(Object.isFrozen(child.nested));
+ let visits=0;const repeated=new Proxy({child:{value:2}},{ownKeys(target){visits++;return Reflect.ownKeys(target);}});runtime.freeze(repeated);const complete=visits;assert(complete>0);runtime.freeze(repeated);assert.equal(visits,complete);
+ let fail=true;const interrupted=new Proxy({leaf:{value:3}},{ownKeys(target){if(fail)throw Error('incomplete walk');return Reflect.ownKeys(target);}}),root={interrupted};assert.throws(()=>runtime.freeze(root),/incomplete walk/);assert(!Object.isFrozen(root));fail=false;runtime.freeze(root);assert(Object.isFrozen(root.interrupted.leaf));
+ const independent={child:{value:4}};assert(!Object.isFrozen(independent.child));runtime.freeze(independent);assert(Object.isFrozen(independent.child));
 });

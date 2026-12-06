@@ -220,3 +220,18 @@ export function quickeningUiHtml(html){
  }
  return out;
 }
+
+// Detached Batch2 controls. These switches exist only in private Node modules.
+const NW_QUICKENING_BASE_FREEZE="function nwHostFreeze(v){\n if(v&&typeof v==='object'){for(const x of Object.values(v))nwHostFreeze(x);Object.freeze(v);}return v;\n}";
+const NW_QUICKENING_CACHED_FREEZE="const NW_QUICKENING_FROZEN=new WeakSet();\nfunction nwHostFreeze(v){\n if(v&&typeof v==='object'&&!NW_QUICKENING_FROZEN.has(v)){for(const x of Object.values(v))nwHostFreeze(x);Object.freeze(v);NW_QUICKENING_FROZEN.add(v);}return v;\n}";
+export function quickeningFreezeHtml(html){assert.equal(html.split(NW_QUICKENING_BASE_FREEZE).length,2);return html.replace(NW_QUICKENING_BASE_FREEZE,NW_QUICKENING_CACHED_FREEZE);}
+export async function quickeningReviewHostFactory({reuseFreeze=false,retainText=false,onDemand=false}={}){
+ assert([reuseFreeze,retainText,onDemand].every(v=>typeof v==='boolean'));
+ const hu=new URL('../../src/native/preview-host.js',import.meta.url),au=new URL('../../src/native/world-archive.js',import.meta.url);let host=await readFile(hu,'utf8'),archive=await readFile(au,'utf8');
+ if(reuseFreeze){assert.equal(host.split(NW_QUICKENING_BASE_FREEZE).length,2);host=host.replace(NW_QUICKENING_BASE_FREEZE,NW_QUICKENING_CACHED_FREEZE);}
+ if(retainText){for(const [a,b]of [[" const text=parts.join(''),bytes=encoder.encode(text);"," const text=parts.join('');\n if(details==='text')return {text,byteLength:size,nodes,maxDepth,reused};\n const bytes=encoder.encode(text);"],["old??nwArchiveWrite(record,m,null,true)","old??nwArchiveWrite(record,m,null,'text')"],['retainedBytes+=old?old.byteLength:f.bytes.byteLength;','retainedBytes+=f.byteLength;'],['maxDepth:f.maxDepth,byteLength:f.bytes.byteLength','maxDepth:f.maxDepth,byteLength:f.byteLength']]){assert.equal(archive.split(a).length,2);archive=archive.replace(a,b);}}
+ archive=archive.replace(/from ['"](\.\/[^'"]+)['"]/g,(_,rel)=>'from '+JSON.stringify(new URL(rel,au).href));const archiveData='data:text/javascript;base64,'+Buffer.from(archive).toString('base64');
+ host=host.replace(/from ['"](\.\/[^'"]+)['"]/g,(_,rel)=>'from '+JSON.stringify(new URL(rel,hu).href)).replaceAll(JSON.stringify(au.href),JSON.stringify(archiveData));
+ if(onDemand){const lines=host.split('\n').filter(l=>l.includes('const scribe=prior?.scribe??'));assert.equal(lines.length,1);host=host.replace(lines[0],'    const scribe=null;');}
+ return (await import('data:text/javascript;base64,'+Buffer.from(host).toString('base64'))).nwCreateEditorHost;
+}

@@ -74,3 +74,49 @@ Reconstruction,before-city validation and packing provide larger measured Apply 
 Local tests:the new four-case observer parity/bounded-phase case and diagnostic HTML syntax/unchanged-artifact case pass. Recheck legacy Memory baseline/Momentum observer contracts before push. Browser probes are not locally executed;hosted Scout must pass both engines and all four quiet/observed layout pairs. Source/runtime/workflow/API unchanged;build identity verified before submission. No full browser marker or new deadline. Next owner green permits Batch2,03–05,with these measured priorities and explicit30% target caveat.
 
 Pre-push checks completed:all4 selected tests passed(new Quickening engine/UI observers and both original Memory/Momentum diagnostic contracts). Syntax/whitespace passed. Standalone verification confirms the unchanged1139612-bytec90d0b172f5c9bb61b44b6bfe04f48ddf079681db5fd2c94b76d8f56db8c28a8 artifact. Second-pass review covered private archive/Scribe scope consistency,all host replacement anchors,bounded writer aggregation and top-level accounting,HTML wrapper parameter/default preservation,public API selection/presentation,probe page isolation/import readiness,read-only final equality,original artifact re-verification and same existing Scout job. No claim of separate reviewer execution or hosted probe results. The observer uses synchronous paintScene timing;the animation-frame drain provides phase separation and is excluded from synchronous API times.
+
+## Rebalance qualified;Batch2 Review contender tournament (03–05)
+
+Owner green authorizes the next approved batch. Before work,verified69dbe37d868321a27995ce19827af0274e15d2cb:Native Qualification47621425690 and Sentinel47621425787 succeeded on the exact head. Combined145993836239 binds77files/745tests,both Scout engines,nine witnesses and two representative rotations. All16 Node shards passed. Actual rebalanced shard7 duration47.38seconds;the intact32-step capacity test ran alone on shard1 in86.23seconds. Source/runtime artifact remainsc90d0b172f5c9bb61b44b6bfe04f48ddf079681db5fd2c94b76d8f56db8c28a8,1139612bytes.
+
+### Decision:promote none;retain the qualified runtime
+
+03 Unchanged City tested a WeakSet of roots/subtrees completed by the host's own recursive freeze. Arbitrary shallow Object.freeze did not earn reuse;partial failed walks did not mark their roots. Weak membership did not replace any validation or meter. The initial tournament looked favorable in several cases,but the independent paired confirmation did not demonstrate consistent first/repeated Review,Apply or replay gains. Reject promotion rather than installing an unproven performance tradeoff.
+
+04 Ready Scribe tested omitting eager fragments and using ordinary serialization at the required canonical pass. Both1024 layouts exhausted the unchanged2M Review allowance. Accepted city/history remained exactly unchanged. Repeat probes in each confirmation reached the same bounded refusal. Do not move those charges to a different meter,increase allowance,or skip a gate. This literal on-demand/reference-writer route is rejected;it is not proof that every possible fused writer design is infeasible.
+
+05 Swift Quill tested retaining Scribe text and its already-counted UTF8 byte length without allocating an unused per-record Uint8Array. Canonical output retained its normal final byte accounting/check;the same structural/deep-freeze preparation and complete law gates ran. Exact bytes,work and history matched reference. The combined implementation improved first-use Review in one confirmation but showed slower repeated Review/Apply in the wide layout. No consistent overall gain was established;retain this as a detached contender only.
+
+All temporary src changes were removed before submission. No cache,text-only writer mode,policy switch or hook enters the shipped runtime. The new quickeningReviewHostFactory builds private Node host/archive copies for reference,freeze-only,text-only,combined,and on-demand experiments;quickeningFreezeHtml makes a private compiled freeze derivative for regression testing. Public runtime and original artifact remain unchanged. The compiled helper return is test-only. Candidate parameters exist only in the development diagnostic module.
+
+### Complete measurements,including regressions
+
+Initial tournament:three sequences/layout,alternating four contender order. Two follow-up confirmations use five paired sequences/layout in alternating control/candidate order. Every successful run copies one functional building,checks first/repeated Review with Cancel,Apply,Undo/Redo,and independent canonical final equality. Reference/candidate canonical projects,Review/Apply work,history retention and replay work are exact matches;the original effect-integrity gates still execute within each Apply. The small durable four-way regression additionally compares exact effect lists. There were64 measured successful Applies and128 successful replay transitions across these stages;all six on-demand probes refused atomically. Runtime/reference controls are compared within each stage;do not compare timing levels across different stages/runners as speedups.
+
+Combined confirmation median milliseconds(n=5/layout):
+
+| Action |Narrow reference|Narrow combined|Wide reference|Wide combined |
+| --- | ---: | ---: | ---: | ---: |
+|First Review|318.97|280.51|303.77|284.88|
+|Repeated Review|192.37|172.59|183.56|196.59|
+|Apply|466.29|437.11|447.71|463.24|
+|Undo|439.75|434.92|453.27|459.24|
+
+Freeze-only confirmation median milliseconds(n=5/layout):
+
+| Action |Narrow reference|Narrow freeze|Wide reference|Wide freeze |
+| --- | ---: | ---: | ---: | ---: |
+|First Review|306.92|295.41|298.57|311.96|
+|Repeated Review|179.59|178.21|208.11|178.98|
+|Apply|480.28|488.38|454.73|472.84|
+|Undo|477.46|463.09|450.79|502.38|
+
+Raw initial and confirmation rows,min/median/max,work/history and every refusal are preserved in royal-quickening-batch2-local.json. These small local samples do not establish statistical significance or stable tail percentiles. The nonuniform outcomes are sufficient to withhold promotion under this campaign's measured-gain policy. There is no new product response-time claim or30% goal completion.
+
+### Verification and next boundary
+
+The detached four-way control regression runs three small-fixture copies and every Undo/Redo,requiring exact output/work/history across modes. The compiled freeze prototype checks untrusted shallow freezing,repeated identity reuse and interrupted walks;it is explicitly a private derivative,not proof of a new mounted runtime feature. Existing UI-observer and engine-phase contracts still pass. All original tests remain;the maintained API split conservation mapping is untouched. No test-file inventory,weights,workflow,job or deadline change.
+
+Before push,recheck actual compiled-product copy parity and standalone identity. Routine Scout/Sentinel are appropriate for the new detached diagnostics;full candidate qualification remains operation10. Hosted results for this submission are pending. Every editor/history/entity/archive limit remains fixed. Next after owner-reported green:06–08,prioritizing measured independent reconstruction,before-city validation/encoding and history packing,with selective UI work only where the browser probe supports it. These declined variants are not silently bundled into later work. Rollback removes the added detached factories/tests/measurement records;qualified runtime and history remain intact.
+
+Pre-push completion:6 distinct focused cases passed(4 Quickening observer/contender cases plus2 actual compiled standalone history/copy parity cases). The compiled-product regression still exercises both1024 layouts,three copies per mode and all replay transitions. Syntax/whitespace and deterministic standalone verification passed at the unchangedc90d0b172f5c9bb61b44b6bfe04f48ddf079681db5fd2c94b76d8f56db8c28a8/1139612bytes. Final diff contains no src/runtime change. Second-pass audit reviewed prototype-only scope,source transformation anchors,reference restoration,all raw confirmations including regressions,and unchanged original test registration conservation. No separate reviewer execution is claimed. Actual new hosted Scout/Sentinel remain pending;there is no need to repeat the full21-minute browser gauntlet for declined private contenders.

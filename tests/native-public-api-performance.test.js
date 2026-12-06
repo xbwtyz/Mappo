@@ -38,3 +38,14 @@ test('Royal Quickening batch1: four matched cold/warm workloads preserve exact e
  }
  await assert.rejects(()=>measureQuickening({samples:0}));await assert.rejects(()=>measureQuickening({tiles:2}));
 });
+
+test('Royal Quickening batch2: matched detached contenders preserve exact cold and repeated copy work,history and replay',async()=>{
+ const {quickeningReviewHostFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),input=unitedCityFixture(1,{admission:'grid'}),products=[];
+ for(const options of [{reuseFreeze:false,retainText:false},{reuseFreeze:true,retainText:false},{reuseFreeze:false,retainText:true},{reuseFreeze:true,retainText:true}]){
+  const create=await quickeningReviewHostFactory(options);let n=110000;const h=create({entropy:()=>String(++n).padStart(32,'0')});h.open(input.bytes);const rows=[],states=[h.view().document.project];
+  for(const dx of [0,24,48]){let r=h.previewReplication({...input.requests.copy,dx:input.requests.copy.dx+dx});h.cancelMove();r=h.previewReplication({...input.requests.copy,dx:input.requests.copy.dx+dx});h.applyMove(r,r.effects.map(e=>e.id));states.push(h.view().document.project);rows.push({effects:r.effects,work:h.attemptWork(),history:h.history()});}
+  const allocation=states.at(-1).world.allocation;for(let i=2;i>=0;i--)assert.deepEqual(h.undo().document.project,{...states[i],world:{...states[i].world,allocation}});for(let i=1;i<=3;i++)assert.deepEqual(h.redo().document.project,{...states[i],world:{...states[i].world,allocation}});
+  products.push({rows,project:h.view().document.project,history:h.history()});
+ }
+ for(const p of products)assert.deepEqual(p,products[0]);await assert.rejects(()=>quickeningReviewHostFactory({reuseFreeze:'invalid'}));
+});
