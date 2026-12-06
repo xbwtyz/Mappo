@@ -1,3 +1,4 @@
+import {NW_LIMITS} from '../src/native/world-structure.js';
 // Whole test registrations moved unchanged;shared fixtures remain test-only.
 import { NwDiagnosticError, nwGetDiagnostic, test, nwDc5Fixture, assert, nwCreatePublicApi, nwVerifyGroupMovementDelta, nwCreatePreviewHost, nwCreateEditorHost, nwCanonicalWorldBytes, nwValidateRelationships, nwValidateExclusiveAccessRoute, nwWithResearchRouteBounds, nwWithResearchRelationshipGrid, nwRepairReshapedRoadDependents, nwAccessFrontageProvider, nwReserveRoadEdit, nwBuildRoadEdit, nwVerifyRoadEditDelta, nwBuildPathPointEdit, nwVerifyPathPointDelta, nwFinishAccepted, nwFailureKind, nwCreateDiagnosticJournal, nwCreateRecoverySlot, NW_CHECKPOINT_KEY, NW_CHECKPOINT_ALTERNATE_KEY, NW_CHECKPOINT_LIMIT, NW_JOURNAL_LIMITS, readFile, nwRequireIndependentVerification, nwFormationMoves, nwNormalizeFormation, nwEncodeNativeDocument, nwDecodeNativeDocument, nwCreateStructureMeter, nwCreateResearchEditMeter, nwGeometryWorldPolygons, nwBuildObstructionGrid, nwQueryObstructionGrid, nwGuardianGeometry, nwPosePoint, nwChooseReplication, nwBuildReviewedReplication, nwVerifyReplicationDelta, nwReadApiManifestFile, nwCensusClassify, nwCensusWorldPolygons, nwCensusMeter, nwConstructionPosePoint, unitedCityFixture, assertUnitedRoadNetwork, encodeUnitedAdmission, decodeUnitedAdmission, withUnitedAdmissionGrid, nwCreateRoyalLedger, fixture, apiGroup, apiApprove, indexed, calamityHostFactory, replicationFunctionalFixture, replicationAssertService, nwManifestAccepts, nwApiBentFrontageFixture, cw3ObstructionFixture } from './native-public-api-support.mjs';
 
@@ -415,7 +416,15 @@ test('Abolition of Eight: public 16-root distant paste, repeat, undo/redo and bo
  const before=host.view(),history=host.history();
  assert.throws(()=>api.edit.preview(q),e=>nwGetDiagnostic(e)?.code==='GEOMETRIC_CONFLICT');assert.equal(host.view(),before);assert.deepEqual(host.history(),history);
  assert.throws(()=>nwChooseReplication(base.document.project,q,nwCreateStructureMeter(8)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
- assert.throws(()=>api.edit.preview({...q,targetIds:Array.from({length:4609},(_,i)=>'e:'+ns.namespace+':'+(i+1))}),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+ assert.throws(()=>api.edit.preview({...q,targetIds:Array.from({length:NW_LIMITS.entities+1},(_,i)=>'e:'+ns.namespace+':'+(i+1))}),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED'&&/selection exceeds native world entity capacity/.test(e.message));
  assert.throws(()=>api.edit.preview({...q,dy:200001}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>api.edit.preview({...q,dy:100000}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT'&&/transform y/.test(e.message));assert.equal(host.view(),before);
+});
+
+test('replication selection boundaries preserve current9216 normalization and historical4609 refusal',async()=>{
+ const {nwNormalizeReplication}=await import('../src/native/world-replication.js'),{accelerationLawFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),ns='1'.repeat(32),request=n=>({operation:'replicate',targetIds:Array.from({length:n},(_,i)=>'e:'+ns+':'+(i+1)),mode:'copy',dx:1,dy:0});
+ assert.equal(NW_LIMITS.entities,9216);assert.equal(nwNormalizeReplication(request(9216)).targetIds.length,9216);
+ assert.throws(()=>nwNormalizeReplication(request(9217)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED'&&/selection exceeds native world entity capacity/.test(e.message));
+ const old=await accelerationLawFactory({numbers:true,historicalCapacity:true});assert.equal(old.limits.entities,4608);let n=310000;const h=old.create({entropy:()=>String(++n).padStart(32,'0')});h.generate({preset:'small',seed:42,name:'Historical selection boundary'});const base=h.view(),history=h.history();
+ assert.throws(()=>h.previewReplication(request(4609)),e=>old.diagnostic(e)?.code==='RESOURCE_EXHAUSTED'&&/selection exceeds native world entity capacity/.test(e.message));assert.equal(h.view(),base);assert.deepEqual(h.history(),history);assert.equal(NW_LIMITS.entities,9216);assert.equal(NW_LIMITS.relations,10240);
 });
