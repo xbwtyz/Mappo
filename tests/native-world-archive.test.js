@@ -113,3 +113,31 @@ test('encoder rejects accessors without evaluation and invalid Unicode before pu
  const q=fixture();q.project.world.name='broken \ud800';
  assert.throws(()=>nwEncodeNativeDocument(q),/surrogate/);
 });
+
+test('compact history bytes reconstruct edits exactly,share owned chunks,and reject forged descriptors',async()=>{
+ const {nwPackHistoryBytes,nwUnpackHistoryBytes,nwHistoryStorage}=await import('../src/native/world-history-bytes.js');
+ const a=new TextEncoder().encode(JSON.stringify(Array.from({length:600},(_,i)=>({id:i,text:'unchanged record '+i,value:i%7})))),b=new Uint8Array([...a.subarray(0,200),1,2,3,...a.subarray(200)]);
+ const p=nwPackHistoryBytes(a,b,[],nwCreateStructureMeter()),next=nwPackHistoryBytes(b,a,[p],nwCreateStructureMeter());
+ assert.deepEqual(nwUnpackHistoryBytes(p,0,nwCreateStructureMeter()),a);assert.deepEqual(nwUnpackHistoryBytes(p,1,nwCreateStructureMeter()),b);
+ const scribe={retainedBytes:100},one=nwHistoryStorage([{packed:p,scribe}],nwCreateStructureMeter()),two=nwHistoryStorage([{packed:p,scribe},{packed:next,scribe}],nwCreateStructureMeter());
+ assert.equal(two.scribeBytes,100);assert(two.bytes<one.bytes*2);assert.equal(two.bytes,two.manifestBytes+two.chunkBytes+two.rawBytes+two.scribeBytes);
+ const view=nwUnpackHistoryBytes(p,0,nwCreateStructureMeter());view.fill(0);assert.deepEqual(nwUnpackHistoryBytes(p,0,nwCreateStructureMeter()),a);
+ const saved=a.slice();a.fill(0);assert.deepEqual(nwUnpackHistoryBytes(p,0,nwCreateStructureMeter()),saved);
+ for(const pair of [{},Object.freeze({...p})])assert.throws(()=>nwUnpackHistoryBytes(pair,0,nwCreateStructureMeter()));
+ assert.throws(()=>nwUnpackHistoryBytes(p,2,nwCreateStructureMeter()));assert.throws(()=>nwPackHistoryBytes(saved,b,[],nwCreateStructureMeter(1)));
+ assert.deepEqual(nwUnpackHistoryBytes(next,1,nwCreateStructureMeter()),saved);
+});
+
+test('compact history bytes preserve empty,replaced,removed and dispersed content without hash authority',async()=>{
+ const {nwPackHistoryBytes,nwUnpackHistoryBytes}=await import('../src/native/world-history-bytes.js');
+ let value=0x12345678;const random=n=>Uint8Array.from({length:n},()=>{value^=value<<13;value^=value>>>17;value^=value<<5;return value&255;});
+ const original=random(9000),cases=[new Uint8Array(),original,random(11000),original.subarray(500,8000),new Uint8Array([...original.subarray(0,15),...random(7),...original.subarray(15,6000),...random(19),...original.subarray(6000)])];
+ const retained=[];for(const after of cases){const p=nwPackHistoryBytes(original,after,retained,nwCreateStructureMeter());assert.deepEqual(nwUnpackHistoryBytes(p,0,nwCreateStructureMeter()),original);assert.deepEqual(nwUnpackHistoryBytes(p,1,nwCreateStructureMeter()),after);retained.push(p);}
+});
+
+test('compact history bytes never treat a real same-length FNV collision as equality',async()=>{
+ const {nwPackHistoryBytes,nwUnpackHistoryBytes,nwHistoryStorage}=await import('../src/native/world-history-bytes.js');
+ // Distinct20-byte values with the same32-bit FNV bucket1301434506.
+ const a=Uint8Array.from(Buffer.from('5ba28d8cfddfd21c5b0b782ec6f70d3b4f5a7643','hex')),b=Uint8Array.from(Buffer.from('47dae95e25f79b4f8046733eb06696501c25ecdd','hex'));
+ const p=nwPackHistoryBytes(a,b,[],nwCreateStructureMeter());assert.deepEqual(nwUnpackHistoryBytes(p,0,nwCreateStructureMeter()),a);assert.deepEqual(nwUnpackHistoryBytes(p,1,nwCreateStructureMeter()),b);assert.equal(nwHistoryStorage([{packed:p}],nwCreateStructureMeter()).chunks,2);
+});

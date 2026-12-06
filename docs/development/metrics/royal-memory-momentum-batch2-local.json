@@ -1,0 +1,582 @@
+{
+  "version": 1,
+  "runtimeBase": "7267e9f792d0aa5db4de6e198d486cae2c894769",
+  "candidate": "see containing commit;compact history enabled for fixed-editor plain copying",
+  "environment": "local Node24.22.3;not browser qualification;concurrent targeted checks mean elapsed timings are not controlled speedups",
+  "limits": {
+    "review": 2000000,
+    "apply": 4000000,
+    "historyBytes": 16777216,
+    "historyEntries": 32
+  },
+  "representations": [
+    {
+      "columns": 1,
+      "comparison": {
+        "fullSnapshotEntryBytes": 6547039,
+        "singleReplacementPatch": {
+          "anchorBytes": 2184760,
+          "patchBytes": 2166953,
+          "entryWithCacheBytes": 6527810,
+          "exact": true
+        },
+        "copyRecordDelta": {
+          "anchorBytes": 2184760,
+          "patchBytes": 1558,
+          "entryWithCacheBytes": 4362415,
+          "exact": true,
+          "scope": "append-only copying model only"
+        },
+        "cacheBytes": 2176097
+      },
+      "selected": {
+        "format": "chunked",
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 4827861,
+          "byteLimit": 16777216
+        },
+        "storage": {
+          "bytes": 4827861,
+          "manifestBytes": 156336,
+          "chunkBytes": 2495428,
+          "rawBytes": 0,
+          "scribeBytes": 2176097,
+          "chunks": 9751,
+          "scribes": 1
+        },
+        "snapshotGraph": {
+          "uniqueObjects": 51226,
+          "referenceVisits": 59552
+        },
+        "qualification": "actual encoded storage accounting;not JS heap bytes"
+      }
+    },
+    {
+      "columns": 4,
+      "comparison": {
+        "fullSnapshotEntryBytes": 6555439,
+        "singleReplacementPatch": {
+          "anchorBytes": 2187560,
+          "patchBytes": 2169753,
+          "entryWithCacheBytes": 6536210,
+          "exact": true
+        },
+        "copyRecordDelta": {
+          "anchorBytes": 2187560,
+          "patchBytes": 1558,
+          "entryWithCacheBytes": 4368015,
+          "exact": true,
+          "scope": "append-only copying model only"
+        },
+        "cacheBytes": 2178897
+      },
+      "selected": {
+        "format": "chunked",
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 4833377,
+          "byteLimit": 16777216
+        },
+        "storage": {
+          "bytes": 4833377,
+          "manifestBytes": 156336,
+          "chunkBytes": 2498144,
+          "rawBytes": 0,
+          "scribeBytes": 2178897,
+          "chunks": 9751,
+          "scribes": 1
+        },
+        "snapshotGraph": {
+          "uniqueObjects": 51226,
+          "referenceVisits": 59552
+        },
+        "qualification": "actual encoded storage accounting;not JS heap bytes"
+      }
+    }
+  ],
+  "layouts": [
+    {
+      "columns": 1,
+      "initialBuildings": 1024,
+      "copies": 32,
+      "history": {
+        "undo": 32,
+        "redo": 0,
+        "limit": 32,
+        "bytes": 7355035,
+        "byteLimit": 16777216
+      },
+      "maxReplayWork": 3080714,
+      "rows": [
+        {
+          "copy": 1,
+          "applyMs": 527.2057189999998,
+          "reviewWork": 1360485,
+          "applyWork": 3290277,
+          "bytes": 4827861
+        },
+        {
+          "copy": 2,
+          "applyMs": 539.1306030000001,
+          "reviewWork": 1366100,
+          "applyWork": 3286023,
+          "bytes": 4908664
+        },
+        {
+          "copy": 3,
+          "applyMs": 552.1604590000002,
+          "reviewWork": 1360663,
+          "applyWork": 3294230,
+          "bytes": 4989474
+        },
+        {
+          "copy": 4,
+          "applyMs": 527.5416340000002,
+          "reviewWork": 1361463,
+          "applyWork": 3306113,
+          "bytes": 5070371
+        },
+        {
+          "copy": 5,
+          "applyMs": 505.80068500000016,
+          "reviewWork": 1368964,
+          "applyWork": 3322329,
+          "bytes": 5151297
+        },
+        {
+          "copy": 6,
+          "applyMs": 472.3649940000005,
+          "reviewWork": 1363542,
+          "applyWork": 3330565,
+          "bytes": 5232256
+        },
+        {
+          "copy": 7,
+          "applyMs": 456.9527539999999,
+          "reviewWork": 1364322,
+          "applyWork": 3342472,
+          "bytes": 5313271
+        },
+        {
+          "copy": 8,
+          "applyMs": 478.36550199999965,
+          "reviewWork": 1371827,
+          "applyWork": 3358711,
+          "bytes": 5394414
+        },
+        {
+          "copy": 9,
+          "applyMs": 559.8495250000014,
+          "reviewWork": 1366405,
+          "applyWork": 3366967,
+          "bytes": 5475560
+        },
+        {
+          "copy": 10,
+          "applyMs": 536.3539830000009,
+          "reviewWork": 1367183,
+          "applyWork": 3378893,
+          "bytes": 5556748
+        },
+        {
+          "copy": 11,
+          "applyMs": 461.28204300000107,
+          "reviewWork": 1374689,
+          "applyWork": 3395153,
+          "bytes": 5637967
+        },
+        {
+          "copy": 12,
+          "applyMs": 458.3953850000016,
+          "reviewWork": 1369274,
+          "applyWork": 3403433,
+          "bytes": 5719215
+        },
+        {
+          "copy": 13,
+          "applyMs": 458.6520249999994,
+          "reviewWork": 1370050,
+          "applyWork": 3415377,
+          "bytes": 5800516
+        },
+        {
+          "copy": 14,
+          "applyMs": 466.33752599999934,
+          "reviewWork": 1377553,
+          "applyWork": 3431647,
+          "bytes": 5881946
+        },
+        {
+          "copy": 15,
+          "applyMs": 513.1771119999994,
+          "reviewWork": 1372130,
+          "applyWork": 3439931,
+          "bytes": 5963379
+        },
+        {
+          "copy": 16,
+          "applyMs": 483.6686040000004,
+          "reviewWork": 1372894,
+          "applyWork": 3451889,
+          "bytes": 6044855
+        },
+        {
+          "copy": 17,
+          "applyMs": 511.3315229999989,
+          "reviewWork": 1380396,
+          "applyWork": 3468180,
+          "bytes": 6126362
+        },
+        {
+          "copy": 18,
+          "applyMs": 451.85866799999894,
+          "reviewWork": 1374978,
+          "applyWork": 3476491,
+          "bytes": 6207940
+        },
+        {
+          "copy": 19,
+          "applyMs": 471.5090999999993,
+          "reviewWork": 1375757,
+          "applyWork": 3488476,
+          "bytes": 6289539
+        },
+        {
+          "copy": 20,
+          "applyMs": 526.3596369999977,
+          "reviewWork": 1383264,
+          "applyWork": 3504793,
+          "bytes": 6371266
+        },
+        {
+          "copy": 21,
+          "applyMs": 487.21320299999934,
+          "reviewWork": 1377838,
+          "applyWork": 3513124,
+          "bytes": 6453022
+        },
+        {
+          "copy": 22,
+          "applyMs": 464.7483769999999,
+          "reviewWork": 1378619,
+          "applyWork": 3525127,
+          "bytes": 6534876
+        },
+        {
+          "copy": 23,
+          "applyMs": 499.9710610000002,
+          "reviewWork": 1386129,
+          "applyWork": 3541465,
+          "bytes": 6616761
+        },
+        {
+          "copy": 24,
+          "applyMs": 509.29282299999977,
+          "reviewWork": 1380698,
+          "applyWork": 3549811,
+          "bytes": 6698499
+        },
+        {
+          "copy": 25,
+          "applyMs": 594.6892079999998,
+          "reviewWork": 1381480,
+          "applyWork": 3561817,
+          "bytes": 6780290
+        },
+        {
+          "copy": 26,
+          "applyMs": 515.8055720000011,
+          "reviewWork": 1388983,
+          "applyWork": 3578159,
+          "bytes": 6862266
+        },
+        {
+          "copy": 27,
+          "applyMs": 543.4546399999999,
+          "reviewWork": 1383551,
+          "applyWork": 3586519,
+          "bytes": 6944249
+        },
+        {
+          "copy": 28,
+          "applyMs": 550.4668009999987,
+          "reviewWork": 1384341,
+          "applyWork": 3598551,
+          "bytes": 7026299
+        },
+        {
+          "copy": 29,
+          "applyMs": 500.60835099999895,
+          "reviewWork": 1391843,
+          "applyWork": 3614917,
+          "bytes": 7108474
+        },
+        {
+          "copy": 30,
+          "applyMs": 527.4785890000021,
+          "reviewWork": 1386414,
+          "applyWork": 3623300,
+          "bytes": 7190630
+        },
+        {
+          "copy": 31,
+          "applyMs": 487.6122009999999,
+          "reviewWork": 1387185,
+          "applyWork": 3635354,
+          "bytes": 7272756
+        },
+        {
+          "copy": 32,
+          "applyMs": 494.4274400000031,
+          "reviewWork": 1394692,
+          "applyWork": 3651741,
+          "bytes": 7355035
+        }
+      ]
+    },
+    {
+      "columns": 4,
+      "initialBuildings": 1024,
+      "copies": 32,
+      "history": {
+        "undo": 32,
+        "redo": 0,
+        "limit": 32,
+        "bytes": 7357989,
+        "byteLimit": 16777216
+      },
+      "maxReplayWork": 3077941,
+      "rows": [
+        {
+          "copy": 1,
+          "applyMs": 536.8150539999988,
+          "reviewWork": 1360069,
+          "applyWork": 3288189,
+          "bytes": 4833377
+        },
+        {
+          "copy": 2,
+          "applyMs": 574.591244999996,
+          "reviewWork": 1365431,
+          "applyWork": 3283814,
+          "bytes": 4914096
+        },
+        {
+          "copy": 3,
+          "applyMs": 519.4509619999953,
+          "reviewWork": 1359919,
+          "applyWork": 3292024,
+          "bytes": 4994822
+        },
+        {
+          "copy": 4,
+          "applyMs": 510.10844799999904,
+          "reviewWork": 1360766,
+          "applyWork": 3303954,
+          "bytes": 5075635
+        },
+        {
+          "copy": 5,
+          "applyMs": 597.9235340000014,
+          "reviewWork": 1368003,
+          "applyWork": 3320082,
+          "bytes": 5156477
+        },
+        {
+          "copy": 6,
+          "applyMs": 516.3487370000003,
+          "reviewWork": 1362805,
+          "applyWork": 3328461,
+          "bytes": 5237352
+        },
+        {
+          "copy": 7,
+          "applyMs": 498.1685390000057,
+          "reviewWork": 1363703,
+          "applyWork": 3340385,
+          "bytes": 5318280
+        },
+        {
+          "copy": 8,
+          "applyMs": 524.6472450000001,
+          "reviewWork": 1371226,
+          "applyWork": 3356624,
+          "bytes": 5399334
+        },
+        {
+          "copy": 9,
+          "applyMs": 493.3827140000067,
+          "reviewWork": 1365738,
+          "applyWork": 3364880,
+          "bytes": 5480393
+        },
+        {
+          "copy": 10,
+          "applyMs": 492.9478320000053,
+          "reviewWork": 1366704,
+          "applyWork": 3376852,
+          "bytes": 5561494
+        },
+        {
+          "copy": 11,
+          "applyMs": 491.93053900000814,
+          "reviewWork": 1374054,
+          "applyWork": 3393023,
+          "bytes": 5642624
+        },
+        {
+          "copy": 12,
+          "applyMs": 570.6194749999995,
+          "reviewWork": 1368766,
+          "applyWork": 3401448,
+          "bytes": 5723785
+        },
+        {
+          "copy": 13,
+          "applyMs": 507.016730000003,
+          "reviewWork": 1369545,
+          "applyWork": 3413408,
+          "bytes": 5804999
+        },
+        {
+          "copy": 14,
+          "applyMs": 556.7388339999889,
+          "reviewWork": 1377030,
+          "applyWork": 3429676,
+          "bytes": 5886315
+        },
+        {
+          "copy": 15,
+          "applyMs": 606.4646189999912,
+          "reviewWork": 1371508,
+          "applyWork": 3437963,
+          "bytes": 5967689
+        },
+        {
+          "copy": 16,
+          "applyMs": 473.83011599999736,
+          "reviewWork": 1372336,
+          "applyWork": 3449968,
+          "bytes": 6049106
+        },
+        {
+          "copy": 17,
+          "applyMs": 500.98584599999595,
+          "reviewWork": 1379584,
+          "applyWork": 3466168,
+          "bytes": 6130529
+        },
+        {
+          "copy": 18,
+          "applyMs": 464.04899999999907,
+          "reviewWork": 1374388,
+          "applyWork": 3474627,
+          "bytes": 6212023
+        },
+        {
+          "copy": 19,
+          "applyMs": 476.2897410000005,
+          "reviewWork": 1375272,
+          "applyWork": 3486626,
+          "bytes": 6293538
+        },
+        {
+          "copy": 20,
+          "applyMs": 537.4538549999997,
+          "reviewWork": 1382821,
+          "applyWork": 3502942,
+          "bytes": 6375181
+        },
+        {
+          "copy": 21,
+          "applyMs": 486.95750099999714,
+          "reviewWork": 1377329,
+          "applyWork": 3511273,
+          "bytes": 6456881
+        },
+        {
+          "copy": 22,
+          "applyMs": 490.61671000000206,
+          "reviewWork": 1378285,
+          "applyWork": 3523323,
+          "bytes": 6538651
+        },
+        {
+          "copy": 23,
+          "applyMs": 567.6035169999959,
+          "reviewWork": 1385645,
+          "applyWork": 3539572,
+          "bytes": 6620452
+        },
+        {
+          "copy": 24,
+          "applyMs": 648.7500930000097,
+          "reviewWork": 1380359,
+          "applyWork": 3548064,
+          "bytes": 6702106
+        },
+        {
+          "copy": 25,
+          "applyMs": 513.438942000008,
+          "reviewWork": 1381104,
+          "applyWork": 3560086,
+          "bytes": 6783813
+        },
+        {
+          "copy": 26,
+          "applyMs": 671.8299370000022,
+          "reviewWork": 1388602,
+          "applyWork": 3576428,
+          "bytes": 6865705
+        },
+        {
+          "copy": 27,
+          "applyMs": 563.9702469999902,
+          "reviewWork": 1383085,
+          "applyWork": 3584786,
+          "bytes": 6947604
+        },
+        {
+          "copy": 28,
+          "applyMs": 568.575800000006,
+          "reviewWork": 1383904,
+          "applyWork": 3596867,
+          "bytes": 7029573
+        },
+        {
+          "copy": 29,
+          "applyMs": 487.611413000006,
+          "reviewWork": 1391125,
+          "applyWork": 3613144,
+          "bytes": 7111669
+        },
+        {
+          "copy": 30,
+          "applyMs": 518.0565550000028,
+          "reviewWork": 1385972,
+          "applyWork": 3621674,
+          "bytes": 7193744
+        },
+        {
+          "copy": 31,
+          "applyMs": 705.5335020000057,
+          "reviewWork": 1386842,
+          "applyWork": 3633744,
+          "bytes": 7275789
+        },
+        {
+          "copy": 32,
+          "applyMs": 530.4001130000106,
+          "reviewWork": 1394379,
+          "applyWork": 3650131,
+          "bytes": 7357989
+        }
+      ]
+    }
+  ]
+}

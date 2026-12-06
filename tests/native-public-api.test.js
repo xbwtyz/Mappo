@@ -3637,11 +3637,13 @@ test('Royal Copy Caravan batch3: repeated1024 clipboard copies retain exact boun
    states.push(project);rows.push({step,applyMs,work:{review:work.review,apply:work.apply},history:h.history(),created:review.effects.map(e=>e.id)});
   }
   const action=(label,run)=>{try{return run();}catch(e){throw new Error('Copy history stage '+label,{cause:e});}};
-  // Three entries exceed16MiB: evict only the oldest entry,not accepted copies.
-  assert.equal(h.history().undo,2);assert.equal(h.history().redo,0);assert.equal(h.history().limit,32);assert.equal(h.history().byteLimit,16*1024*1024);
+  // Compact storage retains all three entries under the unchanged16MiB cap.
+  assert.equal(h.history().undo,3);assert.equal(h.history().redo,0);assert.equal(h.history().limit,32);assert.equal(h.history().byteLimit,16*1024*1024);
   const allocation=states[3].world.allocation,allocated=p=>({...p,world:{...p.world,allocation}});
   assert.deepEqual(action('undo third',()=>h.undo()).document.project,allocated(states[2]));assert.deepEqual(action('undo second',()=>h.undo()).document.project,allocated(states[1]));
+  assert.deepEqual(action('undo first',()=>h.undo()).document.project,allocated(states[0]));
   const floor=h.view(),floorHistory=h.history();assert.throws(()=>h.undo(),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');assert.equal(h.view(),floor);assert.deepEqual(h.history(),floorHistory);
+  assert.deepEqual(action('redo first',()=>h.redo()).document.project,allocated(states[1]));
   assert.deepEqual(action('redo second',()=>h.redo()).document.project,allocated(states[2]));assert.deepEqual(action('redo third',()=>h.redo()).document.project,states[3]);assert.equal(nwClipboardState(clipboard,h.view()),'ready');
   action('branch undo third',()=>h.undo());const branchBase=h.view(),q={...input.requests.copy,targetIds:clipboard.ids,dx:input.requests.copy.dx+48},review=h.previewReplication(q);
   assert(review.effects.every(e=>!allIds.has(e.id)));const branched=action('branch apply',()=>h.applyMove(review,review.effects.map(e=>e.id)));assert.equal(h.history().redo,0);
@@ -3650,7 +3652,7 @@ test('Royal Copy Caravan batch3: repeated1024 clipboard copies retain exact boun
   assert.deepEqual(canonical(decodeUnitedAdmission(archived,nwCreateStructureMeter(),'grid').document.project),archiveBytes);
   const moved=h.previewCoordinated({...input.requests.move,dx:0,dy:1});const edited=action('source edit',()=>h.applyMove(moved,moved.effects.map(e=>e.id)));assert.equal(nwClipboardState(clipboard,edited),'changed');
   action('source undo',()=>h.undo());assert.equal(nwClipboardState(clipboard,h.view()),'ready');assert.deepEqual(canonical(h.view().document.project),archiveBytes);
-  assert.notEqual(branchBase,branched);console.log('ROYAL_COPY_CARAVAN_REPEAT '+JSON.stringify({columns,initialBuildings:1024,copies:3,historyRetained:2,oldestEvicted:true,consumedIds:true,branchFresh:true,sourceEditInvalidates:true,undoRestoresClipboard:true,archive:true,replacementSessionClears:true,rows}));
+  assert.notEqual(branchBase,branched);console.log('ROYAL_COPY_CARAVAN_REPEAT '+JSON.stringify({columns,initialBuildings:1024,copies:3,historyRetained:3,oldestEvicted:false,consumedIds:true,branchFresh:true,sourceEditInvalidates:true,undoRestoresClipboard:true,archive:true,replacementSessionClears:true,rows}));
  }
 });
 
@@ -3730,14 +3732,55 @@ test('Royal Memory and Momentum batch1: diagnostic clocks preserve exact editor 
  assert.equal(report.heapBytes,null);assert.equal(report.layouts.length,2);
  for(const layout of report.layouts){
   assert.equal(layout.initialBuildings,1024);assert.equal(layout.pairs.length,1);assert(layout.pairs[0].exactParity);
-  const latest=layout.retention.at(-1);assert.equal(latest.history.undo,2);assert.equal(latest.history.bytes,latest.charged.total);
-  assert.equal(latest.actualBufferBackingBytes,latest.charged.canonicalBytes);assert.equal(latest.adjacentSnapshotShared,1);assert.equal(latest.adjacentByteViewShared,0);assert.equal(latest.adjacentBytesEqual,1);
-  assert(latest.distinctCanonicalContentBytes<latest.actualBufferBackingBytes);assert(latest.uniqueFragmentRecordBytes<latest.charged.fragmentBytes);
-  assert(latest.model.sharedBuffersAndFragmentsBytes<latest.charged.total);assert(layout.uncompressed32EntryFloorBytes>report.limits.historyBytes);
+  const latest=layout.retention.at(-1);assert.equal(latest.format,'chunked');assert.equal(latest.history.undo,3);assert.equal(latest.history.bytes,latest.storage.bytes);assert.equal(latest.storage.rawBytes,0);assert.equal(latest.storage.scribes,1);assert(latest.storage.bytes<report.limits.historyBytes);
+  assert(layout.uncompressed32EntryFloorBytes>report.limits.historyBytes);
   const phases=layout.pairs[0].observed.phases.apply;for(const kind of ['apply-reconstruction','apply-proof','canonical-with-law','render-plan-build'])assert(phases.some(p=>p.kind===kind&&p.success));
   assert.equal(layout.quietTiming.apply.samples,1);assert.equal(layout.quietTiming.apply.median,layout.pairs[0].quiet.times.apply);
  }
  let n=50000;assert.equal(nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0')}).auditHistory,undefined);
  await assert.rejects(()=>measureMemoryBaseline({samples:0}));await assert.rejects(()=>measureMemoryBaseline({samples:6}));
  console.log('ROYAL_MEMORY_BASELINE '+JSON.stringify({source:process.env.GITHUB_SHA??null,limits:report.limits,layouts:report.layouts.map(l=>({columns:l.columns,exactParity:l.pairs[0].exactParity,times:l.quietTiming,retained:l.retention.at(-1),uncompressed32EntryFloorBytes:l.uncompressed32EntryFloorBytes}))}));
+});
+
+test('Royal Memory and Momentum batch2:32 functional copies and every Undo/Redo fit unchanged budgets in both1024 layouts',()=>{
+ const canonical=p=>{const m=nwCreateStructureMeter();return withUnitedAdmissionGrid(m,()=>nwCanonicalWorldBytes(p,m));};
+ for(const columns of [1,4]){
+  const input=unitedCityFixture(128,{columns,admission:'grid'});let n=70000;const h=nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0')});h.open(input.bytes);
+  const states=[h.view().document.project],source=states[0].world.entities.find(e=>e.id===input.requests.copy.targetIds[0]),ids=new Set([...states[0].world.entities,...states[0].world.relations].map(e=>e.id)),rows=[];
+  for(let i=0;i<32;i++){
+   const tile=Math.floor(i/3),q={...input.requests.copy,dx:input.requests.copy.dx+(i%3)*24+(tile%columns)*200,dy:Math.floor(tile/columns)*64},base=h.view(),r=h.previewReplication(q);
+   assert.equal(h.view(),base);const start=performance.now(),after=h.applyMove(r,r.effects.map(e=>e.id)),work=h.attemptWork();
+   assert.equal(r.effects.length,5);assert(r.effects.every(e=>e.action==='create'&&!ids.has(e.id)));for(const e of r.effects)ids.add(e.id);
+   assert.deepEqual(after.document.project.world.entities.find(e=>e.id===source.id),source);assert.equal(h.history().undo,i+1);assert(h.history().bytes<=16*1024*1024);assert.equal(work.review.limit,2000000);assert.equal(work.apply.limit,4000000);assert(work.review.success&&work.apply.success);
+   states.push(after.document.project);rows.push({copy:i+1,applyMs:performance.now()-start,reviewWork:work.review.spent,applyWork:work.apply.spent,bytes:h.history().bytes});
+  }
+  const final=states.at(-1),bytes=canonical(final),saved=h.save();assert.deepEqual(canonical(decodeUnitedAdmission(saved,nwCreateStructureMeter(),'grid').document.project),bytes);
+  const allocation=final.world.allocation,adjusted=p=>({...p,world:{...p.world,allocation}}),replay=[];
+  for(let i=31;i>=0;i--){assert.deepEqual(h.undo().document.project,adjusted(states[i]));assert(h.historyWork().success);assert(h.historyWork().spent<=4000000);replay.push(h.historyWork().spent);}
+  assert.equal(h.history().undo,0);assert.equal(h.history().redo,32);assert.throws(()=>h.undo(),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+  for(let i=1;i<=32;i++){assert.deepEqual(h.redo().document.project,adjusted(states[i]));assert(h.historyWork().success);assert(h.historyWork().spent<=4000000);replay.push(h.historyWork().spent);}
+  assert.deepEqual(canonical(h.view().document.project),bytes);assert.equal(h.history().undo,32);assert.equal(h.history().limit,32);assert.equal(h.history().byteLimit,16777216);
+  console.log('ROYAL_MEMORY_32 '+JSON.stringify({columns,initialBuildings:1024,copies:32,history:h.history(),maxReplayWork:Math.max(...replay),rows}));
+ }
+});
+
+test('Royal Memory and Momentum batch2: entry ceiling,branch disposal and replacement retain exact ownership',()=>{
+ let n=70000;const h=nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0')});h.generate({preset:'small',seed:42,name:'Compact history ceiling'});const original=h.view().document.project,p=original.world.entities.find(e=>e.kind==='parcel'),states=[original];
+ for(let i=1;i<=33;i++){const r=h.previewReplication({operation:'replicate',targetIds:[p.id],mode:'copy',dx:i,dy:0});states.push(h.applyMove(r,r.effects.map(e=>e.id)).document.project);}
+ assert.equal(h.history().undo,32);const allocation=states[33].world.allocation;
+ for(let i=32;i>=1;i--)assert.deepEqual(h.undo().document.project,{...states[i],world:{...states[i].world,allocation}});
+ assert.throws(()=>h.undo(),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');assert.equal(h.history().redo,32);
+ const r=h.previewReplication({operation:'replicate',targetIds:[p.id],mode:'copy',dx:40,dy:0}),before=h.view(),history=h.history();h.cancelMove();assert.equal(h.view(),before);assert.deepEqual(h.history(),history);
+ const next=h.previewReplication({operation:'replicate',targetIds:[p.id],mode:'copy',dx:40,dy:0});h.applyMove(next,next.effects.map(e=>e.id));assert.equal(h.history().undo,1);assert.equal(h.history().redo,0);assert(h.history().bytes<history.bytes);
+ const saved=h.save();h.open(saved);assert.equal(h.history().undo,0);assert.equal(h.history().redo,0);assert.equal(h.history().bytes,0);
+});
+
+test('Royal Memory and Momentum batch2: mixed compact copies and full-reference edits replay exact states',()=>{
+ let n=70000;const h=nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0')}),input=unitedCityFixture(1,{admission:'grid'});h.open(input.bytes);const states=[h.view().document.project];
+ for(const [kind,q] of [['copy',input.requests.copy],['move',{...input.requests.move,dx:0,dy:1}],['policy',{kind:'lock',targetId:input.requests.move.targetId,aspect:'existence',enabled:true}]]){
+  const r=kind==='copy'?h.previewReplication(q):kind==='move'?h.previewCoordinated(q):h.previewPolicy(q);states.push(h.applyMove(r,r.effects.map(e=>e.id)).document.project);assert(h.history().bytes<=16777216);
+ }
+ const allocation=states.at(-1).world.allocation;
+ for(let i=states.length-2;i>=0;i--)assert.deepEqual(h.undo().document.project,{...states[i],world:{...states[i].world,allocation}});
+ for(let i=1;i<states.length;i++)assert.deepEqual(h.redo().document.project,{...states[i],world:{...states[i].world,allocation}});
 });

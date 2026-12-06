@@ -1,3 +1,4 @@
+import {nwPackHistoryBytes,nwUnpackHistoryBytes,nwHistoryStorage} from './world-history-bytes.js';
 import {nwLedgerMeasure} from './world-ledger.js';
 import {nwNormalizeAccessService,nwChooseAccessService,nwBuildAccessService,nwVerifyAccessServiceDelta} from './world-access-service.js';
 import {nwReviewConnectivity,nwVerifyConnectivityReview} from './world-connectivity-policy.js';
@@ -111,7 +112,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  let lastIndexReview=null,lastIndexApply=null,lastHistoryWork=null,lastSealReview=null,lastSealApply=null;
  function resetIndex(){if(indexContext)nwResetGeometryIndexContext(indexContext);}
  let facts=null,adoptionWork=0,maintenanceWork=0,lastReviewWork=null,lastApplyWork=null;
- let accepted=null,used=new Set(),revision=0,pending=null,undoStack=[],redoStack=[],jurisdiction=null,lastPreparationBase=null,lastPreparationWork=null,preparationBudget=null;
+ let accepted=null,used=new Set(),revision=0,pending=null,undoStack=[],redoStack=[],jurisdiction=null,lastPreparationBase=null,lastPreparationWork=null,preparationBudget=null,compactHistoryBytes=0;
  const EDIT_WORK=researchDoubleWork?12000000:6000000,REVIEW_WORK=researchDoubleWork?4000000:2000000,APPLY_WORK=EDIT_WORK-REVIEW_WORK,HISTORY_BYTES=16*1024*1024,HISTORY_ENTRIES=32;
  const editMeter=limit=>{const m=researchDoubleWork&&limit===8000000?nwCreateResearchEditMeter():nwCreateStructureMeter(limit);return researchGridSize===null?m:nwSetResearchGridSize(m,researchGridSize);};
  function fresh(excluded){
@@ -140,7 +141,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   else nwValidateRelationships(detached.project,m);
   const plan=nwHostFreeze(nwRenderPlan(detached.project,m));
   const next=Object.freeze({document:detached,plan,session,revision:revision+1});
-  used=new Set([...used,...ex]);revision++;accepted=next;pending=null;undoStack=[];redoStack=[];jurisdiction=null;lastPreparationBase=null;preparationBudget=null;lastPreparationWork=null;
+  used=new Set([...used,...ex]);revision++;accepted=next;pending=null;undoStack=[];redoStack=[];compactHistoryBytes=0;jurisdiction=null;lastPreparationBase=null;preparationBudget=null;lastPreparationWork=null;
   resetIndex();lastIndexReview=null;lastIndexApply=null;facts=nextFacts;adoptionWork=m.snapshot().spent;maintenanceWork=0;lastReviewWork=null;lastApplyWork=null;lastHistoryWork=null;return accepted;
  }
  function sameBytes(a,b,m){
@@ -248,8 +249,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   try{
   const {document,plan}=nwRequireIndependentVerification(()=>{
   const expected=direction==='undo'?entry.after:entry.before,target=direction==='undo'?entry.before:entry.after;
-  const expectedBytes=direction==='undo'?entry.afterBytes:entry.beforeBytes;
-  const targetBytes=direction==='undo'?entry.beforeBytes:entry.afterBytes;
+  const expectedBytes=entry.packed?nwUnpackHistoryBytes(entry.packed,direction==='undo'?1:0,m):direction==='undo'?entry.afterBytes:entry.beforeBytes;
+  const targetBytes=entry.packed?nwUnpackHistoryBytes(entry.packed,direction==='undo'?0:1,m):direction==='undo'?entry.beforeBytes:entry.afterBytes;
   if(base.session!==entry.session||!sameBytes(canonical('stored-expected',expected),expectedBytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
   if(!sameBytes(canonical('stored-target',target),targetBytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History target differs');
   const allocation=base.document.project.world.allocation;
@@ -400,7 +401,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   attemptWork(){return Object.freeze({review:lastReviewWork,apply:lastApplyWork,...(indexContext?{indexReview:lastIndexReview}:{}),...(optimizedApply?{indexApply:lastIndexApply}:{}),...(researchThousand?{sealReview:lastSealReview,sealApply:lastSealApply}:{})});},
   factStats(){return Object.freeze({mode:factMode,adoptionWork,maintenanceWork,...(facts?.stats()||{entries:0,hits:0,misses:0,evictions:0,estimatedBytes:0,avoidedWork:0,overheadWork:0})});},
   historyWork(){return lastHistoryWork;},
-  history(){return Object.freeze({undo:undoStack.length,redo:redoStack.length,limit:HISTORY_ENTRIES,bytes:[...undoStack,...redoStack].reduce((n,e)=>n+e.bytes,0),byteLimit:HISTORY_BYTES});},
+  history(){return Object.freeze({undo:undoStack.length,redo:redoStack.length,limit:HISTORY_ENTRIES,bytes:editorQualifiedProfile?compactHistoryBytes:[...undoStack,...redoStack].reduce((n,e)=>n+e.bytes,0),byteLimit:HISTORY_BYTES});},
   undo(){return replay('undo');},
   redo(){return replay('redo');},
   generate({preset,seed,name,mode='city'}){
@@ -439,7 +440,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    // It grants no validation authority and is counted in history capacity.
    const applyLawStats={captured:0,reused:0,fallbacks:0,immutableWork:0};
    const reuseApplyLaw=researchApplyProofReuse&&(p.movementProof||editorQualifiedProfile&&(p.copyProof||p.road&&review.intent.operation==='road-split'))&&!!applyScribe;
-   const historyScribe=researchHistoryScribe?applyScribe:null;
+   const compactCopy=editorQualifiedProfile&&p.replication&&review.intent.mode==='copy';
+   const historyScribe=researchHistoryScribe?(compactCopy?([...undoStack,...redoStack].find(e=>e.scribe)?.scribe??applyScribe):applyScribe):null;
    const historyCacheBytes=historyScribe?.retainedBytes??0;
    const scribeApplyStats={calls:0,reused:0,bytes:0};
    const canonicalApply=project=>{const run=()=>applyProof(()=>nwCanonicalWorldBytes(project,m));return applyScribe?nwWithResearchCanonicalScribe(m,applyScribe,scribeApplyStats,run):run();};
@@ -496,17 +498,20 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
     if(JSON.stringify(next.policyTransfers??[])!==JSON.stringify(review.policyTransfers??[]))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed policy transfers differ');
    const beforeBytes=nwRequireIndependentVerification(()=>canonicalApply(p.base.document.project));
    m.spend(Math.ceil((bytes.length+beforeBytes.length)/64));
-   if(beforeBytes.length+bytes.length+historyCacheBytes>HISTORY_BYTES)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','History capacity exceeded');
+   if(!compactCopy&&beforeBytes.length+bytes.length+historyCacheBytes>HISTORY_BYTES)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','History capacity exceeded');
    const document=nwHostFreeze({...p.base.document,project:next.project}),plan=nwRequireIndependentVerification(()=>nwHostFreeze(nwRenderPlan(document.project,m)));
    const staged=Object.freeze({document,plan,session:p.base.session,revision:revision+1});
    // Private immutable snapshots and exact bytes; discard redo only after
    // successful new commit. Evict oldest undo entries at explicit limits.
-   const entry=Object.freeze({before:p.base.document.project,after:document.project,beforeBytes,afterBytes:bytes,session:p.base.session,effects:review.effects,bytes:beforeBytes.length+bytes.length+historyCacheBytes,...(historyScribe?{scribe:historyScribe}:{})});
-   const history=[...undoStack,entry];let total=history.reduce((n,e)=>n+e.bytes,0);
-   while(history.length>HISTORY_ENTRIES||total>HISTORY_BYTES){total-=history.shift().bytes;}
+   const packed=compactCopy?nwPackHistoryBytes(beforeBytes,bytes,[...undoStack,...redoStack].filter(e=>e.packed).map(e=>e.packed),m):null;
+   const entry=Object.freeze({before:p.base.document.project,after:document.project,...(packed?{packed}:{beforeBytes,afterBytes:bytes,bytes:beforeBytes.length+bytes.length+historyCacheBytes}),session:p.base.session,effects:review.effects,...(historyScribe?{scribe:historyScribe}:{})});
+   const history=[...undoStack,entry];
+   const storage=()=>editorQualifiedProfile?nwHistoryStorage(history,m).bytes:history.reduce((n,e)=>n+e.bytes,0);
+   let total=storage();while(history.length&&(history.length>HISTORY_ENTRIES||total>HISTORY_BYTES)){history.shift();total=storage();}
+   if(!history.length)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','History capacity exceeded');
    if(accepted!==p.base)throw new NwDiagnosticError('STALE_REVIEW','Stale accepted world');
    if(facts){const before=m.snapshot().spent;facts.registerWorld(document.project,m);maintenanceWork+=m.snapshot().spent-before;}
-   undoStack=history;redoStack=[];revision++;accepted=staged;jurisdiction=null;lastPreparationBase=null;preparationBudget=null;success=true;return accepted;
+   undoStack=history;redoStack=[];revision++;accepted=staged;compactHistoryBytes=total;jurisdiction=null;lastPreparationBase=null;preparationBudget=null;success=true;return accepted;
    };
    return reuseApplyLaw?nwWithResearchApplyLaw(m,construct,complete,applyLawStats):complete(construct());
    }finally{lastIndexApply=applyStats?Object.freeze({...applyStats}):null;if(!success)resetIndex();lastApplyWork=Object.freeze({success,limit:APPLY_WORK,...m.snapshot(),...(applyScribe?{scribe:Object.freeze({...scribeApplyStats})}:{}),...(reuseApplyLaw?{proofReuse:Object.freeze({...applyLawStats})}:{})});}

@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {nwCreateEditorHost} from '../../src/native/preview-host.js';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
+import {nwHistoryStorage} from '../../src/native/world-history-bytes.js';
 import {nwCreateStructureMeter} from '../../src/native/world-structure.js';
 import {unitedCityFixture,withUnitedAdmissionGrid} from './royal-connected-fixture.mjs';
 
@@ -27,7 +28,12 @@ export async function memoryAuditFactory(){
 const encoder=new TextEncoder();
 function objectGraph(roots){const seen=new Set(),todo=[...roots];let visits=0;while(todo.length){const value=todo.pop();if(!value||typeof value!=='object')continue;visits++;if(seen.has(value))continue;seen.add(value);todo.push(...Object.values(value));}return {uniqueObjects:seen.size,referenceVisits:visits};}
 export function historyInventory(host){
- const state=host.auditHistory(),entries=[...state.undo,...state.redo],buffers=[],fragmentRecords=new Map(),scribes=new Set();
+ const state=host.auditHistory(),entries=[...state.undo,...state.redo];
+ if(entries.some(e=>e.packed)){
+  const storage=nwHistoryStorage(entries,nwCreateStructureMeter()),history=host.history();assert.equal(storage.bytes,history.bytes);
+  return {format:'chunked',history,storage,snapshotGraph:objectGraph(entries.flatMap(e=>[e.before,e.after])),qualification:'actual encoded storage accounting;not JS heap bytes'};
+ }
+ const buffers=[],fragmentRecords=new Map(),scribes=new Set();
  let charged=0,bufferBytes=0,fragmentBytes=0;const rows=[];
  for(const entry of entries){
   const before=entry.beforeBytes.byteLength,after=entry.afterBytes.byteLength,fragments=entry.scribe?.retainedBytes??0;
@@ -75,7 +81,7 @@ export async function measureMemoryBaseline({samples=3}={}){
   // Audit retained stacks through three accepted copies,not a heap snapshot.
   let n=50000;const h=auditCreate({entropy:()=>String(++n).padStart(32,'0')});h.open(input.bytes);const retention=[];
   for(const step of [0,24,48]){const review=h.previewReplication({...input.requests.copy,dx:input.requests.copy.dx+step});h.applyMove(review,review.effects.map(e=>e.id));retention.push({copies:retention.length+1,...historyInventory(h)});}
-  assert.equal(retention[2].history.undo,2);assert.equal(retention[2].adjacentSnapshotShared,1);assert.equal(retention[2].adjacentByteViewShared,0);assert.equal(retention[2].adjacentBytesEqual,1);
+  if(retention[2].format==='chunked'){assert.equal(retention[2].history.undo,3);assert(retention[2].storage.bytes<16*1024*1024);}else{assert.equal(retention[2].history.undo,2);assert.equal(retention[2].adjacentSnapshotShared,1);assert.equal(retention[2].adjacentByteViewShared,0);assert.equal(retention[2].adjacentBytesEqual,1);}
   const initialBytes=canonical(input.document.project).byteLength;
   layouts.push({columns,initialBuildings:1024,pairs,quietTiming:Object.fromEntries(['firstReview','repeatReview','apply','undo','redo'].map(stage=>[stage,distribution(pairs.map(p=>p.quiet.times[stage]))])),retention,uncompressed32EntryFloorBytes:33*initialBytes,modelCaveat:'32 append-only copies need33 distinct uncompressed whole-city checkpoints even with perfect adjacent sharing;this floor excludes fragments,JS objects and overhead.'});
  }
@@ -84,4 +90,18 @@ export async function measureMemoryBaseline({samples=3}={}){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const report=await measureMemoryBaseline(),path=process.argv[2]??'artifacts/royal-memory-baseline.json';await mkdir(new URL('.',pathToFileURL(path)).pathname,{recursive:true});await writeFile(path,JSON.stringify(report,null,2)+'\n');
  console.log('ROYAL_MEMORY_BASELINE '+JSON.stringify({path,layouts:report.layouts.map(l=>({columns:l.columns,quietTiming:l.quietTiming,retained:l.retention.at(-1),uncompressed32EntryFloorBytes:l.uncompressed32EntryFloorBytes}))}));
+}
+
+// Detached representation tournament. Copy-delta model deliberately supports
+// append-only copies;unsupported metadata/updates require a full-reference path.
+export function compareHistoryRepresentations(before,after,scribe){
+ const a=canonical(before),b=canonical(after);let prefix=0,suffix=0;
+ while(prefix<Math.min(a.length,b.length)&&a[prefix]===b[prefix])prefix++;
+ while(suffix<Math.min(a.length,b.length)-prefix&&a[a.length-1-suffix]===b[b.length-1-suffix])suffix++;
+ const inserted=b.slice(prefix,b.length-suffix),rebuilt=new Uint8Array(prefix+inserted.length+suffix);rebuilt.set(a.subarray(0,prefix));rebuilt.set(inserted,prefix);rebuilt.set(a.subarray(a.length-suffix),prefix+inserted.length);assert.deepEqual(rebuilt,b);
+ const delta={allocation:after.world.allocation,entities:[],relations:[]};
+ for(const kind of ['entities','relations']){const originals=new Map(before.world[kind].map(r=>[r.id,r]));for(const record of after.world[kind]){if(originals.has(record.id)){assert.deepEqual(record,originals.get(record.id));originals.delete(record.id);}else delta[kind].push(record);}assert.equal(originals.size,0);}
+ const restored={...before,world:{...before.world,allocation:delta.allocation,entities:[...before.world.entities,...delta.entities],relations:[...before.world.relations,...delta.relations]}};assert.deepEqual(canonical(restored),b);
+ const cache=scribe.retainedBytes,recordDelta=encoder.encode(JSON.stringify(delta)).byteLength;
+ return {fullSnapshotEntryBytes:a.length+b.length+cache,singleReplacementPatch:{anchorBytes:a.length,patchBytes:32+inserted.length,entryWithCacheBytes:a.length+32+inserted.length+cache,exact:true},copyRecordDelta:{anchorBytes:a.length,patchBytes:recordDelta,entryWithCacheBytes:a.length+recordDelta+cache,exact:true,scope:'append-only copying model only'},cacheBytes:cache};
 }
