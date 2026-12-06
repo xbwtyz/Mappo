@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "kind": "detached-native-research-evidence",
+  "source": "7d765ae605feafe93f959f5410607a450853236a",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Existing revised Batch B04–06 continued after owner green;every test/all limits unchanged;no CI waiting",
+  "startingQualification": {
+    "scout": 47706442207,
+    "sentinel": 47706442195,
+    "combinedJob": 146262784338,
+    "files": 77,
+    "tests": 787,
+    "browsers": 2
+  },
+  "artifact": {
+    "sha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+    "bytes": 1142592,
+    "changed": false
+  },
+  "status": "submission-pending-not-qualified",
+  "activeCandidate": false,
+  "completed": [
+    "04 failed-phase and observation tracing",
+    "05 fit2Kaccepted-revision preparation",
+    "06 all6single-copy2KReviews under2M",
+    "06 all6direct1536Apply/Undo/Redo under4M"
+  ],
+  "pending": [
+    "2KApply and replay",
+    "far-target2Kdirect Review",
+    "1536/2Kaccess repair",
+    "07–10broader interaction and both-browser2Kqualification",
+    "separate activation review"
+  ],
+  "limits": {
+    "coordinate": 100000,
+    "entities": 9216,
+    "relations": 10240,
+    "namespaces": 256,
+    "vertices": 128,
+    "rings": 16,
+    "polygons": 8,
+    "path": 128,
+    "ports": 64,
+    "rules": 8192,
+    "locks": 8192,
+    "work": 6000000,
+    "archive": {
+      "bytes": 20971520,
+      "depth": 64,
+      "values": 1200000,
+      "token": 4096,
+      "zoomMin": 0.0001,
+      "zoomMax": 10000
+    },
+    "review": 2000000,
+    "applyReplay": 4000000,
+    "preparation": 6000000,
+    "historyEntries": 32,
+    "historyBytes": 16777216,
+    "factEntries": 8192,
+    "factEstimatedBytes": 2097152
+  },
+  "evidence": "docs/development/metrics/royal-two-thousand-b06.json",
+  "localTests": {
+    "cases": 57,
+    "passed": 57,
+    "failed": 0,
+    "skipped": 0,
+    "added": 5
+  },
+  "rollback": "Remove detached flags/tests/notes;retain historical evidence and unchanged qualified numeric-only runtime",
+  "next": "Verify exact submitted head routine CI;prepare independent2KApply and remaining Review optimization. No automatic activation,merge,release or deeper CI."
+}

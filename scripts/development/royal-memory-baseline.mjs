@@ -441,8 +441,8 @@ export async function measureAcceleration({samples=3,tiles=128}={}){
 
 // BatchB contenders live in a disposable,complete module graph so private
 // meter,fact,index and seal identities never mix with another implementation.
-export async function accelerationLawFactory({numbers=false,constants=false,capacity=2048,rectangles=false,browserHtml=null,historicalCapacity=false,preparationFacts=false,movementApplyFacts=false,stableGeometryFacts=false,batchedWriter=false,sharedFrozenPreparation=false,preparationGeometryOnly=false,warmAcceptedFacts=false,descriptorSeal=false}={}){
- assert([numbers,constants,rectangles,historicalCapacity,preparationFacts,movementApplyFacts,stableGeometryFacts,batchedWriter,sharedFrozenPreparation,preparationGeometryOnly,warmAcceptedFacts,descriptorSeal].every(v=>typeof v==='boolean'));assert(browserHtml===null||typeof browserHtml==='string');assert(Number.isInteger(capacity)&&capacity>=0&&capacity<=2048);
+export async function accelerationLawFactory({numbers=false,constants=false,capacity=2048,rectangles=false,browserHtml=null,historicalCapacity=false,preparationFacts=false,movementApplyFacts=false,stableGeometryFacts=false,batchedWriter=false,sharedFrozenPreparation=false,preparationGeometryOnly=false,warmAcceptedFacts=false,descriptorSeal=false,replayFacts=false,localCopy=false}={}){
+ assert([numbers,constants,rectangles,historicalCapacity,preparationFacts,movementApplyFacts,stableGeometryFacts,batchedWriter,sharedFrozenPreparation,preparationGeometryOnly,warmAcceptedFacts,descriptorSeal,replayFacts,localCopy].every(v=>typeof v==='boolean'));assert(browserHtml===null||typeof browserHtml==='string');assert(Number.isInteger(capacity)&&capacity>=0&&capacity<=2048);
  const root=new URL('../../src/native/',import.meta.url),directory=await mkdtemp(join(tmpdir(),'mappo-acceleration-'));
  try{
   await writeFile(join(directory,'package.json'),'{"type":"module","private":true}');
@@ -479,6 +479,7 @@ export async function accelerationLawFactory({numbers=false,constants=false,capa
     }
    }
    if(name==='world-geometry.js'){
+    if(localCopy){const start=source.indexOf('   const n=project.world;',source.indexOf('export function nwCreateResearchLocalGeometry(')),end=source.indexOf('   // Full structural law still runs',start);assert(start>=0&&end>start);source=source.slice(0,start)+NW_TWO_K_COPY_GEOMETRY_HEAD+'\n'+source.slice(end);for(const [a,b]of [['const structure=nwValidateStructure(project,q);','const structure=copyStructure??nwValidateStructure(project,q);'],['ordinal=ordinals.get(building.id);','ordinal=copy?buildings.length:ordinals.get(building.id);'],['baselineEntities:baseline.entityCount,buildingId:building.id,pathId:bindings[0].targetId,','baselineEntities:baseline.entityCount,copy,buildingId:building.id,pathId:bindings[0].targetId,']]){assert.equal(source.split(a).length,2);source=source.replace(a,b);}}
     source="import {accelerationClock} from './acceleration-clock.js';\n"+source;
     for(const [fn,meter,kind,exported]of [['nwValidateGeometry',1,'full-geometry',true],['nwGeoCheckPolygons',1,'polygon-check',false],['nwGeoTransformPolygons',2,'world-transform',false],['nwGeoCheckPath',1,'path-check',false],['nwGeoGridBuild',1,'grid-build',false],['nwGeoRoadsMeet',2,'road-pair',false],['nwGeoRoadHitsPolygon',2,'road-building-pair',false],['nwGeoPolygonsMeet',2,'building-pair',false]])source=wrap(source,fn,meter,kind,exported);
     if(stableGeometryFacts){
@@ -523,6 +524,7 @@ export function nwAccelerationNumberStats(reset=false){const result={rows:accele
     }
    }
    if(name==='world-relationships.js'){
+    if(localCopy){const start=source.indexOf('   const id=geometry.buildingId',source.indexOf('export function nwCreateResearchLocalRelationships(')),end=source.indexOf('   const road=es.get(connection.targetId);',start);assert(start>=0&&end>start);source=source.slice(0,start)+NW_TWO_K_COPY_RELATIONSHIPS_HEAD+'\n'+source.slice(end);const a='requiredBindings:baseline.requiredBindings,geometry,buildingVisits';assert.equal(source.split(a).length,2);source=source.replace(a,'requiredBindings:baseline.requiredBindings+Number(geometry.copy),geometry,buildingVisits');}
     source="import {accelerationClock} from './acceleration-clock.js';\nimport {nwAccelerationNumbers} from './world-geometry.js';\n"+source;
     if(descriptorSeal){const start=source.indexOf('function nwSealImmutable('),end=source.indexOf('export function nwWithCanonicalSeal(',start);assert(start>=0&&end>start);source=source.slice(0,start)+NW_TWO_K_DESCRIPTOR_SEAL+'\n'+source.slice(end);}
     source=wrap(source,'nwValidateRelationships',1,'full-law',true);source=wrap(source,'nwSealImmutable',1,'seal-authentication');source+='\nexport function nwTwoKSeal(value,m,freeze=false){return nwSealImmutable(value,m,freeze); }\n';source=wrap(source,'nwCreateResearchLocalRelationships',1,'preparation-relationship-district',true);
@@ -539,6 +541,13 @@ export function nwAccelerationNumberStats(reset=false){const result={rows:accele
     if(sharedFrozenPreparation){source="import {nwTwoKBeginFrozen} from './acceleration-clock.js';\n"+source;replace('if(editorQualifiedProfile&&!light)preparationBudget.fullAttempted=true;', 'if(editorQualifiedProfile&&!light)preparationBudget.fullAttempted=true;let closeFrozen=()=>{};');replace('}finally{lastPreparationBase=base;', '}finally{closeFrozen();lastPreparationBase=base;');}
     if(preparationFacts||sharedFrozenPreparation)replace('try{\n    // Copy consumes', 'try{\n'+(sharedFrozenPreparation?'if(editorQualifiedProfile)closeFrozen=nwTwoKBeginFrozen(m);\n':'')+(preparationFacts?'if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationBudget.facts.registerWorld(base.document.project,m);}\n':'')+'    // Copy consumes');
     if(movementApplyFacts)replace('if(compactCopy){const applyFacts=nwCreateFactCache();','if(compactCopy||p.movementProof){const applyFacts=nwCreateFactCache();');
+    if(replayFacts)replace('const base=accepted,entry=from.at(-1),m=editMeter(APPLY_WORK);',"const base=accepted,entry=from.at(-1),m=editMeter(APPLY_WORK);const replayFacts=nwCreateFactCache();nwAttachFacts(m,replayFacts);");
+    if(replayFacts)replace("  const {document,plan}=nwRequireIndependentVerification(()=>{\n  const expected=", "  const {document,plan}=nwRequireIndependentVerification(()=>{\n  replayFacts.registerWorld(entry.before,m);replayFacts.registerWorld(entry.after,m);\n  const expected=");
+    if(localCopy){
+     replace("const localReview=researchJurisdictionProof&&movementProof&&jurisdiction?.base===base&&jurisdiction.district?jurisdiction:null;", "const localReview=researchJurisdictionProof&&(movementProof||copyProof)&&jurisdiction?.base===base&&jurisdiction.district?jurisdiction:null;");
+     replace("const construct=()=>(researchRelationshipGrid&&road&&intent.operation==='road-split'||reuseReviewLaw)?nwWithResearchRelationshipGrid(m,buildCandidate):buildCandidate();", "const buildCopyCandidate=()=>replication&&intent.mode==='copy'&&jurisdiction?.base===base&&jurisdiction.district?nwWithResearchLocalCandidate(m,jurisdiction.proof,jurisdiction.stats,buildCandidate):buildCandidate();const construct=()=>(researchRelationshipGrid&&road&&intent.operation==='road-split'||reuseReviewLaw)?nwWithResearchRelationshipGrid(m,buildCopyCandidate):buildCopyCandidate();");
+    }
+
    }
    if(sharedFrozenPreparation&&['world-geometry.js','world-archive.js'].includes(name)){const anchor='const seen=new Set(),todo=[base];';assert.equal(source.split(anchor).length,2);source=source.replace(anchor,'const seen=nwPreparationFrozenSeen(m),todo=[base];');source="import {nwPreparationFrozenSeen} from './acceleration-clock.js';\n"+source;}
    if(name==='world-structure.js'){source="import {accelerationClock} from './acceleration-clock.js';\n"+source;source=wrap(source,'nwValidateStructure',1,'structure',true);}
@@ -555,9 +564,9 @@ export function accelerationClock(kind,m,run){if(!active)return run();const stat
 export function observeAcceleration(run,{fault=null}={}){if(active)throw Error('Nested law observation');if(fault!==null&&typeof fault!=='function')throw Error('Invalid law fault hook');const state={stack:[],rows:new Map(),fault};last=null;active=state;try{const value=run();return {value,rows:[...state.rows.values()]};}finally{last={rows:[...state.rows.values()]};active=null;}}
 `);
   if(html!==null){const clock=strip(await readFile(join(directory,'acceleration-clock.js'),'utf8')).replace(/\bactive\b/g,'nwAccelerationClockActive').replace(/\blast\b/g,'nwAccelerationClockLast').replace(/\bfrozenScopes\b/g,'nwAccelerationFrozenScopes'),anchor="(function(){\n'use strict';\n";assert.equal(html.split(anchor).length,2);html=html.replace(anchor,()=>anchor+clock+'\n');}
-  const at=name=>import(pathToFileURL(join(directory,name)).href),[host,geometry,structure,diagnostic,relationships,clock,archive]=await Promise.all([at('preview-host.js'),at('world-geometry.js'),at('world-structure.js'),at('world-diagnostic.js'),at('world-relationships.js'),at('acceleration-clock.js'),at('world-archive.js')]);
+  const at=name=>import(pathToFileURL(join(directory,name)).href),[host,geometry,structure,diagnostic,relationships,clock,archive,replication,view]=await Promise.all([at('preview-host.js'),at('world-geometry.js'),at('world-structure.js'),at('world-diagnostic.js'),at('world-relationships.js'),at('acceleration-clock.js'),at('world-archive.js'),at('world-replication.js'),at('preview-renderer.js')]);
   const admission=(m,mode,run)=>{assert(['scan','grid'].includes(mode));if(mode==='scan')return run();const token=geometry.nwCreateGeometryIndexContext(),scope=geometry.nwOpenGeometryReview(m,token);try{return relationships.nwWithResearchRelationshipGrid(m,run);}finally{scope.close();geometry.nwResetGeometryIndexContext(token);}};
-  return {create:host.nwCreateEditorHost,meter:structure.nwCreateStructureMeter,diagnostic:diagnostic.nwGetDiagnostic,geometry:geometry.nwValidateGeometry,relationships:relationships.nwValidateRelationships,dyadic:geometry.nwAccelerationExactNumber,ring:geometry.nwAccelerationRing,withNumbers:geometry.nwAccelerationNumbers,numberStats:geometry.nwAccelerationNumberStats,observe:clock.observeAcceleration,observations:clock.readAccelerationObservation,frozenActive:clock.nwPreparationFrozenActive,beginFrozen:clock.nwTwoKBeginFrozen,writer:archive.nwTwoKWriter,seal:relationships.nwTwoKSeal,structure:structure.nwValidateStructure,html,limits:structure.NW_LIMITS,decode:archive.nwDecodeNativeDocument,encodeAdmission:(doc,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwEncodeNativeDocument(doc,m)),decodeAdmission:(bytes,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwDecodeNativeDocument(bytes,m)),options:{numbers,constants,capacity,rectangles,historicalCapacity,preparationFacts,movementApplyFacts,stableGeometryFacts,batchedWriter,sharedFrozenPreparation,preparationGeometryOnly,warmAcceptedFacts,descriptorSeal}};
+  return {create:host.nwCreateEditorHost,meter:structure.nwCreateStructureMeter,diagnostic:diagnostic.nwGetDiagnostic,geometry:geometry.nwValidateGeometry,relationships:relationships.nwValidateRelationships,dyadic:geometry.nwAccelerationExactNumber,ring:geometry.nwAccelerationRing,withNumbers:geometry.nwAccelerationNumbers,numberStats:geometry.nwAccelerationNumberStats,observe:clock.observeAcceleration,observations:clock.readAccelerationObservation,frozenActive:clock.nwPreparationFrozenActive,beginFrozen:clock.nwTwoKBeginFrozen,createDistrict:relationships.nwCreateResearchLocalRelationships,chooseReplica:(base,request,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>relationships.nwWithResearchRouteBounds(m,()=>replication.nwChooseReplication(base,request,m,null,'grid'))),validateAdmission:(project,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>relationships.nwValidateRelationships(project,m)),verifyReplica:(base,after,request,plan,effects,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>replication.nwVerifyReplicationDelta(base,after,request,plan,effects,m,null,'grid')),render:view.nwRenderPlan,writer:archive.nwTwoKWriter,seal:relationships.nwTwoKSeal,structure:structure.nwValidateStructure,html,limits:structure.NW_LIMITS,decode:archive.nwDecodeNativeDocument,encodeAdmission:(doc,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwEncodeNativeDocument(doc,m)),decodeAdmission:(bytes,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwDecodeNativeDocument(bytes,m)),options:{numbers,constants,capacity,rectangles,historicalCapacity,preparationFacts,movementApplyFacts,stableGeometryFacts,batchedWriter,sharedFrozenPreparation,preparationGeometryOnly,warmAcceptedFacts,descriptorSeal,replayFacts,localCopy}};
  }finally{await rm(directory,{recursive:true,force:true});}
 }
 
@@ -885,10 +894,10 @@ export const TWO_K_PREPARATION_OPTIONS=Object.freeze({numbers:true,preparationFa
 
 // Current qualified engine remains the control. No research option is exposed
 // by the playable build, API or workflow. Refusals remain failed capabilities.
-export async function measureTwoThousandBatchB({populations=[1024,1536,2048],columns=[1,4,16],profiles=true}={}){
+export async function measureTwoThousandBatchB({populations=[1024,1536,2048],columns=[1,4,16],profiles=true,candidateOptions=TWO_K_PREPARATION_OPTIONS}={}){
  assert(Array.isArray(populations)&&populations.length&&new Set(populations).size===populations.length&&populations.every(n=>[8,1024,1536,2048].includes(n)));
  assert(Array.isArray(columns)&&columns.length&&new Set(columns).size===columns.length&&columns.every(n=>[1,4,16].includes(n)));assert.equal(typeof profiles,'boolean');assert(populations.every(n=>columns.every(c=>c<=n/8)));
- const reference=await accelerationLawFactory({numbers:true}),candidate=await accelerationLawFactory(TWO_K_PREPARATION_OPTIONS),rows=[],traces=[];
+ const reference=await accelerationLawFactory({numbers:true}),candidate=await accelerationLawFactory(candidateOptions),rows=[],traces=[];
  for(const buildings of populations)for(const count of columns){
   const input=buildUnitedCityDocument(buildings/8,{columns:count,capacityAudit:true}),bytes=encoder.encode(JSON.stringify(input.document)),source=input.document.project.world.entities.find(e=>e.id===input.requests.move.targetId),lastTile=buildings/8-1,last=input.document.project.world.entities.find(e=>e.kind==='building'&&e.geometry.transform.x===source.geometry.transform.x+lastTile%count*200&&e.geometry.transform.y===source.geometry.transform.y+Math.floor(lastTile/count)*64);assert(last);
   const positions=[{position:'first',requests:input.requests},{position:'last',requests:{...input.requests,move:{...input.requests.move,targetId:last.id},copy:{...input.requests.copy,targetIds:[last.id]}}}];
@@ -940,3 +949,54 @@ export async function measureTwoThousandProfiles({reference=null,candidate=null}
  }
  return traces;
 }
+
+// Append-only single functional copy. All unchanged baseline objects must be
+// identical, full structure still runs, and every new collision is evaluated.
+const NW_TWO_K_COPY_GEOMETRY_HEAD=String.raw`   const n=project.world;
+   if(project.schemaVersion!==base.schemaVersion||n.id!==w.id||n.name!==w.name||n.units!==w.units||n.coordinateSystem!==w.coordinateSystem||n.policies!==w.policies)return null;
+   let building=null,path=null,copy=false,copyStructure=null;const bindings=[];
+   if(n.entities.length===w.entities.length+2&&n.relations.length===w.relations.length+3){
+    copyStructure=nwValidateStructure(project,q);copy=true;
+    for(let i=0;i<w.entities.length;i++){q.spend();if(n.entities[i]!==w.entities[i])return null;}
+    for(let i=0;i<w.relations.length;i++){q.spend();if(n.relations[i]!==w.relations[i])return null;}
+    for(let i=w.entities.length;i<n.entities.length;i++){q.spend();const e=n.entities[i];if(e.kind==='building'&&e.payload.functionalClass==='access-required'&&e.geometry.kind==='localArea'&&!building)building=e;else if(e.kind==='accessPath'&&e.geometry.kind==='freePath'&&!path)path=e;else return null;}
+    if(!building||!path)return null;
+    for(let i=w.relations.length;i<n.relations.length;i++){q.spend();const r=n.relations[i];if(r.kind==='access-binding'&&r.sourceId===building.id&&r.targetId===path.id)bindings.push(r);}
+    if(bindings.length!==1)return null;
+   }else{
+    if(n.allocation!==w.allocation||n.entities.length!==w.entities.length||n.relations.length!==w.relations.length)return null;
+    for(let i=0;i<w.entities.length;i++){
+     q.spend();const old=w.entities[i],next=n.entities[i];if(old===next)continue;
+     if(old.id!==next.id||old.kind!==next.kind||old.origin!==next.origin||old.payload!==next.payload)return null;
+     if(old.kind==='building'&&old.payload.functionalClass==='access-required'&&!building&&old.geometry.kind==='localArea'&&next.geometry.kind==='localArea'){
+      if(old.geometry.polygons!==next.geometry.polygons||old.geometry.transform.rotation!==next.geometry.transform.rotation)return null;building=next;
+     }else if(old.kind==='accessPath'&&!path&&old.geometry.kind==='freePath'&&next.geometry.kind==='freePath')path=next;else return null;
+    }
+    if(!building)return null;
+    for(const r of w.relations){q.spend();if(r.kind==='access-binding'&&r.sourceId===building.id)bindings.push(r);}
+    if(bindings.length!==1||es.get(bindings[0].targetId)?.kind!=='accessPath'||path&&path.id!==bindings[0].targetId)return null;
+    for(let i=0;i<w.relations.length;i++){q.spend();const old=w.relations[i],next=n.relations[i];if(old!==next&&(old.id!==next.id||old.kind!=='connection'||next.kind!==old.kind||old.sourceId!==bindings[0].targetId||next.sourceId!==old.sourceId))return null;}
+   }`;
+
+const NW_TWO_K_COPY_RELATIONSHIPS_HEAD=String.raw`   const id=geometry.buildingId,pathId=geometry.pathId;
+   let binding=null,moved=null,path=null,connection=null;
+   if(geometry.copy){
+    for(let i=base.world.entities.length;i<project.world.entities.length;i++){q.spend();const e=project.world.entities[i];if(e.id===id)moved=e;else if(e.id===pathId)path=e;}
+    let owner=null;
+    for(let i=base.world.relations.length;i<project.world.relations.length;i++){
+     q.spend();const r=project.world.relations[i];
+     if(r.kind==='access-binding'&&r.sourceId===id&&r.targetId===pathId&&!binding)binding=r;
+     else if(r.kind==='connection'&&r.sourceId===pathId&&!connection)connection=r;
+     else if(r.kind==='admin-owner'&&r.sourceId===id&&['settlement','region'].includes(es.get(r.targetId)?.kind)&&!owner)owner=r;else return null;
+    }
+    if(!owner||!binding||!connection)return null;nwLawPathEnd(path,binding.payload.providerPort);
+   }else{
+    const own=bindings.get(id)||[],served=consumers.get(pathId)||[],priorConnections=connections.get(pathId)||[];
+    if(own.length!==1||served.length!==1||served[0]!==own[0]||priorConnections.length!==1)return null;binding=own[0];
+    for(const e of project.world.entities){q.spend();if(e.id===id)moved=e;else if(e.id===pathId)path=e;}
+    for(const r of project.world.relations){q.spend();if(r.kind==='connection'&&r.sourceId===pathId){if(connection)return null;connection=r;}}
+    if(!moved||!path||!connection||connection.id!==priorConnections[0].id)return null;
+   }`;
+
+
+export const TWO_K_B06_OPTIONS=Object.freeze({...TWO_K_PREPARATION_OPTIONS,replayFacts:true,localCopy:true});

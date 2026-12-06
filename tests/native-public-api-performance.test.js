@@ -352,3 +352,61 @@ test('Royal Two Thousand B warmed geometry facts do not authorize stale or uncon
  }
  assert.deepEqual(products[1],products[0]);
 });
+
+test('Royal Two Thousand B06 local copy independently checks every added collision and service against full law',async()=>{
+ const {accelerationLawFactory,TWO_K_B06_OPTIONS}=await import('../scripts/development/royal-memory-baseline.mjs'),rt=await accelerationLawFactory(TWO_K_B06_OPTIONS),oracle=await accelerationLawFactory({numbers:true}),input=unitedCityFixture(1,{admission:'grid'});let n=390000;
+ const h=nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0')});h.open(input.bytes);const base=h.view().document.project,district=rt.createDistrict(base),chosen=oracle.chooseReplica(base,input.requests.copy),good=chosen.proposal.project,ne=base.world.entities.length,nr=base.world.relations.length;
+ assert(district.validate(good));oracle.validateAdmission(good);
+ const variant=mutate=>{const p={...good,world:{...good.world,entities:[...base.world.entities,...structuredClone(good.world.entities.slice(ne))],relations:[...base.world.relations,...structuredClone(good.world.relations.slice(nr))]}};mutate(p.world.entities.slice(ne),p.world.relations.slice(nr),p);return p;};
+ const source=base.world.entities.find(e=>e.id===input.requests.move.targetId),sourceBinding=base.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===source.id),sourcePath=base.world.entities.find(e=>e.id===sourceBinding.targetId),sourceConnection=base.world.relations.find(r=>r.kind==='connection'&&r.sourceId===sourcePath.id);
+ const cases=[
+  ['source-overlap',(es,rs)=>{es[0].geometry=structuredClone(source.geometry);es[1].geometry=structuredClone(sourcePath.geometry);rs.find(r=>r.kind==='connection').payload=structuredClone(sourceConnection.payload);}],
+  ['road-overlap',es=>{es[0].geometry.transform.y=1;}],
+  ['source-touch',es=>{es[0].geometry.transform.x=16;}],
+  ['wide-new-path',es=>{es[1].payload.width=1000000;}],
+  ['self-crossing',es=>{es[0].geometry.polygons[0].outer=[{x:0,y:0},{x:6,y:8},{x:0,y:8},{x:6,y:0}];}],
+  ['hole-outside',es=>{es[0].geometry.polygons[0].holes=[[{x:20,y:20},{x:20,y:21},{x:21,y:21},{x:21,y:20}]];}],
+  ['collapsed-edge',es=>{es[0].geometry.polygons[0].outer[1]={x:.001,y:0};}],
+  ['unrelated-building-route',es=>{es[1].geometry.points=[{x:24,y:8,z:0},{x:24,y:6,z:0},{x:36,y:6,z:0},{x:36,y:12,z:0},{x:45,y:12,z:0},{x:45,y:4,z:0},{x:24,y:4,z:0},{x:24,y:3,z:0}];}],
+  ['reverse-source-path',(es,rs)=>{es[0].geometry.transform={...es[0].geometry.transform,x:10,y:4};es[0].geometry.polygons=[{outer:[{x:0,y:0},{x:6,y:0},{x:6,y:2},{x:0,y:2}],holes:[]}];es[1].geometry.points=[{x:13,y:4,z:0},{x:13,y:3,z:0}];rs.find(r=>r.kind==='connection').payload=structuredClone(sourceConnection.payload);}],
+  ['provider-locator-kind',(_es,rs)=>{rs.find(r=>r.kind==='access-binding').payload.providerPort={kind:'roadStation',distance:0,side:'left'};}],
+  ['connection-locator-kind',(_es,rs)=>{rs.find(r=>r.kind==='connection').payload.sourcePort={kind:'port',key:'entry'};}],
+  ['closed-new-path',es=>{es[1].payload.rights='closed';}],
+  ['missing-entrance',es=>{es[0].payload.ports=[];}],
+  ['invalid-owner',(_es,rs)=>{rs.find(r=>r.kind==='admin-owner').targetId=source.id;}],
+  ['unallocated-id',es=>{es[0].id='e:'+'f'.repeat(32)+':1';}]
+ ];let reverse=false;
+ for(const [name,mutate]of cases){const p=variant(mutate);let full=null,local=null,result;try{oracle.validateAdmission(p);}catch(e){full=oracle.diagnostic(e);assert(full,name+' unexpected full-law defect');}assert(full,name+' must be an invalid world');try{result=district.validate(p);}catch(e){local=rt.diagnostic(e);assert(local,name+' unexpected local-law defect');}assert(result===null||local,name+' local proof accepted invalid world');if(local)assert.equal(local.code,full.code,name);if(name==='reverse-source-path'){assert.equal(full.code,'RELATIONSHIP_CONFLICT');assert(local&&/obstructed by building/.test(local.message));reverse=true;}}
+ assert(reverse);assert(district.validate(good),'failed proofs poisoned immutable baseline');
+ let getters=0;const getter=variant(es=>Object.defineProperty(es[0],'payload',{enumerable:true,get(){getters++;return {};}}));assert.throws(()=>district.validate(getter),e=>rt.diagnostic(e)?.code==='INVALID_INPUT');assert.equal(getters,0);
+ const different=oracle.chooseReplica(base,{...input.requests.copy,dy:1}).proposal;assert(district.validate(different.project));assert.throws(()=>oracle.verifyReplica(base,different.project,input.requests.copy,chosen.plan,different.effects),e=>oracle.diagnostic(e)?.code==='INTERNAL_VERIFICATION_DEFECT');
+ const changed=variant((_es,_rs,p)=>{p.world.entities[0]={...p.world.entities[0]};});assert.equal(district.validate(changed),null);
+});
+
+test('Royal Two Thousand B06 general copies retain full fallback and exact outputs while replay gets fresh facts',async()=>{
+ const {accelerationLawFactory,TWO_K_B06_OPTIONS}=await import('../scripts/development/royal-memory-baseline.mjs'),rt=await accelerationLawFactory(TWO_K_B06_OPTIONS),input=unitedCityFixture(1,{admission:'grid'}),second=input.document.project.world.entities.find(e=>e.kind==='building'&&e.id!==input.requests.move.targetId),products=[];
+ for(const runtime of [{create:nwCreateEditorHost},rt]){let n=400000;const h=runtime.create({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-06T00:00:00.000Z'});h.open(input.bytes);const r=h.previewReplication({...input.requests.copy,targetIds:[input.requests.move.targetId,second.id]});h.applyMove(r,r.effects.map(e=>e.id));const after=h.view().document.project;h.undo();assert.deepEqual(h.redo().document.project,after);assert(h.historyWork().success&&h.historyWork().limit===4000000);products.push({project:after,effects:r.effects,bytes:h.save(),history:h.history()});}
+ assert.deepEqual(products[1],products[0]);
+});
+
+test('Royal Two Thousand B06 2048 copy Review matches fresh full reference and 1536 direct replay completes unchanged limits',async()=>{
+ const {accelerationLawFactory,TWO_K_B06_OPTIONS}=await import('../scripts/development/royal-memory-baseline.mjs'),{buildUnitedCityDocument}=await import('../scripts/development/royal-connected-fixture.mjs'),rt=await accelerationLawFactory(TWO_K_B06_OPTIONS),oracle=await accelerationLawFactory({numbers:true});
+ for(const buildings of [1536,2048]){const input=buildUnitedCityDocument(buildings/8,{columns:4,capacityAudit:true});let n=410000;const h=rt.create({entropy:()=>String(++n).padStart(32,'0')});h.open(new TextEncoder().encode(JSON.stringify(input.document)));const before=h.view(),history=h.history();
+  if(buildings===2048){const r=h.previewReplication(input.requests.copy);assert(h.attemptWork().review.success);assert.equal(h.attemptWork().review.limit,2000000);assert.equal(h.view(),before);assert.deepEqual(h.history(),history);const fresh=oracle.chooseReplica(before.document.project,input.requests.copy);assert.deepEqual(r.effects,fresh.proposal.effects);assert.deepEqual(r.plan,oracle.render(fresh.proposal.project));h.cancelMove();}
+  else{const r=h.previewCoordinated({...input.requests.move,dx:0,dy:1});const after=h.applyMove(r,r.effects.map(e=>e.id));assert(h.attemptWork().apply.success);assert.deepEqual(h.undo().document.project,before.document.project);assert(h.historyWork().success);assert.equal(h.historyWork().limit,4000000);assert.deepEqual(h.redo().document.project,after.document.project);assert(h.historyWork().success);oracle.decodeAdmission(new TextEncoder().encode(JSON.stringify(h.view().document)),oracle.meter(),'grid');}
+ }
+});
+
+test('Royal Two Thousand B06 private compiled copy preserves holes and oblique shapes without rectangle activation',async()=>{
+ const {accelerationLawFactory,TWO_K_B06_OPTIONS}=await import('../scripts/development/royal-memory-baseline.mjs'),{buildNativePreview}=await import('../scripts/development/native-standalone.mjs'),{Script}=await import('node:vm'),html=await buildNativePreview(),rt=await accelerationLawFactory({...TWO_K_B06_OPTIONS,browserHtml:html}),script=rt.html.slice(rt.html.lastIndexOf('<script>')+8,rt.html.lastIndexOf('</script>')),anchor='\nnwMountPreview();\n})();',create=new Script(script.replace(anchor,'\nreturn nwCreateEditorHost;\n})();')).runInThisContext(),input=unitedCityFixture(1,{admission:'grid'}),doc=structuredClone(input.document),source=doc.project.world.entities.find(e=>e.id===input.requests.move.targetId),products=[];
+ source.geometry.polygons=[{outer:[{x:0,y:0},{x:6,y:0},{x:6,y:8},{x:0,y:9}],holes:[[{x:2,y:2},{x:2,y:4},{x:4,y:4},{x:4,y:2}]]}];assert.equal(rt.options.rectangles,false);
+ for(const factory of [nwCreateEditorHost,rt.create,create]){let n=420000;const h=factory({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-06T00:00:00.000Z'});h.open(new TextEncoder().encode(JSON.stringify(doc)));const r=h.previewReplication(input.requests.copy);h.applyMove(r,r.effects.map(e=>e.id));const after=h.view().document.project;h.undo();assert.deepEqual(h.redo().document.project,after);products.push({project:after,effects:r.effects,bytes:h.save(),history:h.history()});}
+ assert.deepEqual(products[1],products[0]);assert.deepEqual(products[2],products[0]);assert.equal(await buildNativePreview(),html);
+});
+
+test('Royal Two Thousand B06 fresh replay facts do not survive a failed replay or grant authority',async()=>{
+ const {accelerationLawFactory,TWO_K_B06_OPTIONS}=await import('../scripts/development/royal-memory-baseline.mjs'),rt=await accelerationLawFactory(TWO_K_B06_OPTIONS),input=unitedCityFixture(1,{admission:'grid'}),products=[];
+ for(const inject of [false,true]){let n=430000;const h=rt.create({entropy:()=>String(++n).padStart(32,'0')});h.open(input.bytes);const r=h.previewCoordinated({...input.requests.move,dx:0,dy:1});h.applyMove(r,r.effects.map(e=>e.id));const before=h.view(),history=h.history();if(inject){let calls=0;assert.throws(()=>rt.observe(()=>h.undo(),{fault(kind){if(kind==='full-law'&&++calls===2)throw Error('injected fresh replay failure');}}),e=>rt.diagnostic(e)?.code==='INTERNAL_VERIFICATION_DEFECT');assert.equal(calls,2);assert.equal(h.view(),before);assert.deepEqual(h.history(),history);assert.equal(h.historyWork().success,false);}
+  h.undo();const undo=h.historyWork();assert(undo.success);assert(undo.scopes.filter(p=>['stored-expected','stored-target'].includes(p.kind)).every(p=>p.success));assert.equal(undo.proofReuse.fresh,2);h.redo();products.push({project:h.view().document.project,undo,redo:h.historyWork(),history:h.history()});}
+ assert.deepEqual(products[1],products[0]);
+});
