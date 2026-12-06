@@ -2207,9 +2207,12 @@ for(const engine of [chromium,firefox]){
    // Deletion is a real API review; opening it never changes accepted state.
    await openAt(parcel.id);await get('nw-context-retire').click();assert(await get('nw-apply').isEnabled());
    assert.match(await get('nw-effects').textContent(),/retire parcel/);assert.deepEqual(await snapshot(),initial);
-   assert(await get('nw-inspector-copy').isDisabled());
+   assert(await get('nw-inspector-copy').isDisabled());const retirementEffects=await get('nw-effects').textContent();
    await openAt(parcel.id);assert(await get('nw-context-copy').isDisabled());assert(await get('nw-context-focus').isEnabled());
-   await page.keyboard.press('Escape');await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),initial);
+   assert.equal(await get('nw-selected-id').textContent(),parcel.id);assert.equal(await get('nw-selection-count').textContent(),'1 selected');assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),retirementEffects);assert.deepEqual(await snapshot(),initial);
+   await get('nw-context-focus').click();assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),retirementEffects);assert.deepEqual(await snapshot(),initial);
+   await openAt(parcel.id);assert(await get('nw-context-copy').isDisabled());assert(await get('nw-context-focus').isEnabled());
+   await page.keyboard.press('Escape');await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),initial);assert(await get('nw-apply').isDisabled());
    // Use an explicit policy fixture to prove inherited native eligibility is shared.
    const setLock=async enabled=>page.evaluate(({id,enabled})=>{const a=window.Mappo,r=a.edit.preview({operation:'policy',targetId:id,kind:'lock',aspect:'pose',enabled});return a.edit.apply(r.reviewId,r.effects.map(e=>e.id));},{id:parcel.id,enabled});
    await openAt(parcel.id);await setLock(true);assert(!(await get('nw-context-menu').isVisible()));

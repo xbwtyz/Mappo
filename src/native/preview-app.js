@@ -1371,7 +1371,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   e.preventDefault();if(gesture||surveyMode!=='off'||weldPick||roadDraft||landDraft||insertionDraft||stampDraft)return;
   try{
    if(vertexMode()==='off'&&!el('nw-frontage-pick').checked){
-    const hits=selectionHits(local(e)),next=nwContextSelection(selectedIds,hits);if(next!==selectedIds)inspectSelection(next);
+    const hits=review?[]:selectionHits(local(e)),next=nwContextSelection(selectedIds,hits,!!review);if(next!==selectedIds)inspectSelection(next);
    }
    roadSplitContext=null;
    if(!review&&vertexMode()==='off'&&!el('nw-frontage-pick').checked){

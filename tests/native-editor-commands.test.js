@@ -1,3 +1,4 @@
+import {nwContextSelection} from '../src/native/preview-inspection.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nwCreateEditorCommands} from '../src/native/preview-editor-commands.js';
@@ -35,4 +36,20 @@ test('contextual facts show accepted kind-specific information without modifying
  assert.deepEqual({info,world},before);
  const group=new Map(nwInspectorFacts(null,[{kind:'parcel'},{kind:'parcel'},{kind:'building'}],world));assert.equal(group.get('Kinds'),'2 parcel · 1 building');
  assert.match(new Map(nwInspectorFacts(null,[],world)).get('Selection'),/Click an object/);
+});
+
+
+test('pending review context picking preserves targets and command token when proposed geometry omits them',()=>{
+ for(const ids of [Object.freeze(['parcel']),Object.freeze(['parcel','other'])]){
+  let state={session:'city',revision:7,ids,review:true,gesture:false},focused=0;
+  const commands=nwCreateEditorCommands({context:()=>state,definitions:[{id:'focus',label:'Focus',reviewSafe:true,visible:c=>c.ids.length>0,run:()=>focused++},{id:'copy',label:'Copy',run:()=>assert.fail('pending copy must stay blocked')}]});
+  const token=commands.token();
+  for(const hits of [[],[{id:'underlying-building',kind:'building'}]]){
+   state={...state,ids:nwContextSelection(state.ids,hits,state.review)};
+   assert.equal(state.ids,ids);assert.equal(commands.token(),token);assert(commands.describe('focus').enabled);assert.equal(commands.describe('copy').enabled,false);assert(commands.run('focus',token));
+  }
+  assert.equal(focused,2);
+  state={...state,review:false,ids:nwContextSelection(ids,[{id:'new-parcel',kind:'parcel'}])};
+  assert.deepEqual(state.ids,['new-parcel']);assert.equal(commands.run('focus',token),false);assert.deepEqual(nwContextSelection(state.ids,[]),[]);
+ }
 });
