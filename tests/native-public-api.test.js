@@ -3492,3 +3492,70 @@ test('I4 medium courtyard local grip fixture preserves all rings and exact ancho
   api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,base.project);apply(q);assert.deepEqual(api.world.getSnapshot().project,after.project);
  }
 });
+
+// Owner-approved Copy Caravan batch1: observe the fixed editor profile only.
+// Preparation is on its own6M meter; warm spans isolate the2M Review meter.
+test('Royal Copy Caravan batch1: cold and warm1024 copy audit separates preparation, search and serialization refusal',()=>{
+ const canonical=p=>{const m=nwCreateStructureMeter();return withUnitedAdmissionGrid(m,()=>nwCanonicalWorldBytes(p,m));};
+ for(const columns of [1,4]){
+  const input=unitedCityFixture(128,{columns,admission:'grid'});let n=30000;
+  const h=nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-05T00:00:00.000Z'});
+  h.open(input.bytes);const base=h.view(),history=h.history(),before=canonical(base.document.project),observations=[];
+  assert.equal(h.preparationWork(),null);let preparation=null;
+  for(const temperature of ['cold','warm']){
+   const ledger=nwCreateRoyalLedger({detail:true}),start=performance.now();let diagnostic=null;
+   try{ledger.observe(()=>h.previewReplication(input.requests.copy));assert.fail('This audit must reproduce the known Review refusal');}catch(e){diagnostic=nwGetDiagnostic(e);if(!diagnostic)throw e;}
+   const elapsedMs=performance.now()-start,work=h.attemptWork(),stats=ledger.stats();
+   assert.equal(diagnostic.code,'RESOURCE_EXHAUSTED');assert.equal(diagnostic.work.budget,2000000);
+   assert.equal(work.review.success,false);assert.equal(work.review.limit,2000000);assert.equal(work.apply,null);
+   assert.equal(h.view(),base);assert.deepEqual(h.history(),history);assert.deepEqual(canonical(h.view().document.project),before);
+   assert.equal(stats.dropped,0);assert(h.preparationWork().success);assert(h.preparationWork().spent<=6000000);
+   if(temperature==='cold')preparation=h.preparationWork();else assert.equal(h.preparationWork(),preparation);
+   observations.push({temperature,elapsedMs,preparation:temperature==='cold'?preparation:{reused:true,revision:preparation.revision},review:work.review,diagnostic,ledger:stats});
+  }
+  const warm=observations[1],events=warm.ledger.events,details=warm.ledger.detailByKind;
+  assert.equal(warm.review.spent,observations[0].review.spent);
+  const candidate=events.find(e=>e.kind==='review-candidate');assert(candidate);
+  if(columns===1){
+   assert(candidate.success);assert(events.find(e=>e.kind==='review-proof')?.success);
+   assert.equal(events.find(e=>e.kind==='canonical')?.success,false);
+   assert.equal(details['replication-route'].failed,0);
+  }else{
+   assert.equal(candidate.success,false);assert(details['replication-route'].failed>0);
+   assert.equal(events.some(e=>e.kind==='review-proof'||e.kind==='canonical'),false);
+  }
+  // Only disjoint top-level warm spans may be summed. Detail categories overlap.
+  const measured=events.filter(e=>e.parent===null).reduce((sum,e)=>sum+e.work,0),unattributedWork=warm.review.spent-measured;
+  assert(unattributedWork>=0);assert(measured<=2000000);
+  console.log('ROYAL_COPY_CARAVAN_AUDIT '+JSON.stringify({source:process.env.GITHUB_SHA??null,environment:'node-fixed-editor',columns,buildings:input.counts.buildings,outcome:columns===1?'canonical-refusal':'route-search-refusal',unattributedWarmReviewWork:unattributedWork,detailAccounting:'inclusive-overlapping-do-not-sum',observations}));
+ }
+});
+
+test('Royal Copy Caravan batch1: small fixed-editor copy matches independent full reference and exact history/archive',()=>{
+ const input=unitedCityFixture(1,{columns:1,admission:'grid'});let n=30000;
+ const create=()=>nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-05T00:00:00.000Z'}),h=create();
+ h.open(input.bytes);const base=h.view(),history=h.history(),source=base.document.project.world.entities.find(e=>e.id===input.requests.copy.targetIds[0]),q=input.requests.copy;
+ const measure=(ledger,run)=>{const start=performance.now(),result=ledger.observe(run);return {result,elapsedMs:performance.now()-start,ledger:ledger.stats()};};
+ const preview=measure(nwCreateRoyalLedger({detail:true}),()=>h.previewReplication(q)),review=preview.result;
+ assert.equal(h.view(),base);assert.deepEqual(h.history(),history);assert(h.preparationWork().success);
+ assert.throws(()=>h.applyMove(review,[]),e=>nwGetDiagnostic(e)?.code==='CONSENT_REQUIRED');assert.equal(h.view(),base);
+ const again=h.previewReplication(q);assert.deepEqual(again.effects,review.effects);
+ const chosen=nwChooseReplication(base.document.project,q,nwCreateStructureMeter(2000000)),independent=nwBuildReviewedReplication(base.document.project,q,chosen.plan,nwCreateStructureMeter(4000000));
+ nwVerifyReplicationDelta(base.document.project,independent.project,q,chosen.plan,independent.effects,nwCreateStructureMeter(4000000));
+ assert.deepEqual(again.effects,independent.effects);
+ const applied=measure(nwCreateRoyalLedger({detail:true}),()=>h.applyMove(again,again.effects.map(e=>e.id))),after=applied.result,project=after.document.project;
+ assert.deepEqual(project,independent.project);const beforeIds=new Set([...base.document.project.world.entities,...base.document.project.world.relations].map(e=>e.id));
+ assert.equal(again.effects.length,5);assert(again.effects.every(e=>e.action==='create'&&!beforeIds.has(e.id)));
+ for(const kind of ['entities','relations'])for(const e of base.document.project.world[kind])assert.deepEqual(project.world[kind].find(x=>x.id===e.id),e);
+ const copy=project.world.entities.find(e=>e.id===again.effects.find(e=>e.kind==='building').id),service=replicationAssertService(project,copy.id,source);
+ assert.deepEqual(copy.geometry,{...source.geometry,transform:{...source.geometry.transform,x:source.geometry.transform.x+q.dx,y:source.geometry.transform.y+q.dy}});
+ assert.deepEqual(copy.payload,source.payload);assert.notEqual(service.path.id,base.document.project.world.relations.find(e=>e.kind==='access-binding'&&e.sourceId===source.id).targetId);
+ assertUnitedRoadNetwork(project);const bytes=nwCanonicalWorldBytes(project),work=h.attemptWork();
+ assert(work.review.success&&work.apply.success);assert.equal(work.review.limit,2000000);assert.equal(work.apply.limit,4000000);
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),bytes);
+ const undo=h.undo(),undoWork=h.historyWork();assert.deepEqual(undo.document.project,{...base.document.project,world:{...base.document.project.world,allocation:project.world.allocation}});
+ assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),bytes);const redoWork=h.historyWork();
+ const reopened=create();reopened.open(h.save());assert.deepEqual(nwCanonicalWorldBytes(reopened.view().document.project),bytes);
+ assert.equal(preview.ledger.dropped,0);assert.equal(applied.ledger.dropped,0);
+ console.log('ROYAL_COPY_CARAVAN_REFERENCE '+JSON.stringify({source:process.env.GITHUB_SHA??null,environment:'node-fixed-editor',buildings:input.counts.buildings,outcome:'complete-roundtrip',freshRecords:again.effects.length,independentReference:true,sourcePreserved:true,access:true,history:true,saveReopen:true,preparation:h.preparationWork(),reviewMs:preview.elapsedMs,applyMs:applied.elapsedMs,work,undoWork,redoWork,reviewLedger:preview.ledger,applyLedger:applied.ledger}));
+});
