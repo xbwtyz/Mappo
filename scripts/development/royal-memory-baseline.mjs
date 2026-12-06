@@ -6,10 +6,10 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {nwCreateEditorHost} from '../../src/native/preview-host.js';
-import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
+import {nwCanonicalWorldBytes,nwDecodeNativeDocument,NW_ARCHIVE_LIMITS} from '../../src/native/world-archive.js';
 import {nwGetDiagnostic} from '../../src/native/world-diagnostic.js';
 import {nwHistoryStorage} from '../../src/native/world-history-bytes.js';
-import {nwCreateStructureMeter} from '../../src/native/world-structure.js';
+import {nwCreateStructureMeter,nwValidateStructure,NW_LIMITS} from '../../src/native/world-structure.js';
 import {unitedCityFixture,withUnitedAdmissionGrid,buildUnitedCityDocument,encodeUnitedAdmission} from './royal-connected-fixture.mjs';
 
 export async function memoryAuditFactory(){
@@ -765,4 +765,43 @@ export async function qualifyNumericActivation({tiles=128}={}){
   }layouts.push({columns,buildings:tiles*8,cases});
  }
  return {version:1,source:process.env.GITHUB_SHA??null,diagnosticSha256:createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex'),scope:'Active numeric-only host versus detached uncached original algorithms;one functional pair per cell,not a latency benchmark',layouts};
+}
+
+// Royal Two Thousand A: census and current gates only. Never patch a cap,
+// bypass admission or run an operation on a substitute city after failed open.
+export async function measureTwoThousandBatchA({populations=[1024,1536,2048],columns=[1,4,16],interactions=true}={}){
+ assert(Array.isArray(populations)&&populations.length&&new Set(populations).size===populations.length&&populations.every(n=>[1024,1536,2048].includes(n)));
+ assert(Array.isArray(columns)&&columns.length&&new Set(columns).size===columns.length&&columns.every(n=>[1,4,16].includes(n)));assert.equal(typeof interactions,'boolean');
+ const rows=[],probe=unitedCityFixture(1,{admission:'grid'}),deltas={};
+ for(const kind of ['copy','split']){
+  let n=280000;const h=nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0')});h.open(probe.bytes);const before=h.view().document.project.world,r=kind==='copy'?h.previewReplication(probe.requests.copy):h.previewRoad(probe.requests.split),after=h.applyMove(r,r.effects.map(e=>e.id)).document.project.world,ids=new Set([...before.entities,...before.relations].map(e=>e.id));
+  deltas[kind]={entities:after.entities.length-before.entities.length,relations:after.relations.length-before.relations.length,createdKinds:[...after.entities,...after.relations].filter(e=>!ids.has(e.id)).map(e=>e.kind)};
+ }
+ for(const buildings of populations)for(const count of columns){
+  const clock=(run)=>{const start=performance.now();return {value:run(),elapsedMs:performance.now()-start};},built=clock(()=>buildUnitedCityDocument(buildings/8,{columns:count,capacityAudit:true})),input=built.value,row={buildings,columns:count,counts:input.counts,fixtureMs:built.elapsedMs,stages:{}};
+  const inspect=(name,run,m=null)=>{const start=performance.now();let value,error;try{value=run();}catch(e){error=e;}const diagnostic=error?nwGetDiagnostic(error):null;assert(!error||diagnostic,'Unexpected baseline harness defect');if(diagnostic?.code==='INTERNAL_VERIFICATION_DEFECT')throw error;row.stages[name]={status:error?'refused':'passed',elapsedMs:performance.now()-start,...(m?{work:{...m.snapshot(),limit:6000000}}:{}),diagnostic};return {value,error};};
+  const source=input.document.project.world.entities.find(e=>e.id===input.requests.move.targetId),lastTile=buildings/8-1,last=input.document.project.world.entities.find(e=>e.kind==='building'&&e.geometry.transform.x===source.geometry.transform.x+lastTile%count*200&&e.geometry.transform.y===source.geometry.transform.y+Math.floor(lastTile/count)*64);assert(last);
+  const positions=[{position:'first',requests:input.requests},{position:'last',requests:{...input.requests,move:{...input.requests.move,targetId:last.id},copy:{...input.requests.copy,targetIds:[last.id]}}}];
+  const sm=nwCreateStructureMeter();inspect('structure',()=>nwValidateStructure(input.document.project,sm),sm);
+  // Deliberately unadmitted JSON test input,not a native export or receipt.
+  const encoded=clock(()=>new TextEncoder().encode(JSON.stringify(input.document)));row.rawInput={bytes:encoded.value.length,constructionMs:encoded.elapsedMs,canonical:false,admitted:false};assert(encoded.value.length<=NW_ARCHIVE_LIMITS.bytes);
+  const dm=nwCreateStructureMeter();inspect('decode',()=>nwDecodeNativeDocument(encoded.value,dm),dm);
+  let n=290000;const h=nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0')});h.open(probe.bytes);const r=h.previewCoordinated({...probe.requests.move,dx:0,dy:1});h.applyMove(r,r.effects.map(e=>e.id));const accepted=h.view(),history=h.history();
+  const opened=inspect('open',()=>h.open(encoded.value));
+  if(opened.error){assert.equal(h.view(),accepted);assert.deepEqual(h.history(),history);row.openRefusalAtomic=true;row.interactions=positions.flatMap(p=>['copy','access','direct'].map(kind=>({position:p.position,kind,status:'not-run',blockedBy:'open',reason:row.stages.open.diagnostic.code})));}
+  else if(interactions){
+   row.interactions=[];const bytes=encoded.value;
+   for(const position of positions)for(const kind of ['copy','access','direct']){
+    let preparation=null;const create=options=>{const host=nwCreateEditorHost(options),observe=name=>(...args)=>{try{return host[name](...args);}finally{preparation=host.preparationWork();}};return {...host,previewReplication:observe('previewReplication'),previewCoordinated:observe('previewCoordinated')};};
+    const result=accelerationSequence(create,{...input,requests:position.requests,bytes},kind,{diagnostic:nwGetDiagnostic}),{product,...evidence}=result;
+    if(result.refusal?.code==='INTERNAL_VERIFICATION_DEFECT')throw Error('Baseline native internal verification defect');
+    row.interactions.push({position:position.position,kind,status:result.refusal?'refused':'passed',preparation,...evidence,...(product?{finalSha256:createHash('sha256').update(JSON.stringify(product)).digest('hex')}:{} )});
+   }
+  }else row.interactions=[];
+  rows.push(row);
+ }
+ const target=rows.find(r=>r.buildings===2048)?.counts??buildUnitedCityDocument(256,{columns:4,capacityAudit:true}).counts,e=9216,r=10240,c=deltas.copy,s=deltas.split;
+ const proposal={status:'proposed-not-applied',current:{entities:NW_LIMITS.entities,relations:NW_LIMITS.relations},target:{entities:target.entities,relations:target.relations,buildings:2048},minimumToOpen:{entities:target.entities,relations:target.relations},minimumForOneCopy:{entities:target.entities+c.entities,relations:target.relations+c.relations},recommended:{entities:e,relations:r},freeSlots:{entities:e-target.entities,relations:r-target.relations},deltas,cardinalityOnlyExamples:[{copies:512,splits:0,entities:target.entities+512*c.entities,relations:target.relations+512*c.relations},{copies:256,splits:128,entities:target.entities+256*c.entities+128*s.entities,relations:target.relations+256*c.relations+128*s.relations}],caveat:'Raw cardinality arithmetic only;neither proposal nor examples grant admission,work,history capacity or successful editing. Operation deltas are measured on the representative unmodified small fixture,not all policy/ownership configurations.'};
+ assert(proposal.cardinalityOnlyExamples.every(x=>x.entities<=e&&x.relations<=r));
+ return {version:1,source:process.env.GITHUB_SHA??null,diagnosticSha256:createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex'),environment:{node:process.version,platform:process.platform,arch:process.arch},limits:{...NW_LIMITS,archive:{...NW_ARCHIVE_LIMITS},review:2000000,applyReplay:4000000,historyEntries:32,historyBytes:16777216},proposal,rows,caveats:['No cap,work,history,archive or playable source change.','Failed opens block all target-city actions;no substitute-city interaction credit.','Raw JSON is deliberately unadmitted input,not an accepted native archive.','Decode uses the ordinary independent scan entry point;host open uses its qualified admission path.','Single local samples are a gate baseline,not stable-tail/browser latency evidence.']};
 }

@@ -273,3 +273,10 @@ test('Royal Acceleration BatchD rectangle world law preserves holes,general shap
 test('Royal Acceleration numeric activation preserves uncached copy and access lifecycle outputs and every charged work unit',async()=>{
  const {qualifyNumericActivation}=await import('../scripts/development/royal-memory-baseline.mjs'),r=await qualifyNumericActivation({tiles:1});assert.equal(r.layouts.length,1);assert(r.layouts[0].cases.every(c=>c.exactParity));await assert.rejects(()=>qualifyNumericActivation({tiles:256}));
 });
+
+test('Royal Two Thousand BatchA retains current gates,measures real edit cardinality and never credits blocked 2K interactions',async()=>{
+ const {measureTwoThousandBatchA}=await import('../scripts/development/royal-memory-baseline.mjs'),r=await measureTwoThousandBatchA({populations:[2048],columns:[4],interactions:false}),p=r.proposal,row=r.rows[0];
+ assert.equal(p.status,'proposed-not-applied');assert.deepEqual(p.current,{entities:4608,relations:8192});assert.deepEqual(p.target,{entities:8191,relations:8448,buildings:2048});assert.deepEqual(p.minimumForOneCopy,{entities:8193,relations:8451});assert.deepEqual(p.recommended,{entities:9216,relations:10240});assert.deepEqual(p.freeSlots,{entities:1025,relations:1792});assert.deepEqual([p.deltas.copy.entities,p.deltas.copy.relations,p.deltas.split.entities,p.deltas.split.relations],[2,3,2,0]);
+ assert.equal(row.stages.structure.diagnostic.message,'Native world structure: entities length');assert.equal(row.stages.structure.work.spent,22);assert.equal(row.stages.open.status,'refused');assert(row.openRefusalAtomic);assert(row.interactions.every(c=>c.status==='not-run'&&c.blockedBy==='open'));assert.equal(row.rawInput.admitted,false);assert.equal(r.limits.work,6000000);assert.equal(r.limits.review,2000000);assert.equal(r.limits.applyReplay,4000000);assert.equal(r.limits.historyBytes,16777216);assert.equal(r.limits.archive.bytes,20971520);
+ await assert.rejects(()=>measureTwoThousandBatchA({populations:[4096]}));await assert.rejects(()=>measureTwoThousandBatchA({columns:[3]}));await assert.rejects(()=>measureTwoThousandBatchA({interactions:1}));
+});
