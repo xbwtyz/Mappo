@@ -117,7 +117,7 @@ test('Royal Acceleration exact-number memo matches binary64 reference and discar
 });
 
 test('Royal Acceleration arithmetic contenders reject frozen invalid worlds with identical diagnostics and no proof reuse',async()=>{
- const {accelerationLawFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),runtimes=[await accelerationLawFactory(),await accelerationLawFactory({numbers:true}),await accelerationLawFactory({numbers:true,constants:true,capacity:1})],input=unitedCityFixture(1,{admission:'grid'}),products=[];
+ const {accelerationLawFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),runtimes=[await accelerationLawFactory(),await accelerationLawFactory({numbers:true}),await accelerationLawFactory({numbers:true,constants:true,capacity:1}),await accelerationLawFactory({numbers:true,rectangles:true})],input=unitedCityFixture(1,{admission:'grid'}),products=[];
  const freeze=v=>{if(v&&typeof v==='object'){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;};
  const mutations=[p=>{const b=p.world.entities.filter(e=>e.kind==='building');b[1].geometry.transform={...b[0].geometry.transform};},p=>p.world.entities.find(e=>e.kind==='building').geometry.polygons[0].outer.reverse(),p=>p.world.entities.find(e=>e.kind==='accessPath').geometry.points[0].x+=.125,p=>p.world.relations.find(r=>r.kind==='connection').targetId=p.world.entities.find(e=>e.kind==='building').id,p=>p.world.relations.push(structuredClone(p.world.relations[0]))];
  for(const runtime of runtimes){
@@ -126,12 +126,12 @@ test('Royal Acceleration arithmetic contenders reject frozen invalid worlds with
    assert(runtime.diagnostic(error));diagnostics.push(runtime.diagnostic(error));assert.equal(JSON.stringify(project),before);assert.equal(runtime.numberStats().active,false);
   }products.push(diagnostics);
  }
- assert.deepEqual(products[1],products[0]);assert.deepEqual(products[2],products[0]);
+ assert.deepEqual(products[1],products[0]);assert.deepEqual(products[2],products[0]);assert.deepEqual(products[3],products[0]);
 });
 
 test('Royal Acceleration numeric scopes preserve city,IDs,redo and recovery under real Apply and replay budget or exception failures',async()=>{
  const {accelerationLawFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),input=unitedCityFixture(1,{admission:'grid'});
- for(const options of [{numbers:true},{numbers:true,constants:true}]){
+ for(const options of [{numbers:true},{numbers:true,constants:true},{numbers:true,rectangles:true}]){
   const runtime=await accelerationLawFactory(options);
   for(const stage of ['apply','undo','redo','seal'])for(const fault of ['budget','exception']){
    let n=200000,hits=0,armed=true;const h=runtime.create({entropy:()=>String(++n).padStart(32,'0')});h.open(input.bytes);
@@ -164,4 +164,64 @@ test('Royal Acceleration arithmetic contenders preserve exact archives,reopening
   products.push({bytes,final:h.save(),project:accepted,effects:next.effects,history:h.history(),work:h.attemptWork()});
  }
  assert.deepEqual(products[1],products[0]);assert.equal(runtime.numberStats().active,false);
+});
+
+test('Royal Acceleration BatchC rectangle proof matches original exact ring law and falls back on malformed or general rings',async()=>{
+ const {accelerationLawFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),reference=await accelerationLawFactory(),candidate=await accelerationLawFactory({numbers:true,rectangles:true}),rings=[];
+ for(let i=0;i<80;i++){
+  const x=(i-40)*.125,y=(i%7-3)*.25,w=.01+(i%9)*.125,h=.01+(i%11)*.25,r=[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}];
+  for(let k=0;k<4;k++){const q=r.slice(k).concat(r.slice(0,k));rings.push(q,[...q].reverse());}
+ }
+ rings.push([{x:0,y:0},{x:1,y:1},{x:0,y:1},{x:1,y:0}],[{x:0,y:0},{x:0,y:0},{x:1,y:1},{x:0,y:1}],[{x:0,y:0},{x:.001,y:0},{x:.001,y:1},{x:0,y:1}],[{x:0,y:0},{x:1,y:0},{x:1.01,y:1},{x:0,y:1}],[{x:0,y:0},{x:1,y:0},{x:0,y:1}]);
+ let successes=0,rejections=0;
+ for(const ring of rings)for(const sign of [1,-1]){
+  const products=[];
+  for(const runtime of [reference,candidate]){const input=structuredClone(ring),before=JSON.stringify(input);let error;try{runtime.withNumbers('ring',()=>runtime.ring(input,sign,runtime.meter()));}catch(e){error=e;}products.push(error?runtime.diagnostic(error):null);assert.equal(JSON.stringify(input),before);assert.equal(runtime.numberStats().active,false);}
+  assert.deepEqual(products[1],products[0]);if(products[0])rejections++;else successes++;
+ }
+ assert(successes>600&&rejections>600);
+ await assert.rejects(()=>accelerationLawFactory({rectangles:1}));
+});
+
+test('Royal Acceleration BatchC paired rectangle lifecycle reduces executed work with exact outputs and fixed limits',async()=>{
+ const {measureAccelerationRectangles}=await import('../scripts/development/royal-memory-baseline.mjs'),r=await measureAccelerationRectangles({samples:1,tiles:1});
+ assert.deepEqual(r.layouts[0].cases.map(c=>c.kind),['copy','access','direct']);
+ for(const c of r.layouts[0].cases){const p=c.pairs[0];assert(p.exactOutputParity);assert(p.rectangle.work.apply.spent<p.numeric.work.apply.spent);assert.equal(p.rectangle.work.apply.limit,4000000);assert.equal(p.rectangle.work.review.limit,2000000);}
+ await assert.rejects(()=>measureAccelerationRectangles({tiles:256}));await assert.rejects(()=>measureAccelerationRectangles({samples:0}));
+});
+
+test('Royal Acceleration BatchC capacity census exposes structural ceiling without admitting oversized cities',async()=>{
+ const {auditAccelerationCapacity}=await import('../scripts/development/royal-memory-baseline.mjs'),r=await auditAccelerationCapacity();assert.equal(r.rows.length,10);assert.equal(r.entityLimit,4608);assert.equal(r.relationLimit,8192);
+ for(const row of r.rows){assert.equal(row.counts.entities,4*row.buildings-1);assert.deepEqual(row.modes.numeric.diagnostic,row.modes.reference.diagnostic);
+  if(row.buildings<=1152)assert.equal(row.modes.reference.diagnostic,null);else{assert.equal(row.modes.reference.spent,22);assert.equal(row.modes.reference.diagnostic.code,'INVALID_INPUT');assert.equal(row.modes.reference.diagnostic.message,'Native world structure: entities length');assert.equal(row.archiveAdmission,undefined);}
+ }
+});
+
+test('Royal Acceleration BatchC private browser derivative compiles both modes and preserves standalone identity',async()=>{
+ const {accelerationBrowserHtml}=await import('../scripts/development/royal-memory-baseline.mjs'),{buildNativePreview}=await import('../scripts/development/native-standalone.mjs'),{Script}=await import('node:vm'),html=await buildNativePreview();
+ for(const numbers of [false,true]){const derived=await accelerationBrowserHtml(html,{numbers});new Script(derived.slice(derived.lastIndexOf('<script>')+8,derived.lastIndexOf('</script>')));assert(derived.includes('globalThis.__nwAccelerationHost=nwCreateEditorHost'));assert.equal(derived.includes('nwAccelerationClockActive'),numbers);}
+ assert.equal(await buildNativePreview(),html);assert(!html.includes('__nwAccelerationHost'));await assert.rejects(()=>accelerationBrowserHtml('missing bundle',{numbers:true}));
+});
+
+test('Royal Acceleration BatchC browser probe is explicit current-head only and compiled private host retains exact native work',async()=>{
+ const {accelerationBrowserRequested,accelerationBrowserHtml}=await import('../scripts/development/royal-memory-baseline.mjs'),{buildNativePreview}=await import('../scripts/development/native-standalone.mjs'),{Script}=await import('node:vm'),sha='1'.repeat(40),event={after:sha,ref:'refs/heads/feature/new-world-native-foundation',head_commit:{message:'Research [royal-acceleration-c]'}};
+ assert(accelerationBrowserRequested(event,sha));assert(!accelerationBrowserRequested({...event,after:'2'.repeat(40)},sha));assert(!accelerationBrowserRequested({...event,ref:'refs/heads/main'},sha));assert(!accelerationBrowserRequested({...event,head_commit:{message:'ordinary Scout'}},sha));assert(!accelerationBrowserRequested(null,sha));
+ const original=await buildNativePreview(),input=unitedCityFixture(1,{admission:'grid'}),products=[];
+ for(const numbers of [false,true]){
+  const html=await accelerationBrowserHtml(original,{numbers}),script=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
+  const anchor='\nglobalThis.__nwAccelerationHost=nwCreateEditorHost;\nnwMountPreview();\n})();';assert.equal(script.split(anchor).length,2);
+  const create=new Script(script.replace(anchor,'\nreturn nwCreateEditorHost;\n})();')).runInThisContext();let n=240000;const h=create({entropy:()=>String(++n).padStart(32,'0')});h.open(input.bytes);const r=h.previewReplication(input.requests.copy);h.applyMove(r,r.effects.map(e=>e.id));const work=h.attemptWork();h.undo();h.redo();products.push({project:h.view().document.project,effects:r.effects,work,history:h.history()});
+ }
+ assert.deepEqual(products[1],products[0]);
+});
+
+test('Royal Acceleration BatchC browser harness compares both private engines locally and transfers no result snapshots (Node protocol witness)',async()=>{
+ const {qualifyAccelerationBrowser}=await import('../scripts/development/royal-memory-baseline.mjs'),{buildNativePreview}=await import('../scripts/development/native-standalone.mjs'),{mkdtemp,writeFile,readFile,rm}=await import('node:fs/promises'),{tmpdir}=await import('node:os'),{pathToFileURL}=await import('node:url'),{Script}=await import('node:vm');
+ const path=await mkdtemp(tmpdir()+'/mappo-acceleration-contract-'),dir=pathToFileURL(path+'/');let pages=0,closes=0,transfers=0;
+ try{
+  await writeFile(new URL('mappo-new-world.html',dir),await buildNativePreview());
+  const adapter={async newPage(options){assert.equal(options.offline,true);pages++;return {on(){},async goto(url){const html=await readFile(new URL(url),'utf8');new Script(html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'))).runInThisContext();},async evaluate(run,args){assert.equal(typeof args.archive,'string');assert(!Object.hasOwn(args,'bytes'));transfers++;const result=run(args);assert(result.every(row=>Object.values(row.modes).every(mode=>!Object.hasOwn(mode,'product')&&!Object.hasOwn(mode,'project'))));return result;},async close(){closes++;}};}};
+  const rows=await qualifyAccelerationBrowser(adapter,'chromium',dir,{samples:2,tiles:1});assert.equal(rows.length,4);assert(rows.every(r=>r.exactParity));assert.equal(pages,2);assert.equal(closes,pages);assert.equal(transfers,pages);
+  const report=JSON.parse(await readFile(new URL('acceleration-browser-chromium.json',dir),'utf8'));assert.equal(report.rows.length,4);assert(report.scope.includes('scalar-only'));
+ }finally{delete globalThis.__nwAccelerationQualified;delete globalThis.__nwAccelerationNumeric;await rm(path,{recursive:true,force:true});}
 });

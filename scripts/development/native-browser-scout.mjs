@@ -1,4 +1,4 @@
-import {qualifyQuickeningBrowser} from './royal-memory-baseline.mjs';
+import {qualifyQuickeningBrowser,qualifyAccelerationBrowser,accelerationBrowserRequested} from './royal-memory-baseline.mjs';
 import {unitedCityFixture} from './royal-connected-fixture.mjs';
 // Swift Preview Scout: independent mounted smoke in both offline browsers.
 import assert from 'node:assert/strict';
@@ -39,6 +39,7 @@ const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],repre
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
 const quickeningUiResults=[];
+const accelerationRequested=process.env.GITHUB_EVENT_NAME==='push'&&process.env.GITHUB_EVENT_PATH?accelerationBrowserRequested(JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH,'utf8')),process.env.GITHUB_SHA):false;
 for(const engine of [chromium,firefox]){
  const browser=await engine.launch({headless:true});
  try{
@@ -1339,6 +1340,11 @@ for(const engine of [chromium,firefox]){
   await page.screenshot({path:new URL(engine.name()+'-scout.png',dir).pathname});
   results.push({engine:engine.name(),offline:true,generation:true,render:true,publicApi:true,review:true,history:true,archive:true,invalidPreserved:true,rotation:true});
   quickeningUiResults.push(...await qualifyQuickeningBrowser(browser,engine.name(),dir));
+  if(accelerationRequested){
+   const acceleration=await qualifyAccelerationBrowser(browser,engine.name(),dir);
+   assert.equal(acceleration.length,8);assert(acceleration.every(row=>row.exactParity));
+   console.log('ROYAL_ACCELERATION_BROWSER '+JSON.stringify({engine:engine.name(),pairs:acceleration.length,exactParity:true}));
+  }
  }finally{await browser.close();}
 }
 assert.equal(quickeningUiResults.length,4);
