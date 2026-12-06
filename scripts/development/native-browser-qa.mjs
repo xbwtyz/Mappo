@@ -60,7 +60,7 @@ for(const engine of [chromium,firefox]){
   // R2's default compact shell is exercised separately below with real input.
   await get('nw-all-controls').click();
   const openPicker=async()=>{if((await get('nw-selection-picker').getAttribute('open'))===null)await get('nw-selection-picker').locator('summary').click();};
-  const chooseEntity=async id=>{if(await get('nw-apply').isEnabled())await get('nw-cancel').click();await openPicker();await get('nw-entity').selectOption(id);};
+  const chooseEntity=async id=>{if(await get('nw-apply').isEnabled())await get('nw-cancel').click();await openPicker();assert(await get('nw-entity').isEnabled(),'Fixture must exit vertex mode before dropdown selection: '+await get('nw-vertex-mode').inputValue());await get('nw-entity').selectOption(id);};
   const chooseKind=async kind=>{await openPicker();await get('nw-kind').selectOption(kind);};
   let nativeDownloadEvents=0;page.on('download',()=>nativeDownloadEvents++);
   // Camera probes need the exact mounted save bytes, not a real OS download.
@@ -1707,7 +1707,12 @@ for(const engine of [chromium,firefox]){
     assert.match(await get('nw-vertex-count').textContent(),/^0 control/);
     await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),original.project);
     const access=original.project.world.entities.find(e=>e.kind==='accessPath'&&e.geometry.points.length===2);assert(access);
-    await chooseEntity(access.id);await get('nw-vertex-mode').selectOption('insert');await get('nw-vertex-index').selectOption('e:0:0:0');await get('nw-vertex-insert').click();
+    // Numeric edge editing retains its mode across Undo. The dropdown is
+    // deliberately locked in vertex mode; explicitly leave it before
+    // choosing another object, just as the inspector workflow requires.
+    assert.equal(await get('nw-vertex-mode').inputValue(),'edges');assert(await get('nw-entity').isDisabled());
+    await get('nw-vertex-mode').selectOption('off');assert(await get('nw-entity').isEnabled());
+    await chooseEntity(access.id);assert.equal(await get('nw-entity').inputValue(),access.id);await get('nw-vertex-mode').selectOption('insert');await get('nw-vertex-index').selectOption('e:0:0:0');await get('nw-vertex-insert').click();
     assert(await get('nw-apply').isEnabled());await get('nw-map').focus();await page.keyboard.press('e');
     await get('nw-vertex-mode').selectOption('points');
     assert.deepEqual(await get('nw-vertex-index').locator('option').evaluateAll(options=>options.map(o=>o.value)),['','p:0:0:1']);
