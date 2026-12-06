@@ -649,19 +649,20 @@ function referenceDiagnostic(error){
  // Original native error exposes the same immutable diagnostic payload.
  const d=nwGetDiagnostic(error);assert(d);return d;
 }
-export async function accelerationBrowserHtml(original,{numbers=false}={}){
- assert.equal(typeof original,'string');assert.equal(typeof numbers,'boolean');
- const html=numbers?(await accelerationLawFactory({numbers:true,browserHtml:original})).html:original;
+export async function accelerationBrowserHtml(original,{numbers=false,rectangles=false}={}){
+ assert.equal(typeof original,'string');assert.equal(typeof numbers,'boolean');assert.equal(typeof rectangles,'boolean');assert(!rectangles||numbers);
+ const html=numbers?(await accelerationLawFactory({numbers:true,rectangles,browserHtml:original})).html:original;
  const anchor='\nnwMountPreview();\n})();';assert.equal(html.split(anchor).length,2);
  return html.replace(anchor,()=> '\nglobalThis.__nwAccelerationHost=nwCreateEditorHost;'+anchor);
 }
-export async function qualifyAccelerationBrowser(browser,engine,dir,{samples=2,tiles=128}={}){
- assert(['chromium','firefox'].includes(engine));assert(Number.isInteger(samples)&&samples>=1&&samples<=3);assert([1,128].includes(tiles));
+export async function qualifyAccelerationBrowser(browser,engine,dir,{samples=2,tiles=128,campaign='c'}={}){
+ assert(['c','d'].includes(campaign));assert(['chromium','firefox'].includes(engine));assert(Number.isInteger(samples)&&samples>=1&&samples<=3);assert([1,128].includes(tiles));
  const original=await readFile(new URL('mappo-new-world.html',dir),'utf8'),scripts=[];
- for(const numbers of [false,true]){
-  const html=await accelerationBrowserHtml(original,{numbers});let script=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
+ const variants=campaign==='d'?['qualified','numeric','rectangle']:['qualified','numeric'];
+ for(const mode of variants){
+  const html=await accelerationBrowserHtml(original,{numbers:mode!=='qualified',rectangles:mode==='rectangle'});let script=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
   const anchor='\nglobalThis.__nwAccelerationHost=nwCreateEditorHost;\nnwMountPreview();\n})();';assert.equal(script.split(anchor).length,2);
-  scripts.push(script.replace(anchor,()=> '\nglobalThis.__nwAcceleration'+(numbers?'Numeric':'Qualified')+'=nwCreateEditorHost;\n})();'));
+  scripts.push(script.replace(anchor,()=> '\nglobalThis.__nwAcceleration'+(mode==='qualified'?'Qualified':mode==='numeric'?'Numeric':'Rectangle')+'=nwCreateEditorHost;\n})();'));
  }
  const filename='acceleration-engines.html';await writeFile(new URL(filename,dir),'<!doctype html><meta charset="utf-8"><title>Detached Acceleration engines</title><script>'+scripts.join('\n')+'</script>');
  const rows=[];
@@ -670,11 +671,11 @@ export async function qualifyAccelerationBrowser(browser,engine,dir,{samples=2,t
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
   try{
    await page.goto(new URL(filename,dir).href);
-   const result=await page.evaluate(({archive,requests,kind,samples})=>{
-    const bytes=new TextEncoder().encode(archive),rows=[],factories={qualified:globalThis.__nwAccelerationQualified,numeric:globalThis.__nwAccelerationNumeric};
+   const result=await page.evaluate(({archive,requests,kind,samples,variants})=>{
+    const bytes=new TextEncoder().encode(archive),rows=[],factories={qualified:globalThis.__nwAccelerationQualified,numeric:globalThis.__nwAccelerationNumeric,rectangle:globalThis.__nwAccelerationRectangle};
     const equal=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('Acceleration browser exact lifecycle mismatch');};
     for(let sample=0;sample<samples;sample++){
-     const row={sample,order:sample%2?['numeric','qualified']:['qualified','numeric'],modes:{}},products={};
+     const row={sample,order:sample%2?[...variants].reverse():variants,modes:{}},products={},outputs={};
      for(const mode of row.order){
       let n=240000;const h=factories[mode]({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-06T00:00:00.000Z'}),times={};
       const clock=(key,run)=>{const start=performance.now();try{return run();}finally{times[key]=performance.now()-start;}};
@@ -684,23 +685,57 @@ export async function qualifyAccelerationBrowser(browser,engine,dir,{samples=2,t
       const undo=clock('undo',()=>h.undo()),undoWork=h.historyWork(),expected=structuredClone(base.document.project);expected.world.allocation=accepted.document.project.world.allocation;equal(undo.document.project,expected);
       equal(clock('redo',()=>h.redo()).document.project,accepted.document.project);const redoWork=h.historyWork();
       if(!work.review.success||!work.apply.success||!undoWork.success||!redoWork.success||work.review.limit!==2000000||work.apply.limit!==4000000)throw Error('Acceleration browser work contract mismatch');
-      products[mode]=JSON.stringify({project:h.view().document.project,effects:r.effects,history:h.history(),work,undoWork,redoWork});row.modes[mode]={times,work,undoWork,redoWork};
+      outputs[mode]=JSON.stringify({project:h.view().document.project,effects:r.effects,history:h.history()});products[mode]=JSON.stringify({output:outputs[mode],work,undoWork,redoWork});row.modes[mode]={times,work,undoWork,redoWork};
      }
-     if(products.numeric!==products.qualified)throw Error('Acceleration browser contender changed exact results or charged work');row.exactParity=true;rows.push(row);
+     if(products.numeric!==products.qualified)throw Error('Acceleration browser contender changed exact results or charged work');if(variants.includes('rectangle')){if(outputs.rectangle!==outputs.qualified)throw Error('Rectangle browser output mismatch');for(const phase of ['review','apply']){const a=row.modes.numeric.work[phase],b=row.modes.rectangle.work[phase];if(b.limit!==a.limit||b.spent>a.spent)throw Error('Rectangle browser work regression');}for(const phase of ['undoWork','redoWork']){const a=row.modes.numeric[phase],b=row.modes.rectangle[phase];if(b.limit!==a.limit||b.spent>a.spent)throw Error('Rectangle browser replay work regression');}row.rectangleOutputParity=true;}row.exactParity=true;rows.push(row);
     }
     // Complete snapshots stay in this browser process. Only scalar receipts
     // and elapsed measurements cross the automation protocol.
     return rows;
-   },{archive:new TextDecoder().decode(input.bytes),requests:input.requests,kind,samples});
+   },{archive:new TextDecoder().decode(input.bytes),requests:input.requests,kind,samples,variants});
    for(const row of result)rows.push({engine,columns,kind,buildings:tiles*8,...row});assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   }finally{await page.close();}
  }
  assert.equal(rows.length,(tiles===1?1:2)*2*samples);assert(rows.every(row=>row.exactParity));
- await writeFile(new URL('acceleration-browser-'+engine+'.json',dir),JSON.stringify({version:1,source:process.env.GITHUB_SHA??null,diagnosticSha256:createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex'),artifactSha256:createHash('sha256').update(original).digest('hex'),scope:'Private compiled engines;offline file;exact snapshots compared inside browser;scalar-only results;one archive transfer per cell;engine latency,not mounted UI/FPS;two samples do not establish stable tails',rows},null,2)+'\n');
+ await writeFile(new URL('acceleration-browser-'+engine+(campaign==='d'?'-d':'')+'.json',dir),JSON.stringify({version:1,campaign,source:process.env.GITHUB_SHA??null,diagnosticSha256:createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex'),artifactSha256:createHash('sha256').update(original).digest('hex'),scope:'Private compiled engines;offline file;exact snapshots compared inside browser;scalar-only results;one archive transfer per cell;engine latency,not mounted UI/FPS;two samples do not establish stable tails',rows},null,2)+'\n');
  return rows;
 }
 
 // Explicit current-push research only; ordinary Scout workload is unchanged.
-export function accelerationBrowserRequested(event,sha){
- return typeof sha==='string'&&/^[a-f0-9]{40}$/.test(sha)&&event?.after===sha&&event?.ref==='refs/heads/feature/new-world-native-foundation'&&typeof event?.head_commit?.message==='string'&&event.head_commit.message.includes('[royal-acceleration-c]');
+export function accelerationBrowserRequested(event,sha,campaign='c'){
+ return ['c','d'].includes(campaign)&&typeof sha==='string'&&/^[a-f0-9]{40}$/.test(sha)&&event?.after===sha&&event?.ref==='refs/heads/feature/new-world-native-foundation'&&typeof event?.head_commit?.message==='string'&&event.head_commit.message.includes('[royal-acceleration-'+campaign+']');
+}
+
+// Batch D: ordinary qualified host is the output/archive oracle. Work may
+// decrease with the shorter topology algorithm; all configured limits stay.
+export async function qualifyAccelerationCombined({tiles=8,steps=40}={}){
+ assert([1,8].includes(tiles));assert.equal(steps,40);
+ const candidate=await accelerationLawFactory({numbers:true,rectangles:true}),layouts=[];
+ for(const columns of tiles===1?[1]:[1,4]){
+  const input=unitedCityFixture(tiles,{columns,admission:'grid'}),products={},modes={};
+  for(const [mode,runtime]of Object.entries({qualified:{create:nwCreateEditorHost,diagnostic:nwGetDiagnostic},combined:candidate})){
+   let n=250000;const h=runtime.create({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-06T00:00:00.000Z'});h.open(input.bytes);const refusals=[],work=[],hashes=[],states=[],effects=[];
+   const hash=p=>createHash('sha256').update(JSON.stringify(p)).digest('hex');
+   const refuse=(run,code)=>{const before=h.view(),history=h.history();assert.throws(run,e=>{const d=runtime.diagnostic(e);assert.equal(d?.code,code);refusals.push(d);return true;});assert.equal(h.view(),before);assert.deepEqual(h.history(),history);};
+   let r=h.previewReplication(input.requests.copy);refuse(()=>h.applyMove(r,[]),'CONSENT_REQUIRED');h.cancelMove();refuse(()=>h.applyMove(r,r.effects.map(e=>e.id)),'STALE_REVIEW');
+   const apply=review=>{const out=h.applyMove(review,review.effects.map(e=>e.id));const w=h.attemptWork();assert(w.review.success&&w.apply.success);assert.equal(w.review.limit,2000000);assert.equal(w.apply.limit,4000000);work.push(w);effects.push(review.effects);hashes.push(hash(out.document.project));return out.document.project;};
+   r=h.previewReplication(input.requests.copy);states.push(apply(r));
+   for(let i=0;i<steps;i++)states.push(apply(h.previewCoordinated({...input.requests.move,dx:0,dy:i%2?-1:1})));
+   assert.equal(h.history().undo,32);assert(h.history().bytes<=16777216);const floorHistory=h.history(),allocation=states.at(-1).world.allocation,replay=[];
+   for(let i=steps-1;i>=steps-32;i--){assert.deepEqual(h.undo().document.project,{...states[i],world:{...states[i].world,allocation}});replay.push(h.historyWork());}
+   assert.equal(h.history().undo,0);assert.equal(h.history().redo,32);
+   for(let i=steps-31;i<=steps;i++){assert.deepEqual(h.redo().document.project,states[i]);replay.push(h.historyWork());}
+   for(let i=0;i<8;i++){h.undo();replay.push(h.historyWork());}
+   apply(h.previewCoordinated({...input.requests.move,dx:0,dy:1}));assert.equal(h.history().redo,0);const branchHistory=h.history();
+   const saved=h.save();refuse(()=>h.open(new Uint8Array([123])),'INVALID_INPUT');h.open(saved);assert.equal(h.history().undo,0);assert.equal(h.history().redo,0);assert.equal(h.history().bytes,0);
+   apply(h.previewReplication({...input.requests.copy,dx:input.requests.copy.dx+24}));const final=h.view().document.project;h.undo();replay.push(h.historyWork());assert.deepEqual(h.redo().document.project,final);replay.push(h.historyWork());
+   assert(replay.every(w=>w.success&&w.limit===4000000));if(runtime.numberStats)assert.equal(runtime.numberStats().active,false);
+   const bytes=h.save();products[mode]={saved,bytes,project:final,hashes,effects,refusals,floorHistory,branchHistory,history:h.history()};modes[mode]={applies:work.length,replays:replay.length,work,replay,refusals,hashes,effects,floorHistory,branchHistory,finalSha256:hash(final),archiveSha256:createHash('sha256').update(bytes).digest('hex')};
+  }
+  assert.deepEqual(products.combined,products.qualified);
+  for(let i=0;i<modes.qualified.work.length;i++)for(const phase of ['review','apply'])assert(modes.combined.work[i][phase].spent<=modes.qualified.work[i][phase].spent);
+  for(let i=0;i<modes.qualified.replay.length;i++)assert(modes.combined.replay[i].spent<=modes.qualified.replay[i].spent);
+  layouts.push({columns,buildings:tiles*8,exactOutputArchiveHistoryParity:true,modes});
+ }
+ return {version:1,source:process.env.GITHUB_SHA??null,diagnosticSha256:createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex'),scope:'Detached numeric plus rectangle contender;40-move retained-history floor,32Undo/Redo,branch disposal,consent/stale/invalid-import refusals,exact archives/reopening/subsequent copy',limits:{review:2000000,applyReplay:4000000,preparation:6000000,historyEntries:32,historyBytes:16777216},layouts};
 }

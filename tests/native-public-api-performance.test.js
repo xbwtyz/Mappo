@@ -225,3 +225,47 @@ test('Royal Acceleration BatchC browser harness compares both private engines lo
   const report=JSON.parse(await readFile(new URL('acceleration-browser-chromium.json',dir),'utf8'));assert.equal(report.rows.length,4);assert(report.scope.includes('scalar-only'));
  }finally{delete globalThis.__nwAccelerationQualified;delete globalThis.__nwAccelerationNumeric;await rm(path,{recursive:true,force:true});}
 });
+
+test('Royal Acceleration BatchD combined candidate preserves history floor,branch disposal,refusals,archives and subsequent editing',async()=>{
+ const {qualifyAccelerationCombined}=await import('../scripts/development/royal-memory-baseline.mjs'),r=await qualifyAccelerationCombined({tiles:1});assert(r.layouts[0].exactOutputArchiveHistoryParity);assert.equal(r.layouts[0].modes.combined.applies,43);assert.equal(r.layouts[0].modes.combined.replays,74);await assert.rejects(()=>qualifyAccelerationCombined({steps:41}));
+});
+
+test('Royal Acceleration BatchD combined scope restores after structure,polygon and full-law failures during Apply,Undo and Redo',async()=>{
+ const {accelerationLawFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),runtime=await accelerationLawFactory({numbers:true,rectangles:true}),input=unitedCityFixture(1,{admission:'grid'});
+ for(const stage of ['apply','undo','redo'])for(const kind of ['structure','polygon-check','full-law'])for(const fault of ['budget','exception']){
+  let n=260000;const h=runtime.create({entropy:()=>String(++n).padStart(32,'0')});h.open(input.bytes);let r=h.previewReplication(input.requests.copy);
+  if(stage!=='apply'){h.applyMove(r,r.effects.map(e=>e.id));if(stage==='redo')h.undo();}
+  const base=h.view(),history=h.history();let hits=0;runtime.numberStats(true);
+  const run=()=>stage==='apply'?h.applyMove(r,r.effects.map(e=>e.id)):h[stage]();
+  assert.throws(()=>runtime.observe(run,{fault(k,m){if(k!==kind||hits)return;hits++;if(fault==='budget')m.spend(m.snapshot().remaining+1);else throw Error('BatchD injected failure');}}),e=>runtime.diagnostic(e)?.code===(fault==='budget'?'RESOURCE_EXHAUSTED':'INTERNAL_VERIFICATION_DEFECT'));
+  assert.equal(hits,1);assert.equal(h.view(),base);assert.deepEqual(h.history(),history);assert.equal(runtime.numberStats().active,false);
+  if(stage==='apply'){const next=h.previewReplication(input.requests.copy);assert.deepEqual(next.effects.map(e=>e.id),r.effects.map(e=>e.id));r=next;}run();assert(stage==='apply'?h.attemptWork().apply.success:h.historyWork().success);
+ }
+});
+
+test('Royal Acceleration BatchD browser protocol preserves three compiled outputs and reduced work without transferring snapshots (Node witness)',async()=>{
+ const {qualifyAccelerationBrowser,accelerationBrowserRequested,accelerationBrowserHtml}=await import('../scripts/development/royal-memory-baseline.mjs'),{buildNativePreview}=await import('../scripts/development/native-standalone.mjs'),{mkdtemp,writeFile,readFile,rm}=await import('node:fs/promises'),{tmpdir}=await import('node:os'),{pathToFileURL}=await import('node:url'),{Script}=await import('node:vm');
+ const sha='1'.repeat(40),event={after:sha,ref:'refs/heads/feature/new-world-native-foundation',head_commit:{message:'[royal-acceleration-d]'}};assert(accelerationBrowserRequested(event,sha,'d'));assert(!accelerationBrowserRequested(event,sha));assert(!accelerationBrowserRequested({...event,after:'2'.repeat(40)},sha,'d'));assert(!accelerationBrowserRequested(event,sha,'invalid'));
+ const path=await mkdtemp(tmpdir()+'/mappo-acceleration-d-'),dir=pathToFileURL(path+'/');let transfers=0,closed=0;
+ try{
+  const html=await buildNativePreview();await writeFile(new URL('mappo-new-world.html',dir),html);await assert.rejects(()=>accelerationBrowserHtml(html,{rectangles:true}));
+  const adapter={async newPage(options){assert(options.offline);return {on(){},async goto(url){const html=await readFile(new URL(url),'utf8');new Script(html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'))).runInThisContext();},async evaluate(run,args){transfers++;assert.equal(typeof args.archive,'string');assert.deepEqual(args.variants,['qualified','numeric','rectangle']);return run(args);},async close(){closed++;}};}};
+  const rows=await qualifyAccelerationBrowser(adapter,'firefox',dir,{campaign:'d',samples:2,tiles:1});assert.equal(rows.length,4);assert.equal(transfers,2);assert.equal(closed,2);
+  for(const row of rows){assert(row.rectangleOutputParity&&row.exactParity);assert.deepEqual(Object.keys(row.modes).sort(),['numeric','qualified','rectangle']);assert(row.modes.rectangle.work.apply.spent<row.modes.numeric.work.apply.spent);assert(Object.values(row.modes).every(m=>!Object.hasOwn(m,'project')&&!Object.hasOwn(m,'product')));}
+  const report=JSON.parse(await readFile(new URL('acceleration-browser-firefox-d.json',dir),'utf8'));assert.equal(report.campaign,'d');assert.equal(report.rows.length,4);
+ }finally{delete globalThis.__nwAccelerationQualified;delete globalThis.__nwAccelerationNumeric;delete globalThis.__nwAccelerationRectangle;await rm(path,{recursive:true,force:true});}
+});
+
+test('Royal Acceleration BatchD rectangle world law preserves holes,general shapes,rotation and invalid topology refusals',async()=>{
+ const {accelerationLawFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),runtimes=[await accelerationLawFactory(),await accelerationLawFactory({numbers:true,rectangles:true})],input=unitedCityFixture(1,{admission:'grid'}),products=[];
+ for(const runtime of runtimes){const rows=[];
+  for(const angle of [0,17,90,179,270,359])for(const variant of ['plain','hole','touching-hole','bowtie']){
+   const p=structuredClone(input.document.project),b=p.world.entities.find(e=>e.kind==='building');p.world.entities=[b];p.world.relations=[];
+   b.geometry.polygons=[{outer:[{x:0,y:0},{x:12,y:0},{x:12,y:12},{x:0,y:12}],holes:[]}];b.geometry.transform={...b.geometry.transform,rotation:(angle>180?angle-360:angle)*Math.PI/180};
+   if(variant.includes('hole')){const x=variant==='touching-hole'?0:2;b.geometry.polygons[0].holes=[[{x,y:2},{x,y:4},{x:4,y:4},{x:4,y:2}]];}
+   if(variant==='bowtie')b.geometry.polygons[0].outer=[{x:0,y:0},{x:12,y:12},{x:0,y:12},{x:12,y:0}];
+   const before=JSON.stringify(p);let error;try{runtime.geometry(p,runtime.meter());}catch(e){error=e;}const d=error?runtime.diagnostic(error):null;assert.equal(JSON.stringify(p),before);assert.equal(runtime.numberStats().active,false);rows.push({angle,variant,diagnostic:d});
+   if(variant==='plain'||variant==='hole')assert.equal(d,null);else assert.equal(d?.code,'GEOMETRIC_CONFLICT');
+  }products.push(rows);
+ }assert.deepEqual(products[1],products[0]);
+});
