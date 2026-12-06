@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "failedSource": "5e5d222b3b08cc2c62cec18f3b62056498e212c6",
+  "failedRun": 47611705869,
+  "failedBrowserJob": 145962885617,
+  "sentinelRun": 47611705836,
+  "nodeShardsPassed": 16,
+  "failureClass": "Runtime standalone helper-name collision",
+  "failure": "Flattened history equal resolved to scaling JSON equality and exhausted Apply while packing the first large-city API copy.",
+  "new32StepBrowserCredit": false,
+  "regression": {
+    "bytes": 32768,
+    "beforeCompiledWork": 38417,
+    "moduleWork": 2080,
+    "afterCompiledWork": 2080,
+    "compiledCopyLayouts": [
+      1,
+      4
+    ],
+    "copiesPerLayoutPerMode": 3,
+    "replaysPerLayoutPerMode": 6,
+    "exactModuleParity": true
+  },
+  "targetedTests": 13,
+  "artifact": {
+    "sha256": "c90d0b172f5c9bb61b44b6bfe04f48ddf079681db5fd2c94b76d8f56db8c28a8",
+    "bytes": 1139612
+  },
+  "unchanged": [
+    "codec algorithm",
+    "encoded history model",
+    "independent verification",
+    "work limits",
+    "history limits",
+    "schema",
+    "public API",
+    "workflow jobs",
+    "test inventory"
+  ],
+  "qualification": "New full successor requested;pending hosted evidence",
+  "limitations": [
+    "Compiled Node execution is not mounted browser qualification.",
+    "This fixes codec helper names;it does not establish general module isolation for the flat bundler."
+  ]
+}

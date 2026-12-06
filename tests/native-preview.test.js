@@ -581,3 +581,34 @@ test('Abolition of Eight: clipboard and stamp accept 16 roots and distant placem
  const before=JSON.stringify(plan),stamp=nwStampSource(plan,ids,'copy'),sample=nwStampSample(stamp,{x:stamp.anchor.x,y:stamp.anchor.y+250});
  assert(sample.valid);assert.equal(sample.areas.length,16);assert.equal(JSON.stringify(plan),before);
 });
+
+async function compiledHistoryRuntime(){
+ const html=await buildNativePreview(),script=html.match(/<script>([\s\S]*?)<\/script>/)[1],anchor='\nnwMountPreview();\n})();';
+ assert.equal(script.split(anchor).length,2);
+ // Execute the real concatenated script in the same JS realm. Replace only
+ // DOM bootstrap with a private return;no helper implementation is replaced.
+ return new vm.Script(script.replace(anchor,'\nreturn {pack:nwPackHistoryBytes,unpack:nwUnpackHistoryBytes,storage:nwHistoryStorage,meter:nwCreateStructureMeter,diagnostic:nwGetDiagnostic,create:nwCreateEditorHost};\n})();')).runInThisContext();
+}
+test('compiled standalone history codec preserves module bytes,metering and branded refusal',async()=>{
+ const bundle=await compiledHistoryRuntime(),source=await import('../src/native/world-history-bytes.js'),{nwCreateStructureMeter}=await import('../src/native/world-structure.js');
+ const before=Uint8Array.from({length:32768},(_,i)=>i%256),after=before.slice();after[100]=17;after[20000]=19;
+ const a=nwCreateStructureMeter(),b=bundle.meter(),expected=source.nwPackHistoryBytes(before,after,[],a),actual=bundle.pack(before,after,[],b);
+ assert.deepEqual(b.snapshot(),a.snapshot(),'Standalone must use the byte comparator,not another module helper');
+ for(const side of [0,1])assert.deepEqual(bundle.unpack(actual,side,bundle.meter()),source.nwUnpackHistoryBytes(expected,side,nwCreateStructureMeter()));
+ assert.equal(bundle.storage([{packed:actual}],bundle.meter()).bytes,source.nwHistoryStorage([{packed:expected}],nwCreateStructureMeter()).bytes);
+ assert.throws(()=>bundle.unpack({},0,bundle.meter()),e=>bundle.diagnostic(e)?.code==='INTERNAL_VERIFICATION_DEFECT'&&e.message==='Invalid private history byte storage');
+});
+test('compiled standalone1024 copies match module Apply budgets and exact three-step history in both layouts',async()=>{
+ const bundle=await compiledHistoryRuntime(),{nwCreateEditorHost}=await import('../src/native/preview-host.js'),{unitedCityFixture}=await import('../scripts/development/royal-connected-fixture.mjs');
+ for(const columns of [1,4]){
+  const input=unitedCityFixture(128,{columns,admission:'grid'}),products=[];
+  for(const create of [nwCreateEditorHost,bundle.create]){
+   let n=95000;const h=create({entropy:()=>String(++n).padStart(32,'0')});h.open(input.bytes);const rows=[],states=[h.view().document.project];
+   for(const dx of [0,24,48]){const r=h.previewReplication({...input.requests.copy,dx:input.requests.copy.dx+dx});h.applyMove(r,r.effects.map(e=>e.id));assert(h.attemptWork().apply.success);rows.push({work:h.attemptWork(),history:h.history()});states.push(h.view().document.project);}
+   const allocation=states.at(-1).world.allocation;for(let i=2;i>=0;i--)assert.deepEqual(h.undo().document.project,{...states[i],world:{...states[i].world,allocation}});
+   for(let i=1;i<=3;i++)assert.deepEqual(h.redo().document.project,{...states[i],world:{...states[i].world,allocation}});
+   products.push({rows,project:h.view().document.project,history:h.history()});
+  }
+  assert.deepEqual(products[1],products[0]);
+ }
+});
