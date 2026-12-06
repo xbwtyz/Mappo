@@ -1,6 +1,6 @@
 # Royal Copy Caravan — functional copying at1,024 buildings
 
-Owner approval:2026-12-05 Pacific,“batching approved,plan approved,all green,lets do this,batch1!”. The approved ten-operation plan is below;this pass implements batch1(01–02) only. Branch feature/new-world-native-foundation,PR165. No merge,release,deployment,old-save migration,work-limit increase or validation weakening. Subsequent batches follow owner-directed continuation;no waiting/polling of future CI.
+Owner approval:2026-12-05 Pacific,“batching approved,plan approved,all green,lets do this,batch1!”. The approved ten-operation plan is below;batch1(01–02) and batch2(03–06) qualification are recorded below. Owner explicitly requested batch3(07–09) after green;this pass implements it. Operation10 remains pending. Branch feature/new-world-native-foundation,PR165. No merge,release,deployment,old-save migration,work-limit increase or validation weakening. Subsequent batches follow owner-directed continuation;no waiting/polling of future CI.
 
 ## Qualified starting point
 
@@ -94,3 +94,45 @@ Tests now require cold/warm successful1,024 copies in both layouts,source preser
 Updated the existing full-browser mounted public-API copy witness to require success,fresh IDs,source/access preservation,work ceilings and allocation-aware Undo/Redo. The complete evidence verifier rejects the former expected refusal and rejects missing identity/source/access guarantees or over-budget work. No gate was loosened. This prepares the full consumer for current behavior;it does not claim the unexecuted browser witness passed or replace operation10's real clipboard placement coverage.
 
 Local checks:three fixed-editor large-matrix/reference tests passed;ten targeted replication/equivalence/preparation/API guards passed;14 relationship/archive tests and18 evidence/tier/helper tests passed. The equivalence test was extended to reversed order before the ten-test run. Standalone build and verification passed,SHA25627a6df88d11e9a0efeec30868f08590f2d5cec3eb00acdafa2a77ebbabc7fb33,1132028bytes;syntax/whitespace checks passed. These groups are targeted local validation,not the hosted suite. Routine Scout/Sentinel pending for this candidate;no full-native marker or Inquisition dispatch. Next approved batch:07–09 adversarial/refusal,repeated paste and broader history/archive coverage,followed by10 mounted clipboard qualification.
+
+
+## Batch 2 qualified; Batch 3 implementation (07–09)
+
+Verified f310588570d9459ac84a4b26f20b40c104c5a09c against Native Qualification47598880761 and Sentinel47598880789:all16 shards passed;combined Scout evidence confirms65 files,722 tests,both engines,nine witnesses and two representative rotations. Standalone identity27a6df88d11e9a0efeec30868f08590f2d5cec3eb00acdafa2a77ebbabc7fb33,1132028bytes. This is Scout,not operation10's full clipboard qualification.
+
+Batch3 adds six tests to the existing public-API file,extends the existing test-only fault factory to select the real fixed editor factory,and corrects verified repeated-copy history exhaustion in preview-host.js. No production fault hook,new public control,schema,work/history limit,workflow or job change. Existing raw-host research behavior remains unchanged. Rollback restores this bounded host replay hunk and removes batch3 tests/records;earlier batches remain separate commits.
+
+### 07 Closed Gate Trials
+
+Both1,024 layouts verify eight guards each:overlapping destination,duplicate source,unsupported road,canceled Review,incomplete consent,superseded Review,protected source existence and protected source access existence. Every refusal preserves accepted identity,canonical bytes,allocation and history. One-column overlap yields a geometry/relationship candidate refusal;four-column overlap reaches the existing2M search cap. RESOURCE_EXHAUSTED is recorded as a bounded refusal,not mislabeled a geometric diagnosis or successful copy. No added search radius or acceptance shortcut.
+
+Test-only instrumentation of the actual fixed-editor module exhausts work at Review choice/verification,Apply reconstruction/verification/canonicalization/prepublication,and Undo/Redo canonicalization:eight fault cases across seven sites. Each failure is atomic and a fresh retry recovers. Deliberate Apply corruption of either source or copied building is rejected by independent verification without consuming IDs. Invalid history counters,geometry and record schema fail before publication;valid non-allocation differences retain the full relationship-law fallback.
+
+### 08–09 Repeated copying,history and archive
+
+Each1,024 layout performs three functional copies from one real clipboard witness into distinct free destinations,with Cancel/review checks before each. Require five fresh created records per copy,unchanged source/prior inventory,exact transformed geometry/payload,valid connectivity and bounded work. Verify both retained Undo steps,the empty-history floor,Redo,a fresh-ID branch after Undo,canonical save/decode and reopening through a new editor session. The clipboard remains ready across unrelated copies,becomes changed after a source edit,recovers after Undo and is empty in a replacement session. These are actual editor/clipboard-state functions in Node,not real browser placement gestures.
+
+A verified restriction is now explicit:each large copy history entry retains about6.55MB,including immutable serialization data. The existing16MiB budget retains two such entries after three copies,despite the additional32-entry ceiling. The oldest Undo entry is evicted;accepted copied buildings remain. Tests verify exact eviction/floor and byte accounting. No history-budget increase or substantial workaround introduced. More large-city Undo capacity is a separate future decision.
+
+### Verified defect and bounded correction
+
+The second Undo after three copies exhausted4M. Correctly retained consumed ID counters differ from an older stored snapshot's counters,causing duplicate full-world replay law even though all geometry and relationships match freshly validated snapshots.
+
+The fixed editor may now reuse this invocation's independently verified stored snapshot law for copied-record history only when ALL conditions hold:the entry only creates records and includes a building;fresh full structure validates the current project;the namespace roster is identical;counters are monotone;canonical byte growth remains bounded;and every non-allocation value matches exactly. Both stored canonical byte comparisons still execute first. Unknown namespaces,any other record difference or failed precondition retain full validation/refusal. No proof survives a replay or meter. Independent Apply reconstruction and verification are untouched. Effect classification and comparisons are charged to the original4M meter.
+
+Fresh structure validates counter/ID consistency;geometry and relationship law depend on the exactly matched records,not a namespace high-water token. Negative tests reject invalid structures and verify the full-law fallback for a valid changed field. Raw research hosts retain their previous allocation-change behavior and existing allocation/fault regressions pass.
+
+Final local replay observations after three copies:
+
+| Layout | Latest Undo work /4M | Second Undo work /4M | Retained history bytes |
+| --- | ---: | ---: | ---: |
+|1 column|2878028|2867811|13107089|
+|4 columns|2874591|2864373|13123889|
+
+Each replay freshly verifies both stored snapshots and records two successful same-invocation law matches;counter-only matches are separately counted. Raw records are in royal-copy-caravan-batch3-local.json. These are local work measurements,not browser latency or a controlled timing speedup.
+
+### Validation and next gate
+
+81 distinct targeted tests passed across focused runs:six new batch3 tests,ten existing history/integration regressions and65 preview/clipboard,archive,relationship and evidence tests. The invalid-history test was also rerun under its final descriptive name with the additional valid-difference fallback test. Final replay measurement includes the subsequent effect-classification accounting charge. No full local CI duplication. Build/verification passed,SHA256f9b8849e950eca3ca15c6f00fa2806bf6552d9555b9ef5c4d4b87147acc3276f,1132901bytes;whitespace/syntax checks passed. Current hosted Scout/Sentinel pending;no full-native marker or Inquisition dispatch.
+
+Next approved operation10:actual mounted reusable clipboard placement and repeat/cancel/source-change/history/save behavior in Chromium and Firefox,first/subsequent latency and exact complete full-native evidence. The full public-API copy receipt prepared in batch2 is not a substitute for that UI witness. Do not claim the complete Copy Caravan qualified before operation10 succeeds. Owner cadence remains push/report without waiting/polling future runs.

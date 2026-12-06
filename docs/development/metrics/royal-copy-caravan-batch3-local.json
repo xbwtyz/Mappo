@@ -1,0 +1,996 @@
+{
+  "reportVersion": 1,
+  "batch": "Royal Copy Caravan 07-09",
+  "runtimeBase": "f310588570d9459ac84a4b26f20b40c104c5a09c",
+  "candidate": "see containing commit; allocation-only copy history correction",
+  "environment": "local Node24.22.3; not hosted/browser clipboard placement",
+  "timingCaveat": "Single observations,not controlled speedup; original large receipts preceded final accounting of effect classification,finalUndoWork includes that charge.",
+  "testReceipts": [
+    {
+      "kind": "ROYAL_COPY_CARAVAN_GUARDS",
+      "receipt": {
+        "columns": 1,
+        "buildings": 1024,
+        "rows": [
+          {
+            "guard": "overlapping destination",
+            "code": "NO_VERIFIED_CANDIDATE",
+            "passed": true
+          },
+          {
+            "guard": "duplicate source",
+            "code": "INVALID_INPUT",
+            "passed": true
+          },
+          {
+            "guard": "unsupported road",
+            "code": "UNSUPPORTED_CAPABILITY",
+            "passed": true
+          },
+          {
+            "guard": "canceled review",
+            "code": "STALE_REVIEW",
+            "passed": true
+          },
+          {
+            "guard": "incomplete consent",
+            "code": "CONSENT_REQUIRED",
+            "passed": true
+          },
+          {
+            "guard": "superseded review",
+            "code": "STALE_REVIEW",
+            "passed": true
+          },
+          {
+            "guard": "protected source",
+            "code": "AUTHORITY_RESTRICTION",
+            "passed": true
+          },
+          {
+            "guard": "protected source access",
+            "code": "AUTHORITY_RESTRICTION",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ROYAL_COPY_CARAVAN_GUARDS",
+      "receipt": {
+        "columns": 4,
+        "buildings": 1024,
+        "rows": [
+          {
+            "guard": "overlapping destination",
+            "code": "RESOURCE_EXHAUSTED",
+            "passed": true
+          },
+          {
+            "guard": "duplicate source",
+            "code": "INVALID_INPUT",
+            "passed": true
+          },
+          {
+            "guard": "unsupported road",
+            "code": "UNSUPPORTED_CAPABILITY",
+            "passed": true
+          },
+          {
+            "guard": "canceled review",
+            "code": "STALE_REVIEW",
+            "passed": true
+          },
+          {
+            "guard": "incomplete consent",
+            "code": "CONSENT_REQUIRED",
+            "passed": true
+          },
+          {
+            "guard": "superseded review",
+            "code": "STALE_REVIEW",
+            "passed": true
+          },
+          {
+            "guard": "protected source",
+            "code": "AUTHORITY_RESTRICTION",
+            "passed": true
+          },
+          {
+            "guard": "protected source access",
+            "code": "AUTHORITY_RESTRICTION",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ROYAL_COPY_CARAVAN_REPEAT",
+      "receipt": {
+        "columns": 1,
+        "initialBuildings": 1024,
+        "copies": 3,
+        "historyRetained": 2,
+        "oldestEvicted": true,
+        "consumedIds": true,
+        "branchFresh": true,
+        "sourceEditInvalidates": true,
+        "undoRestoresClipboard": true,
+        "archive": true,
+        "replacementSessionClears": true,
+        "rows": [
+          {
+            "step": 0,
+            "applyMs": 494.12840699999833,
+            "work": {
+              "review": {
+                "success": true,
+                "limit": 2000000,
+                "spent": 1360485,
+                "remaining": 639515,
+                "proofReuse": {
+                  "captured": 1,
+                  "reused": 1,
+                  "fallbacks": 0,
+                  "immutableWork": 338957
+                }
+              },
+              "apply": {
+                "success": true,
+                "limit": 4000000,
+                "spent": 3102806,
+                "remaining": 897194,
+                "scribe": {
+                  "calls": 2,
+                  "reused": 16638,
+                  "bytes": 4370942
+                },
+                "proofReuse": {
+                  "captured": 1,
+                  "reused": 1,
+                  "fallbacks": 1,
+                  "immutableWork": 338957
+                }
+              }
+            },
+            "history": {
+              "undo": 1,
+              "redo": 0,
+              "limit": 32,
+              "bytes": 6547039,
+              "byteLimit": 16777216
+            },
+            "created": [
+              "e:00000000000000000000000000000002:8384",
+              "e:00000000000000000000000000000002:8385",
+              "e:00000000000000000000000000000002:8386",
+              "e:00000000000000000000000000000002:8387",
+              "e:00000000000000000000000000000002:8388"
+            ]
+          },
+          {
+            "step": 24,
+            "applyMs": 467.5674029999973,
+            "work": {
+              "review": {
+                "success": true,
+                "limit": 2000000,
+                "spent": 1367979,
+                "remaining": 632021,
+                "proofReuse": {
+                  "captured": 1,
+                  "reused": 1,
+                  "fallbacks": 0,
+                  "immutableWork": 339095
+                }
+              },
+              "apply": {
+                "success": true,
+                "limit": 4000000,
+                "spent": 3109199,
+                "remaining": 890801,
+                "scribe": {
+                  "calls": 2,
+                  "reused": 16648,
+                  "bytes": 4373843
+                },
+                "proofReuse": {
+                  "captured": 1,
+                  "reused": 1,
+                  "fallbacks": 1,
+                  "immutableWork": 339095
+                }
+              }
+            },
+            "history": {
+              "undo": 2,
+              "redo": 0,
+              "limit": 32,
+              "bytes": 13098396,
+              "byteLimit": 16777216
+            },
+            "created": [
+              "e:00000000000000000000000000000002:8389",
+              "e:00000000000000000000000000000002:8390",
+              "e:00000000000000000000000000000002:8391",
+              "e:00000000000000000000000000000002:8392",
+              "e:00000000000000000000000000000002:8393"
+            ]
+          },
+          {
+            "step": 48,
+            "applyMs": 443.6988339999989,
+            "work": {
+              "review": {
+                "success": true,
+                "limit": 2000000,
+                "spent": 1362542,
+                "remaining": 637458,
+                "proofReuse": {
+                  "captured": 1,
+                  "reused": 1,
+                  "fallbacks": 0,
+                  "immutableWork": 339215
+                }
+              },
+              "apply": {
+                "success": true,
+                "limit": 4000000,
+                "spent": 3107528,
+                "remaining": 892472,
+                "scribe": {
+                  "calls": 2,
+                  "reused": 16658,
+                  "bytes": 4376744
+                },
+                "proofReuse": {
+                  "captured": 1,
+                  "reused": 1,
+                  "fallbacks": 1,
+                  "immutableWork": 339215
+                }
+              }
+            },
+            "history": {
+              "undo": 2,
+              "redo": 0,
+              "limit": 32,
+              "bytes": 13107089,
+              "byteLimit": 16777216
+            },
+            "created": [
+              "e:00000000000000000000000000000002:8394",
+              "e:00000000000000000000000000000002:8395",
+              "e:00000000000000000000000000000002:8396",
+              "e:00000000000000000000000000000002:8397",
+              "e:00000000000000000000000000000002:8398"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ROYAL_COPY_CARAVAN_REPEAT",
+      "receipt": {
+        "columns": 4,
+        "initialBuildings": 1024,
+        "copies": 3,
+        "historyRetained": 2,
+        "oldestEvicted": true,
+        "consumedIds": true,
+        "branchFresh": true,
+        "sourceEditInvalidates": true,
+        "undoRestoresClipboard": true,
+        "archive": true,
+        "replacementSessionClears": true,
+        "rows": [
+          {
+            "step": 0,
+            "applyMs": 462.1020439999993,
+            "work": {
+              "review": {
+                "success": true,
+                "limit": 2000000,
+                "spent": 1360069,
+                "remaining": 639931,
+                "proofReuse": {
+                  "captured": 1,
+                  "reused": 1,
+                  "fallbacks": 0,
+                  "immutableWork": 338957
+                }
+              },
+              "apply": {
+                "success": true,
+                "limit": 4000000,
+                "spent": 3100393,
+                "remaining": 899607,
+                "scribe": {
+                  "calls": 2,
+                  "reused": 16638,
+                  "bytes": 4376542
+                },
+                "proofReuse": {
+                  "captured": 1,
+                  "reused": 1,
+                  "fallbacks": 1,
+                  "immutableWork": 338957
+                }
+              }
+            },
+            "history": {
+              "undo": 1,
+              "redo": 0,
+              "limit": 32,
+              "bytes": 6555439,
+              "byteLimit": 16777216
+            },
+            "created": [
+              "e:00000000000000000000000000000002:8384",
+              "e:00000000000000000000000000000002:8385",
+              "e:00000000000000000000000000000002:8386",
+              "e:00000000000000000000000000000002:8387",
+              "e:00000000000000000000000000000002:8388"
+            ]
+          },
+          {
+            "step": 24,
+            "applyMs": 419.73450800000137,
+            "work": {
+              "review": {
+                "success": true,
+                "limit": 2000000,
+                "spent": 1367534,
+                "remaining": 632466,
+                "proofReuse": {
+                  "captured": 1,
+                  "reused": 1,
+                  "fallbacks": 0,
+                  "immutableWork": 339095
+                }
+              },
+              "apply": {
+                "success": true,
+                "limit": 4000000,
+                "spent": 3106785,
+                "remaining": 893215,
+                "scribe": {
+                  "calls": 2,
+                  "reused": 16648,
+                  "bytes": 4379443
+                },
+                "proofReuse": {
+                  "captured": 1,
+                  "reused": 1,
+                  "fallbacks": 1,
+                  "immutableWork": 339095
+                }
+              }
+            },
+            "history": {
+              "undo": 2,
+              "redo": 0,
+              "limit": 32,
+              "bytes": 13115196,
+              "byteLimit": 16777216
+            },
+            "created": [
+              "e:00000000000000000000000000000002:8389",
+              "e:00000000000000000000000000000002:8390",
+              "e:00000000000000000000000000000002:8391",
+              "e:00000000000000000000000000000002:8392",
+              "e:00000000000000000000000000000002:8393"
+            ]
+          },
+          {
+            "step": 48,
+            "applyMs": 443.61048799999844,
+            "work": {
+              "review": {
+                "success": true,
+                "limit": 2000000,
+                "spent": 1362022,
+                "remaining": 637978,
+                "proofReuse": {
+                  "captured": 1,
+                  "reused": 1,
+                  "fallbacks": 0,
+                  "immutableWork": 339215
+                }
+              },
+              "apply": {
+                "success": true,
+                "limit": 4000000,
+                "spent": 3105116,
+                "remaining": 894884,
+                "scribe": {
+                  "calls": 2,
+                  "reused": 16658,
+                  "bytes": 4382344
+                },
+                "proofReuse": {
+                  "captured": 1,
+                  "reused": 1,
+                  "fallbacks": 1,
+                  "immutableWork": 339215
+                }
+              }
+            },
+            "history": {
+              "undo": 2,
+              "redo": 0,
+              "limit": 32,
+              "bytes": 13123889,
+              "byteLimit": 16777216
+            },
+            "created": [
+              "e:00000000000000000000000000000002:8394",
+              "e:00000000000000000000000000000002:8395",
+              "e:00000000000000000000000000000002:8396",
+              "e:00000000000000000000000000000002:8397",
+              "e:00000000000000000000000000000002:8398"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ROYAL_COPY_CARAVAN_FAULTS",
+      "receipt": {
+        "fixedEditor": true,
+        "fixtureBuildings": 8,
+        "rows": [
+          {
+            "stage": "review-after-choice",
+            "failures": 1,
+            "recovered": true
+          },
+          {
+            "stage": "review-verifier",
+            "failures": 1,
+            "recovered": true
+          },
+          {
+            "stage": "apply-before-replay",
+            "failures": 1,
+            "recovered": true
+          },
+          {
+            "stage": "apply-verifier",
+            "failures": 1,
+            "recovered": true
+          },
+          {
+            "stage": "apply-canonical",
+            "failures": 1,
+            "recovered": true
+          },
+          {
+            "stage": "apply-after-cache",
+            "failures": 1,
+            "recovered": true
+          },
+          {
+            "stage": "history-canonical",
+            "failures": 2,
+            "recovered": true
+          }
+        ]
+      }
+    }
+  ],
+  "finalUndoWork": [
+    {
+      "columns": 1,
+      "initialBuildings": 1024,
+      "copies": 3,
+      "retainedHistory": {
+        "undo": 2,
+        "redo": 0,
+        "limit": 32,
+        "bytes": 13107089,
+        "byteLimit": 16777216
+      },
+      "undo": [
+        {
+          "direction": "undo",
+          "success": true,
+          "limit": 4000000,
+          "spent": 2878028,
+          "remaining": 1121972,
+          "scopes": [
+            {
+              "kind": "stored-expected",
+              "success": true,
+              "work": 1138930,
+              "index": {
+                "calls": 1,
+                "completed": 1,
+                "rebuilt": 2,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 1
+              }
+            },
+            {
+              "kind": "stored-target",
+              "success": true,
+              "work": 1137378,
+              "index": {
+                "calls": 1,
+                "completed": 1,
+                "rebuilt": 2,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 1
+              }
+            },
+            {
+              "kind": "expected-live-exact",
+              "success": true,
+              "work": 63,
+              "index": null
+            },
+            {
+              "kind": "live-base-law",
+              "success": true,
+              "work": 204190,
+              "index": {
+                "calls": 0,
+                "completed": 0,
+                "rebuilt": 0,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 0
+              }
+            },
+            {
+              "kind": "target-law",
+              "success": true,
+              "work": 220675,
+              "index": {
+                "calls": 0,
+                "completed": 0,
+                "rebuilt": 0,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 0
+              }
+            }
+          ],
+          "scribe": {
+            "calls": 2,
+            "reused": 16658,
+            "bytes": 4376744
+          },
+          "proofReuse": {
+            "fresh": 2,
+            "reused": 2,
+            "fallbacks": 0,
+            "allocationReused": 1
+          }
+        },
+        {
+          "direction": "undo",
+          "success": true,
+          "limit": 4000000,
+          "spent": 2867811,
+          "remaining": 1132189,
+          "scopes": [
+            {
+              "kind": "stored-expected",
+              "success": true,
+              "work": 1138235,
+              "index": {
+                "calls": 1,
+                "completed": 1,
+                "rebuilt": 2,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 1
+              }
+            },
+            {
+              "kind": "stored-target",
+              "success": true,
+              "work": 1136261,
+              "index": {
+                "calls": 1,
+                "completed": 1,
+                "rebuilt": 2,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 1
+              }
+            },
+            {
+              "kind": "expected-live-exact",
+              "success": true,
+              "work": 93,
+              "index": null
+            },
+            {
+              "kind": "allocation-encoding-bound",
+              "success": true,
+              "work": 3,
+              "index": null
+            },
+            {
+              "kind": "live-base-law",
+              "success": true,
+              "work": 204189,
+              "index": {
+                "calls": 0,
+                "completed": 0,
+                "rebuilt": 0,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 0
+              }
+            },
+            {
+              "kind": "target-law",
+              "success": true,
+              "work": 212355,
+              "index": {
+                "calls": 0,
+                "completed": 0,
+                "rebuilt": 0,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 0
+              }
+            }
+          ],
+          "scribe": {
+            "calls": 2,
+            "reused": 16648,
+            "bytes": 4373843
+          },
+          "proofReuse": {
+            "fresh": 2,
+            "reused": 2,
+            "fallbacks": 0,
+            "allocationReused": 2
+          }
+        }
+      ]
+    },
+    {
+      "columns": 4,
+      "initialBuildings": 1024,
+      "copies": 3,
+      "retainedHistory": {
+        "undo": 2,
+        "redo": 0,
+        "limit": 32,
+        "bytes": 13123889,
+        "byteLimit": 16777216
+      },
+      "undo": [
+        {
+          "direction": "undo",
+          "success": true,
+          "limit": 4000000,
+          "spent": 2874591,
+          "remaining": 1125409,
+          "scopes": [
+            {
+              "kind": "stored-expected",
+              "success": true,
+              "work": 1137124,
+              "index": {
+                "calls": 1,
+                "completed": 1,
+                "rebuilt": 2,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 1
+              }
+            },
+            {
+              "kind": "stored-target",
+              "success": true,
+              "work": 1135572,
+              "index": {
+                "calls": 1,
+                "completed": 1,
+                "rebuilt": 2,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 1
+              }
+            },
+            {
+              "kind": "expected-live-exact",
+              "success": true,
+              "work": 63,
+              "index": null
+            },
+            {
+              "kind": "live-base-law",
+              "success": true,
+              "work": 204190,
+              "index": {
+                "calls": 0,
+                "completed": 0,
+                "rebuilt": 0,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 0
+              }
+            },
+            {
+              "kind": "target-law",
+              "success": true,
+              "work": 220675,
+              "index": {
+                "calls": 0,
+                "completed": 0,
+                "rebuilt": 0,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 0
+              }
+            }
+          ],
+          "scribe": {
+            "calls": 2,
+            "reused": 16658,
+            "bytes": 4382344
+          },
+          "proofReuse": {
+            "fresh": 2,
+            "reused": 2,
+            "fallbacks": 0,
+            "allocationReused": 1
+          }
+        },
+        {
+          "direction": "undo",
+          "success": true,
+          "limit": 4000000,
+          "spent": 2864373,
+          "remaining": 1135627,
+          "scopes": [
+            {
+              "kind": "stored-expected",
+              "success": true,
+              "work": 1136429,
+              "index": {
+                "calls": 1,
+                "completed": 1,
+                "rebuilt": 2,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 1
+              }
+            },
+            {
+              "kind": "stored-target",
+              "success": true,
+              "work": 1134455,
+              "index": {
+                "calls": 1,
+                "completed": 1,
+                "rebuilt": 2,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 1
+              }
+            },
+            {
+              "kind": "expected-live-exact",
+              "success": true,
+              "work": 93,
+              "index": null
+            },
+            {
+              "kind": "allocation-encoding-bound",
+              "success": true,
+              "work": 3,
+              "index": null
+            },
+            {
+              "kind": "live-base-law",
+              "success": true,
+              "work": 204189,
+              "index": {
+                "calls": 0,
+                "completed": 0,
+                "rebuilt": 0,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 0
+              }
+            },
+            {
+              "kind": "target-law",
+              "success": true,
+              "work": 212355,
+              "index": {
+                "calls": 0,
+                "completed": 0,
+                "rebuilt": 0,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 0
+              }
+            }
+          ],
+          "scribe": {
+            "calls": 2,
+            "reused": 16648,
+            "bytes": 4379443
+          },
+          "proofReuse": {
+            "fresh": 2,
+            "reused": 2,
+            "fallbacks": 0,
+            "allocationReused": 2
+          }
+        }
+      ]
+    }
+  ]
+}

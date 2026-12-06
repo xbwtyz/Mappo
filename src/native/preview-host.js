@@ -221,17 +221,25 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    const run=()=>nwCanonicalWorldBytes(project,m);
    const bytes=historyScribe?nwWithResearchCanonicalScribe(m,historyScribe,scribeStats,run):run();
    if(researchHistoryProofReuse&&(kind==='stored-expected'||kind==='stored-target')){
-    m.spend();freshHistoryProofs.push(project);proofReuseStats.fresh++;
+    m.spend();freshHistoryProofs.push({project,bytes});proofReuseStats.fresh++;
    }
    return bytes;
   });
   const historyLaw=(kind,project)=>historyProof(kind,()=>{
    if(researchHistoryProofReuse){
     // Fresh structural law and exact full-record equality are mandatory.
-    // Changed allocation or any other value retains the full law path.
+    // Copy history may additionally match monotone counter-only changes
+    // against this replay's fresh snapshot law. Other differences use full law.
     nwValidateStructure(project,m);
+    const copyHistory=editorQualifiedProfile&&entry.effects.every(e=>{m.spend();return e.action==='create';})&&entry.effects.some(e=>{m.spend();return e.kind==='building';});
     for(const checked of freshHistoryProofs){
-     m.spend();if(historyExact(checked,project,m)){proofReuseStats.reused++;return;}
+     m.spend();if(historyExact(checked.project,project,m)){proofReuseStats.reused++;return;}
+     // No geometry/relationship law depends on a counter's high-water value.
+     // Structure above validates IDs/allocation; same roster,monotone counters,
+     // byte growth and exact equality of ALL other fields are still required.
+     if(copyHistory&&historyAllocationEncodingSafe(checked.project.world.allocation,project.world.allocation,checked.bytes,m)&&historyExact({...checked.project,world:{...checked.project.world,allocation:project.world.allocation}},project,m)){
+      proofReuseStats.reused++;proofReuseStats.allocationReused=(proofReuseStats.allocationReused??0)+1;return;
+     }
     }
     proofReuseStats.fallbacks++;
    }
