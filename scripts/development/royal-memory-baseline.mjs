@@ -290,11 +290,67 @@ export async function measureQuickeningApply({samples=3,tiles=128,includeInvento
 }
 
 // Matched UI control rebuilds every option;all semantic rows and selection logic stay current.
-const NW_QUICKENING_OPTIONS_RECONCILE=" function syncAcceptedOptions(select,rows){\n  const prior=new Map([...select.children].map(option=>[option.value,option]));\n  const options=rows.map(([value,label])=>{\n   const option=prior.get(value)||doc.createElement('option');\n   if(option.textContent!==label)option.textContent=label;if(option.value!==value)option.value=value;\n   return option;\n  });\n  // Initial imports and different worlds still use one bulk insertion.\n  if(options.reduce((n,option)=>n+(option.parentElement===select),0)<options.length/2)select.replaceChildren(...options);\n  else{\n   for(let i=0;i<options.length;i++)if(select.children[i]!==options[i])select.insertBefore(options[i],select.children[i]||null);\n   while(select.children.length>options.length)select.lastElementChild.remove();\n  }\n  select.value='';\n }";
+const NW_QUICKENING_OPTIONS_RECONCILE=" function syncAcceptedOptions(select,rows){\n  const prior=new Map([...select.children].map(option=>[option.value,option]));\n  const options=rows.map(([value,label])=>{\n   const option=prior.get(value)||doc.createElement('option');\n   if(option.textContent!==label)option.textContent=label;if(option.value!==value)option.value=value;\n   return option;\n  });\n  // Initial imports and different worlds still use one bulk insertion.\n  if(options.reduce((n,option)=>n+(option.parentElement===select),0)<options.length/2)select.replaceChildren(...options);\n  else{\n   // Remove obsolete nodes before aligning survivors:Undo must not move\n   // every following option past a deleted copy.\n   const wanted=new Set(options);for(const option of prior.values())if(!wanted.has(option))option.remove();\n   for(let i=0;i<options.length;i++)if(select.children[i]!==options[i])select.insertBefore(options[i],select.children[i]||null);\n   while(select.children.length>options.length)select.lastElementChild.remove();\n  }\n  select.value='';\n }";
 export function quickeningOptionsReferenceHtml(html){
  assert.equal(html.split(NW_QUICKENING_OPTIONS_RECONCILE).length,2);
  return html.replace(NW_QUICKENING_OPTIONS_RECONCILE,` function syncAcceptedOptions(select,rows){
   const options=rows.map(([value,label])=>{const option=doc.createElement('option');option.value=value;option.textContent=label;return option;});
   select.replaceChildren(...options);select.value='';
  }`);
+}
+
+// Same deterministic import/export erasure as the native standalone builder.
+// Replace only the byte-codec module in a private control,never the artifact.
+export async function quickeningHistoryReferenceHtml(html){
+ const source=await readFile(new URL('../../src/native/world-history-bytes.js',import.meta.url),'utf8');
+ const bundle=s=>s.replace(/^import\s+[^;]+;\s*$/gm,'').replace(/^export\s+(?=(?:function|class|const|let)\b)/gm,'');
+ const current=bundle(source),reference=bundle(NW_QUICKENING_HISTORY_REFERENCE);
+ assert.equal(html.split(current).length,2,'Bundled history anchor changed');
+ return html.replace(current,()=>reference);
+}
+export async function qualifyQuickeningBrowser(browser,engine,dir,{samples=1}={}){
+ assert(Number.isInteger(samples)&&samples>=1&&samples<=3);
+ const original=await readFile(new URL('mappo-new-world.html',dir),'utf8');
+ const observed=quickeningUiHtml(original),rebuilt=quickeningOptionsReferenceHtml(observed);
+ await writeFile(new URL('quickening-observed.html',dir),observed);
+ await writeFile(new URL('quickening-rebuilt.html',dir),rebuilt);
+ if(samples>1)await writeFile(new URL('quickening-reference.html',dir),await quickeningHistoryReferenceHtml(rebuilt));
+ const results=[];
+ for(const columns of [1,4])for(let sample=0;sample<samples;sample++){
+  const input=unitedCityFixture(128,{columns,admission:'grid'}),pair={browser:engine,columns,sample,initialBuildings:1024,modes:{}},products={};
+  const modes=samples===1?['quiet','observed','rebuilt']:['quiet','observed','rebuilt','reference'];
+  if((sample+(columns===4?1:0))%2)modes.reverse();
+  for(const mode of modes){
+   const p=await browser.newPage({viewport:{width:1600,height:900},offline:true}),faults=[],requests=[];p.on('pageerror',e=>faults.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
+   try{
+    await p.goto(new URL(mode==='quiet'?'mappo-new-world.html':mode==='observed'?'quickening-observed.html':mode==='rebuilt'?'quickening-rebuilt.html':'quickening-reference.html',dir).href);await p.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native city generated');
+    await p.locator('#nw-open').setInputFiles({name:'quickening1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(input.bytes)});await p.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+    const result=await p.evaluate(async request=>{
+     const api=window.Mappo,probe=window.__nwQuickeningUi,phases={},times={},frame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+     const measure=async(kind,run)=>{if(probe){probe.rows=[];probe.dropped=0;probe.enabled=true;}let value;try{const start=performance.now();value=run();times[kind]=performance.now()-start;await frame();phases[kind]=probe?{rows:[...probe.rows],dropped:probe.dropped}:null;return value;}finally{if(probe)probe.enabled=false;}};
+     const optionRoots=['nw-entity','nw-road-start','nw-road-end'],initialOptions=new Map(optionRoots.map(id=>[id,new Map([...document.getElementById(id).children].map(o=>[o.value,o]))]));
+     const checkOptions=()=>{
+      const project=api.world.getSnapshot().project,entities=[...project.world.entities].sort((a,b)=>a.kind<b.kind?-1:a.kind>b.kind?1:a.id<b.id?-1:a.id>b.id?1:0);
+      for(const id of optionRoots){const rows=id==='nw-entity'?[['','No selection'],...entities.map(e=>[e.id,e.kind+' · '+e.id.slice(e.id.lastIndexOf(':')+1)])]:[['','Choose junction'],...entities.filter(e=>e.kind==='junction').map(e=>[e.id,'Junction '+e.id.slice(e.id.lastIndexOf(':')+1)+' · '+e.geometry.position.x+', '+e.geometry.position.y])];
+       const options=[...document.getElementById(id).children];if(JSON.stringify(options.map(o=>[o.value,o.textContent]))!==JSON.stringify(rows))throw Error('Quickening option semantics differ');
+       if(!/quickening-(rebuilt|reference)\.html$/.test(location.pathname))for(const o of options){const old=initialOptions.get(id).get(o.value);if(old&&o!==old)throw Error('Quickening discarded unchanged option');}
+      }
+     };
+     await frame();const base=JSON.stringify(api.world.getSnapshot().project),history=api.edit.history();let r=await measure('firstReview',()=>api.edit.preview(request));
+     if(JSON.stringify(api.world.getSnapshot().project)!==base)throw Error('Quickening Review mutated accepted city');api.edit.cancel(r.reviewId);await frame();
+     if(JSON.stringify(api.edit.history())!==JSON.stringify(history))throw Error('Quickening Cancel changed history');
+     r=await measure('repeatReview',()=>api.edit.preview(request));const applied=await measure('apply',()=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id))),accepted=api.world.getSnapshot().project;checkOptions();
+     await measure('undo',()=>api.edit.undo());const allocation=accepted.world.allocation,original=JSON.parse(base);original.world.allocation=allocation;
+     if(JSON.stringify(api.world.getSnapshot().project)!==JSON.stringify(original))throw Error('Quickening Undo differs');checkOptions();
+     await measure('redo',()=>api.edit.redo());if(JSON.stringify(api.world.getSnapshot().project)!==JSON.stringify(accepted))throw Error('Quickening Redo differs');checkOptions();
+     return {times,phases,optionSemantics:true,project:accepted,effects:r.effects,work:applied.work,history:api.edit.history()};
+    },input.requests.copy);
+    products[mode]={project:result.project,effects:result.effects,work:result.work,history:result.history};pair.modes[mode]={times:result.times,phases:result.phases,optionSemantics:result.optionSemantics};
+    if(mode!=='quiet'){for(const phase of Object.values(result.phases)){assert.equal(phase.dropped,0);assert(phase.rows.every(r=>r.success&&Number.isFinite(r.ms)&&r.ms>=0));}const apply=result.phases.apply.rows;assert.equal(apply.filter(r=>r.kind==='show').length,1);assert.equal(apply.filter(r=>r.kind==='inspectSelection').length,1);assert(apply.some(r=>r.kind==='paintScene'));}
+    assert.deepEqual(faults,[]);assert.deepEqual(requests,[]);
+   }finally{await p.close();}
+  }
+  assert.deepEqual(products.observed,products.quiet,'UI observation changed exact project,work,effects or history');assert.deepEqual(products.rebuilt,products.quiet,'Option reconciliation changed exact project,work,effects or history');pair.exactParity=true;if(products.reference){const {work:controlWork,...control}=products.reference,{work:actualWork,...actual}=products.quiet;assert.deepEqual(actual,control,'Pinned packing/rebuild control changed exact output');assert.deepEqual(actualWork.review,controlWork.review);assert(actualWork.apply.success&&controlWork.apply.success);assert.equal(actualWork.apply.limit,4000000);assert.equal(controlWork.apply.limit,4000000);pair.referenceParity=true;pair.applyWork={reference:controlWork.apply.spent,candidate:actualWork.apply.spent};}
+  results.push(pair);console.log('ROYAL_QUICKENING_UI '+JSON.stringify(pair));
+ } return results;
 }

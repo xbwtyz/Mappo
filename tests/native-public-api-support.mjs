@@ -70,6 +70,8 @@ async function calamityHostFactory(editor=false){
  inject('const historyLaw=(kind,project)=>historyProof(kind,()=>{','const historyLaw=(kind,project)=>historyProof(kind,()=>{project=historyTamper(kind,project,m);');
  inject('const complete=next=>{','const complete=next=>{next=applyTamper(next);');
  inject('const expectedBytes=entry.packed?', 'calamity("history-before-unpack",m);const expectedBytes=entry.packed?');
+ inject('const packed=compactCopy?nwPackHistoryBytes', 'calamity("apply-before-pack",m);const packed=compactCopy?nwPackHistoryBytes');
+ inject('const entry=Object.freeze({before:p.base.document.project', 'calamity("apply-after-pack",m);const entry=Object.freeze({before:p.base.document.project');
  inject('if(accepted!==p.base)throw new NwDiagnosticError','calamity("apply-before-cache",m);\n   if(accepted!==p.base)throw new NwDiagnosticError');
  inject('undoStack=history;redoStack=[];revision++;accepted=staged;','calamity("apply-after-cache",m);\n   undoStack=history;redoStack=[];revision++;accepted=staged;');
  return (await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64')))[editor?'nwCreateEditorHost':'nwCreatePreviewHost'];

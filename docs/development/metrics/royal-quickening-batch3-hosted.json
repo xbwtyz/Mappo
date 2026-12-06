@@ -1,0 +1,1132 @@
+{
+  "version": 1,
+  "source": "57298797c66286b7ed6120eb540455b8ae98abb6",
+  "runId": 47625313693,
+  "browserJob": 146005448812,
+  "combinedJob": 146006028435,
+  "combined": {
+    "files": 77,
+    "tests": 750,
+    "witnesses": 9,
+    "representativeTrials": 2
+  },
+  "scope": "Single observation per browser/layout; UI-only rebuilt control uses the same new packing. No stable latency or campaign target claim.",
+  "results": [
+    {
+      "browser": "chromium",
+      "columns": 1,
+      "initialBuildings": 1024,
+      "modes": {
+        "quiet": {
+          "times": {
+            "firstReview": 240.1999999999971,
+            "repeatReview": 144.1999999999971,
+            "apply": 323.3999999999942,
+            "undo": 351.59999999999127,
+            "redo": 300.8999999999942
+          },
+          "phases": {
+            "firstReview": null,
+            "repeatReview": null,
+            "apply": null,
+            "undo": null,
+            "redo": null
+          },
+          "optionSemantics": true
+        },
+        "observed": {
+          "times": {
+            "firstReview": 246.5,
+            "repeatReview": 148.3000000000029,
+            "apply": 307.6000000000058,
+            "undo": 331.3000000000029,
+            "redo": 302.1999999999971
+          },
+          "phases": {
+            "firstReview": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 8.599999999991269
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 15.39999999999418
+                },
+                {
+                  "kind": "paintScene",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 5.80000000000291
+                }
+              ],
+              "dropped": 0
+            },
+            "repeatReview": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 5.69999999999709
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 10.69999999999709
+                },
+                {
+                  "kind": "paintScene",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 4.7999999999883585
+                }
+              ],
+              "dropped": 0
+            },
+            "apply": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 8.89999999999418
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 14.69999999999709
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 22.5
+                }
+              ],
+              "dropped": 0
+            },
+            "undo": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 5.5
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 6.5
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 47.30000000000291
+                }
+              ],
+              "dropped": 0
+            },
+            "redo": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 5.69999999999709
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 6.599999999991269
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 13.099999999991269
+                }
+              ],
+              "dropped": 0
+            }
+          },
+          "optionSemantics": true
+        },
+        "rebuilt": {
+          "times": {
+            "firstReview": 266.29999999998836,
+            "repeatReview": 150.89999999999418,
+            "apply": 337.8000000000029,
+            "undo": 337.90000000000873,
+            "redo": 326.5
+          },
+          "phases": {
+            "firstReview": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 8.69999999999709
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 14.5
+                },
+                {
+                  "kind": "paintScene",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 5.69999999999709
+                }
+              ],
+              "dropped": 0
+            },
+            "repeatReview": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 5.7000000000116415
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 10.80000000000291
+                },
+                {
+                  "kind": "paintScene",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 4.80000000000291
+                }
+              ],
+              "dropped": 0
+            },
+            "apply": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 13.099999999991269
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 18.19999999999709
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 38.69999999999709
+                }
+              ],
+              "dropped": 0
+            },
+            "undo": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 10.10000000000582
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 11.10000000000582
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 26.80000000000291
+                }
+              ],
+              "dropped": 0
+            },
+            "redo": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 9.099999999991269
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 10
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 26.30000000000291
+                }
+              ],
+              "dropped": 0
+            }
+          },
+          "optionSemantics": true
+        }
+      },
+      "exactParity": true
+    },
+    {
+      "browser": "chromium",
+      "columns": 4,
+      "initialBuildings": 1024,
+      "modes": {
+        "rebuilt": {
+          "times": {
+            "firstReview": 271.3000000000029,
+            "repeatReview": 183.89999999999418,
+            "apply": 345.3000000000029,
+            "undo": 330.6999999999971,
+            "redo": 319.8999999999942
+          },
+          "phases": {
+            "firstReview": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 7.7999999999883585
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 13.39999999999418
+                },
+                {
+                  "kind": "paintScene",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 6.599999999991269
+                }
+              ],
+              "dropped": 0
+            },
+            "repeatReview": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 6
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 11.69999999999709
+                },
+                {
+                  "kind": "paintScene",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 6.5
+                }
+              ],
+              "dropped": 0
+            },
+            "apply": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 14.5
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 20.90000000000873
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 41.40000000000873
+                }
+              ],
+              "dropped": 0
+            },
+            "undo": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 9
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 10.400000000008731
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 26
+                }
+              ],
+              "dropped": 0
+            },
+            "redo": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 8.80000000000291
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 9.69999999999709
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 25.19999999999709
+                }
+              ],
+              "dropped": 0
+            }
+          },
+          "optionSemantics": true
+        },
+        "observed": {
+          "times": {
+            "firstReview": 259.5,
+            "repeatReview": 158,
+            "apply": 321,
+            "undo": 343.3999999999942,
+            "redo": 290.90000000000873
+          },
+          "phases": {
+            "firstReview": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 8.900000000008731
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 15.400000000008731
+                },
+                {
+                  "kind": "paintScene",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 5.400000000008731
+                }
+              ],
+              "dropped": 0
+            },
+            "repeatReview": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 5.30000000000291
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 10.19999999999709
+                },
+                {
+                  "kind": "paintScene",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 5.399999999994179
+                }
+              ],
+              "dropped": 0
+            },
+            "apply": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 8.799999999988358
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 14.69999999999709
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 22.59999999999127
+                }
+              ],
+              "dropped": 0
+            },
+            "undo": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 9.60000000000582
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 11.200000000011642
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 52.70000000001164
+                }
+              ],
+              "dropped": 0
+            },
+            "redo": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 5.19999999999709
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 6.100000000005821
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 11.80000000000291
+                }
+              ],
+              "dropped": 0
+            }
+          },
+          "optionSemantics": true
+        },
+        "quiet": {
+          "times": {
+            "firstReview": 261.3000000000029,
+            "repeatReview": 160,
+            "apply": 323.6000000000058,
+            "undo": 342.6999999999971,
+            "redo": 330.5
+          },
+          "phases": {
+            "firstReview": null,
+            "repeatReview": null,
+            "apply": null,
+            "undo": null,
+            "redo": null
+          },
+          "optionSemantics": true
+        }
+      },
+      "exactParity": true
+    },
+    {
+      "browser": "firefox",
+      "columns": 1,
+      "initialBuildings": 1024,
+      "modes": {
+        "quiet": {
+          "times": {
+            "firstReview": 285,
+            "repeatReview": 166,
+            "apply": 355,
+            "undo": 389,
+            "redo": 320
+          },
+          "phases": {
+            "firstReview": null,
+            "repeatReview": null,
+            "apply": null,
+            "undo": null,
+            "redo": null
+          },
+          "optionSemantics": true
+        },
+        "observed": {
+          "times": {
+            "firstReview": 292,
+            "repeatReview": 188,
+            "apply": 380,
+            "undo": 415,
+            "redo": 322
+          },
+          "phases": {
+            "firstReview": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 16
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 23
+                },
+                {
+                  "kind": "paintScene",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 10
+                }
+              ],
+              "dropped": 0
+            },
+            "repeatReview": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 11
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 17
+                },
+                {
+                  "kind": "paintScene",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 10
+                }
+              ],
+              "dropped": 0
+            },
+            "apply": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 12
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 22
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 29
+                }
+              ],
+              "dropped": 0
+            },
+            "undo": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 9
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 9
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 94
+                }
+              ],
+              "dropped": 0
+            },
+            "redo": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 8
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 9
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 17
+                }
+              ],
+              "dropped": 0
+            }
+          },
+          "optionSemantics": true
+        },
+        "rebuilt": {
+          "times": {
+            "firstReview": 307,
+            "repeatReview": 178,
+            "apply": 340,
+            "undo": 325,
+            "redo": 316
+          },
+          "phases": {
+            "firstReview": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 17
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 25
+                },
+                {
+                  "kind": "paintScene",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 11
+                }
+              ],
+              "dropped": 0
+            },
+            "repeatReview": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 12
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 15
+                },
+                {
+                  "kind": "paintScene",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 10
+                }
+              ],
+              "dropped": 0
+            },
+            "apply": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 12
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 23
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 35
+                }
+              ],
+              "dropped": 0
+            },
+            "undo": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 9
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 10
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 22
+                }
+              ],
+              "dropped": 0
+            },
+            "redo": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 8
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 9
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 21
+                }
+              ],
+              "dropped": 0
+            }
+          },
+          "optionSemantics": true
+        }
+      },
+      "exactParity": true
+    },
+    {
+      "browser": "firefox",
+      "columns": 4,
+      "initialBuildings": 1024,
+      "modes": {
+        "rebuilt": {
+          "times": {
+            "firstReview": 279,
+            "repeatReview": 189,
+            "apply": 369,
+            "undo": 339,
+            "redo": 324
+          },
+          "phases": {
+            "firstReview": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 15
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 24
+                },
+                {
+                  "kind": "paintScene",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 11
+                }
+              ],
+              "dropped": 0
+            },
+            "repeatReview": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 11
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 15
+                },
+                {
+                  "kind": "paintScene",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 11
+                }
+              ],
+              "dropped": 0
+            },
+            "apply": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 13
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 17
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 28
+                }
+              ],
+              "dropped": 0
+            },
+            "undo": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 10
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 11
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 23
+                }
+              ],
+              "dropped": 0
+            },
+            "redo": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 10
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 10
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 22
+                }
+              ],
+              "dropped": 0
+            }
+          },
+          "optionSemantics": true
+        },
+        "observed": {
+          "times": {
+            "firstReview": 289,
+            "repeatReview": 180,
+            "apply": 389,
+            "undo": 403,
+            "redo": 307
+          },
+          "phases": {
+            "firstReview": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 18
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 26
+                },
+                {
+                  "kind": "paintScene",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 10
+                }
+              ],
+              "dropped": 0
+            },
+            "repeatReview": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 14
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 18
+                },
+                {
+                  "kind": "paintScene",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 10
+                }
+              ],
+              "dropped": 0
+            },
+            "apply": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 19
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 23
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 30
+                }
+              ],
+              "dropped": 0
+            },
+            "undo": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 11
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 12
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 92
+                }
+              ],
+              "dropped": 0
+            },
+            "redo": {
+              "rows": [
+                {
+                  "kind": "paintScene",
+                  "depth": 2,
+                  "success": true,
+                  "ms": 8
+                },
+                {
+                  "kind": "inspectSelection",
+                  "depth": 1,
+                  "success": true,
+                  "ms": 9
+                },
+                {
+                  "kind": "show",
+                  "depth": 0,
+                  "success": true,
+                  "ms": 15
+                }
+              ],
+              "dropped": 0
+            }
+          },
+          "optionSemantics": true
+        },
+        "quiet": {
+          "times": {
+            "firstReview": 326,
+            "repeatReview": 190,
+            "apply": 357,
+            "undo": 452,
+            "redo": 314
+          },
+          "phases": {
+            "firstReview": null,
+            "repeatReview": null,
+            "apply": null,
+            "undo": null,
+            "redo": null
+          },
+          "optionSemantics": true
+        }
+      },
+      "exactParity": true
+    }
+  ]
+}

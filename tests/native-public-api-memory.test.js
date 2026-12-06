@@ -48,7 +48,7 @@ test('Royal Memory and Momentum batch4: forty mixed edits preserve the bounded h
 
 test('Royal Memory and Momentum batch4: packed staging and replay budget or exception failures preserve city,IDs,redo and exact recovery',async()=>{
  const create=await calamityHostFactory(true),input=unitedCityFixture(1,{admission:'grid'}),rows=[];
- for(const stage of ['apply-before-cache','apply-after-cache','undo','redo'])for(const fault of ['budget','exception']){
+ for(const stage of ['apply-before-pack','apply-after-pack','apply-before-cache','apply-after-cache','undo','redo'])for(const fault of ['budget','exception']){
   let n=90000,armed=false,hits=0;const injected=new Error('Momentum injected failure'),h=create({entropy:()=>String(++n).padStart(32,'0'),calamity(at,m){
    if(!armed||at!==(['undo','redo'].includes(stage)?'history-before-unpack':stage))return;hits++;if(fault==='budget')m.spend(m.snapshot().remaining+1);else throw injected;
   }});

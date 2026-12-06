@@ -950,6 +950,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   // Initial imports and different worlds still use one bulk insertion.
   if(options.reduce((n,option)=>n+(option.parentElement===select),0)<options.length/2)select.replaceChildren(...options);
   else{
+   // Remove obsolete nodes before aligning survivors:Undo must not move
+   // every following option past a deleted copy.
+   const wanted=new Set(options);for(const option of prior.values())if(!wanted.has(option))option.remove();
    for(let i=0;i<options.length;i++)if(select.children[i]!==options[i])select.insertBefore(options[i],select.children[i]||null);
    while(select.children.length>options.length)select.lastElementChild.remove();
   }

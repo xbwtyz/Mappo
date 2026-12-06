@@ -599,6 +599,18 @@ test('compiled standalone history codec preserves module bytes,metering and bran
  assert.equal(bundle.storage([{packed:actual}],bundle.meter()).bytes,source.nwHistoryStorage([{packed:expected}],nwCreateStructureMeter()).bytes);
  assert.throws(()=>bundle.unpack({},0,bundle.meter()),e=>bundle.diagnostic(e)?.code==='INTERNAL_VERIFICATION_DEFECT'&&e.message==='Invalid private history byte storage');
 });
+test('Quickening final pinned browser control compiles and retains exact codec output and storage',async()=>{
+ const {quickeningHistoryReferenceHtml,quickeningOptionsReferenceHtml,quickeningUiHtml,quickeningHistoryReference}=await import('../scripts/development/royal-memory-baseline.mjs');
+ const original=await buildNativePreview(),control=await quickeningHistoryReferenceHtml(quickeningOptionsReferenceHtml(quickeningUiHtml(original))),anchor='\nnwMountPreview();\n})();';
+ const script=control.match(/<script>([\s\S]*?)<\/script>/)[1];assert.equal(script.split(anchor).length,2);
+ const compiled=new vm.Script(script.replace(anchor,'\nreturn {pack:nwPackHistoryBytes,unpack:nwUnpackHistoryBytes,storage:nwHistoryStorage,meter:nwCreateStructureMeter};\n})();')).runInThisContext(),reference=await quickeningHistoryReference();
+ const before=Uint8Array.from({length:16000},(_,i)=>i%251),after=before.slice();after[7000]^=13;
+ const {nwCreateStructureMeter}=await import('../src/native/world-structure.js');
+ const meter=compiled.meter(),pair=compiled.pack(before,after,[],meter),expectedMeter=nwCreateStructureMeter(),expected=reference.nwPackHistoryBytes(before,after,[],expectedMeter);
+ assert.deepEqual(meter.snapshot(),expectedMeter.snapshot());for(const side of [0,1])assert.deepEqual(compiled.unpack(pair,side,compiled.meter()),side?after:before);
+ assert.deepEqual(compiled.storage([{packed:pair}],compiled.meter()),reference.nwHistoryStorage([{packed:expected}],nwCreateStructureMeter()));
+ await assert.rejects(()=>quickeningHistoryReferenceHtml('invalid'));assert.equal(await buildNativePreview(),original);
+});
 test('compiled standalone1024 copies match module Apply budgets and exact three-step history in both layouts',async()=>{
  const bundle=await compiledHistoryRuntime(),{nwCreateEditorHost}=await import('../src/native/preview-host.js'),{unitedCityFixture}=await import('../scripts/development/royal-connected-fixture.mjs');
  for(const columns of [1,4]){
@@ -636,5 +648,11 @@ test('Quickening accepted options retain nodes while refreshing order,labels,rem
  const counts=[created,moved,removed,textWrites];select.value='b';sync(select,rows);assert.equal(select.value,'');assert.deepEqual([created,moved,removed,textWrites],counts);assert.deepEqual(select.children,[blank,a,b]);
  sync(select,[['','No selection'],['b','Junction b · 3, 4'],['c','Building c']]);assert.equal(select.children[1],b);assert.equal(b.textContent,'Junction b · 3, 4');assert.equal(a.parent,null);assert.equal(removed,1);assert.equal(created,4);
  sync(select,[['c','Building c'],['','No selection']]);assert.equal(select.children[1],blank);assert.deepEqual(select.children.map(o=>o.value),['c','']);sync(select,[]);assert.equal(select.children.length,0);sync(select,[['','No selection'],['z','New world']]);assert.deepEqual(select.children.map(o=>o.value),['','z']);
+ // Deleting an interior copy must remove only that node,not move every
+ // following survivor through the live HTMLCollection (the hosted Undo cost).
+ const many=Array.from({length:1024},(_,i)=>[String(i),'Entity '+i]);sync(select,many);const retained=[...select.children],movesBefore=moved,removesBefore=removed;
+ sync(select,many.filter((_,i)=>i!==1&&i!==513));assert.equal(moved,movesBefore);assert.equal(removed,removesBefore+2);assert.deepEqual(select.children,retained.filter((_,i)=>i!==1&&i!==513));
+ // Same IDs in a replacement world still refresh labels and ordering.
+ sync(select,[['1023','Renamed junction'],['0','Renamed building']]);assert.equal(select.children[0],retained[1023]);assert.equal(select.children[1],retained[0]);assert.equal(select.children[0].textContent,'Renamed junction');assert.equal(select.value,'');
  const {quickeningUiHtml,quickeningOptionsReferenceHtml}=await import('../scripts/development/royal-memory-baseline.mjs'),html=await buildNativePreview(),control=quickeningOptionsReferenceHtml(quickeningUiHtml(html));new vm.Script(control.match(/<script>([\s\S]*?)<\/script>/)[1]);assert.throws(()=>quickeningOptionsReferenceHtml('invalid'));assert.equal(await buildNativePreview(),html);
 });

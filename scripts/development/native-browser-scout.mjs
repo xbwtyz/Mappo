@@ -1,4 +1,4 @@
-import {quickeningUiHtml,quickeningOptionsReferenceHtml} from './royal-memory-baseline.mjs';
+import {qualifyQuickeningBrowser} from './royal-memory-baseline.mjs';
 import {unitedCityFixture} from './royal-connected-fixture.mjs';
 // Swift Preview Scout: independent mounted smoke in both offline browsers.
 import assert from 'node:assert/strict';
@@ -38,47 +38,7 @@ const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.43.0/manif
 const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
-// Detached diagnostic pages:instrumentation never edits the candidate artifact.
-const quickeningOriginal=await readFile(new URL('mappo-new-world.html',dir),'utf8');
-await writeFile(new URL('quickening-observed.html',dir),quickeningUiHtml(quickeningOriginal));
-await writeFile(new URL('quickening-rebuilt.html',dir),quickeningOptionsReferenceHtml(quickeningUiHtml(quickeningOriginal)));
 const quickeningUiResults=[];
-async function quickeningBrowserProbe(browser,engine){
- for(const columns of [1,4]){
-  const input=unitedCityFixture(128,{columns,admission:'grid'}),pair={browser:engine,columns,initialBuildings:1024,modes:{}},products={};
-  for(const mode of columns===1?['quiet','observed','rebuilt']:['rebuilt','observed','quiet']){
-   const p=await browser.newPage({viewport:{width:1600,height:900},offline:true}),faults=[],requests=[];p.on('pageerror',e=>faults.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
-   try{
-    await p.goto(new URL(mode==='quiet'?'mappo-new-world.html':mode==='observed'?'quickening-observed.html':'quickening-rebuilt.html',dir).href);await p.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native city generated');
-    await p.locator('#nw-open').setInputFiles({name:'quickening1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(input.bytes)});await p.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
-    const result=await p.evaluate(async request=>{
-     const api=window.Mappo,probe=window.__nwQuickeningUi,phases={},times={},frame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-     const measure=async(kind,run)=>{if(probe){probe.rows=[];probe.dropped=0;probe.enabled=true;}let value;try{const start=performance.now();value=run();times[kind]=performance.now()-start;await frame();phases[kind]=probe?{rows:[...probe.rows],dropped:probe.dropped}:null;return value;}finally{if(probe)probe.enabled=false;}};
-     const optionRoots=['nw-entity','nw-road-start','nw-road-end'],initialOptions=new Map(optionRoots.map(id=>[id,new Map([...document.getElementById(id).children].map(o=>[o.value,o]))]));
-     const checkOptions=()=>{
-      const project=api.world.getSnapshot().project,entities=[...project.world.entities].sort((a,b)=>a.kind<b.kind?-1:a.kind>b.kind?1:a.id<b.id?-1:a.id>b.id?1:0);
-      for(const id of optionRoots){const rows=id==='nw-entity'?[['','No selection'],...entities.map(e=>[e.id,e.kind+' · '+e.id.slice(e.id.lastIndexOf(':')+1)])]:[['','Choose junction'],...entities.filter(e=>e.kind==='junction').map(e=>[e.id,'Junction '+e.id.slice(e.id.lastIndexOf(':')+1)+' · '+e.geometry.position.x+', '+e.geometry.position.y])];
-       const options=[...document.getElementById(id).children];if(JSON.stringify(options.map(o=>[o.value,o.textContent]))!==JSON.stringify(rows))throw Error('Quickening option semantics differ');
-       if(!location.pathname.endsWith('quickening-rebuilt.html'))for(const o of options){const old=initialOptions.get(id).get(o.value);if(old&&o!==old)throw Error('Quickening discarded unchanged option');}
-      }
-     };
-     await frame();const base=JSON.stringify(api.world.getSnapshot().project),history=api.edit.history();let r=await measure('firstReview',()=>api.edit.preview(request));
-     if(JSON.stringify(api.world.getSnapshot().project)!==base)throw Error('Quickening Review mutated accepted city');api.edit.cancel(r.reviewId);await frame();
-     if(JSON.stringify(api.edit.history())!==JSON.stringify(history))throw Error('Quickening Cancel changed history');
-     r=await measure('repeatReview',()=>api.edit.preview(request));const applied=await measure('apply',()=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id))),accepted=api.world.getSnapshot().project;checkOptions();
-     await measure('undo',()=>api.edit.undo());const allocation=accepted.world.allocation,original=JSON.parse(base);original.world.allocation=allocation;
-     if(JSON.stringify(api.world.getSnapshot().project)!==JSON.stringify(original))throw Error('Quickening Undo differs');checkOptions();
-     await measure('redo',()=>api.edit.redo());if(JSON.stringify(api.world.getSnapshot().project)!==JSON.stringify(accepted))throw Error('Quickening Redo differs');checkOptions();
-     return {times,phases,optionSemantics:true,project:accepted,effects:r.effects,work:applied.work,history:api.edit.history()};
-    },input.requests.copy);
-    products[mode]={project:result.project,effects:result.effects,work:result.work,history:result.history};pair.modes[mode]={times:result.times,phases:result.phases,optionSemantics:result.optionSemantics};
-    if(mode!=='quiet'){for(const phase of Object.values(result.phases)){assert.equal(phase.dropped,0);assert(phase.rows.every(r=>r.success&&Number.isFinite(r.ms)&&r.ms>=0));}const apply=result.phases.apply.rows;assert.equal(apply.filter(r=>r.kind==='show').length,1);assert.equal(apply.filter(r=>r.kind==='inspectSelection').length,1);assert(apply.some(r=>r.kind==='paintScene'));}
-    assert.deepEqual(faults,[]);assert.deepEqual(requests,[]);
-   }finally{await p.close();}
-  }
-  assert.deepEqual(products.observed,products.quiet,'UI observation changed exact project,work,effects or history');assert.deepEqual(products.rebuilt,products.quiet,'Option reconciliation changed exact project,work,effects or history');pair.exactParity=true;quickeningUiResults.push(pair);console.log('ROYAL_QUICKENING_UI '+JSON.stringify(pair));
- }
-}
 for(const engine of [chromium,firefox]){
  const browser=await engine.launch({headless:true});
  try{
@@ -1378,7 +1338,7 @@ for(const engine of [chromium,firefox]){
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   await page.screenshot({path:new URL(engine.name()+'-scout.png',dir).pathname});
   results.push({engine:engine.name(),offline:true,generation:true,render:true,publicApi:true,review:true,history:true,archive:true,invalidPreserved:true,rotation:true});
-  await quickeningBrowserProbe(browser,engine.name());
+  quickeningUiResults.push(...await qualifyQuickeningBrowser(browser,engine.name(),dir));
  }finally{await browser.close();}
 }
 assert.equal(quickeningUiResults.length,4);

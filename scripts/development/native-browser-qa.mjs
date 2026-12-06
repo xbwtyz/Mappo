@@ -1,3 +1,4 @@
+import {qualifyQuickeningBrowser} from './royal-memory-baseline.mjs';
 import {unitedCityFixture,withUnitedAdmissionGrid,assertUnitedRoadNetwork} from './royal-connected-fixture.mjs';
 import {nwAreaHandleLayout,nwAxisScaleGrip,nwLocalScaleLayout} from '../../src/native/preview-handles.js';
 import assert from 'node:assert/strict';
@@ -15,6 +16,7 @@ const dir=new URL('../../artifacts/native-preview/',import.meta.url),file=new UR
 const results=[];
 const lcPerfResults=[];
 const ratificationResults=[];
+const quickeningResults=[];
 const rotationQualification=[];
 // Versioned public contract, never inferred from the implementation under test.
 const expectedApi=nwExpectedApiInventory(JSON.parse(await readFile(new URL('../../docs/api/0.43.0/manifest.json',import.meta.url),'utf8')));
@@ -3211,6 +3213,7 @@ for(const engine of [chromium,firefox]){
     const row={browser:engine.name(),columns,buildings:1024,initialEntities:4095,entityLimit:4608,panZoom:true,saveReopen:true,times,operations,clipboard,momentum};ratificationResults.push(row);console.log('ROYAL_RATIFICATION_BROWSER '+JSON.stringify(row));
    }
   }
+  quickeningResults.push(...await qualifyQuickeningBrowser(browser,engine.name(),dir,{samples:3}));
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true,largeCityRatification:true});
  }catch(error){
@@ -3241,3 +3244,6 @@ const rotationOutcomes=trials=>trials.map(({preset,seed,group,angleDegrees,accep
 assert.deepEqual(rotationOutcomes(rotationQualification[0].trials),rotationOutcomes(rotationQualification[1].trials),'rotation outcomes differ between browsers');
 await writeFile(new URL('rotation-qualification.json',dir),JSON.stringify({version:1,worlds:[['small',42],['medium',2026],['large',42]],angles:[15,90,-135,180],totalTrials:144,browsers:rotationQualification},null,2)+'\n');
 console.log('ROTATION_QUALIFICATION '+JSON.stringify(rotationQualification.map(({browser,trials})=>({browser,total:trials.length,accepted:trials.filter(t=>t.accepted).length,refused:trials.filter(t=>!t.accepted).length,groups:[...new Set(trials.map(t=>t.group))].map(group=>({group,total:trials.filter(t=>t.group===group).length,accepted:trials.filter(t=>t.group===group&&t.accepted).length}))}))));
+
+assert.equal(quickeningResults.length,12);
+await writeFile(new URL('quickening-final.json',dir),JSON.stringify({version:1,source:process.env.GITHUB_SHA||null,scope:'three fresh-import matched sequences per browser/layout;reference pinned byte packing plus rebuilt options;not FPS or stable tails',results:quickeningResults},null,2)+'\n');

@@ -177,3 +177,21 @@ test('Quickening history packing matches pinned storage and exact bytes across s
  const before=random(9000),after=before.slice(),saved=after.slice(),pair=candidate.nwPackHistoryBytes(before,after,[],nwCreateStructureMeter());before.fill(0);after.fill(0);assert.deepEqual(candidate.nwUnpackHistoryBytes(pair,1,nwCreateStructureMeter()),saved);
  assert.throws(()=>candidate.nwPackHistoryBytes(saved,null,[],nwCreateStructureMeter()),e=>e.message==='Invalid private history byte storage');
 });
+
+test('Quickening packing failures across anchor and fallback work preserve retained bytes and exact retry storage',async()=>{
+ const api=await import('../src/native/world-history-bytes.js');
+ const {nwGetDiagnostic}=await import('../src/native/world-diagnostic.js');
+ const before=Uint8Array.from({length:16000},(_,i)=>(i*71+(i>>3))&255),after=before.slice();after[8000]^=91;
+ const retained=api.nwPackHistoryBytes(before,before,[],nwCreateStructureMeter()),meter=nwCreateStructureMeter(),expected=api.nwPackHistoryBytes(before,after,[retained],meter),spent=meter.snapshot().spent;
+ const storage=()=>api.nwHistoryStorage([{packed:retained}],nwCreateStructureMeter());const originalStorage=storage();
+ // Exercise failures throughout real charged packing,including probes and
+ // owned-byte fallback,then retry against the same retained dictionary.
+ const ceilings=new Set([1,spent-1,...Array.from({length:15},(_,i)=>Math.max(1,Math.floor(spent*(i+1)/16)))]);
+ for(const limit of ceilings){
+  assert.throws(()=>api.nwPackHistoryBytes(before,after,[retained],nwCreateStructureMeter(limit)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+  assert.deepEqual(api.nwUnpackHistoryBytes(retained,0,nwCreateStructureMeter()),before);assert.deepEqual(storage(),originalStorage);
+  const retry=api.nwPackHistoryBytes(before,after,[retained],nwCreateStructureMeter());
+  assert.deepEqual(api.nwUnpackHistoryBytes(retry,1,nwCreateStructureMeter()),after);
+  assert.deepEqual(api.nwHistoryStorage([{packed:retained},{packed:retry}],nwCreateStructureMeter()),api.nwHistoryStorage([{packed:retained},{packed:expected}],nwCreateStructureMeter()));
+ }
+});
