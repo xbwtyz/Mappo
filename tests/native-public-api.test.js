@@ -3722,3 +3722,22 @@ test('Royal Copy Caravan batch3: valid non-allocation differences retain full hi
  // target reconstructed from the independently authenticated private snapshot.
  assert.deepEqual(restored.document.project,{...original,world:{...original.world,allocation:restored.document.project.world.allocation}});
 });
+
+test('Royal Memory and Momentum batch1: diagnostic clocks preserve exact editor work and expose retained storage duplication',async()=>{
+ const {measureMemoryBaseline}=await import('../scripts/development/royal-memory-baseline.mjs');
+ const report=await measureMemoryBaseline({samples:1});
+ assert.deepEqual(report.limits,{review:2000000,apply:4000000,preparation:6000000,historyBytes:16777216,historyEntries:32});
+ assert.equal(report.heapBytes,null);assert.equal(report.layouts.length,2);
+ for(const layout of report.layouts){
+  assert.equal(layout.initialBuildings,1024);assert.equal(layout.pairs.length,1);assert(layout.pairs[0].exactParity);
+  const latest=layout.retention.at(-1);assert.equal(latest.history.undo,2);assert.equal(latest.history.bytes,latest.charged.total);
+  assert.equal(latest.actualBufferBackingBytes,latest.charged.canonicalBytes);assert.equal(latest.adjacentSnapshotShared,1);assert.equal(latest.adjacentByteViewShared,0);assert.equal(latest.adjacentBytesEqual,1);
+  assert(latest.distinctCanonicalContentBytes<latest.actualBufferBackingBytes);assert(latest.uniqueFragmentRecordBytes<latest.charged.fragmentBytes);
+  assert(latest.model.sharedBuffersAndFragmentsBytes<latest.charged.total);assert(layout.uncompressed32EntryFloorBytes>report.limits.historyBytes);
+  const phases=layout.pairs[0].observed.phases.apply;for(const kind of ['apply-reconstruction','apply-proof','canonical-with-law','render-plan-build'])assert(phases.some(p=>p.kind===kind&&p.success));
+  assert.equal(layout.quietTiming.apply.samples,1);assert.equal(layout.quietTiming.apply.median,layout.pairs[0].quiet.times.apply);
+ }
+ let n=50000;assert.equal(nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0')}).auditHistory,undefined);
+ await assert.rejects(()=>measureMemoryBaseline({samples:0}));await assert.rejects(()=>measureMemoryBaseline({samples:6}));
+ console.log('ROYAL_MEMORY_BASELINE '+JSON.stringify({source:process.env.GITHUB_SHA??null,limits:report.limits,layouts:report.layouts.map(l=>({columns:l.columns,exactParity:l.pairs[0].exactParity,times:l.quietTiming,retained:l.retention.at(-1),uncompressed32EntryFloorBytes:l.uncompressed32EntryFloorBytes}))}));
+});
