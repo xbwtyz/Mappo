@@ -938,7 +938,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(workbench.active()==='road-shape'&&info?.kind!=='road'||workbench.active()==='vertices'&&!['parcel','building','accessPath','region','settlement'].includes(info?.kind))el('nw-vertex-mode').value='off';
   syncFrontage(view);syncVertex(view);syncHistory();adminSync(view);paint();
  }
- function show(view,keep=false){
+ function show(view,keep=false,nextSelection=null){
   surveyReset(true);savedGroups.adopt(view.session);adminCloseMenu();layerCache=null;filterCache=null;
   const priorIds=selectedIds;
   const w=view.document.project.world,counts={};for(const e of w.entities)counts[e.kind]=(counts[e.kind]||0)+1;
@@ -960,7 +960,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    for(const e of entities)if(e.kind==='junction'){const opt=doc.createElement('option');opt.value=e.id;opt.textContent='Junction '+e.id.slice(e.id.lastIndexOf(':')+1)+' · '+e.geometry.position.x+', '+e.geometry.position.y;opts.push(opt);}
    select.replaceChildren(...opts);if(keep&&opts.some(o=>o.value===prior))select.value=prior;
   }
-  if(!keep)syncPivot(null);inspectSelection(keep?priorIds:[],keep?priorIds:[]);
+  if(!keep)syncPivot(null);inspectSelection(nextSelection??(keep?priorIds:[]),keep?priorIds:[]);
  }
  function archiveText(bytes){
   if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>NW_ARCHIVE_LIMITS.bytes)throw new NwDiagnosticError('INVALID_INPUT','Native archive: file byte limit',{},'archive');
@@ -1803,7 +1803,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    return finishAccepted(result,'apply',()=>{
    clearReview();
    if(service){show(result,true);status('Native access service applied');}
-   else if(replication){show(result,true);if(replicationCopies.length)inspectSelection(replicationCopies);status('Royal replication applied');}
+   else if(replication){show(result,true,replicationCopies.length?replicationCopies:null);status('Royal replication applied');}
    else if(formation){show(result,true);status('Royal formation applied');}
    else if(vertex){show(result,true);status('Native vertex edit applied');}
    else if(frontage){show(result,true);status('Functional frontage applied');}

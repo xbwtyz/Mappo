@@ -196,7 +196,7 @@ export function nwWithResearchCanonicalScribe(m,scribe,stats,run){
  NW_SCRIBE_SCOPES.set(m,{fragments,stats});
  try{return run();}finally{NW_SCRIBE_SCOPES.delete(m);}
 }
-export function nwCreateResearchCanonicalScribe(base,m=nwCreateStructureMeter()){
+export function nwCreateResearchCanonicalScribe(base,m=nwCreateStructureMeter(),prior=null){
  nwValidateStructure(base,m);
  const seen=new Set(),todo=[base];
  while(todo.length){
@@ -206,12 +206,15 @@ export function nwCreateResearchCanonicalScribe(base,m=nwCreateStructureMeter())
   seen.add(v);
   for(const x of Object.values(v)){m.spend();todo.push(x);}
  }
- const fragments=new Map();let retainedBytes=0;
+ // Reuse only private writer fragments for the identical immutable record.
+ // Structure and deep immutability above are checked afresh on this meter.
+ const previous=NW_SCRIBE_FRAGMENTS.get(prior),fragments=new Map();let retainedBytes=0;
  for(const record of [...base.world.entities,...base.world.relations]){
-  m.spend();const f=nwArchiveWrite(record,m,null,true);
-  retainedBytes+=f.bytes.byteLength;
+  m.spend();if(previous)m.spend();
+  const old=previous?.get(record),f=old??nwArchiveWrite(record,m,null,true);
+  retainedBytes+=old?old.byteLength:f.bytes.byteLength;
   if(retainedBytes>NW_ARCHIVE_LIMITS.bytes)nwArchiveFail('scribe retained fragment limit','RESOURCE_EXHAUSTED');
-  fragments.set(record,Object.freeze({text:f.text,nodes:f.nodes,maxDepth:f.maxDepth}));
+  fragments.set(record,old??Object.freeze({text:f.text,nodes:f.nodes,maxDepth:f.maxDepth,byteLength:f.bytes.byteLength}));
  }
  const scribe=Object.freeze({
   retainedBytes,records:fragments.size,

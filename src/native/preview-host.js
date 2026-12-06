@@ -305,7 +305,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
     // The control retains three preparations on the same 6M setup cap.
     const proof=!light&&researchJurisdictionProof?(researchJurisdictionLifecycle?district:nwCreateResearchLocalRelationships(base.document.project,m)):null;
     const reviewProof=!light&&researchJurisdictionProof?(researchJurisdictionLifecycle?district:nwCreateResearchLocalRelationships(base.document.project,m)):null;
-    const scribe=prior?.scribe??(researchJurisdictionScribe?nwCreateResearchCanonicalScribe(base.document.project,m):null);
+    const scribe=prior?.scribe??(researchJurisdictionScribe?nwCreateResearchCanonicalScribe(base.document.project,m,editorQualifiedProfile?([...undoStack,...redoStack].find(e=>{m.spend();return e.scribe;})?.scribe??null):null):null);
     jurisdiction={base,district,proof,reviewProof,scribe,inventories:light?0:researchJurisdictionProof&&!researchJurisdictionLifecycle?3:1,setup:m.snapshot(),stats:stats(),proofStats:stats(),reviewStats:stats(),scribeReview:{calls:0,reused:0,bytes:0}};
     success=true;return Object.freeze({...jurisdiction.setup});
   }finally{lastPreparationBase=base;const elapsed=performance.now()-start;if(editorQualifiedProfile)preparationBudget.ms+=elapsed;lastPreparationWork=Object.freeze({success,revision:base.revision,...m.snapshot(),ms:editorQualifiedProfile?preparationBudget.ms:elapsed,...(editorQualifiedProfile?{kind:light?'scribe':'district'}:{})});}
@@ -466,6 +466,9 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    try{
    // Reconstruct from the immutable accepted base, not from caller geometry.
    const project=p.base.document.project;
+   // Fresh per Apply: never borrow Review facts or validation receipts.
+   // Registration and all lookups spend the original Apply allowance.
+   if(compactCopy){const applyFacts=nwCreateFactCache();nwAttachFacts(m,applyFacts);applyFacts.registerWorld(project,m);}
    const construct=()=>nwLedgerMeasure(m,'apply-reconstruction',()=>applyProof(()=>nwRequireIndependentVerification(()=>p.service?nwBuildAccessService(project,review.intent,p.reservation,m):p.vertex?nwBuildReviewedVertexEdit(project,review.intent,p.reservation,m):p.frontage?nwBuildReviewedFrontage(project,review.intent,p.reservation,m):p.scale?nwBuildReviewedScale(project,review.intent,p.reservation,m):p.rotation?nwBuildReviewedRotation(project,review.intent,p.reservation,m,p.allowGroupClearance):p.group?nwBuildReviewedGroup(project,review.intent,p.reservation,m,p.allowGroupClearance):p.formation?nwBuildReviewedFormation(project,review.intent,p.reservation,m):p.replication?nwBuildReviewedReplication(project,review.intent,p.reservation,m,researchAccessRadius,editorQualifiedProfile?'grid':null):p.road?nwBuildRoadEdit(project,review.intent,p.reservation,m):p.construction?nwBuildFunctionalConstruction(project,review.intent,p.reservation,m):p.land?nwBuildLand(project,review.intent,p.reservation,m):p.clearance?nwBuildClearance(project,review.intent,p.reservation,m):p.access?nwBuildAccess(project,review.intent,p.reservation,m):p.policy?nwBuildPolicy(project,review.intent,m):p.coordinated?nwBuildCoordinated(project,review.intent,p.reservation,m):nwBuildTranslation(project,review.intent,m))));
    const complete=next=>{
    const verifyApply=()=>nwLedgerMeasure(m,'apply-proof',()=>applyProof(()=>nwRequireIndependentVerification(()=>{

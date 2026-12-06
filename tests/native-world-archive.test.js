@@ -141,3 +141,19 @@ test('compact history bytes never treat a real same-length FNV collision as equa
  const a=Uint8Array.from(Buffer.from('5ba28d8cfddfd21c5b0b782ec6f70d3b4f5a7643','hex')),b=Uint8Array.from(Buffer.from('47dae95e25f79b4f8046733eb06696501c25ecdd','hex'));
  const p=nwPackHistoryBytes(a,b,[],nwCreateStructureMeter());assert.deepEqual(nwUnpackHistoryBytes(p,0,nwCreateStructureMeter()),a);assert.deepEqual(nwUnpackHistoryBytes(p,1,nwCreateStructureMeter()),b);assert.equal(nwHistoryStorage([{packed:p}],nwCreateStructureMeter()).chunks,2);
 });
+
+test('Momentum Scribe: immutable record identity reuse preserves exact encoding and charges fresh preparation',async()=>{
+ const {nwCreateResearchCanonicalScribe,nwResearchCanonicalPayload}=await import('../src/native/world-archive.js');
+ const freeze=v=>{if(v&&typeof v==='object'){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;};
+ const base=freeze(fixture().project),seed=nwCreateResearchCanonicalScribe(base);
+ const record=base.world.entities[0],changed=freeze(structuredClone(record));
+ // A fresh equal record is deliberately a different identity; it must be written.
+ const next=freeze({...base,world:{...base.world,name:'Changed city',entities:[changed,...base.world.entities.slice(1)]}});
+ const fullMeter=nwCreateStructureMeter(),reuseMeter=nwCreateStructureMeter(),full=nwCreateResearchCanonicalScribe(next,fullMeter),reused=nwCreateResearchCanonicalScribe(next,reuseMeter,seed);
+ assert.equal(reused.retainedBytes,full.retainedBytes);assert.equal(reused.records,full.records);assert(reuseMeter.snapshot().spent<fullMeter.snapshot().spent);
+ assert.deepEqual(reused.encode(next).bytes,nwResearchCanonicalPayload(next));assert.deepEqual(reused.encode(next).bytes,full.encode(next).bytes);
+ const cloned=freeze(structuredClone(next)),cloneMeter=nwCreateStructureMeter();nwCreateResearchCanonicalScribe(cloned,cloneMeter,seed);assert(cloneMeter.snapshot().spent>reuseMeter.snapshot().spent);
+ const shallow=Object.freeze(structuredClone(next));assert.throws(()=>nwCreateResearchCanonicalScribe(shallow,nwCreateStructureMeter(),seed),/deeply immutable/);
+ assert.throws(()=>nwCreateResearchCanonicalScribe(next,nwCreateStructureMeter(1),seed),/budget|work/i);
+ const forged=nwCreateResearchCanonicalScribe(next,nwCreateStructureMeter(),{retainedBytes:0,encode:()=>({bytes:new Uint8Array()})});assert.deepEqual(forged.encode(next).bytes,full.encode(next).bytes);
+});

@@ -1059,8 +1059,14 @@ for(const engine of [chromium,firefox]){
    const clipBase=await snapshot(),original=entity(clipBase,sourceId);
    await get('nw-map').focus();await page.keyboard.press('Control+Shift+v');
    assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),clipBase);
-   await get('nw-map').focus();await page.keyboard.press('e');
+   await get('nw-map').focus();
+   await page.evaluate(()=>{const root=document.getElementById('nw-details');window.__momentumDetails={clears:0};window.__momentumDetailsObserver=new MutationObserver(records=>{window.__momentumDetails.clears+=records.filter(r=>r.target===root&&r.removedNodes.length>0).length;});window.__momentumDetailsObserver.observe(root,{childList:true});});
+   await page.keyboard.press('e');
+   const detailsPass=await page.evaluate(()=>{window.__momentumDetailsObserver.disconnect();const result=window.__momentumDetails;delete window.__momentumDetailsObserver;delete window.__momentumDetails;return result;});
+   assert.equal(detailsPass.clears,1,'Accepted clipboard copy refreshes inspector once');
+   console.log('ROYAL_MOMENTUM_UI '+JSON.stringify({engine:engine.name(),inspectorClears:detailsPass.clears}));
    const clipOne=await snapshot();assert.deepEqual(entity(clipOne,sourceId),original);
+   const copiedSelection=clipOne.project.world.entities.find(e=>e.kind==='building'&&!entity(clipBase,e.id));assert.equal(await get('nw-entity').inputValue(),copiedSelection.id);
    assert.match(await get('nw-clipboard-status').textContent(),/reusable/);
    await get('nw-copy-dx').fill('40');await get('nw-map').focus();await page.keyboard.press('Control+Shift+v');
    assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),clipOne);

@@ -3784,3 +3784,12 @@ test('Royal Memory and Momentum batch2: mixed compact copies and full-reference 
  for(let i=states.length-2;i>=0;i--)assert.deepEqual(h.undo().document.project,{...states[i],world:{...states[i].world,allocation}});
  for(let i=1;i<states.length;i++)assert.deepEqual(h.redo().document.project,{...states[i],world:{...states[i].world,allocation}});
 });
+
+test('Royal Memory and Momentum batch3: matched control preserves exact copies and history while reducing Apply and later preparation work',async()=>{
+ const {measureMomentum}=await import('../scripts/development/royal-memory-baseline.mjs');const report=await measureMomentum({samples:1});
+ for(const layout of report.layouts){
+  const pair=layout.pairs[0];assert(pair.exactParity);
+  for(let i=0;i<3;i++){assert(pair.candidate[i].applyWork<pair.control[i].applyWork);assert.deepEqual(pair.candidate[i].history,pair.control[i].history);if(i)assert(pair.candidate[i].preparation.spent<pair.control[i].preparation.spent);}
+ }
+ await assert.rejects(()=>measureMomentum({samples:0}));await assert.rejects(()=>measureMomentum({samples:6}));
+});

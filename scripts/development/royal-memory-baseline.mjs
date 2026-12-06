@@ -105,3 +105,40 @@ export function compareHistoryRepresentations(before,after,scribe){
  const cache=scribe.retainedBytes,recordDelta=encoder.encode(JSON.stringify(delta)).byteLength;
  return {fullSnapshotEntryBytes:a.length+b.length+cache,singleReplacementPatch:{anchorBytes:a.length,patchBytes:32+inserted.length,entryWithCacheBytes:a.length+32+inserted.length+cache,exact:true},copyRecordDelta:{anchorBytes:a.length,patchBytes:recordDelta,entryWithCacheBytes:a.length+recordDelta+cache,exact:true,scope:'append-only copying model only'},cacheBytes:cache};
 }
+
+// Batch3 matched same-source control. No runtime toggle or timing threshold.
+async function momentumControlFactory(){
+ const url=new URL('../../src/native/preview-host.js',import.meta.url);let source=await readFile(url,'utf8');
+ const replacements=[
+  ["editorQualifiedProfile?([...undoStack,...redoStack].find(e=>{m.spend();return e.scribe;})?.scribe??null):null","null"],
+  ["if(compactCopy){const applyFacts=nwCreateFactCache();nwAttachFacts(m,applyFacts);applyFacts.registerWorld(project,m);}",""]
+ ];
+ for(const [anchor,replacement] of replacements){assert.equal(source.split(anchor).length,2,'Momentum control anchor changed');source=source.replace(anchor,replacement);}
+ source=source.replace(/from ['"](\.\/[^'"]+)['"]/g,(_,rel)=>'from '+JSON.stringify(new URL(rel,url).href));
+ return (await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))).nwCreateEditorHost;
+}
+export async function measureMomentum({samples=3}={}){
+ assert(Number.isInteger(samples)&&samples>=1&&samples<=5);const control=await momentumControlFactory(),layouts=[];
+ for(const columns of [1,4]){
+  const input=unitedCityFixture(128,{columns,admission:'grid'}),pairs=[];
+  for(let sample=0;sample<samples;sample++){
+   const pair={sample,order:sample%2?['candidate','control']:['control','candidate']},products={};
+   for(const mode of pair.order){
+    let n=80000;const h=(mode==='control'?control:nwCreateEditorHost)({entropy:()=>String(++n).padStart(32,'0')});h.open(input.bytes);const rows=[];
+    for(let copy=0;copy<3;copy++){
+     const q={...input.requests.copy,dx:input.requests.copy.dx+copy*24},start=performance.now(),r=h.previewReplication(q),reviewMs=performance.now()-start;
+     const applyStart=performance.now();h.applyMove(r,r.effects.map(e=>e.id));const applyMs=performance.now()-applyStart,work=h.attemptWork();
+     rows.push({copy:copy+1,reviewMs,applyMs,preparation:h.preparationWork(),reviewWork:work.review.spent,applyWork:work.apply.spent,history:h.history()});
+     assert(work.review.success&&work.apply.success);assert.equal(work.review.limit,2000000);assert.equal(work.apply.limit,4000000);
+    }
+    pair[mode]=rows;products[mode]={bytes:canonical(h.view().document.project),history:h.history()};
+   }
+   assert.deepEqual(products.control,products.candidate);pair.exactParity=true;pairs.push(pair);
+  }
+  const summary={};for(const mode of ['control','candidate']){
+   const rows=pairs.flatMap(p=>p[mode]);summary[mode]={firstReview:distribution(pairs.map(p=>p[mode][0].reviewMs)),followingReview:distribution(rows.filter(r=>r.copy>1).map(r=>r.reviewMs)),apply:distribution(rows.map(r=>r.applyMs)),followingPreparation:distribution(rows.filter(r=>r.copy>1).map(r=>r.preparation.ms))};
+  }
+  layouts.push({columns,initialBuildings:1024,pairs,summary});
+ }
+ return {version:1,environment:{node:process.version,platform:process.platform,arch:process.arch},scope:'Same-source Node control disables only fresh Apply-local facts and preparation fragment reuse;UI not timed',limits:{review:2000000,apply:4000000,preparation:6000000,historyBytes:16777216,historyEntries:32},samples,layouts};
+}

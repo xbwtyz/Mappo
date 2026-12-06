@@ -140,3 +140,45 @@ Packing adds charged work and CPU activity. The observed maximum Apply is3.66M,l
 Local validation:34 distinct targeted tests passed across focused runs(two32-step/ceiling tests,five fault/audit guards,25 archive/codec/evidence/tier tests,and two repeated/mixed-history tests). The32-step test covers64 accepted copies and128 successful replay transitions across both layouts. Build and verification passed,SHA256e30694da70b6062c467a4b577412b27a7c4afb31a7a72199f6757b3d2b602754,1138457bytes;syntax/whitespace passed. Raw measurements/tournament are in royal-memory-momentum-batch2-local.json. Current Scout/Sentinel pending;no full-native marker or Inquisition.
 
 Rollback restores the host's full-snapshot history path and removes the private codec;external archives are unchanged. Next approved batch06–08:measure and reduce canonical/preparation/UI costs,including the compaction overhead,with unchanged limits. Owner cadence remains push/report without waiting/polling the new CI run.
+
+## Batch2 qualified;Batch3 response work (06–08)
+
+Owner returned “all green” to continue the approved batch. Independently verified draft PR165 and branch head ae7caa0cbaebc0050ca48a37c8cf2f1cb92c8be0. Native Qualification47608299960 and Sentinel47608299986 succeeded. All19 qualification jobs passed;combined job145954564137 reconstructed65 files/735 tests,nine witnesses and two representative trials across Chromium/Firefox. Artifacte30694da70b6062c467a4b577412b27a7c4afb31a7a72199f6757b3d2b602754,1138457bytes. This is Scout evidence,not full32-step browser evidence.
+
+### Implementation contract and consumer review
+
+06 Swift Scribe: preparation may seed a new private writer-fragment Map from an actually retained history Scribe. Only identical record object identities reuse fragments. The ordinary fresh structure and full deep-immutability walk still run;new/replaced records serialize normally. Lookup/traversal spends the original6M preparation meter. Private fragment byte lengths preserve exact encoded-byte accounting. No persistent extra seed root,validation result,relationship receipt or new public API is retained. Import/history disposal naturally removes the seed. Non-editor control behavior remains unseeded.
+
+07 Light Caravan: plain compact copy Apply creates a fresh bounded pure-geometry fact cache inside its existing try/finally. Accepted geometry is independently registered against the original4M Apply meter. Only same-invocation immutable geometric calculations may repeat from that cache;Review facts and proof receipts are never borrowed. Unchanged independent reconstruction,connectivity/delta verification,canonical laws and exact bytes still execute. Scope is plain editor copying;other operations retain their existing Apply fact behavior.
+
+08 Unburdened Editor: show() accepts the final copied selection and inspects it once. Previously Apply rebuilt the source inspector/paint before rebuilding the copied inspector/paint. Entity/junction selectors still rebuild normally;no speculative DOM cache or geometry change. Preserves copied-root selection,group/unified controls,pivot/vertex reset,clipboard/source state,accepted publication,notification,recovery and other callers' selection behavior. Existing Scout real keyboard clipboard witness now checks a single details clear with MutationObserver and the selected copied ID. The observer is test-only,removed after the observation,and runs in both browser engines. No new workflow/job/tier/manifest or test-file inventory changes.
+
+Second-pass consumer audit covered archive writer/scoped Scribe,preparation/upgrade/fallback,Apply failure paths and exact gates,shared history charge/replay,diagnostic observer and control anchors,source/copy selection and existing mounted clipboard sequencing. Existing fault instrumentation anchors remain intact. This was a second pass by the implementing agent,not independent review. Existing admitted diagnostic module extended rather than introducing an unknown tooling path. Default successor Scout retains16 shards,both mounted engines and combined evidence;Sentinel unchanged. No full marker or Inquisition for this intermediate pass.
+
+### Matched engine measurement
+
+A detached same-source control disables only the two new engine optimizations. Both modes retain current compaction,validators,meters and fixture requests. Three matched sequences per layout alternate execution order;each sequence opens a fresh1024-building city and accepts three copies. Final canonical bytes and history match exactly in all six pairs. Measurements ran separately after correctness checks. Local Node24.22.3 timings are engine-only;UI/browser painting is not measured. These are a same-source control comparison,not a rerun of the previous compiled artifact.
+
+| Median action,ms |Narrow control|Narrow candidate|Wide control|Wide candidate |
+| --- | ---: | ---: | ---: | ---: |
+|First Review including preparation,n=3|285.99|301.14|308.18|294.63|
+|Following Review including preparation,n=6|303.45|236.06|320.37|223.79|
+|Following preparation,n=6|108.09|47.02|108.11|41.38|
+|Apply,n=9|514.54|446.81|513.26|444.25|
+
+Following Review medians fall22.2%/30.1%;Apply13.2%/13.4%;preparation56.5%/61.7%. First Review shows no consistent benefit;do not claim cold-start improvement. The campaign30% Review/Apply goal remains partial,especially Apply. Samples within a sequence are dependent. Observed ranges,not confidence bounds or stable tail percentiles:
+
+| Observed min–max,ms |Narrow control|Narrow candidate|Wide control|Wide candidate |
+| --- | ---: | ---: | ---: | ---: |
+|Following Review|286.99–364.51|220.74–270.01|312.14–374.46|215.43–248.25|
+|Apply|474.21–574.86|399.87–485.51|478.23–544.16|412.78–478.53|
+
+Raw pairs,limits,source-file hashes,artifact identity and caveats:docs/development/metrics/royal-memory-momentum-batch3-local.json. Chart:royal-memory-momentum-batch3.svg. Reproduce with the exported measureMomentum({samples:3}) from scripts/development/royal-memory-baseline.mjs. The regression uses one sequence per layout and asserts exact parity/work reduction,never a noisy timing threshold.
+
+### History,validation and remaining boundary
+
+The two32-copy layouts still retain7355035/7357989encoded bytes and32steps. Every32Undo+32Redo transition passes exact state/allocation checks. Maximum Review work1394692/1394379;Apply3267741/3266131(previous3651741/3650131);replay3080714/3077941. No limit change:2M Review,4M Apply/replay,6M preparation,16MiB encoded history,32entries,4608entities,20MiB archives. Encoded history remains distinct from JS heap usage.
+
+Thirty distinct targeted tests passed:archive/codec/Scribe11;facts/tier guards10;original Scribe comparison1;history/copy/audit/fault/matched-control8. Covers32-step replay,entry ceiling/branch/import disposal,mixed compact/full history,source/copied-record corruption,late Apply failures,forged Scribes,shallow freeze refusal and meter exhaustion. Final four focused contracts were repeated after narrowing facts to copying,charging history-seed lookup,and integrating the diagnostic into the existing module. Syntax/whitespace,build and verify passed:artifactb9c3bc8f2e411d060949a7e7b475b5f20b0c4be528ce718222d262c1f5965a55,1139166bytes.
+
+Hosted Batch3 Scout/Sentinel and the extended actual-browser witness remain pending. Local tests are not mounted browser qualification. No30% overall latency qualification or full mixed/browser32-step claim. Rollback removes seed reuse,fresh copy Apply facts and the direct-selection refresh change;history format,archives and full-reference fallback remain intact. Next09–10:memory/failure/mixed-workload gauntlet and approved full-browser Momentum Coronation,including response timing and32-step mounted coverage. Push/report;do not wait or poll new CI.
