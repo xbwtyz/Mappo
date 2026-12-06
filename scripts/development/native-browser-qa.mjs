@@ -2432,7 +2432,14 @@ for(const engine of [chromium,firefox]){
    assert.match(await get('nw-group-availability').textContent(),/distribution requires a third/);
    await get('nw-group-name').fill('Royal pair');await get('nw-group-save').click();
    assert.equal(await get('nw-saved-groups').inputValue(),'Royal pair');
-   await get('nw-inspector-clear').click();assert.equal(await get('nw-selection-count').textContent(),'0 selected');
+   // P8A moved secondary inspector actions under a real disclosure.
+   // Open it normally, use the canonical command, then restore its state.
+   const more=get('nw-more-commands'),moreWasOpen=await more.getAttribute('open')!==null;
+   assert(await get('nw-inspector-clear').evaluate(e=>!!e.closest('#nw-secondary-commands')));
+   if(!moreWasOpen)await more.locator(':scope > summary').click();
+   assert(await get('nw-inspector-clear').isVisible());assert(await get('nw-inspector-clear').isEnabled());
+   await get('nw-inspector-clear').click();assert.equal(await get('nw-selection-count').textContent(),'0 selected');assert.deepEqual(await snap(),base);assert.deepEqual(await history(),h);
+   if(!moreWasOpen)await more.locator(':scope > summary').click();assert.equal(await more.getAttribute('open')!==null,moreWasOpen);
    await get('nw-group-recall').click();assert.equal(await get('nw-selection-count').textContent(),'2 selected');
    await get('nw-origin-filter').selectOption('authored');await get('nw-select-all').click();assert.equal(await get('nw-selection-count').textContent(),'0 selected');
    await get('nw-origin-filter').selectOption('generated');await get('nw-select-all').click();assert.equal(await get('nw-selection-count').textContent(),parcels.length+' selected');
