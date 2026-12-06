@@ -3227,7 +3227,7 @@ for(const engine of engines){
     await page.screenshot({path:new URL(engine.name()+'-ratification1024-'+columns+'.png',dir).pathname});
     const clipboard=await qualifyClipboard(input,columns);
     const momentum=await qualifyMomentum(input,columns);
-    const row={browser:engine.name(),columns,buildings:1024,initialEntities:4095,entityLimit:4608,panZoom:true,saveReopen:true,times,operations,clipboard,momentum};ratificationResults.push(row);console.log('ROYAL_RATIFICATION_BROWSER '+JSON.stringify(row));
+    const row={browser:engine.name(),columns,buildings:1024,initialEntities:4095,entityLimit:9216,panZoom:true,saveReopen:true,times,operations,clipboard,momentum};ratificationResults.push(row);console.log('ROYAL_RATIFICATION_BROWSER '+JSON.stringify(row));
    }
   }
   quickeningResults.push(...await qualifyQuickeningBrowser(browser,engine.name(),dir,{samples:3}));

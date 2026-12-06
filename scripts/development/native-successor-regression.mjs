@@ -184,7 +184,7 @@ export function verifyRatificationPayload(rows){
  const seen=new Set(),finite=n=>Number.isFinite(n)&&n>=0;
  for(const r of rows){
   const key=r.browser+':'+r.columns;
-  if(!['chromium','firefox'].includes(r.browser)||![1,4].includes(r.columns)||seen.has(key)||r.buildings!==1024||r.initialEntities!==4095||r.entityLimit!==4608||r.panZoom!==true||r.saveReopen!==true||!finite(r.times?.open)||!finite(r.times?.save)||!Array.isArray(r.operations)||r.operations.length!==9)throw Error('Invalid Ratification layout');seen.add(key);
+  if(!['chromium','firefox'].includes(r.browser)||![1,4].includes(r.columns)||seen.has(key)||r.buildings!==1024||r.initialEntities!==4095||r.entityLimit!==9216||r.panZoom!==true||r.saveReopen!==true||!finite(r.times?.open)||!finite(r.times?.save)||!Array.isArray(r.operations)||r.operations.length!==9)throw Error('Invalid Ratification layout');seen.add(key);
   verifyClipboardPayload(r.clipboard,r.columns);
   verifyMomentumPayload(r.momentum,r.columns);
   const expected=['drag-cancel:near','drag-cancel:far','numeric-cancel','keyboard-direct','access','copy','unsupported-road-copy','road-split','connector-split'];

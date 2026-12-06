@@ -441,8 +441,8 @@ export async function measureAcceleration({samples=3,tiles=128}={}){
 
 // BatchB contenders live in a disposable,complete module graph so private
 // meter,fact,index and seal identities never mix with another implementation.
-export async function accelerationLawFactory({numbers=false,constants=false,capacity=2048,rectangles=false,browserHtml=null}={}){
- assert([numbers,constants,rectangles].every(v=>typeof v==='boolean'));assert(browserHtml===null||typeof browserHtml==='string');assert(Number.isInteger(capacity)&&capacity>=0&&capacity<=2048);
+export async function accelerationLawFactory({numbers=false,constants=false,capacity=2048,rectangles=false,browserHtml=null,historicalCapacity=false}={}){
+ assert([numbers,constants,rectangles,historicalCapacity].every(v=>typeof v==='boolean'));assert(browserHtml===null||typeof browserHtml==='string');assert(Number.isInteger(capacity)&&capacity>=0&&capacity<=2048);
  const root=new URL('../../src/native/',import.meta.url),directory=await mkdtemp(join(tmpdir(),'mappo-acceleration-'));
  try{
   await writeFile(join(directory,'package.json'),'{"type":"module","private":true}');
@@ -470,6 +470,7 @@ export async function accelerationLawFactory({numbers=false,constants=false,capa
     }
    }
 
+   if(name==='world-primitives.js'&&historicalCapacity){const anchor='entities:9216,relations:10240';assert.equal(source.split(anchor).length,2);source=source.replace(anchor,'entities:4608,relations:8192');}
    if(name==='world-ledger.js'){
     source="import {accelerationClock} from './acceleration-clock.js';\n"+source;
     for(const name of ['nwLedgerMeasure','nwLedgerDetail']){
@@ -522,8 +523,9 @@ export function accelerationClock(kind,m,run){if(!active)return run();const stat
 export function observeAcceleration(run,{fault=null}={}){if(active)throw Error('Nested law observation');if(fault!==null&&typeof fault!=='function')throw Error('Invalid law fault hook');const state={stack:[],rows:new Map(),fault};active=state;try{const value=run();return {value,rows:[...state.rows.values()]};}finally{active=null;}}
 `);
   if(html!==null){const clock=strip(await readFile(join(directory,'acceleration-clock.js'),'utf8')).replace(/\bactive\b/g,'nwAccelerationClockActive'),anchor="(function(){\n'use strict';\n";assert.equal(html.split(anchor).length,2);html=html.replace(anchor,()=>anchor+clock+'\n');}
-  const at=name=>import(pathToFileURL(join(directory,name)).href),[host,geometry,structure,diagnostic,relationships,clock]=await Promise.all([at('preview-host.js'),at('world-geometry.js'),at('world-structure.js'),at('world-diagnostic.js'),at('world-relationships.js'),at('acceleration-clock.js')]);
-  return {create:host.nwCreateEditorHost,meter:structure.nwCreateStructureMeter,diagnostic:diagnostic.nwGetDiagnostic,geometry:geometry.nwValidateGeometry,relationships:relationships.nwValidateRelationships,dyadic:geometry.nwAccelerationExactNumber,ring:geometry.nwAccelerationRing,withNumbers:geometry.nwAccelerationNumbers,numberStats:geometry.nwAccelerationNumberStats,observe:clock.observeAcceleration,structure:structure.nwValidateStructure,html,options:{numbers,constants,capacity,rectangles}};
+  const at=name=>import(pathToFileURL(join(directory,name)).href),[host,geometry,structure,diagnostic,relationships,clock,archive]=await Promise.all([at('preview-host.js'),at('world-geometry.js'),at('world-structure.js'),at('world-diagnostic.js'),at('world-relationships.js'),at('acceleration-clock.js'),at('world-archive.js')]);
+  const admission=(m,mode,run)=>{assert(['scan','grid'].includes(mode));if(mode==='scan')return run();const token=geometry.nwCreateGeometryIndexContext(),scope=geometry.nwOpenGeometryReview(m,token);try{return relationships.nwWithResearchRelationshipGrid(m,run);}finally{scope.close();geometry.nwResetGeometryIndexContext(token);}};
+  return {create:host.nwCreateEditorHost,meter:structure.nwCreateStructureMeter,diagnostic:diagnostic.nwGetDiagnostic,geometry:geometry.nwValidateGeometry,relationships:relationships.nwValidateRelationships,dyadic:geometry.nwAccelerationExactNumber,ring:geometry.nwAccelerationRing,withNumbers:geometry.nwAccelerationNumbers,numberStats:geometry.nwAccelerationNumberStats,observe:clock.observeAcceleration,structure:structure.nwValidateStructure,html,limits:structure.NW_LIMITS,decode:archive.nwDecodeNativeDocument,encodeAdmission:(doc,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwEncodeNativeDocument(doc,m)),decodeAdmission:(bytes,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwDecodeNativeDocument(bytes,m)),options:{numbers,constants,capacity,rectangles,historicalCapacity}};
  }finally{await rm(directory,{recursive:true,force:true});}
 }
 
@@ -640,7 +642,7 @@ export async function measureAccelerationRectangles({samples=3,tiles=128}={}){
 }
 export async function auditAccelerationCapacity({interactions=false}={}){
  assert.equal(typeof interactions,'boolean');
- const reference=await accelerationLawFactory(),numeric=await accelerationLawFactory({numbers:true}),rows=[];
+ const reference=await accelerationLawFactory({historicalCapacity:true}),numeric=await accelerationLawFactory({numbers:true,historicalCapacity:true}),rows=[];
  for(const columns of [1,4])for(const buildings of [1024,1152,1160,1536,2048]){
   const input=buildUnitedCityDocument(buildings/8,{columns,capacityAudit:true}),row={columns,buildings,counts:input.counts,modes:{}};
   for(const [mode,runtime]of Object.entries({reference,numeric})){
@@ -769,31 +771,32 @@ export async function qualifyNumericActivation({tiles=128}={}){
 
 // Royal Two Thousand A: census and current gates only. Never patch a cap,
 // bypass admission or run an operation on a substitute city after failed open.
-export async function measureTwoThousandBatchA({populations=[1024,1536,2048],columns=[1,4,16],interactions=true}={}){
+export async function measureTwoThousandBatchA({populations=[1024,1536,2048],columns=[1,4,16],interactions=true,historicalCapacity=false}={}){
  assert(Array.isArray(populations)&&populations.length&&new Set(populations).size===populations.length&&populations.every(n=>[1024,1536,2048].includes(n)));
- assert(Array.isArray(columns)&&columns.length&&new Set(columns).size===columns.length&&columns.every(n=>[1,4,16].includes(n)));assert.equal(typeof interactions,'boolean');
+ assert(Array.isArray(columns)&&columns.length&&new Set(columns).size===columns.length&&columns.every(n=>[1,4,16].includes(n)));assert.equal(typeof interactions,'boolean');assert.equal(typeof historicalCapacity,'boolean');
+ const runtime=historicalCapacity?await accelerationLawFactory({numbers:true,historicalCapacity:true}):{create:nwCreateEditorHost,meter:nwCreateStructureMeter,structure:nwValidateStructure,decode:nwDecodeNativeDocument,diagnostic:nwGetDiagnostic,limits:NW_LIMITS};
  const rows=[],probe=unitedCityFixture(1,{admission:'grid'}),deltas={};
  for(const kind of ['copy','split']){
-  let n=280000;const h=nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0')});h.open(probe.bytes);const before=h.view().document.project.world,r=kind==='copy'?h.previewReplication(probe.requests.copy):h.previewRoad(probe.requests.split),after=h.applyMove(r,r.effects.map(e=>e.id)).document.project.world,ids=new Set([...before.entities,...before.relations].map(e=>e.id));
+  let n=280000;const h=runtime.create({entropy:()=>String(++n).padStart(32,'0')});h.open(probe.bytes);const before=h.view().document.project.world,r=kind==='copy'?h.previewReplication(probe.requests.copy):h.previewRoad(probe.requests.split),after=h.applyMove(r,r.effects.map(e=>e.id)).document.project.world,ids=new Set([...before.entities,...before.relations].map(e=>e.id));
   deltas[kind]={entities:after.entities.length-before.entities.length,relations:after.relations.length-before.relations.length,createdKinds:[...after.entities,...after.relations].filter(e=>!ids.has(e.id)).map(e=>e.kind)};
  }
  for(const buildings of populations)for(const count of columns){
   const clock=(run)=>{const start=performance.now();return {value:run(),elapsedMs:performance.now()-start};},built=clock(()=>buildUnitedCityDocument(buildings/8,{columns:count,capacityAudit:true})),input=built.value,row={buildings,columns:count,counts:input.counts,fixtureMs:built.elapsedMs,stages:{}};
-  const inspect=(name,run,m=null)=>{const start=performance.now();let value,error;try{value=run();}catch(e){error=e;}const diagnostic=error?nwGetDiagnostic(error):null;assert(!error||diagnostic,'Unexpected baseline harness defect');if(diagnostic?.code==='INTERNAL_VERIFICATION_DEFECT')throw error;row.stages[name]={status:error?'refused':'passed',elapsedMs:performance.now()-start,...(m?{work:{...m.snapshot(),limit:6000000}}:{}),diagnostic};return {value,error};};
+  const inspect=(name,run,m=null)=>{const start=performance.now();let value,error;try{value=run();}catch(e){error=e;}const diagnostic=error?runtime.diagnostic(error):null;assert(!error||diagnostic,'Unexpected baseline harness defect');if(diagnostic?.code==='INTERNAL_VERIFICATION_DEFECT')throw error;row.stages[name]={status:error?'refused':'passed',elapsedMs:performance.now()-start,...(m?{work:{...m.snapshot(),limit:6000000}}:{}),diagnostic};return {value,error};};
   const source=input.document.project.world.entities.find(e=>e.id===input.requests.move.targetId),lastTile=buildings/8-1,last=input.document.project.world.entities.find(e=>e.kind==='building'&&e.geometry.transform.x===source.geometry.transform.x+lastTile%count*200&&e.geometry.transform.y===source.geometry.transform.y+Math.floor(lastTile/count)*64);assert(last);
   const positions=[{position:'first',requests:input.requests},{position:'last',requests:{...input.requests,move:{...input.requests.move,targetId:last.id},copy:{...input.requests.copy,targetIds:[last.id]}}}];
-  const sm=nwCreateStructureMeter();inspect('structure',()=>nwValidateStructure(input.document.project,sm),sm);
+  const sm=runtime.meter();inspect('structure',()=>runtime.structure(input.document.project,sm),sm);
   // Deliberately unadmitted JSON test input,not a native export or receipt.
   const encoded=clock(()=>new TextEncoder().encode(JSON.stringify(input.document)));row.rawInput={bytes:encoded.value.length,constructionMs:encoded.elapsedMs,canonical:false,admitted:false};assert(encoded.value.length<=NW_ARCHIVE_LIMITS.bytes);
-  const dm=nwCreateStructureMeter();inspect('decode',()=>nwDecodeNativeDocument(encoded.value,dm),dm);
-  let n=290000;const h=nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0')});h.open(probe.bytes);const r=h.previewCoordinated({...probe.requests.move,dx:0,dy:1});h.applyMove(r,r.effects.map(e=>e.id));const accepted=h.view(),history=h.history();
+  const dm=runtime.meter();inspect('decode',()=>runtime.decode(encoded.value,dm),dm);
+  let n=290000;const h=runtime.create({entropy:()=>String(++n).padStart(32,'0')});h.open(probe.bytes);const r=h.previewCoordinated({...probe.requests.move,dx:0,dy:1});h.applyMove(r,r.effects.map(e=>e.id));const accepted=h.view(),history=h.history();
   const opened=inspect('open',()=>h.open(encoded.value));
   if(opened.error){assert.equal(h.view(),accepted);assert.deepEqual(h.history(),history);row.openRefusalAtomic=true;row.interactions=positions.flatMap(p=>['copy','access','direct'].map(kind=>({position:p.position,kind,status:'not-run',blockedBy:'open',reason:row.stages.open.diagnostic.code})));}
   else if(interactions){
    row.interactions=[];const bytes=encoded.value;
    for(const position of positions)for(const kind of ['copy','access','direct']){
-    let preparation=null;const create=options=>{const host=nwCreateEditorHost(options),observe=name=>(...args)=>{try{return host[name](...args);}finally{preparation=host.preparationWork();}};return {...host,previewReplication:observe('previewReplication'),previewCoordinated:observe('previewCoordinated')};};
-    const result=accelerationSequence(create,{...input,requests:position.requests,bytes},kind,{diagnostic:nwGetDiagnostic}),{product,...evidence}=result;
+    let preparation=null;const create=options=>{const host=runtime.create(options),observe=name=>(...args)=>{try{return host[name](...args);}finally{preparation=host.preparationWork();}};return {...host,previewReplication:observe('previewReplication'),previewCoordinated:observe('previewCoordinated')};};
+    const result=accelerationSequence(create,{...input,requests:position.requests,bytes},kind,{diagnostic:runtime.diagnostic}),{product,...evidence}=result;
     if(result.refusal?.code==='INTERNAL_VERIFICATION_DEFECT')throw Error('Baseline native internal verification defect');
     row.interactions.push({position:position.position,kind,status:result.refusal?'refused':'passed',preparation,...evidence,...(product?{finalSha256:createHash('sha256').update(JSON.stringify(product)).digest('hex')}:{} )});
    }
@@ -801,7 +804,7 @@ export async function measureTwoThousandBatchA({populations=[1024,1536,2048],col
   rows.push(row);
  }
  const target=rows.find(r=>r.buildings===2048)?.counts??buildUnitedCityDocument(256,{columns:4,capacityAudit:true}).counts,e=9216,r=10240,c=deltas.copy,s=deltas.split;
- const proposal={status:'proposed-not-applied',current:{entities:NW_LIMITS.entities,relations:NW_LIMITS.relations},target:{entities:target.entities,relations:target.relations,buildings:2048},minimumToOpen:{entities:target.entities,relations:target.relations},minimumForOneCopy:{entities:target.entities+c.entities,relations:target.relations+c.relations},recommended:{entities:e,relations:r},freeSlots:{entities:e-target.entities,relations:r-target.relations},deltas,cardinalityOnlyExamples:[{copies:512,splits:0,entities:target.entities+512*c.entities,relations:target.relations+512*c.relations},{copies:256,splits:128,entities:target.entities+256*c.entities+128*s.entities,relations:target.relations+256*c.relations+128*s.relations}],caveat:'Raw cardinality arithmetic only;neither proposal nor examples grant admission,work,history capacity or successful editing. Operation deltas are measured on the representative unmodified small fixture,not all policy/ownership configurations.'};
+ const proposal={status:historicalCapacity?'proposed-not-applied':'approved-applied',current:{entities:runtime.limits.entities,relations:runtime.limits.relations},target:{entities:target.entities,relations:target.relations,buildings:2048},minimumToOpen:{entities:target.entities,relations:target.relations},minimumForOneCopy:{entities:target.entities+c.entities,relations:target.relations+c.relations},recommended:{entities:e,relations:r},freeSlots:{entities:e-target.entities,relations:r-target.relations},deltas,cardinalityOnlyExamples:[{copies:512,splits:0,entities:target.entities+512*c.entities,relations:target.relations+512*c.relations},{copies:256,splits:128,entities:target.entities+256*c.entities+128*s.entities,relations:target.relations+256*c.relations+128*s.relations}],caveat:'Raw cardinality arithmetic only;neither proposal nor examples grant admission,work,history capacity or successful editing. Operation deltas are measured on the representative unmodified small fixture,not all policy/ownership configurations.'};
  assert(proposal.cardinalityOnlyExamples.every(x=>x.entities<=e&&x.relations<=r));
- return {version:1,source:process.env.GITHUB_SHA??null,diagnosticSha256:createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex'),environment:{node:process.version,platform:process.platform,arch:process.arch},limits:{...NW_LIMITS,archive:{...NW_ARCHIVE_LIMITS},review:2000000,applyReplay:4000000,historyEntries:32,historyBytes:16777216},proposal,rows,caveats:['No cap,work,history,archive or playable source change.','Failed opens block all target-city actions;no substitute-city interaction credit.','Raw JSON is deliberately unadmitted input,not an accepted native archive.','Decode uses the ordinary independent scan entry point;host open uses its qualified admission path.','Single local samples are a gate baseline,not stable-tail/browser latency evidence.']};
+ return {version:1,source:process.env.GITHUB_SHA??null,diagnosticSha256:createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex'),environment:{node:process.version,platform:process.platform,arch:process.arch},limits:{...runtime.limits,archive:{...NW_ARCHIVE_LIMITS},review:2000000,applyReplay:4000000,historyEntries:32,historyBytes:16777216},proposal,rows,caveats:['Only the two owner-approved structural caps change;all work/history/archive limits are unchanged.','Failed opens block all target-city actions;no substitute-city interaction credit.','Raw JSON is deliberately unadmitted input,not an accepted native archive.','Decode uses the ordinary independent scan entry point;host open uses its qualified admission path.','Single local samples are a gate baseline,not stable-tail/browser latency evidence.']};
 }

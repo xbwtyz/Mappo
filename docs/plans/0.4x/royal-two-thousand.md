@@ -1,5 +1,7 @@
 # Royal Two Thousand — The Proof Campaign
 
+**Current update:** the owner subsequently approved entity9216/relationship10240;implementation and the post-change baseline are recorded below. Earlier proposal/current-gate sections remain historical evidence.
+
 ## Authorization and current state
 
 Owner approved Batch A01–03:define victory,calculate structural headroom and measure the current-gate baseline. “keep every test and all work/history/archive limits unchanged. bring me the exact entity and relationship headroom proposal before raising those caps, and don't wait for CI <3”. This approval explicitly does NOT authorize changing either structural cap. No capability implementation from04–10,rectangle activation,full/Grand/Inquisition,merge,release,production,archive migration or schema change. Work remains on feature/new-world-native-foundation/draft PR165. Stop after one bounded evidence submission and the reviewable cap proposal;no CI waiting.
@@ -95,3 +97,45 @@ Actual work/history/archive limits remain Review2M,Apply/replay4M,preparation6M,
 Before push,review all changed tool/test/report/plan paths,current gate versus proposed values,all first/last target IDs,raw input labeling,forwarded preparation telemetry,typed errors and accepted/history atomicity,blocked-action classification,actual operation deltas,proposal arithmetic and measurement hash. This is implementing-agent second-pass review,not separate reviewer execution. Candidate-owned tests do not establish protected settings or release acceptance.
 
 Use ordinary exact-head16-shard Scout/Sentinel and existing browser witnesses. No research timing marker,no new job and no local full-CI duplication. Return after launching CI;do not wait. Passing this batch qualifies the census/refusal/evidence tooling,not2K interaction. Rollback removes this detached helper/new witness/notes while retaining historical evidence and the qualified numeric-only engine. Next requested decision is specifically entity9216/relationship10240;all other limits and subsequent implementation remain separately scoped.
+
+## Approved structural headroom — applied and baseline rerun
+
+Owner: “hell yeah, approved! raise entities to 9,216 and relationships to 10,240, then rerun the admission/edit baseline. preserve every test and all work/history/archive limits. don't wait for CI <3”. Current open draft PR165/head1c77311bc30ce6fc0cbba1ce9f10eb70f3da6518 independently verified. Previous Scout47700439089 and Sentinel47700439012 passed;combined146243875473 binds77files/777tests,both Scout engines,nine witnesses and two representative rotations. This is the bounded two-cap change and baseline rerun,not approval for campaign04–10,rectangle activation,algorithm changes,deeper testing,merge,release or production.
+
+### Exact change and contract reconciliation
+
+Only the native structural maxima change:entities4608→9216 and relationships8192→10240. The versioned0.43.0manifest updates those two values and12targetIds maxItems fields derived from the entity domain. Those array bounds already follow the native entity maximum;they are not new independent work or selection-policy allowances. All other manifest values and public methods/capabilities remain byte-for-byte unchanged. App0.4.0-dev/Schema12/API0.43.0 remain. Larger same-schema files can safely be refused by older builds;no migration,truncation or legacy import is introduced.
+
+Review2M,Apply/replay4M,preparation6M,history32entries/16MiB,archive20MiB/depth64/values1200000/token4096 and every coordinate/namespace/vertex/ring/polygon/path/port/rule/lock/fact-cache bound remain unchanged. The only runtime source diff is the two approved numbers in world-primitives.js. Numeric-only remains active;rectangle/constants remain detached. No workflow,dependency,job,deadline or gate selection change.
+
+Existing current-policy manifest assertions and full-browser Ratification producer/consumer receipts now require9216;the full consumer rejects an otherwise valid receipt reporting the former4608ceiling. Synthetic full-evidence checks run locally,but no full browser/Grand/Inquisition is dispatched. The historical raw-host history receipt reports the actual current cap while retaining its original computational-refusal assertions.
+
+Every former-capacity regression is retained with its original cases/assertions. The4608boundary test,March of Thousands census,Acceleration C census and Batch A blocked-admission witness explicitly use a detached historical-capacity graph. That graph changes only the two structural constants back down to4608/8192 under asserted anchors. All work/history/archive limits remain identical;the graph stays entirely in test tooling and is never a playable mode or public API option. Private meter/fact/seal/index brands stay together,including encode/decode grid helpers. Original native guards execute on the historical profile rather than weakening old negative tests to fit a larger cap.
+
+New active boundary coverage accepts exactly9216entities/10240relationships and rejects9217/10241without mutating input. The relationship count fixture proves structural cardinality only:duplicate logical links are not accepted semantic relationships or authority. Full relationship law remains a separate mandatory gate. A new ordinary active-host witness opens all2048served buildings,verifies the actual accepted road-network/census counts,and checks2MReview bounds and accepted/history immutability whether a future legal copy Review succeeds or currently refuses. It does not freeze a resource failure as mandatory forever or claim full2K editing.
+
+### Post-change measurement
+
+`docs/development/metrics/royal-two-thousand-approved-headroom.json` retains the same1024/1536/2048populations,1/4/16column layouts and first/last targets as the pre-change baseline. It binds the diagnostic and native primitive source hashes,environment,limits,new artifact and previous evidence comparison. All9structural validations and all9qualified-host opens now pass. The separate ordinary scan decoder exhausts its unchanged6Mallowance on all9rows;that oracle remains inconclusive,not credited as a pass. Qualified host admission retains its existing fresh-grid full-law path.
+
+| Population | Qualified host opens | Complete edit/replay workflows | Remaining blocker |
+| --- | --- | --- | --- |
+|1024|3/3|18/18|None in this representative control set|
+|1536|3/3|0/18|Copy/access fail first Review;direct Review passes but Apply exhausts4M|
+|2048|3/3|0/18|Copy exhausts2MReview;movement preparation exhausts6M,then fallback search exhausts its child allowance|
+
+All18existing1024controls match the pre-change baseline's exact final project/effects/history digest,Review/Apply/Undo/Redo work and preparation expenditure. Thus larger cardinality admission has not changed those existing operation results or charged work. All failed1536/2048edit phases preserve accepted view and history. There are30first-Review refusals and6Apply refusals across those populations. No operation runs against a substitute smaller city after an open refusal. All target opens now succeed,so this rerun has zero open-blocked interaction attempts.
+
+At1536,copy preparation costs2632024units;copy and access stop at approximately2MReview. Movement district preparation finishes at5840228–5841572of6M. Direct Review costs1623541–1669432,but its Apply reaches3999993–4000000and safely refuses. At2048,copy preparation finishes at3509400of6M,then Review reaches1999996–2000000. Movement district preparation fails at5999999–6000000;fallback discovery then exhausts roughly1.4Mof its nonrenewable child lease while the parent2MReview retains about600k. This is a measured preparation/search bottleneck,not permission to renew either meter or raise an allowance. No2KApply/replay completion is claimed because those cases stop before Apply.
+
+Single local qualified-open observations(ms,narrow/compact/wider):1024=747.9/348.2/354.8;1536=598.5/567.3/576.5;2048=869.5/787.7/747.8. They are not browser input/presentation measurements or statistically stable latency comparisons. Raw preparation and first/repeated Review,Apply and replay times/outcomes remain in the report. The outcome is2Kengine admission in three connected layouts,not full interaction or mounted2Kbrowser acceptance.
+
+### Verification and next boundary
+
+66distinct relevant local cases pass:24structure/editor-profile/successor contracts,23performance/Acceleration/2Kcases,one retained historical March census,five compiled/UI/freeze/options witnesses and13archive tests. The successor suite was rerun after adding stale-cap receipt rejection;its11cases are already included in the24contract total and are not double-counted. All prior test registrations remain;two are added. No failed/skipped qualification credit or local full-CI duplication. Source syntax,whitespace,measurement hashes and the manifest's exact14permitted field changes are checked.
+
+The rebuilt playable artifact verifies deterministically at84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3/1142592bytes. Native source comparison confirms only the two authorized primitive values changed. Standard Scout will exercise the actual updated artifact and manifest in both browsers;this submission does not add a new2Kmounted browser cohort or claim one executed. Exact-head hosted results remain pending at submission.
+
+Second-pass implementing-agent review covers all changed native/manifest/tool/test/receipt/report/plan paths,derived domain bounds,exact new and retained historical boundaries,private graph brands and original guards,consumer stale-cap rejection,all raw outcome classifications,1024parity and2Kpositive admission proof. This is not separate reviewer execution. Independent protected settings and release acceptance remain outside this candidate's proof.
+
+Push ordinary Scout/Sentinel and return without waiting. The approved cap batch is complete;do not automatically begin04–06. Recommend the next bounded proposal target accepted-revision district preparation,copy Review,and independent Apply work,using the measured1536/2048failures and unchanged budgets. Keep all direct/reference fallbacks and negative/atomicity checks. A rollback restores4608/8192and active manifest/receipt policy,while preserving historical evidence;older-cap builds must safely refuse larger saves. No rectangle activation,other limit increase,merge,release,migration or production action is authorized.

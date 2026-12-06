@@ -96,7 +96,8 @@ test('bounded structure stage charges before work and refuses without changing i
  assert.deepEqual(p,before);assert.throws(()=>nwCreateStructureMeter(NW_LIMITS.work+1),/invalid work/);
 });
 
-test('Ratification: approved4608 entity boundary leaves all other native limits unchanged',()=>{
+test('Ratification: approved4608 entity boundary leaves all other native limits unchanged',async()=>{
+ const {accelerationLawFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),{limits:NW_LIMITS,structure:nwValidateStructure}=await accelerationLawFactory({historicalCapacity:true});
  assert.deepEqual(NW_LIMITS,{coordinate:100000,entities:4608,relations:8192,namespaces:256,vertices:128,rings:16,polygons:8,path:128,ports:64,rules:8192,locks:8192,work:6000000});
  const p=nwEmptyProject(world,ns,'Exact structural headroom');
  p.world.allocation.namespaces[0].highWater=4609;
@@ -104,4 +105,12 @@ test('Ratification: approved4608 entity boundary leaves all other native limits 
  assert.equal(nwValidateStructure(p).entityCount,4608);
  p.world.entities.push(entity(4609,'junction',{kind:'point',position:point(4608,0)},{}));
  assert.throws(()=>nwValidateStructure(p),/entities length/);
+});
+
+test('Royal Two Thousand: approved9216 entity and10240 relation boundaries preserve all other native limits',()=>{
+ assert.deepEqual(NW_LIMITS,{coordinate:100000,entities:9216,relations:10240,namespaces:256,vertices:128,rings:16,polygons:8,path:128,ports:64,rules:8192,locks:8192,work:6000000});
+ const p=nwEmptyProject(world,ns,'Approved2K entity headroom');p.world.allocation.namespaces[0].highWater=9217;p.world.entities=Array.from({length:9216},(_,i)=>entity(i+1,'junction',{kind:'point',position:point(i,0)},{}));assert.equal(nwValidateStructure(p).entityCount,9216);p.world.entities.push(entity(9217,'junction',{kind:'point',position:point(9216,0)},{}));let before=structuredClone(p);assert.throws(()=>nwValidateStructure(p),/entities length/);assert.deepEqual(p,before);
+ // Structural cardinality only: relationship semantic validity remains the
+ // separate full-law gate; these duplicate logical links grant no authority.
+ const q=nwEmptyProject(world,ns,'Approved2K relation headroom');q.world.allocation.namespaces[0].highWater=10243;q.world.entities=[entity(1,'junction',{kind:'point',position:point(0,0)},{}),entity(2,'junction',{kind:'point',position:point(1,0)}, {})];q.world.relations=Array.from({length:10240},(_,i)=>({id:id(i+3),kind:'admin-owner',sourceId:id(1),targetId:id(2),payload:{}}));assert.equal(nwValidateStructure(q).relationCount,10240);q.world.relations.push({id:id(10243),kind:'admin-owner',sourceId:id(1),targetId:id(2),payload:{}});before=structuredClone(q);assert.throws(()=>nwValidateStructure(q),/relations length/);assert.deepEqual(q,before);
 });

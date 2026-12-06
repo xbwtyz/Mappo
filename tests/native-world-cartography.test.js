@@ -1184,8 +1184,8 @@ test('Tournament of Jurisdiction: composed local law, canonical fragments and ex
 // March of Thousands: inspect real oversized connected inventories without
 // changing native admission. Raw JSON is not a validated native archive.
 test('March of Thousands: exact structural and archive capacity boundaries',async()=>{
- const {buildUnitedCityDocument,encodeUnitedAdmission,decodeUnitedAdmission,assertUnitedRoadNetwork}=await import('../scripts/development/royal-connected-fixture.mjs');
- const {NW_LIMITS,nwValidateStructure}=await import('../src/native/world-structure.js');
+ const {buildUnitedCityDocument,assertUnitedRoadNetwork}=await import('../scripts/development/royal-connected-fixture.mjs');
+ const {accelerationLawFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),{limits:NW_LIMITS,structure:nwValidateStructure,meter:nwCreateStructureMeter,diagnostic:nwGetDiagnostic,encodeAdmission:encodeUnitedAdmission,decodeAdmission:decodeUnitedAdmission}=await accelerationLawFactory({numbers:true,historicalCapacity:true});
  const {NW_ARCHIVE_LIMITS}=await import('../src/native/world-archive.js');
  assert.throws(()=>buildUnitedCityDocument(256));
  assert.equal(NW_LIMITS.entities,4608);assert.equal(NW_LIMITS.relations,8192);

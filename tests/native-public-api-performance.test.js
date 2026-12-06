@@ -275,8 +275,14 @@ test('Royal Acceleration numeric activation preserves uncached copy and access l
 });
 
 test('Royal Two Thousand BatchA retains current gates,measures real edit cardinality and never credits blocked 2K interactions',async()=>{
- const {measureTwoThousandBatchA}=await import('../scripts/development/royal-memory-baseline.mjs'),r=await measureTwoThousandBatchA({populations:[2048],columns:[4],interactions:false}),p=r.proposal,row=r.rows[0];
+ const {measureTwoThousandBatchA}=await import('../scripts/development/royal-memory-baseline.mjs'),r=await measureTwoThousandBatchA({populations:[2048],columns:[4],interactions:false,historicalCapacity:true}),p=r.proposal,row=r.rows[0];
  assert.equal(p.status,'proposed-not-applied');assert.deepEqual(p.current,{entities:4608,relations:8192});assert.deepEqual(p.target,{entities:8191,relations:8448,buildings:2048});assert.deepEqual(p.minimumForOneCopy,{entities:8193,relations:8451});assert.deepEqual(p.recommended,{entities:9216,relations:10240});assert.deepEqual(p.freeSlots,{entities:1025,relations:1792});assert.deepEqual([p.deltas.copy.entities,p.deltas.copy.relations,p.deltas.split.entities,p.deltas.split.relations],[2,3,2,0]);
  assert.equal(row.stages.structure.diagnostic.message,'Native world structure: entities length');assert.equal(row.stages.structure.work.spent,22);assert.equal(row.stages.open.status,'refused');assert(row.openRefusalAtomic);assert(row.interactions.every(c=>c.status==='not-run'&&c.blockedBy==='open'));assert.equal(row.rawInput.admitted,false);assert.equal(r.limits.work,6000000);assert.equal(r.limits.review,2000000);assert.equal(r.limits.applyReplay,4000000);assert.equal(r.limits.historyBytes,16777216);assert.equal(r.limits.archive.bytes,20971520);
  await assert.rejects(()=>measureTwoThousandBatchA({populations:[4096]}));await assert.rejects(()=>measureTwoThousandBatchA({columns:[3]}));await assert.rejects(()=>measureTwoThousandBatchA({interactions:1}));
+});
+
+test('Royal Two Thousand approved headroom admits the complete2048-city and preserves budgets and accepted state during Review',async()=>{
+ const {buildUnitedCityDocument,assertUnitedRoadNetwork}=await import('../scripts/development/royal-connected-fixture.mjs'),input=buildUnitedCityDocument(256,{columns:4,capacityAudit:true});let n=300000;const h=nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0')});h.open(new TextEncoder().encode(JSON.stringify(input.document)));assert.deepEqual(assertUnitedRoadNetwork(h.view().document.project),input.counts);assert.equal(input.counts.buildings,2048);assert.equal(input.counts.entities,8191);assert.equal(input.counts.relations,8448);const accepted=h.view(),history=h.history();
+ let review,error;try{review=h.previewReplication(input.requests.copy);}catch(e){error=e;assert.equal(nwGetDiagnostic(e)?.code,'RESOURCE_EXHAUSTED');}
+ assert.equal(h.view(),accepted);assert.deepEqual(h.history(),history);assert.equal(h.attemptWork().review.limit,2000000);assert(h.attemptWork().review.spent<=2000000);if(review)h.cancelMove();else assert(error);assert.equal(h.view(),accepted);assert.deepEqual(h.history(),history);
 });

@@ -298,11 +298,11 @@ test('Royal Integration VIII: diversified 1024 matrix distinguishes roundtrips, 
   host.open(input.bytes);const base=host.view(),history=host.history(),bytes=canonical(base.document.project),start=performance.now();let diagnostic=null;
   try{if(operation==='copy')host.previewReplication(input.requests.copy);else host.previewRoad(operation==='road-split'?input.requests.split:{operation:'road-split',targetId:input.bridges[0],distance:52});}catch(e){diagnostic=nwGetDiagnostic(e);if(!diagnostic)throw e;}
   const reviewMs=performance.now()-start;assert(diagnostic);
-  // Ratification explicitly moves the entity gate to4608. This historical
+  // The current approved entity cap is9216. This historical
   // raw-host configuration now reaches its unchanged computational limit.
   assert.equal(diagnostic.code,'RESOURCE_EXHAUSTED');assert(diagnostic.message.includes('work exhausted'));assert.equal(diagnostic.work.budget,2000000);
   assert.equal(host.view(),base);assert.deepEqual(host.history(),history);assert.deepEqual(canonical(host.view().document.project),bytes);
-  const row={columns:4,operation,buildings:input.counts.buildings,entities:input.counts.entities,entityLimit:4608,additionalEntitiesRequired:2,outcome:'review-work-refusal',reviewMs,diagnostic,work:host.attemptWork()};rows.push(row);
+  const row={columns:4,operation,buildings:input.counts.buildings,entities:input.counts.entities,entityLimit:9216,additionalEntitiesRequired:2,outcome:'review-work-refusal',reviewMs,diagnostic,work:host.attemptWork()};rows.push(row);
   console.log('ROYAL_DIVERSIFIED_1024_CASE '+JSON.stringify(row));
  }
  const summary={planned:9,completed:rows.filter(r=>r.outcome==='complete-roundtrip').length,searchRefusals:rows.filter(r=>r.outcome==='search-refusal').length,reviewWorkRefusals:rows.filter(r=>r.outcome==='review-work-refusal').length};
