@@ -2202,7 +2202,12 @@ for(const engine of [chromium,firefox]){
    assert.deepEqual(await snapshot(),initial);
    // Arrow navigation follows visual order, clamps to viewport and returns focus.
    await openAt(parcel.id);await page.keyboard.press('End');assert.equal(await page.evaluate(()=>document.activeElement.id),'nw-context-fit');
-   const bounds=await get('nw-context-menu').boundingBox(),viewport=page.viewportSize();assert(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=viewport.width&&bounds.y+bounds.height<=viewport.height);
+   const bounds=await get('nw-context-menu').boundingBox(),viewport=page.viewportSize();assert(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=viewport.width&&bounds.y+bounds.height<=viewport.height,JSON.stringify({browser:engine.name(),bounds,viewport}));
+   const focusedVisibility=await get('nw-context-menu').evaluate(menu=>{
+    const item=document.activeElement,r=item.getBoundingClientRect(),m=menu.getBoundingClientRect(),top=m.top+menu.clientTop,bottom=top+menu.clientHeight;
+    return {id:item.id,top:r.top,bottom:r.bottom,scrollportTop:top,scrollportBottom:bottom,scrollTop:menu.scrollTop};
+   });
+   assert.equal(focusedVisibility.id,'nw-context-fit');assert(focusedVisibility.top>=focusedVisibility.scrollportTop&&focusedVisibility.bottom<=focusedVisibility.scrollportBottom,JSON.stringify(focusedVisibility));
    await page.keyboard.press('Escape');assert(!(await get('nw-context-menu').isVisible()));assert.equal(await page.evaluate(()=>document.activeElement.id),'nw-map');
    // Deletion is a real API review; opening it never changes accepted state.
    await openAt(parcel.id);await get('nw-context-retire').click();assert(await get('nw-apply').isEnabled());

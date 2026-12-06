@@ -45,7 +45,13 @@ export function nwCreateCommandMenu(doc,win){
  const menu=doc.getElementById('nw-context-menu'),canvas=doc.getElementById('nw-map');let commands=null,surface=null,token=null,insertToggle=null,insertGroup=null;
  const close=()=>{menu.hidden=true;token=null;if(insertGroup){insertGroup.hidden=true;insertToggle.setAttribute('aria-expanded','false');}};
  const enabledButtons=()=>[...(insertToggle&&!insertToggle.hidden&&!insertToggle.disabled?[insertToggle]:[]),...surface.buttons.filter(b=>!b.hidden&&!b.disabled&&(!b.dataset.command.startsWith('insert-')||!insertGroup?.hidden))];
- function focus(index){const enabled=enabledButtons();if(!enabled.length)return;for(const b of [...surface.buttons,insertToggle].filter(Boolean))b.tabIndex=-1;const b=enabled[(index+enabled.length)%enabled.length];b.tabIndex=0;b.focus({preventScroll:true});}
+ function focus(index){const enabled=enabledButtons();if(!enabled.length)return;for(const b of [...surface.buttons,insertToggle].filter(Boolean))b.tabIndex=-1;const b=enabled[(index+enabled.length)%enabled.length];b.tabIndex=0;b.focus({preventScroll:true});
+  // Keep keyboard navigation inside the menu's own scrollport. Moving focus
+  // must reveal the command without scrolling the document or city canvas.
+  const item=b.getBoundingClientRect(),frame=menu.getBoundingClientRect(),top=frame.top+menu.clientTop,bottom=top+menu.clientHeight;
+  if(item.top<top)menu.scrollTop-=Math.ceil(top-item.top);
+  else if(item.bottom>bottom)menu.scrollTop+=Math.ceil(item.bottom-bottom);
+ }
  menu.setAttribute('role','menu');
  menu.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();canvas.focus({preventScroll:true});return;}

@@ -1,7 +1,7 @@
 import {nwContextSelection} from '../src/native/preview-inspection.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {nwCreateEditorCommands} from '../src/native/preview-editor-commands.js';
+import {nwCreateEditorCommands,nwCreateCommandMenu} from '../src/native/preview-editor-commands.js';
 import {nwInspectorFacts} from '../src/native/preview-contextual-inspector.js';
 
 test('all command surfaces recheck availability and reject stale selection/revision tokens',()=>{
@@ -52,4 +52,34 @@ test('pending review context picking preserves targets and command token when pr
   state={...state,review:false,ids:nwContextSelection(ids,[{id:'new-parcel',kind:'parcel'}])};
   assert.deepEqual(state.ids,['new-parcel']);assert.equal(commands.run('focus',token),false);assert.deepEqual(nwContextSelection(state.ids,[]),[]);
  }
+});
+
+
+test('scrolling command menu reveals End, Home and wrapped arrow targets without document scrolling',()=>{
+ const byId=new Map(),doc={activeElement:null,getElementById:id=>byId.get(id),createElement:tag=>element(tag)};
+ function element(tag){
+  return {tag,style:{},dataset:{},children:[],hidden:false,disabled:false,scrollTop:0,clientTop:1,clientHeight:158,events:new Map(),
+   setAttribute(){},append(...items){this.children.push(...items);},prepend(...items){this.children.unshift(...items);},
+   addEventListener(type,fn){this.events.set(type,fn);},contains(item){return this.children.includes(item);},
+   focus(options){assert.deepEqual(options,{preventScroll:true});doc.activeElement=this;},
+   getBoundingClientRect(){
+    const top=Number.parseFloat(menu.style.top)||0,left=Number.parseFloat(menu.style.left)||0;
+    if(this===menu)return {top,left,width:200,height:160};
+    const items=menu.children.filter(e=>e.tag==='button'&&!e.hidden),index=items.indexOf(this);
+    assert(index>=0);return {top:top+menu.clientTop+index*30-menu.scrollTop,bottom:top+menu.clientTop+(index+1)*30-menu.scrollTop};
+   }
+  };
+ }
+ const menu=element('div'),canvas=element('canvas');byId.set('nw-context-menu',menu);byId.set('nw-map',canvas);
+ const controller=nwCreateCommandMenu(doc,{innerHeight:720,innerWidth:1280});
+ const commands=nwCreateEditorCommands({context:()=>({session:'s',revision:1,ids:['parcel']}),definitions:Array.from({length:24},(_,i)=>({id:'command'+i,label:'Command '+i,visible:()=>i!==5,reason:()=>i===9?'Unavailable':'',run(){}}))});
+ controller.connect(commands);controller.open(1200,650);
+ const key=key=>{let prevented=false;menu.events.get('keydown')({key,preventDefault(){prevented=true;},stopPropagation(){}});assert(prevented);};
+ const visible=()=>{const r=doc.activeElement.getBoundingClientRect(),m=menu.getBoundingClientRect();assert(r.top>=m.top+menu.clientTop&&r.bottom<=m.top+menu.clientTop+menu.clientHeight);};
+ assert.equal(doc.activeElement.dataset.command,'command0');visible();
+ key('End');assert.equal(doc.activeElement.dataset.command,'command23');assert(menu.scrollTop>0);visible();
+ key('Home');assert.equal(doc.activeElement.dataset.command,'command0');assert.equal(menu.scrollTop,0);visible();
+ key('ArrowUp');assert.equal(doc.activeElement.dataset.command,'command23');visible();
+ key('ArrowDown');assert.equal(doc.activeElement.dataset.command,'command0');visible();
+ key('Escape');assert(menu.hidden);assert.equal(doc.activeElement,canvas);
 });
