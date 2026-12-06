@@ -56,3 +56,41 @@ test('Royal Quickening batch3: detached Apply contenders preserve exact effects,
  assert.equal(report.layouts[0].initialBuildings,8);assert(report.layouts[0].pairs[0].exactParity);
  await assert.rejects(()=>measureQuickeningApply({samples:0}));await assert.rejects(()=>measureQuickeningApply({tiles:2}));
 });
+
+test('Royal Acceleration BatchA observes independent reconstruction with exact parity and exclusive cost conservation',async()=>{
+ const {measureAcceleration,quickeningAuditFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),r=await measureAcceleration({samples:1,tiles:1});
+ assert.deepEqual(r.limits,{review:2000000,applyReplay:4000000,preparation:6000000,historyEntries:32,historyBytes:16777216});
+ const pair=r.layouts[0].pairs[0];assert(pair.exactParity);assert.equal(r.layouts[0].initialBuildings,8);
+ const rows=pair.observed.phases.apply,rebuild=rows.filter(s=>s.root==='apply-reconstruction'),proof=rows.filter(s=>s.root==='apply-proof');
+ for(const kind of ['request-normalization','entity-inventory','incidence-inventory','authority-build','authority-resolution','companion-discovery','allocation-planning','record-construction','record-transform','provider-exact-route','complete-relationship-law'])assert(rebuild.some(s=>s.kind===kind&&s.calls>0&&s.failed===0),kind);
+ assert(proof.some(s=>s.kind==='replication-delta-verifier'&&s.work>0));assert(rebuild.some(s=>s.kind==='replication-rebuild'&&s.work>0));
+ for(const spans of Object.values(pair.observed.phases)){
+  assert(spans.length<512);assert(spans.every(s=>s.failed===0&&s.elapsedMs>=s.selfElapsedMs&&s.selfElapsedMs>=0));
+  assert.equal(spans.reduce((n,s)=>n+(s.selfWork??0),0),spans.filter(s=>s.depth===0).reduce((n,s)=>n+(s.work??0),0));
+ }
+ await assert.rejects(()=>measureAcceleration({samples:0}));await assert.rejects(()=>measureAcceleration({tiles:2}));await assert.rejects(()=>quickeningAuditFactory({reconstruction:'yes'}));
+});
+
+test('Royal Acceleration private observation restores nested scope after an observer failure and preserves accepted state',async()=>{
+ const {quickeningAuditFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),create=await quickeningAuditFactory({reconstruction:true}),input=unitedCityFixture(1,{admission:'grid'});let armed=false,hits=0,n=140000;
+ const injected=new Error('private observer failure'),h=create({entropy:()=>String(++n).padStart(32,'0'),auditSpan:r=>{if(armed&&r.kind==='provider-exact-route'){armed=false;hits++;throw injected;}}});
+ h.open(input.bytes);const base=h.view(),history=h.history(),r=h.previewReplication(input.requests.copy);armed=true;
+ assert.throws(()=>h.applyMove(r,r.effects.map(e=>e.id)),e=>nwGetDiagnostic(e)?.code==='INTERNAL_VERIFICATION_DEFECT'&&nwGetDiagnostic(e).message.includes(injected.message));assert.equal(hits,1);assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
+ const retry=h.previewReplication(input.requests.copy);h.applyMove(retry,retry.effects.map(e=>e.id));assert(h.attemptWork().apply.success);
+ let spans=0;const isolated=create({entropy:()=>String(++n).padStart(32,'0'),auditSpan:()=>spans++});isolated.open(input.bytes);const q=isolated.previewReplication(input.requests.copy);isolated.applyMove(q,q.effects.map(e=>e.id));assert(spans>0);assert.equal(isolated.history().undo,1);
+});
+
+test('Royal Acceleration private reconstruction clocks preserve geometric and authority refusal diagnostics and atomicity',async()=>{
+ const {quickeningAuditFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),observed=await quickeningAuditFactory({reconstruction:true}),input=unitedCityFixture(1,{admission:'grid'}),products=[];
+ for(const create of [nwCreateEditorHost,observed]){
+  let n=150000;const h=create({entropy:()=>String(++n).padStart(32,'0')}),diagnostics=[];h.open(input.bytes);
+  for(const q of [{...input.requests.copy,dx:1,dy:0},{...input.requests.copy,targetIds:[input.requests.split.targetId]}]){
+   const base=h.view(),history=h.history();let error;try{h.previewReplication(q);}catch(e){error=e;}
+   assert(nwGetDiagnostic(error));diagnostics.push(nwGetDiagnostic(error));assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
+  }
+  const lock=h.previewPolicy({kind:'lock',targetId:input.requests.copy.targetIds[0],aspect:'existence',enabled:true});h.applyMove(lock,lock.effects.map(e=>e.id));const base=h.view(),history=h.history();let error;
+  try{h.previewReplication(input.requests.copy);}catch(e){error=e;}
+  assert.equal(nwGetDiagnostic(error)?.code,'AUTHORITY_RESTRICTION');diagnostics.push(nwGetDiagnostic(error));assert.equal(h.view(),base);assert.deepEqual(h.history(),history);products.push(diagnostics);
+ }
+ assert.deepEqual(products[1],products[0]);
+});

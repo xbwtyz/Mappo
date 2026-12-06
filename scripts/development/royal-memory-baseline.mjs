@@ -144,7 +144,8 @@ export async function measureMomentum({samples=3}={}){
 }
 
 // Royal Quickening01: observe unchanged implementations in private Node copies.
-export async function quickeningAuditFactory(){
+export async function quickeningAuditFactory({reconstruction=false}={}){
+ assert.equal(typeof reconstruction,'boolean');
  const hostUrl=new URL('../../src/native/preview-host.js',import.meta.url),archiveUrl=new URL('../../src/native/world-archive.js',import.meta.url);
  let archive=await readFile(archiveUrl,'utf8');
  archive=archive.replace(/from ['"](\.\/[^'"]+)['"]/g,(_,rel)=>'from '+JSON.stringify(new URL(rel,archiveUrl).href));
@@ -157,12 +158,18 @@ export async function quickeningAuditFactory(){
  let source=await readFile(hostUrl,'utf8');source=source.replace(/from ['"](\.\/[^'"]+)['"]/g,(_,rel)=>'from '+JSON.stringify(new URL(rel,hostUrl).href));
  source=source.replace("nwWithResearchCanonicalScribe } from "+JSON.stringify(archiveUrl.href),"nwWithResearchCanonicalScribe,nwQuickeningArchiveObserve } from "+JSON.stringify(archiveData));
  assert(source.includes('nwQuickeningArchiveObserve } from'));
+ if(reconstruction){
+  const url=new URL('../../src/native/world-replication.js',import.meta.url),data=await accelerationReplicationModule(url);
+  const anchor='nwVerifyReplicationDelta} from '+JSON.stringify(url.href);assert.equal(source.split(anchor).length,2);
+  source=source.replace(anchor,'nwVerifyReplicationDelta,nwAccelerationObserve} from '+JSON.stringify(data));
+ }
+
  const start=source.indexOf('export function nwCreatePreviewHost(');assert(start>0);
  let body=source.slice(start);for(const [a,b] of [['nwHostFreeze(','qFreeze('],['nwCanonicalWorldBytes(','qCanonical('],['nwRenderPlan(','qRender('],['nwPackHistoryBytes(','qPack('],['nwHistoryStorage(','qStorage('],['nwCreateResearchCanonicalScribe(','qScribe('],['nwLedgerMeasure(m,','qLedger(m,']])body=body.replaceAll(a,b);
  source=source.slice(0,start)+body;
  const anchor='researchAdmissionGrid=false}={})';assert.equal(source.split(anchor).length,2);source=source.replace(anchor,'researchAdmissionGrid=false,auditSpan=()=>{}}={})');
- const helpers=` let qDepth=0;
- const qClock=(kind,m,run)=>{const depth=qDepth++,start=performance.now(),before=m?.snapshot().spent;let success=false;try{const result=run();success=true;return result;}finally{qDepth--;auditSpan({kind,depth,success,elapsedMs:performance.now()-start,work:m?m.snapshot().spent-before:null});}};
+ const helpers=` let qDepth=0;${reconstruction?'const qFrames=[];':''}
+ const qClock=${reconstruction?`(kind,m,run)=>{const depth=qDepth++,parent=qFrames.at(-1),frame={kind,childMs:0,childWork:0},root=qFrames[0]?.kind??kind,start=performance.now(),before=m?.snapshot().spent;let success=false;qFrames.push(frame);try{const result=run();success=true;return result;}finally{const elapsedMs=performance.now()-start,work=m?m.snapshot().spent-before:null;qFrames.pop();qDepth--;if(parent){parent.childMs+=elapsedMs;parent.childWork+=work??0;}auditSpan({kind,depth,root,parent:parent?.kind??null,success,elapsedMs,work,selfElapsedMs:Math.max(0,elapsedMs-frame.childMs),selfWork:work===null?null:work-frame.childWork});}}`:`(kind,m,run)=>{const depth=qDepth++,start=performance.now(),before=m?.snapshot().spent;let success=false;try{const result=run();success=true;return result;}finally{qDepth--;auditSpan({kind,depth,success,elapsedMs:performance.now()-start,work:m?m.snapshot().spent-before:null});}}`};
  const qArchive=run=>nwQuickeningArchiveObserve(qClock,run);
  const qCanonical=(p,m)=>qClock(p===accepted?.document.project?'canonical-base-with-law':'canonical-candidate-with-law',m,()=>qArchive(()=>nwCanonicalWorldBytes(p,m)));
  const qScribe=(p,m,prior)=>qClock('scribe-build',m,()=>qArchive(()=>nwCreateResearchCanonicalScribe(p,m,prior)));
@@ -170,7 +177,7 @@ export async function quickeningAuditFactory(){
  const qRender=(p,m)=>qClock('render-plan',m,()=>nwRenderPlan(p,m));
  const qPack=(a,b,p,m)=>qClock('history-pack',m,()=>nwPackHistoryBytes(a,b,p,m));
  const qStorage=(h,m)=>qClock('history-accounting',m,()=>nwHistoryStorage(h,m));
- const qLedger=(m,k,run,p=null)=>qClock(k,m,()=>nwLedgerMeasure(m,k,run,p));
+ const qLedger=(m,k,run,p=null)=>qClock(k,m,()=>${reconstruction?'nwAccelerationObserve(qClock,()=>nwLedgerMeasure(m,k,run,p))':'nwLedgerMeasure(m,k,run,p)'});
 `;
  const where=' const editMeter=limit=>';assert.equal(source.split(where).length,2);source=source.replace(where,helpers+where);
  return (await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))).nwCreateEditorHost;
@@ -353,4 +360,77 @@ export async function qualifyQuickeningBrowser(browser,engine,dir,{samples=1}={}
   assert.deepEqual(products.observed,products.quiet,'UI observation changed exact project,work,effects or history');assert.deepEqual(products.rebuilt,products.quiet,'Option reconciliation changed exact project,work,effects or history');pair.exactParity=true;if(products.reference){const {work:controlWork,...control}=products.reference,{work:actualWork,...actual}=products.quiet;assert.deepEqual(actual,control,'Pinned packing/rebuild control changed exact output');assert.deepEqual(actualWork.review,controlWork.review);assert(actualWork.apply.success&&controlWork.apply.success);assert.equal(actualWork.apply.limit,4000000);assert.equal(controlWork.apply.limit,4000000);pair.referenceParity=true;pair.applyWork={reference:controlWork.apply.spent,candidate:actualWork.apply.spent};}
   results.push(pair);console.log('ROYAL_QUICKENING_UI '+JSON.stringify(pair));
  } return results;
+}
+
+
+// Royal Acceleration02:only this detached module receives extra clocks.
+// Original authority,provider,geometry and law imports remain authoritative.
+async function accelerationReplicationModule(url){
+ let source=await readFile(url,'utf8');
+ const replace=(a,b)=>{assert.equal(source.split(a).length,2,'Acceleration anchor changed: '+a);source=source.replace(a,b);};
+ const wrappers=[];
+ for(const [name,meter,exported,kind]of [
+  ['nwNormalizeReplication',1,true,'request-normalization'],['nwRepContextBody',2,false,'replication-context-body'],
+  ['nwRepTransform',2,false,'record-transform'],['nwRepRouteBody',7,false,'replication-route-body'],
+  ['nwRepRecordsBody',1,false,'record-construction'],['nwRepBuild',3,false,'project-assembly-and-law'],
+  ['nwChooseReplication',2,true,'replication-choice'],['nwBuildReviewedReplication',3,true,'replication-rebuild'],
+  ['nwVerifyReplicationDelta',5,true,'replication-delta-verifier']]){
+  const original='nwAccelerationOriginal'+name;
+  replace((exported?'export ':'')+'function '+name+'(', 'function '+original+'(');
+  wrappers.push((exported?'export ':'')+'function '+name+'(...args){return nwAccelerationClock('+JSON.stringify(kind)+',args['+meter+'],()=>'+original+'(...args));}');
+ }
+ for(const [name,meter,kind]of [
+  ['nwCreateAuthority',1,'authority-build'],['nwPlanAddresses',3,'allocation-planning'],
+  ['nwAccessProviderRows',2,'provider-enumeration'],['nwAccessRoadDistance',3,'provider-lower-bound'],
+  ['nwAccessFrontageProvider',7,'provider-exact-route'],['nwGeometryWorldPolygons',1,'record-world-geometry'],
+  ['nwValidateRelationships',1,'complete-relationship-law']]){
+  const line=source.split('\n').find(l=>l.startsWith('import ')&&new RegExp('\\b'+name+'\\b').test(l));assert(line,'Missing imported observer anchor '+name);
+  const original='nwAccelerationOriginal'+name;replace(line,line.replace(name,name+' as '+original));
+  wrappers.push('function '+name+'(...args){return nwAccelerationClock('+JSON.stringify(kind)+',args['+meter+'],()=>'+original+'(...args));}');
+ }
+ for(const [a,kind]of [
+  ['for(const e of w.entities){m.spend();es.set(e.id,e);}','entity-inventory'],
+  ['for(const r of w.relations){m.spend();for(const id of [r.sourceId,r.targetId]){if(!inc.has(id))inc.set(id,[]);inc.get(id).push(r);}}','incidence-inventory']])replace(a,'nwAccelerationClock('+JSON.stringify(kind)+',m,()=>{'+a+'});');
+ replace("const require=(id,action,actor='manual',opts={})=>nwRequireAuthority(authority,{id,action,actor},{defaultAllowed:true,...opts});", "const require=(id,action,actor='manual',opts={})=>nwAccelerationClock('authority-resolution',m,()=>nwRequireAuthority(authority,{id,action,actor},{defaultAllowed:true,...opts}));");
+ replace('for(const id of i.targetIds){', "nwAccelerationClock('companion-discovery',m,()=>{for(const id of i.targetIds){");
+ replace(' }\n if(copy){\n  // Never silently drop', ' }});\n if(copy){\n  // Never silently drop');
+ source+='\nlet nwAccelerationObserver=null;\nexport function nwAccelerationObserve(observer,run){const prior=nwAccelerationObserver;nwAccelerationObserver=observer;try{return run();}finally{nwAccelerationObserver=prior;}}\nfunction nwAccelerationClock(kind,m,run){return nwAccelerationObserver?nwAccelerationObserver(kind,m,run):run();}\n'+wrappers.join('\n');
+ source=source.replace(/from ['"](\.\/[^'"]+)['"]/g,(_,rel)=>'from '+JSON.stringify(new URL(rel,url).href));
+ return 'data:text/javascript;base64,'+Buffer.from(source).toString('base64');
+}
+
+export async function measureAcceleration({samples=3,tiles=128}={}){
+ assert(Number.isInteger(samples)&&samples>=1&&samples<=5);assert([1,128].includes(tiles));
+ const observed=await quickeningAuditFactory({reconstruction:true}),layouts=[];
+ for(const columns of tiles===1?[1]:[1,4]){
+  const input=unitedCityFixture(tiles,{columns,admission:'grid'}),pairs=[];
+  for(let sample=0;sample<samples;sample++){
+   const pair={sample,order:sample%2?['observed','quiet']:['quiet','observed']},products={};
+   for(const mode of pair.order){
+    let entropy=130000,capture=false,rows=new Map();const h=(mode==='quiet'?nwCreateEditorHost:observed)({entropy:()=>String(++entropy).padStart(32,'0'),now:()=> '2026-12-06T00:00:00.000Z',...(mode==='observed'?{auditSpan:r=>{
+     if(!capture)return;const key=JSON.stringify([r.root,r.parent,r.kind,r.depth]);let row=rows.get(key);
+     if(!row){assert(rows.size<512,'Acceleration diagnostic category cap');row={root:r.root,parent:r.parent,kind:r.kind,depth:r.depth,calls:0,failed:0,elapsedMs:0,selfElapsedMs:0,work:r.work===null?null:0,selfWork:r.selfWork===null?null:0};rows.set(key,row);}
+     row.calls++;row.failed+=r.success?0:1;row.elapsedMs+=r.elapsedMs;row.selfElapsedMs+=r.selfElapsedMs;if(r.work!==null){row.work+=r.work;row.selfWork+=r.selfWork;}
+    }}:{})});
+    h.open(input.bytes);const base=h.view(),initialHistory=h.history(),times={},phases={};
+    const clock=(stage,run)=>{rows=new Map();capture=true;const start=performance.now();try{return run();}finally{times[stage]=performance.now()-start;capture=false;phases[stage]=[...rows.values()];}};
+    let r=clock('firstReview',()=>h.previewReplication(input.requests.copy));const preparation=h.preparationWork();h.cancelMove();assert.equal(h.view(),base);assert.deepEqual(h.history(),initialHistory);
+    r=clock('repeatReview',()=>h.previewReplication(input.requests.copy));assert.equal(h.preparationWork(),preparation);
+    const accepted=clock('apply',()=>h.applyMove(r,r.effects.map(e=>e.id))),work=h.attemptWork();
+    const undone=clock('undo',()=>h.undo()),undoWork=h.historyWork();assert.deepEqual(undone.document.project,{...base.document.project,world:{...base.document.project.world,allocation:accepted.document.project.world.allocation}});
+    assert.deepEqual(clock('redo',()=>h.redo()).document.project,accepted.document.project);const redoWork=h.historyWork();
+    assert(work.review.success&&work.apply.success);assert.equal(work.review.limit,2000000);assert.equal(work.apply.limit,4000000);
+    for(const [stage,spans]of Object.entries(phases)){
+     assert(spans.every(s=>s.failed===0&&s.selfElapsedMs>=0&&(s.selfWork===null||s.selfWork>=0)));
+     const rootMs=spans.filter(s=>s.depth===0).reduce((n,s)=>n+s.elapsedMs,0),selfMs=spans.reduce((n,s)=>n+s.selfElapsedMs,0);
+     assert(Math.abs(rootMs-selfMs)<.001,'Exclusive clock conservation: '+stage);assert(rootMs<=times[stage]+.1);const rootWork=spans.filter(s=>s.depth===0).reduce((n,s)=>n+(s.work??0),0),selfWork=spans.reduce((n,s)=>n+(s.selfWork??0),0);assert.equal(selfWork,rootWork,'Exclusive work conservation: '+stage);
+    }
+    pair[mode]={times,preparation,work,undoWork,redoWork,history:h.history(),...(mode==='observed'?{phases}:{})};
+    products[mode]={bytes:canonical(h.view().document.project),effects:r.effects,work,undoWork,redoWork,history:h.history()};
+   }
+   assert.deepEqual(products.observed,products.quiet,'Acceleration observer changes exact engine results or charged work');pair.exactParity=true;pairs.push(pair);
+  }
+  layouts.push({columns,initialBuildings:tiles*8,pairs,quietTiming:Object.fromEntries(['firstReview','repeatReview','apply','undo','redo'].map(stage=>[stage,distribution(pairs.map(p=>p.quiet.times[stage]))]))});
+ }
+ return {version:1,source:process.env.GITHUB_SHA??null,environment:{node:process.version,platform:process.platform,arch:process.arch},limits:{review:2000000,applyReplay:4000000,preparation:6000000,historyEntries:32,historyBytes:16777216},samples,scope:'Functional copy;two1024-building layouts by default;independent reconstruction and delta verifier separately observed',caveats:['Observed clocks add overhead;quiet timing is the latency baseline.','Self time excludes only instrumented child spans;it is not a complete CPU profile.','Inclusive and self columns must not be added together.','First Review follows fresh import,not a cold process.','No production optimization or stable tail/heap claim.'],layouts};
 }
