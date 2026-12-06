@@ -1,0 +1,589 @@
+{
+  "version": 1,
+  "source": "1c7adb270af97ddeb03b90500f4a6df8173a3d34",
+  "runId": "47619556752",
+  "attempt": "1",
+  "shards": 16,
+  "environment": [
+    "v22.23.5",
+    "linux",
+    "x64",
+    4
+  ],
+  "description": "Native-only timing refresh;original shared historical manifest remains untouched. Split-file weights are estimates from unchanged qualified test registrations,not measured new-file durations.",
+  "partitionSource": {
+    "file": "tests/native-public-api.test.js",
+    "ms": 435580.336178,
+    "topLevelCalls": 187,
+    "measuredCaseSumMs": 435565.11181199993,
+    "scale": 1.0000349531346455
+  },
+  "files": [
+    {
+      "file": "tests/ci-node-timing.test.js",
+      "ms": 413.072088,
+      "tests": 7,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-browser-tiers.test.js",
+      "ms": 37.627335,
+      "tests": 6,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-editor-commands.test.js",
+      "ms": 12.939597,
+      "tests": 6,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-fireproof.test.js",
+      "ms": 28.564704,
+      "tests": 3,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-preview-diagnostics.test.js",
+      "ms": 121.912855,
+      "tests": 5,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-preview-handles.test.js",
+      "ms": 121.806613,
+      "tests": 29,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-preview.test.js",
+      "ms": 24114.00661,
+      "tests": 45,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-public-api-apply.test.js",
+      "ms": 41789.40621768905,
+      "registrations": 4,
+      "sourceFile": "tests/native-public-api.test.js",
+      "basis": "qualified top-level case durations scaled to measured source-file duration;post-split estimate"
+    },
+    {
+      "file": "tests/native-public-api-copy.test.js",
+      "ms": 46610.067329016645,
+      "registrations": 10,
+      "sourceFile": "tests/native-public-api.test.js",
+      "basis": "qualified top-level case durations scaled to measured source-file duration;post-split estimate"
+    },
+    {
+      "file": "tests/native-public-api-discovery.test.js",
+      "ms": 31848.146417641743,
+      "registrations": 5,
+      "sourceFile": "tests/native-public-api.test.js",
+      "basis": "qualified top-level case durations scaled to measured source-file duration;post-split estimate"
+    },
+    {
+      "file": "tests/native-public-api-editor-profile.test.js",
+      "ms": 47843.696940731475,
+      "registrations": 4,
+      "sourceFile": "tests/native-public-api.test.js",
+      "basis": "qualified top-level case durations scaled to measured source-file duration;post-split estimate"
+    },
+    {
+      "file": "tests/native-public-api-history-capacity.test.js",
+      "ms": 94226.41956861591,
+      "registrations": 1,
+      "sourceFile": "tests/native-public-api.test.js",
+      "basis": "qualified top-level case durations scaled to measured source-file duration;post-split estimate"
+    },
+    {
+      "file": "tests/native-public-api-history.test.js",
+      "ms": 76651.68722110048,
+      "registrations": 10,
+      "sourceFile": "tests/native-public-api.test.js",
+      "basis": "qualified top-level case durations scaled to measured source-file duration;post-split estimate"
+    },
+    {
+      "file": "tests/native-public-api-integration.test.js",
+      "ms": 45471.348205604954,
+      "registrations": 14,
+      "sourceFile": "tests/native-public-api.test.js",
+      "basis": "qualified top-level case durations scaled to measured source-file duration;post-split estimate"
+    },
+    {
+      "file": "tests/native-public-api-locality.test.js",
+      "ms": 5993.846485400694,
+      "registrations": 17,
+      "sourceFile": "tests/native-public-api.test.js",
+      "basis": "qualified top-level case durations scaled to measured source-file duration;post-split estimate"
+    },
+    {
+      "file": "tests/native-public-api-memory.test.js",
+      "ms": 8358.854602958585,
+      "registrations": 4,
+      "sourceFile": "tests/native-public-api.test.js",
+      "basis": "qualified top-level case durations scaled to measured source-file duration;post-split estimate"
+    },
+    {
+      "file": "tests/native-public-api-performance.test.js",
+      "ms": 26227.169218735893,
+      "registrations": 3,
+      "sourceFile": "tests/native-public-api.test.js",
+      "basis": "qualified top-level case durations scaled to measured source-file duration;post-split estimate"
+    },
+    {
+      "file": "tests/native-public-api-roads.test.js",
+      "ms": 4984.1817926882295,
+      "registrations": 40,
+      "sourceFile": "tests/native-public-api.test.js",
+      "basis": "qualified top-level case durations scaled to measured source-file duration;post-split estimate"
+    },
+    {
+      "file": "tests/native-public-api-territory.test.js",
+      "ms": 1720.2439038152074,
+      "registrations": 20,
+      "sourceFile": "tests/native-public-api.test.js",
+      "basis": "qualified top-level case durations scaled to measured source-file duration;post-split estimate"
+    },
+    {
+      "file": "tests/native-public-api.test.js",
+      "ms": 3855.268274001176,
+      "registrations": 55,
+      "sourceFile": "tests/native-public-api.test.js",
+      "basis": "qualified top-level case durations scaled to measured source-file duration;post-split estimate"
+    },
+    {
+      "file": "tests/native-security.test.js",
+      "ms": 30.33164,
+      "tests": 7,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-successor-inventory.test.js",
+      "ms": 39.71034,
+      "tests": 3,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-successor-regression.test.js",
+      "ms": 253.789444,
+      "tests": 9,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-town-generator.test.js",
+      "ms": 282.443392,
+      "tests": 6,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-workbench.test.js",
+      "ms": 8.552531,
+      "tests": 4,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-access-policy.test.js",
+      "ms": 207.746981,
+      "tests": 6,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-access-recovery-collection.test.js",
+      "ms": 497.903866,
+      "tests": 4,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-access-route-simplicity.test.js",
+      "ms": 1521.72888,
+      "tests": 2,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-access-service.test.js",
+      "ms": 575.569249,
+      "tests": 7,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-access-treasury.test.js",
+      "ms": 418.943875,
+      "tests": 6,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-access.test.js",
+      "ms": 750.561995,
+      "tests": 13,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-archive.test.js",
+      "ms": 847.710017,
+      "tests": 11,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-authority.test.js",
+      "ms": 572.662271,
+      "tests": 5,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-cartography.test.js",
+      "ms": 47824.876073,
+      "tests": 35,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-clearance.test.js",
+      "ms": 640.161476,
+      "tests": 6,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-connectivity-policy.test.js",
+      "ms": 200.95559,
+      "tests": 4,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-coordinator.test.js",
+      "ms": 2941.0052,
+      "tests": 15,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-crossroads.test.js",
+      "ms": 276.322629,
+      "tests": 26,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-diagnostic.test.js",
+      "ms": 19.563975,
+      "tests": 9,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-displacement-large-2026.test.js",
+      "ms": 17.847353,
+      "tests": 2,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-displacement-large-42.test.js",
+      "ms": 8.454321,
+      "tests": 2,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-displacement-medium-2026.test.js",
+      "ms": 15.240471,
+      "tests": 2,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-displacement-medium-42.test.js",
+      "ms": 7.600924,
+      "tests": 2,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-displacement-small-2026.test.js",
+      "ms": 17.84159,
+      "tests": 2,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-displacement-support.test.js",
+      "ms": 1186.272361,
+      "tests": 5,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-facts.test.js",
+      "ms": 3347.104557,
+      "tests": 3,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-frontage-lifecycle.test.js",
+      "ms": 1032.391566,
+      "tests": 11,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-frontage.test.js",
+      "ms": 567.882765,
+      "tests": 10,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-geometry.test.js",
+      "ms": 48.521532,
+      "tests": 14,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-grand-qualification.test.js",
+      "ms": 962.976106,
+      "tests": 2,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-group-clearance.test.js",
+      "ms": 353.806594,
+      "tests": 7,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-group-delta.test.js",
+      "ms": 248.405804,
+      "tests": 6,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-group-host.test.js",
+      "ms": 2117.455919,
+      "tests": 10,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-group-intent.test.js",
+      "ms": 170.944266,
+      "tests": 7,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-group-recovery.test.js",
+      "ms": 3338.837728,
+      "tests": 15,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-group-rotation.test.js",
+      "ms": 190.853185,
+      "tests": 4,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-group-translation.test.js",
+      "ms": 119.458553,
+      "tests": 9,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-land.test.js",
+      "ms": 660.882954,
+      "tests": 6,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-network-lifecycle.test.js",
+      "ms": 1286.420033,
+      "tests": 4,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-qualification-tiers.test.js",
+      "ms": 15.08828,
+      "tests": 1,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-relationships.test.js",
+      "ms": 47.921137,
+      "tests": 7,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-road-edit.test.js",
+      "ms": 12621.060643,
+      "tests": 33,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-road-rotation.test.js",
+      "ms": 151.748099,
+      "tests": 3,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-rotated-entrance.test.js",
+      "ms": 196.477106,
+      "tests": 3,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-rotation-alternate.test.js",
+      "ms": 143.542317,
+      "tests": 3,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-rotation-clearance.test.js",
+      "ms": 194.653653,
+      "tests": 3,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-rotation-edit.test.js",
+      "ms": 363.672466,
+      "tests": 4,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-rotation-full-circle.test.js",
+      "ms": 4863.109701,
+      "tests": 3,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-rotation-movement.test.js",
+      "ms": 1435.174659,
+      "tests": 4,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-rotation-recovery.test.js",
+      "ms": 1679.763438,
+      "tests": 4,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-rotation.test.js",
+      "ms": 34.687119,
+      "tests": 6,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-scale-recovery.test.js",
+      "ms": 1561.639421,
+      "tests": 17,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-scale.test.js",
+      "ms": 77.369558,
+      "tests": 11,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-structure.test.js",
+      "ms": 115.498083,
+      "tests": 8,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-transform-lifecycle.test.js",
+      "ms": 1010.382881,
+      "tests": 4,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-transformation.test.js",
+      "ms": 1770.437459,
+      "tests": 12,
+      "basis": "qualified per-file report"
+    },
+    {
+      "file": "tests/native-world-vertices.test.js",
+      "ms": 516.291658,
+      "tests": 23,
+      "basis": "qualified per-file report"
+    }
+  ],
+  "proposal": [
+    {
+      "shard": 1,
+      "ms": 280418.4242075096,
+      "files": [
+        "tests/native-editor-commands.test.js",
+        "tests/native-fireproof.test.js",
+        "tests/native-preview-handles.test.js",
+        "tests/native-preview.test.js",
+        "tests/native-public-api-discovery.test.js",
+        "tests/native-public-api-history-capacity.test.js",
+        "tests/native-public-api-integration.test.js",
+        "tests/native-public-api-memory.test.js",
+        "tests/native-public-api-roads.test.js",
+        "tests/native-successor-inventory.test.js",
+        "tests/native-successor-regression.test.js",
+        "tests/native-town-generator.test.js",
+        "tests/native-world-access-policy.test.js",
+        "tests/native-world-access-route-simplicity.test.js",
+        "tests/native-world-access-treasury.test.js",
+        "tests/native-world-access.test.js",
+        "tests/native-world-authority.test.js",
+        "tests/native-world-cartography.test.js",
+        "tests/native-world-clearance.test.js",
+        "tests/native-world-displacement-large-2026.test.js",
+        "tests/native-world-displacement-large-42.test.js",
+        "tests/native-world-displacement-medium-2026.test.js",
+        "tests/native-world-frontage-lifecycle.test.js",
+        "tests/native-world-grand-qualification.test.js",
+        "tests/native-world-group-host.test.js",
+        "tests/native-world-group-recovery.test.js",
+        "tests/native-world-group-rotation.test.js",
+        "tests/native-world-network-lifecycle.test.js",
+        "tests/native-world-road-rotation.test.js",
+        "tests/native-world-rotated-entrance.test.js",
+        "tests/native-world-rotation-edit.test.js",
+        "tests/native-world-rotation-full-circle.test.js",
+        "tests/native-world-rotation-recovery.test.js",
+        "tests/native-world-rotation.test.js",
+        "tests/native-world-scale.test.js",
+        "tests/native-world-structure.test.js",
+        "tests/native-world-transformation.test.js",
+        "tests/native-world-vertices.test.js"
+      ]
+    },
+    {
+      "shard": 2,
+      "ms": 280420.0974564908,
+      "files": [
+        "tests/ci-node-timing.test.js",
+        "tests/native-browser-tiers.test.js",
+        "tests/native-preview-diagnostics.test.js",
+        "tests/native-public-api-apply.test.js",
+        "tests/native-public-api-copy.test.js",
+        "tests/native-public-api-editor-profile.test.js",
+        "tests/native-public-api-history.test.js",
+        "tests/native-public-api-locality.test.js",
+        "tests/native-public-api-performance.test.js",
+        "tests/native-public-api-territory.test.js",
+        "tests/native-public-api.test.js",
+        "tests/native-security.test.js",
+        "tests/native-workbench.test.js",
+        "tests/native-world-access-recovery-collection.test.js",
+        "tests/native-world-access-service.test.js",
+        "tests/native-world-archive.test.js",
+        "tests/native-world-connectivity-policy.test.js",
+        "tests/native-world-coordinator.test.js",
+        "tests/native-world-crossroads.test.js",
+        "tests/native-world-diagnostic.test.js",
+        "tests/native-world-displacement-medium-42.test.js",
+        "tests/native-world-displacement-small-2026.test.js",
+        "tests/native-world-displacement-support.test.js",
+        "tests/native-world-facts.test.js",
+        "tests/native-world-frontage.test.js",
+        "tests/native-world-geometry.test.js",
+        "tests/native-world-group-clearance.test.js",
+        "tests/native-world-group-delta.test.js",
+        "tests/native-world-group-intent.test.js",
+        "tests/native-world-group-translation.test.js",
+        "tests/native-world-land.test.js",
+        "tests/native-world-qualification-tiers.test.js",
+        "tests/native-world-relationships.test.js",
+        "tests/native-world-road-edit.test.js",
+        "tests/native-world-rotation-alternate.test.js",
+        "tests/native-world-rotation-clearance.test.js",
+        "tests/native-world-rotation-movement.test.js",
+        "tests/native-world-scale-recovery.test.js",
+        "tests/native-world-transform-lifecycle.test.js"
+      ]
+    }
+  ]
+}

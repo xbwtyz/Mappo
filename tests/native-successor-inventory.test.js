@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
 import {SUCCESSOR_NATIVE,SUCCESSOR_SHARED,classifySuccessorInventory,inspectSuccessorInventory,LEGACY_ANCHOR} from '../scripts/development/native-successor-inventory.mjs';
 const row=(path,sha='a'.repeat(40))=>({path,sha,mode:'100644'});
 const active=[...SUCCESSOR_NATIVE,...SUCCESSOR_SHARED].map(p=>row(p));
@@ -27,4 +28,16 @@ test('exact checkout accounts for all native tests and archived history',()=>{
  assert.deepEqual(r.native,SUCCESSOR_NATIVE);assert.deepEqual(r.shared,SUCCESSOR_SHARED);
  assert(r.historical.length>0);
  assert.throws(()=>inspectSuccessorInventory(process.cwd(),'0'.repeat(40)),/checkout differs/);
+});
+
+test('public API split retains every original registration once and support registers no tests',()=>{
+ const manifest=JSON.parse(readFileSync(new URL('../docs/development/metrics/native-public-api-split-manifest.json',import.meta.url),'utf8'));
+ assert.equal(manifest.originalTopLevelCalls,187);assert.equal(manifest.calls.length,187);assert.equal(new Set(manifest.calls.map(r=>r.title)).size,187);
+ const found=new Map();for(const file of Object.keys(manifest.files)){
+  assert(SUCCESSOR_NATIVE.includes(file));const source=readFileSync(new URL('../'+file,import.meta.url),'utf8');
+  for(const m of source.matchAll(/^test\('((?:\\.|[^'])*)'/gm)){const title=m[1].replaceAll("\\'","'");found.set(title,(found.get(title)||0)+1);}
+ }
+ for(const row of manifest.calls)assert.equal(found.get(row.title),1,'Missing or duplicate original test: '+row.title);
+ const support=readFileSync(new URL('../'+manifest.sharedSupport,import.meta.url),'utf8');assert.doesNotMatch(support,/^test\(/m);
+
 });

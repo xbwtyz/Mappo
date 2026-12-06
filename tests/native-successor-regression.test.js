@@ -17,7 +17,7 @@ function momentumReceipt(columns){
 }
 const source='a'.repeat(40),identity={source,runId:'42',attempt:'1',tier:'scout'};
 const inventory={version:1,head:source,legacyAnchor:LEGACY_ANCHOR,legacyTree:LEGACY_TREE,native:SUCCESSOR_NATIVE,shared:SUCCESSOR_SHARED,historical:['tests/old-engine.test.js']};
-const weights=JSON.parse(readFileSync(new URL('../scripts/ci-node-weights.json',import.meta.url),'utf8'));
+const weights=JSON.parse(readFileSync(new URL('../scripts/development/native-node-weights.json',import.meta.url),'utf8'));
 const plan=deriveSuccessorPlan(inventory,weights,identity);
 const manifest={source,sha256:'b'.repeat(64),bytes:123,stage:'NW-09 development preview'};
 const counts=n=>({tests:n,passed:n,failed:0,cancelled:0,skipped:0,todo:0});
@@ -157,4 +157,13 @@ test('browser diagnostics upload on failure while all qualification job results 
  assert(!workflow.includes('continue-on-error:'));
  for(const result of ['PLAN_RESULT','NODE_RESULT','BROWSER_RESULT'])assert(workflow.includes('test "$'+result+'" = success'));
  assert(workflow.includes('needs: [plan, node, browser]'));
+});
+
+test('native scheduling uses qualified native weights and conserves derived split timing without changing the shared historical manifest',()=>{
+ const native=JSON.parse(readFileSync(new URL('../scripts/development/native-node-weights.json',import.meta.url),'utf8'));
+ assert.equal(native.source,'1c7adb270af97ddeb03b90500f4a6df8173a3d34');assert.equal(native.runId,'47619556752');assert.equal(native.files.length,77);assert.equal(new Set(native.files.map(r=>r.file)).size,77);
+ const partition=native.files.filter(r=>r.sourceFile===native.partitionSource.file);assert.equal(partition.length,13);assert(Math.abs(partition.reduce((n,r)=>n+r.ms,0)-native.partitionSource.ms)<.001);
+ assert(partition.every(r=>r.basis.includes('estimate')));assert.deepEqual(deriveSuccessorPlan(inventory,native,identity).execution.shards,16);
+ const producer=readFileSync(new URL('../scripts/development/native-successor-regression.mjs',import.meta.url),'utf8');assert(producer.includes("json('scripts/development/native-node-weights.json')"));
+ const historical=JSON.parse(readFileSync(new URL('../scripts/ci-node-weights.json',import.meta.url),'utf8'));assert.equal(historical.source,'c959c45cb8cfdc64984187f664924ddd568b4327');
 });

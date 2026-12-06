@@ -238,7 +238,7 @@ function context(env){
  const message=execFileSync('git',['show','-s','--format=%B',identity.source],{encoding:'utf8'});
  if(successorRequestedTier(message)!==identity.tier)throw Error('Successor tier differs from exact request');
  const inventory=inspectSuccessorInventory(process.cwd(),identity.source);
- const weights=json('scripts/ci-node-weights.json');
+ const weights=json('scripts/development/native-node-weights.json');
  return {identity,inventory,weights};
 }
 async function cli(mode,args,env=process.env){

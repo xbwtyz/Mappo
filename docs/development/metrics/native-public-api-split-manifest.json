@@ -1,0 +1,961 @@
+{
+  "version": 1,
+  "originalSource": "1c7adb270af97ddeb03b90500f4a6df8173a3d34",
+  "originalFile": "tests/native-public-api.test.js",
+  "originalSha256": "b55c6d65500ba5ed4ff68a0047295005f12e24e1e34a8624eb7233157a86c900",
+  "originalTopLevelCalls": 187,
+  "unchangedCallBodies": true,
+  "sharedSupport": "tests/native-public-api-support.mjs",
+  "files": {
+    "tests/native-public-api-apply.test.js": 4,
+    "tests/native-public-api-copy.test.js": 10,
+    "tests/native-public-api-discovery.test.js": 5,
+    "tests/native-public-api-editor-profile.test.js": 4,
+    "tests/native-public-api-history-capacity.test.js": 1,
+    "tests/native-public-api-history.test.js": 10,
+    "tests/native-public-api-integration.test.js": 14,
+    "tests/native-public-api-locality.test.js": 17,
+    "tests/native-public-api-memory.test.js": 4,
+    "tests/native-public-api-performance.test.js": 3,
+    "tests/native-public-api-roads.test.js": 40,
+    "tests/native-public-api-territory.test.js": 20,
+    "tests/native-public-api.test.js": 55
+  },
+  "calls": [
+    {
+      "title": "public world API provides detached deeply frozen data and explicit versions",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "ea3a4cf21ad2f28f5d520a2b6d0e7491b60c5f90ef7fa78a31993cf5026adbb1"
+    },
+    {
+      "title": "public preview forwards only normalized movement intent, returns detached summary and never commits",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "8243c03b0d21810ec7a2cb9f2f77a9c217e666b3693bce1d8f48f274e8e2ca7c"
+    },
+    {
+      "title": "events are immutable asynchronous notices, unsubscribe is honored and listeners are bounded",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "c5b157005fdce83bad56e0a85d881834e624266842b0b1494892000419a1d6df"
+    },
+    {
+      "title": "public API offers road and junction lifecycle through the same nonmutating review",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "ce6f7044254b8fc77d0794f5605defa8eea0c688346ff48a33f8f65bd9f97aab"
+    },
+    {
+      "title": "public road split submits normalized consent-bound lifecycle intent",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "fc4884e8959ad8470e472f0d79e8cc5d343cd179ecfcfd127ab6b53c38c5edb5"
+    },
+    {
+      "title": "group API canonicalizes intent, exposes only immutable review summary and requires host consent",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "e62731993cda1ebdc26f7b360ef26037c2eed86f4bb7ab37bdad6a13582b8c45"
+    },
+    {
+      "title": "group API rejects malformed or unsupported intent without dispatch or mutation",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "d5be261edfb7e4a4e34ac00bc643e01fa20283e5ab244cdf72410cfce340bb72"
+    },
+    {
+      "title": "group API recovery uses existing consent-bound coordinator",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "92e63deda6f75feb0b621779387aa5174c482519f1021ea71009e984c5a0045f"
+    },
+    {
+      "title": "API commits exact reviewed group and exposes bounded receipt, history and one notice per operation",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "a161b63f443036faf10ce1dd8e56fab9a190529076f770c75bd254f6141ecc68"
+    },
+    {
+      "title": "API rejects incomplete, reordered, sparse, forged and accessor-based consent without modifying the city",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "f2df40bf48eb9fe7497aca30d13a61a093bda60571e574f453e32d6fd489c310"
+    },
+    {
+      "title": "API review identities are single-use, superseded by newer review or invalidated by host state changes",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "75091c3d0292304194103a31e91026ff67f6550521616905f702fe6afac23e5b"
+    },
+    {
+      "title": "API requires exact consent for destructive effects, commits recovery and restores retired records by undo",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "de40d44df628cf009a8dceca3689cdb05dce788412216a934b88175f814fd85f"
+    },
+    {
+      "title": "API single-object and road lifecycle commitment use identical reviewed host semantics",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "1121e7dfdc2bc34920fcf4ae56cc82cb71ead9e61cf843714cbdeb3332c4bdd3"
+    },
+    {
+      "title": "public API deterministic generation and reset replace only with explicit consent and fresh identities",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "b23a5d7a5e4e31b2e8fb1e6f26e5ffe662938ced85a44a4b310c732bc458753c"
+    },
+    {
+      "title": "API direct-only comparison refuses recovery while preserving same base and reports actual meter work",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "50075035391501c4931f7917dc58f0046736b777e7a1c11ce1b08ad506a9686c"
+    },
+    {
+      "title": "typed API and host boundary diagnostics preserve intent, consent and accepted state",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "5ada67d30433fae8668ba4bedb6ceda8070a0a2e7d4e62a439465f39369455ea"
+    },
+    {
+      "title": "real road geometry refusal carries explicit record evidence and API attempt preserves it",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "526d39c885557c28ebf0b11b3e4d0b2c752241abdf5aa6b55f5064351a76f32a"
+    },
+    {
+      "title": "unconverted or unexpected producer errors propagate unchanged without fabricated diagnostics",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "ffd99466ded36b08a5874eb92e87fda8aa4efd0ccf23fc92f7423d85445a375d"
+    },
+    {
+      "title": "API pre-dispatch reporting is observational and does not overwrite attempt evidence or consume consent",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "2ce4e6ceea4ac15a5b9b5ad8beb24e6c8fbe4f1f5818bc5f307c903fdee59702"
+    },
+    {
+      "title": "diagnostic reporter cannot replace unexpected thrown error",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "2a058d1df06aa1204b6ae11a2640ac73891f78de04a100b4851e11808b74715d"
+    },
+    {
+      "title": "public rotation uses exact reviewed commitment and preserves pending reviews on invalid input",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "e587af26f0466de4877cb58f8654999d533fc54a37bc52892445b75d4c034057"
+    },
+    {
+      "title": "public scaling exposes capabilities and uses exact review, consent and history",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "2d1ac8e443688894d64edce01c95d2a746be8c5aa14d8504665aef931aed1856"
+    },
+    {
+      "title": "group scaling and spacing compose with translation and rotation through one API history",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "0ef785d978743b0f9564dffe81acaa5dce4474471176ba7cd0ade8586c5c957a"
+    },
+    {
+      "title": "custom world pivot survives API review and replay, with exact geometry and history",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "09bd0f9aaf1ef6b48aa1e12af57ee14c00ab87095ffb43b7edd0103b93dec011"
+    },
+    {
+      "title": "functional frontage uses exact reviewed API transactions and retains the named entrance",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "422a041f135e2554298030a5494269fb10e988b3a9712d9208170f0c2d709926"
+    },
+    {
+      "title": "public vertex edits use the same immutable reviewed transaction, exact consent and history",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "470757a7415e0bb173959b08b145fcafbbc83bcf2b9d6cde526dd939990a7175"
+    },
+    {
+      "title": "public recovered frontage is reviewed and cold-replayed with exact route plan",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "329516ecb2eafc6fc8275a395e9b83cbb56c99cb4c318445f29ad4399d766659"
+    },
+    {
+      "title": "public path insert and remove are atomic and reject endpoint movement",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "76af46ad92f07c8e3683d76d48b7610e48b67712b6b374fe4b78fdc3ca311503"
+    },
+    {
+      "title": "RE-12H composed vertex transactions are identical in off, demand and warm fact modes",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "d9cad073557526d52e57ceb9f04cecac009fd4de54b03ae8e518438a9984b77d"
+    },
+    {
+      "title": "indexed requests are bound to the exact session and revision, without consuming an existing valid review",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "e01a3a898a4d71409c1c2fa44ec89fcbbbd08dd08bca220e2865108b4b02d529"
+    },
+    {
+      "title": "accepted presentation faults cannot undo or duplicate commitment; repair and notification are independent",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "89caff8a8acdf3c78b0f28cc7f84cd86228ee1ac8380035a90fa0bfd0d562796"
+    },
+    {
+      "title": "subscriber exceptions and rejected promises are observational and do not consume accepted history",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "e6ce9a6c4267b677cdc822112015ca19c48fbc30b80714a56576100620071cb2"
+    },
+    {
+      "title": "journal is bounded, redacted, detached and observational; reports omit world unless explicitly supplied",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "e59f3f8f6ba3e0fc58a7c596f78a3110e7f924285ee494e00010b3ca90e2d633"
+    },
+    {
+      "title": "recovery slot preserves last good archive on quota, corrupt input and oversize failure",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "24b3f88fb25f8fec2b56953cdf703f315482e3dc724d93098397130cc70df720"
+    },
+    {
+      "title": "public journal records genuine attempt and accepted evidence and can be cleared",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "cbf3d5b5805ebe71e687ca91976e2e339ec5f78b915b17f02ee7b7c5dc29e406"
+    },
+    {
+      "title": "Royal Calamity matrix: genuine host review, verification, apply and cache-boundary failures preserve accepted world",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "1a00fe3577f9a9bf60b117438be684fe13e1485956132fe660ec17a926550038"
+    },
+    {
+      "title": "Royal Calamity: malformed review/consent, corrupt archive and cache modes retain exact accepted state",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "741c120ee1e178d8f90be819687e4bc184586222273f1ca6fe5f41bbbec2d84f"
+    },
+    {
+      "title": "Royal Compass formation uses one exact reviewed transaction, one event and one undo",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "6146e3e7ee16d2f6ead165c233cefce3f78c43238a53ae08051477c7fb1b19eb"
+    },
+    {
+      "title": "formation distribution fixes outer anchors and computes equal centers or gaps",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "57ddaa1485fceb74bb9d4d720aa0c833d78a5272dad7df494869145fea7d90cf"
+    },
+    {
+      "title": "Royal Replication creates fresh IDs atomically, retains allocation after undo, and preserves originals",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "f25830530bd463d908b6721ce5a2e5abd66ed08dc57691ea3fdbaa0ef1ba92b7"
+    },
+    {
+      "title": "Royal Replication mirror copy preserves winding and original, reflection is exact on parcel",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "daddb9df6f34473e3764df694c27eecdb60582bf3929cf0beb670f4559e6943d"
+    },
+    {
+      "title": "replication refuses copying protected source, duplicate roots and unsupported road",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "0380852e41d495dc85af8473abc636689b0d7c6f260bc9434d83c3d7f0e62b37"
+    },
+    {
+      "title": "functional replication creates independent access records and exact replay; no source mutation",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "cc00a439cb9a670af0d8a430d769d6f10c51e0d40d6e2a261cbdc735cd912f37"
+    },
+    {
+      "title": "functional mirror X preserves identities; reflected copy Y reaches opposite road side",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "2881bfddb5a6ccc0483aa31854f18b0c31d24313f10b63bbc6093224e851b3d9"
+    },
+    {
+      "title": "overlapping functional copy refuses atomically without allocation, history or events",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "748550add0db7f5e0abfe16eb4bcbb7b393d89e7722c4e250ac3278c11aa4b75"
+    },
+    {
+      "title": "Open Kingdom: land, protection and retirement use exact public review and commit",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "ff7d1b23c29d1a598551a420fcbe4ddc700e411b953f7021c26936eba0e6a202"
+    },
+    {
+      "title": "Open Kingdom: native archive import is explicit, bounded, atomic and invalidates old reviews",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "c9d3f33cd04d15874ce1ed29d3fb9c5e83bf3aed521cc8837c518e53e5225f0b"
+    },
+    {
+      "title": "Open Kingdom: explicit direct translation mode retains review and exact consent",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "5fc59e218ba9faf8d6d51081a60bf2da41476f67c32ae2680a3861fe1c4b5839"
+    },
+    {
+      "title": "Open Kingdom: private mounted token lookup cannot authorize a stale or superseded review",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "9bd49e1216e9b5bf4986cc610ef6d40964fe6a07a734c5f651457d9ca2ec1045"
+    },
+    {
+      "title": "Open Kingdom: initial generation through the public API has revision zero baseline",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "2f46458973ef6eec6cbf730a58c31f8a15338526429bf358d6f22f0d2b6c9b55"
+    },
+    {
+      "title": "Open Kingdom: workspace archive export validates camera without accepted-state mutation",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "fff5736198ffce71978b15f3fe33e149d706d315bd06c73070095e61f69db7e8"
+    },
+    {
+      "title": "Royal Library: versioned manifest matches actual public namespace, capability and diagnostic vocabulary",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "05ed8144584c1d820c1a489778505a43f252c3ed5fd5224c357dbb7792478e7f"
+    },
+    {
+      "title": "Royal Handbook: every registered executable tutorial uses the real public API",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "cd4c98bc2dc99cc5a64b25ba4c96c9820071d089b77abd882d58b5e51f0b2d5c"
+    },
+    {
+      "title": "Royal Archives: all canonical edit variants match manifest and public admission",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "9914a873ae3440c60e14a857e92668942bbf3cc262f562fb092df1596d17a2d7"
+    },
+    {
+      "title": "Royal Archives: representative actual response shapes match the manifest",
+      "file": "tests/native-public-api.test.js",
+      "sha256": "a9fab72d3ce5cc4c84d2d1c837337d98d5e89ac8474dd81c18d9ed81e332a8b4"
+    },
+    {
+      "title": "Open Kingdom: crossroads uses exact public review, consent and atomic road lifecycle",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "8c88ce48e03960d236e4442d2b4abc4379642daab2cd28eb32dcec4cf166e4aa"
+    },
+    {
+      "title": "Open Kingdom: explicit road merge through public API",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "c71f28e1fe245d6742279dc1f25fbc7d87a77e3f0ed584212e9bd2e75608c48b"
+    },
+    {
+      "title": "Open Kingdom: road reshape through the public API, exact preview and consent",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "5a1e9f6e69666b864e67842eb3f7241ce47305cffffab9fc0f9c37c5cef73c03"
+    },
+    {
+      "title": "Royal Curvature B3: native bent-road frontage uses public preview, consent, protection, history and archive replay",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "bcf359ec63e35f12f6e16b3aeaf29bd0ad31e768e1fc9e9224bdf316c16b7c37"
+    },
+    {
+      "title": "Royal Curvature C1a: explicit single-building access movement repairs a bent provider repeatedly through the public API",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "552ec52cae1d95430ce1f2c911c78fdaa7c9b9983ed541b20a964317253543a5"
+    },
+    {
+      "title": "Royal Curvature C1b: building rotation and resize retain bent-road access through public transactions",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "a9b4710845f1d835ff48938d369d893707de31a03d35edf588aa73d556b0cd28"
+    },
+    {
+      "title": "Royal Curvature C1c: simultaneous building movement repairs two exclusive routes on a stationary bent provider",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "764af001acdb242fa11e6ed3827ca27a89105f0d9350d53427f325bc480f0eba"
+    },
+    {
+      "title": "Royal Freedom of Movement: 250 m public translation and access recovery",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "821c12e3ef92dcba92731bd91ce61024f87e0b92814b8bde9a5a482dc92f65f5"
+    },
+    {
+      "title": "Royal Curvature C2a: detached road-dependent repair preserves a continuing terminal and rebuilds an invalid route",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "17b0334960e3feeb831e78dd1dd463d394a56e61c164a7e1622ae7a57253ba14"
+    },
+    {
+      "title": "Royal Curvature C2b: whole road reshape and interior control point edit repair identical dependent access",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "4a808e4f432ce2f32b5e4feb7c9088614bb798ea464fa0c12789f6bf641d9bc8"
+    },
+    {
+      "title": "Royal Highways A1: public reviewed width edit and exact preservation",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "5fed91717894496ca3f7d930524c724d41e28ecf7e71e39fff5955dd65200a73"
+    },
+    {
+      "title": "Royal Highways A2: exact station and dependent terminal preservation for straight and bent served roads",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "7e5a4ea8513c7b8e49d8599015d7bf11fb76d7a902ca5628dafe07603f76ae68"
+    },
+    {
+      "title": "Royal Highways B1: rigid bent road translation, isolated junction reshape and served access repair",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "8f299fd09e6c2988e89309864e0cc158c2a482fff6cbe5117445bdac8f5d6537"
+    },
+    {
+      "title": "Royal Highways B1: 250m rigid bent road translation and rotation, exact root delta and history",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "5416b1d3aca243a05e27afe1514348f79688797c38711bc9446f2337b1bb9b6e"
+    },
+    {
+      "title": "Royal Highways B2: connected bent roads translate once, rotate atomically and preserve unselected incident interiors",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "3f5a758d790ba40a2c704a47ec0f0f960f80f88cb6c3d7ba578525a26a9ba5a7"
+    },
+    {
+      "title": "Royal Highways B2: co-translated bent provider and consumer retain exact route and cumulative station",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "43e65857bdb7766ca00ad97ff6f236fe939f92a0fcdad83428a725e16c1d309e"
+    },
+    {
+      "title": "Royal Playground public generation and reset preserve explicit mode, native archive and history",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "bdb6828d9f92ac40b4ae4c3589f776009d37b1a8ab8b5463a299008158783f88"
+    },
+    {
+      "title": "Royal junction weld API: exact consent, fixed replay, retained identities and atomic history",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "1d05a312f2a8c99031bdaf96b1d6d3c1b57ab7ac726b1a78c7d29b4128978ae6"
+    },
+    {
+      "title": "Royal junction weld API refuses served source roads and protected destination",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "628ccebd2ab608050337b7dc3455310a22bb36935d30988a13dc745bc4439bd1"
+    },
+    {
+      "title": "atomic group retirement preserves survivors, requires exact consent and supports one-step history",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "2ca06e5f42b8a987fa8a05d73bc69761ca7cfbcd3fab35c70013b4cad6c339d9"
+    },
+    {
+      "title": "group retirement refuses protected or surviving dependencies and admits explicitly selected topology closure",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "b6322b00dc62010bff73d70bb4828ed291f972cf10b3a06a44a6e8ae0c72afe7"
+    },
+    {
+      "title": "public independent scaling commits through canonical API",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "36d8c33d4dec3adca0bb3524dc399f8fec1ef1f46693e406850c561e4cc8caec"
+    },
+    {
+      "title": "local-axis capability and optional manifest field agree with public review admission",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "ff7762abbc4b2a0606c65b72a360f732d4ab03a84cb2aef592af8e9a8539440e"
+    },
+    {
+      "title": "Royal Liberation public review supports explicit disconnect and reconnect with exact consent",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "8ae6b01743e9120c94e6c606fba7d6c25b689bdb9aafc06c947a5290f1395ab0"
+    },
+    {
+      "title": "Unification opt-in movement remains backward compatible and is forwarded to the reviewed host",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "adb3cd3a8b4b4a894761b5b6f3eb05f9d0f7689fd61d5e35123665ddfd376f24"
+    },
+    {
+      "title": "U-06 public group connectivity opt-in is normalized, strict defaults unchanged",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "d64490d4c6f3bbf7c5fc4a0f92813ec81f460a079afbd20160070020643df890"
+    },
+    {
+      "title": "U-07 transformation API normalizes opt-in and leaves default strict",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "af253785e36d45439e199e3bfa10ed0567ff8cda0883decd0ea4240a972b3afe"
+    },
+    {
+      "title": "U-08A public road and junction movement accepts connectivity opt-in",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "a4330d5942788d091d97f12bde385653e58de0cd08fafbb1df265b99387a0ba6"
+    },
+    {
+      "title": "U-08D1: public polygon lifecycle opt-in matches manifest and keeps strict default",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "bd93825fecee15332894c372b9bc32e73f909b918fe37c9b7294f185cdbe6417"
+    },
+    {
+      "title": "U-08D2: public indexed frontage on a disconnected building creates no access or new loss",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "ad2b80360b20c83c2686541e1738e928b452589d806ae9bb53402a61a61c3be9"
+    },
+    {
+      "title": "U-08D3: indexed combined frontage edits on disconnected roots remain public and atomic",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "bb8e84af4625741b8238f246839c8367526d2f90e012923f7cd26f608c1719b0"
+    },
+    {
+      "title": "U-09A connectivity policy discovery matches every manifest operation and stays immutable",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "062398c0616e7cd1cd341090d594a5e42d9708099c3921e07fc5eb175f3b3fc1"
+    },
+    {
+      "title": "U-09A public connectivity admission rejects unsupported and malformed flags before dispatch",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "38d15956b0797a5148f46831800a3157cd483a84ae6885c4600de643047704fd"
+    },
+    {
+      "title": "CW-3 widening repairs actually obstructed unrelated access without retiring or reassigning records",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "c0223172d904be756ff53c4cf20cc98db073886e4c240398ea3e44f87beb4ebe"
+    },
+    {
+      "title": "CW-3 protected or authored obstructed access refuses the entire width edit",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "3c3347e88d8b8e49266cb54e5d8786c0ef0ad3f3e59b7d22a5565128105a6548"
+    },
+    {
+      "title": "DC-5 public crossroads consent, fixed replay, group parity, history and archive",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "f3eec7392f59d630916375b6dc8a93698460398601f7062453b4487e8bb280e4"
+    },
+    {
+      "title": "Royal Roadbuilder public request creates standalone and existing-node-connected roads",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "310d21dea11e3bb0a9d5a9b27faba5317dd8d1ae696058fc237812da19f29f57"
+    },
+    {
+      "title": "RC-5D optimized Apply: genuine late failures preserve accepted world and history",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "4031b8b90cd46c20876e1b1aac43e641ff2a96f0dcb4c0ac2b9f00e22d72f50a"
+    },
+    {
+      "title": "RP-2 Royal Vault: alternating atomic publication, old checkpoint compatibility and independent valid fallback",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "1894e2bfe0c3f7fb59863d6f991da23ed505a480af4af78096bc77a1c07f957f"
+    },
+    {
+      "title": "RP-2 Royal Vault: disconnected draft, accepted-only save and stale review after restore",
+      "file": "tests/native-public-api-roads.test.js",
+      "sha256": "022a83dc5f0fe5a50a32a658b8843d0cca4b87ef832ac97cfb88fef90e70aff7"
+    },
+    {
+      "title": "RL-1 public settlement and region authoring preserves world, contents, exact consent and archive",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "b48a9411883cc2d02fbf47de3b244f505105ec622b5b24db4fcfc496ee02f8b0"
+    },
+    {
+      "title": "RL-2: polygon land commands preserve unrelated records, reject invalid shapes and replay exact boundaries",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "05416dd1eda5f0f3c569c1fd6c97b6b9c4afa766e4c721c7cf62ff8472552274"
+    },
+    {
+      "title": "RL-2B: exact area classification, coincident and hole boundaries, concavity, multipart and distant coordinates",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "94564ac1679880cdd7d4f63090afde721e4dedf4b6293dca4852f335bda2c953"
+    },
+    {
+      "title": "RL-2B: accepted revision census distinguishes spatial occupancy from administration and stays read-only",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "42f29ba732607bb9d016ab85d9542d54f58c298ef060c0785ce2a1a38aa19f63"
+    },
+    {
+      "title": "RL-3A: explicit administrative attach, reassign, detach, authority and cycles",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "ccb674f05b252d938253fd382938a9d82e212d7a7d23e16938e6da9b18d48e00"
+    },
+    {
+      "title": "RL-3B: split and consolidate same-owner populated parcels and coordinate their shared edge",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "5028b61f44d782ddde22f2bfc6506675adfe9e76d17e34e2ae40efc4f2741512"
+    },
+    {
+      "title": "RL-3B: reject gaps, partial edges and incompatible administrative associations",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "313c6de2c2cb9d88918498d8c1402ed8983917643b7e44e2b70abc598efd73b6"
+    },
+    {
+      "title": "RW-1A: accepted authority audit explains explicit scope inheritance, direct overrides, hard locks and profile defaults",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "2cf29a0ff86db66639bea1ca9434f6ee24105f1e20afa72f2aa0eff0bf1e09db"
+    },
+    {
+      "title": "Royal Lands acceptance: insert decorative building and transform independent containers through public API",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "a431910254e47890b9c8ab5401b837a58e992bde7bee7467e321b0333b01ef04"
+    },
+    {
+      "title": "RL-A2 mixed territory transforms share exact consent, explicit selection and history",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "0dce7adfe2e98c10ac0ff90ce287dfc1adb3bee998bb8bcb6590a1e8c1ce57fc"
+    },
+    {
+      "title": "RL-A3 functional insertion atomically creates one building and its reviewed public access",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "392937335b96000a4907f791e67adb2ff38dfe8f61f07713a791456417f27c20"
+    },
+    {
+      "title": "Royal Architect P4B: public rotated functional construction commits one building and exact access together",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "659cc60859d7b7dca4c365b600208dcd3cdd65815c81396e539645987367250e"
+    },
+    {
+      "title": "Royal Replication copies disconnected functional building without inventing access or losing existing connectivity",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "6cb1d4860c3528cea3144a86c20f86acce6b556a3a07c5b5181e06e6a71af6b1"
+    },
+    {
+      "title": "Royal Territories copies boundaries without moving members, with exact parent relation and fresh identity",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "d4843fdbab187038d71b2cf08196c3c05cd16f06096a3a82d6cc0fda127a95f8"
+    },
+    {
+      "title": "Royal Lineage copies exactly selected hierarchy, remaps internal links, retains external parents and excludes unselected descendants",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "3b56478e325fb65d477c5dbb5358e7c54855e568bd1a657179e8f6481e4799ac"
+    },
+    {
+      "title": "building ring addition preserves existing local footprint, pose, payload and exact relationship inventory",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "02f076a4974988e93cde6286a264e659a092a5913c2571b816429c4732453ab7"
+    },
+    {
+      "title": "connected building interior ring preserves the existing entrance and access without reconstruction",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "4a2a7a52b56c37db6d29790e45ec8767284f0f003675f70a57973903e376a426"
+    },
+    {
+      "title": "courtyard expansion transforms the complete functional footprint and preserves service",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "417800df84ffe6972576228899696a63db81ad5cb345bf1c0f12a0e025a0c1c0"
+    },
+    {
+      "title": "Royal Codex: ring destinations, initial orientation and nested corner reference are documented",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "8a85219c6383b28ea80bd66df08c46312541b6342a4c1056982d814d93bed7fd"
+    },
+    {
+      "title": "Abolition of Eight: public 16-root distant paste, repeat, undo/redo and bounded refusal",
+      "file": "tests/native-public-api-territory.test.js",
+      "sha256": "922b926e561ad2ae4b05834df1d468c31685d7c48fad3b9553492f9267ff0d03"
+    },
+    {
+      "title": "Royal Multiplication II: research-only index preserves exact replication result",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "7d667f88cb4c3b1832442345f645ae1996432c88e74a79bccc7e5bccd37eb744"
+    },
+    {
+      "title": "Royal Locality: immutable accepted base, exact move/copy parity and collision refusal",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "6dc95a0e78d8f7b415da1df70e24f9c662816385af8dddf17dd2e22aedd0caba"
+    },
+    {
+      "title": "United Neighborhoods research retains qualified coordinated-move canonical seals",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "719fa38c88dafd00c0aad373818e39462845aa3b51533368e8f7482c1a30ae07"
+    },
+    {
+      "title": "Royal Dependency Charter: detached route bounds preserve reference route decisions and changed obstacles",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "8324acc9ba803461640f0b96616cb2feb8615afcfd1cd59ebde06d1ee6c0ae51"
+    },
+    {
+      "title": "Connected Locality candidate-only research preserves exact functional copy and replay",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "c6452bf58d17d767e0b77d7a0b7875edef99274cf5f411645a5e1c4c5c1e896d"
+    },
+    {
+      "title": "Local Access doctrine: radius limits automatic copy discovery, preserves independent reconstruction and qualified-host exclusion",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "659ffe9b60eefe8aff866ba6019a949ecbd30f30ba5af7cd1aefbf1f8b96e43f"
+    },
+    {
+      "title": "Royal Local Access: exact straight and bent service boundary, distant-only and wide-road witnesses",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "a4c46377474b579a7b2e1390ca7328325ce7d620bcb1c1135b1842e56b714624"
+    },
+    {
+      "title": "Royal Cartography II: fresh obstruction grid includes every reference envelope hit and preserves order or falls back",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "9a7e3e444606020345c362a1529ab44b2c822d444c111fa602e6ed735b2086b1"
+    },
+    {
+      "title": "Royal Cartography II: detached full relationship grid retains scan and bounds admission",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "16dfa7de87ca1b5ad7ebb91428b4bfbc54ca5f225ae5fbba20684209d5e463f6"
+    },
+    {
+      "title": "Liberation of Highways: fresh candidate and proof grid road split retains exact result and replay",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "1df82ba51fae7435c7ae8072e8235d472773762d5ead847eadce0dc305c443d4"
+    },
+    {
+      "title": "Royal Treasury: doubled edit allowances remain research-only, exact and bounded",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "f2f85272931ec0977e98a149554a2cae631113076404267308b83e07bfafa216"
+    },
+    {
+      "title": "Royal Guardians I: independent grid rejects changed path obstacles, width contacts and preserves first diagnostic",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "3490d812a0e720fcd6af11038fe285536c5cd4b84ce219e7165fa343482a3db0"
+    },
+    {
+      "title": "Royal Guardians II: research road proof grid preserves consent, authority and stale-review atomicity",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "2b14a477d703a05733e5519cdc1402f1308c62ecc3201b27f15f0832ef7cf47a"
+    },
+    {
+      "title": "United Kingdom A: deterministic connected city fixtures and independent network witness",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "d42ad554ade578031c26c14a0822a60cedf7a0122851f8c2932beac700e0b49c"
+    },
+    {
+      "title": "United Kingdom A: connector split preserves network service through apply and replay",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "f796effefbba22ba533240b1d810c14d3c01b560d440eb36553b0ff1a447a418"
+    },
+    {
+      "title": "United Kingdom B: fresh full admission grids preserve canonical archive bytes and independent decode",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "b343ca4b99faa6b31afa591392b79e874fb8846a55fe091cf2f2f4ebbd7ec25d"
+    },
+    {
+      "title": "Royal Gatehouse E: research host independently adopts and saves full connected cities",
+      "file": "tests/native-public-api-locality.test.js",
+      "sha256": "42f1fd9ee47a04437799bb72671d25016bb3b1fab13b949e2bd5d112e1df5fb0"
+    },
+    {
+      "title": "Royal Movement Locality A: scoped candidate discovery preserves coordinated movement and independent replay",
+      "file": "tests/native-public-api-integration.test.js",
+      "sha256": "78c3e4d189581d764467eb00a5c001137f7f0bc2390d1c2a8522f4c1b382e0fb"
+    },
+    {
+      "title": "Royal Movement Locality C: fresh candidate grids preserve independent coordinated movement",
+      "file": "tests/native-public-api-integration.test.js",
+      "sha256": "ab7c5cb3d7bbfc43aeeb3bc9fe562e8bcde47bb72b38a6ee044dc02648ed2327"
+    },
+    {
+      "title": "Royal Proof Consolidation A: outer movement proofs use fresh grids with exact independent results",
+      "file": "tests/native-public-api-integration.test.js",
+      "sha256": "e4247b12a211edc69cca50fd8b2907b5f264f7d9af4b91be52643a2162ba7eaf"
+    },
+    {
+      "title": "Royal Batched Discovery: bounds inventory, grid inventory and combined proof contender",
+      "file": "tests/native-public-api-integration.test.js",
+      "sha256": "ef8814e1f190c83b31e8245fe05dbf932b19a99748e79d750d87d34e029c7951"
+    },
+    {
+      "title": "Royal Grid Seal Battalion: move, copy and road split independently preserve full proof and replay",
+      "file": "tests/native-public-api-integration.test.js",
+      "sha256": "545a6717aa4c5b02dd01590d6411ea418494c0e101026c8b5115dc730cbac452"
+    },
+    {
+      "title": "Royal Reclamation: fresh history grids preserve exact allocation-monotone replay of sealed copy and splits",
+      "file": "tests/native-public-api-integration.test.js",
+      "sha256": "593dd005af3d0f8f1c1fe2f8d5b211cbcd88ac6073b16dfcd511a419e416f07c"
+    },
+    {
+      "title": "Royal Vanguard: staged terminal preflight rejects only invalid direct candidates, preserves sealed movement",
+      "file": "tests/native-public-api-integration.test.js",
+      "sha256": "56e7a78964cb32039c47d5a8bb5ff1f62d93adacc8c4198d0b9412cb78016437"
+    },
+    {
+      "title": "Royal Cartography III: 8m and 32m grids preserve sealed movement, independent scan and replay",
+      "file": "tests/native-public-api-integration.test.js",
+      "sha256": "99bc55b10a4aa3136b1224c3b43e7053dbfe108a567eee6566d48665475d59f4"
+    },
+    {
+      "title": "Royal Integration I: prepared jurisdiction on the coordinator candidate lease, exact independent host proof",
+      "file": "tests/native-public-api-integration.test.js",
+      "sha256": "09e667e1ceb6d7e472937f2b140908240212cb076a7f2e62569173140f6008ab"
+    },
+    {
+      "title": "Royal Integration II: independently scoped coordinator and Review jurisdiction proofs",
+      "file": "tests/native-public-api-integration.test.js",
+      "sha256": "ba6e491e29e3b72871674efc5f56927e4ff940d748ba0720507979906e906c9d"
+    },
+    {
+      "title": "Royal Integration III: exact canonical fragments in Review and independent Apply",
+      "file": "tests/native-public-api-integration.test.js",
+      "sha256": "7105fd923ca32c429f9b12fbcfc33063001570133c34b70edbd63b5828d141d7"
+    },
+    {
+      "title": "Royal Integration III: canonical Apply faults preserve accepted state with and without fragment reuse",
+      "file": "tests/native-public-api-integration.test.js",
+      "sha256": "aa7a17a3851695c7d2f437d3aa920fb3fed41b4c4a946ca4f488e1da8d032e81"
+    },
+    {
+      "title": "Royal Integration IV: one baseline inventory retains independent phases and exact lifecycle",
+      "file": "tests/native-public-api-integration.test.js",
+      "sha256": "cf804308196e8e4ce53fd1bf56188ac3222823e732d1e6c7bcdbd4719a8afc8b"
+    },
+    {
+      "title": "Royal Integration IV: 1024-building baseline setup fits the original cap without editing",
+      "file": "tests/native-public-api-integration.test.js",
+      "sha256": "07f1bb983b736825519bcb20ede2572c7fc6ed673e574103fb7d5cdbfb07d15f"
+    },
+    {
+      "title": "Royal Integration V: 1024-building Review and Apply succeed; replay exhaustion remains atomic",
+      "file": "tests/native-public-api-history.test.js",
+      "sha256": "c9359f7ff4a0a2c14cf9ffad752db79e9eaced22609ae58c98169e8f7ffcc29e"
+    },
+    {
+      "title": "Royal Integration VI: history fragments preserve exact replay and account for retained bytes",
+      "file": "tests/native-public-api-history.test.js",
+      "sha256": "4972c0b9819f3d558b15dce3f887255f5e79f6d48bdf7a0937e14598bd393a95"
+    },
+    {
+      "title": "Royal Integration VI: cached history canonical failures remain atomic and recoverable",
+      "file": "tests/native-public-api-history.test.js",
+      "sha256": "117028cc31113ae6d3e903110c53365b94f7bfd33bfd0abf5b7b9c9b1edd16ea"
+    },
+    {
+      "title": "Royal Integration VI: 1024 history clears serialization and fails atomically at remaining full target law",
+      "file": "tests/native-public-api-history.test.js",
+      "sha256": "df9e4da6e024fd53f4c740ac9f6529e25361efeea3a248aa524d751623cd3e0f"
+    },
+    {
+      "title": "Royal Integration VI: mixed cached movement and uncached allocation history retain consumed IDs",
+      "file": "tests/native-public-api-history.test.js",
+      "sha256": "4b0582b8054e8df91e04cec524cc52cc06c5b3f34b0da665ce65d48c5af6d057"
+    },
+    {
+      "title": "Royal Integration VII: exact same-replay proof reuse enables 1024 movement Undo and Redo",
+      "file": "tests/native-public-api-history.test.js",
+      "sha256": "09d27499a824d8fe4fc5ed75195280f1a608f45008767f7086450f26d42f868f"
+    },
+    {
+      "title": "Royal Integration VII: changed allocation retains full replay law and consumed IDs",
+      "file": "tests/native-public-api-history.test.js",
+      "sha256": "de6598ebb1eaf3643c34cbf6031b66dfc9a66d28620aadabed3a7ab99c36a5fa"
+    },
+    {
+      "title": "Royal Integration VII: altered replay inputs fail exact reuse and preserve accepted state",
+      "file": "tests/native-public-api-history.test.js",
+      "sha256": "86ad1f997ee33c1034f94e76d7626172e16b67551253290b189c9ad6fdc60148"
+    },
+    {
+      "title": "Royal Integration VIII: diversified 1024 matrix distinguishes roundtrips, search and structural limits",
+      "file": "tests/native-public-api-history.test.js",
+      "sha256": "6500a9d26656a590cf7381ce6d444bd89cf58b3ace591f2ee2b737f48d1dbab9"
+    },
+    {
+      "title": "Royal Integration VIII: 1024 consent, stale-review and replay-budget guards preserve exact state",
+      "file": "tests/native-public-api-history.test.js",
+      "sha256": "668bf64bd8b01d1d856bdda34be2159f0ed7ca00e213c455cfa04ed05472583b"
+    },
+    {
+      "title": "Royal Integration IX: proximity batches retain exact eager order, direct-score bounds and scope recovery",
+      "file": "tests/native-public-api-discovery.test.js",
+      "sha256": "579d8e4f3f9e2d1881b114622c85cdeda64b8c025a3d10ce375cf1ec1781aecf"
+    },
+    {
+      "title": "Royal Integration IX: ranked agenda preserves paired 128 outcomes, effects and independent Apply",
+      "file": "tests/native-public-api-discovery.test.js",
+      "sha256": "0b1208e38972e08588ec8f988e68f463090e7a0195e660ec75b39ca397db247c"
+    },
+    {
+      "title": "Royal Integration IX: all six distant 1024 moves complete with ranked discovery and exact replay",
+      "file": "tests/native-public-api-discovery.test.js",
+      "sha256": "6772a67371b973c933b152425fce0416efb0052c0fe79ca8d0691fde1659a46e"
+    },
+    {
+      "title": "Royal Integration IX: ranked discovery never bypasses an access-path authority denial",
+      "file": "tests/native-public-api-discovery.test.js",
+      "sha256": "37fa2c4fcbc428f336ed4f1da0befd0a31180add6964c16d6bd0c270e2d9cfbb"
+    },
+    {
+      "title": "Royal Integration IX: a better repair still replaces a verified direct move",
+      "file": "tests/native-public-api-discovery.test.js",
+      "sha256": "da41334a0f96747aba9a83813c722a0523f0512e4f17e8c2cac4b43117d42a1d"
+    },
+    {
+      "title": "Royal Integration X: same-Apply law proof is deeply immutable, exact-object and invocation-local",
+      "file": "tests/native-public-api-apply.test.js",
+      "sha256": "9ce434d6dbd957f3de13085d3699fa7700deb981976432e0875317e95852a989"
+    },
+    {
+      "title": "Royal Integration X: paired Apply retains exact output and grows 1024 movement headroom",
+      "file": "tests/native-public-api-apply.test.js",
+      "sha256": "be5a456219606d5ad636f2b09ba9c75db0b71ea021103d9504f02051ad7c6fac"
+    },
+    {
+      "title": "Royal Integration X: a cloned reconstructed project falls back to full Apply law",
+      "file": "tests/native-public-api-apply.test.js",
+      "sha256": "ca2631cdf59716d9fc6192bb261c4cf497f4f91abbc0fe9ae52df0276de590bf"
+    },
+    {
+      "title": "Royal Integration X: late Apply faults clear proof scope and preserve city and redo history",
+      "file": "tests/native-public-api-apply.test.js",
+      "sha256": "a0fa02c44e95361b6867c0dea2839be94f130c1385bebbeebb83428c8d3d79fe"
+    },
+    {
+      "title": "Royal Ratification: fixed editor profile owns revision preparation and1024 edit/history admission",
+      "file": "tests/native-public-api-editor-profile.test.js",
+      "sha256": "4d92420fe91c19939307b7f35550f1cdf64b2c3748116da5c34bd63e37a1c290"
+    },
+    {
+      "title": "Royal Ratification: caller cannot select private editor research policy or proof authority",
+      "file": "tests/native-public-api-editor-profile.test.js",
+      "sha256": "c34823ee3d457a1b1219373931f3bf06c57f9ed7fce3108c620123f2cf4904e1"
+    },
+    {
+      "title": "Royal Ratification: current manifest entity and selection ceilings match the approved structural policy",
+      "file": "tests/native-public-api-editor-profile.test.js",
+      "sha256": "c06bb14dcab3ef476c6ce95f2b8b99dd6c712f2056936d42f99d2477db7891e4"
+    },
+    {
+      "title": "I4 medium courtyard local grip fixture preserves all rings and exact anchored replay at both viewport sizes",
+      "file": "tests/native-public-api-editor-profile.test.js",
+      "sha256": "03d41129a13f37ef3352baa202f56213ba154cb82e0130bf33ddaabcf9729e48"
+    },
+    {
+      "title": "Royal Copy Caravan batch2: cold and warm1024 copies finish within unchanged limits with exact history",
+      "file": "tests/native-public-api-copy.test.js",
+      "sha256": "b630ebd9752c91554e348e14ab0ff5c656d35ac22d919f71e887bba62a72b2da"
+    },
+    {
+      "title": "Royal Copy Caravan batch1: small fixed-editor copy matches independent full reference and exact history/archive",
+      "file": "tests/native-public-api-copy.test.js",
+      "sha256": "1e6a01d520fc078519d97ddac3ddf8fa23f2602785b9dad0f9e21d1a94c850db"
+    },
+    {
+      "title": "Royal Copy Caravan batch2: indexed provider search matches full reference for admitted and obstructed placements",
+      "file": "tests/native-public-api-copy.test.js",
+      "sha256": "0546a7bfd2db8bc8ab5788aa60a544fd2d9937805c2cb83fab6308d8c0b6ffb9"
+    },
+    {
+      "title": "Royal Copy Caravan batch2: copy-first movement preparation shares one revision cap and resets on import",
+      "file": "tests/native-public-api-copy.test.js",
+      "sha256": "a3b6a2c54372793983475af0198623f12e42e632b54a8d93e69966c16895b075"
+    },
+    {
+      "title": "Royal Copy Caravan batch3:1024 refusal,consent,cancel and source protection preserve exact city and history",
+      "file": "tests/native-public-api-copy.test.js",
+      "sha256": "48ec406008f732d4221e0b2280b6632f9cf30cea14af6f221d82f0a82b19d544"
+    },
+    {
+      "title": "Royal Copy Caravan batch3: repeated1024 clipboard copies retain exact bounded history,branch and archive",
+      "file": "tests/native-public-api-copy.test.js",
+      "sha256": "c4ff5896836c66345f57bee977cfe482dfa280eded01631266569e72246255cc"
+    },
+    {
+      "title": "Royal Copy Caravan batch3: fixed-editor copy work exhaustion at Review,Apply and history is atomic and recoverable",
+      "file": "tests/native-public-api-copy.test.js",
+      "sha256": "99f7da46b00cdff615a7d87735d1784095b309997e4a76aa6ce4acfcf071c4fa"
+    },
+    {
+      "title": "Royal Copy Caravan batch3: independent Apply rejects source and copied-record corruption without spending IDs",
+      "file": "tests/native-public-api-copy.test.js",
+      "sha256": "63575a5ffe642218a2e7c6bc91fd9417c39f18c51d198b6685093d6de5a6619d"
+    },
+    {
+      "title": "Royal Copy Caravan batch3: allocation-aware history rejects invalid counters,geometry and record schemas",
+      "file": "tests/native-public-api-copy.test.js",
+      "sha256": "bef7c155a4d312b1941f6fa500ecf4fea9b3133b8b4d90ebd2cfd96a0e21bd71"
+    },
+    {
+      "title": "Royal Copy Caravan batch3: valid non-allocation differences retain full history law instead of matching counter-only proof",
+      "file": "tests/native-public-api-copy.test.js",
+      "sha256": "e0c9a7902aced91d37258efc90797d71a44492fc14ba062a8b2a87d30e66c518"
+    },
+    {
+      "title": "Royal Memory and Momentum batch1: diagnostic clocks preserve exact editor work and expose retained storage duplication",
+      "file": "tests/native-public-api-performance.test.js",
+      "sha256": "37213b7a97298e7afa502ade5122b7966c35707f51ffa05d476e9d52536bf475"
+    },
+    {
+      "title": "Royal Memory and Momentum batch2:32 functional copies and every Undo/Redo fit unchanged budgets in both1024 layouts",
+      "file": "tests/native-public-api-history-capacity.test.js",
+      "sha256": "23cff2603726d54175bf2dd6fe1643abae52aae3ead81382fb612ca73584edb4"
+    },
+    {
+      "title": "Royal Memory and Momentum batch2: entry ceiling,branch disposal and replacement retain exact ownership",
+      "file": "tests/native-public-api-memory.test.js",
+      "sha256": "d36126c9a4d6f8114e37e06c715db34c8065674c76bd06189743199c78e267da"
+    },
+    {
+      "title": "Royal Memory and Momentum batch2: mixed compact copies and full-reference edits replay exact states",
+      "file": "tests/native-public-api-memory.test.js",
+      "sha256": "cb8f8de1e96137cde5d02bea18991e1299b3d86336df00626f42f7b6f3108337"
+    },
+    {
+      "title": "Royal Memory and Momentum batch3: matched control preserves exact copies and history while reducing Apply and later preparation work",
+      "file": "tests/native-public-api-performance.test.js",
+      "sha256": "b4ceb0d22b5b845dd8522c7c2eff7a80e911dc0391aa36699d951f60cda7ca75"
+    },
+    {
+      "title": "Royal Memory and Momentum batch4: forty mixed edits preserve the bounded history floor,branch,archive and cache disposal",
+      "file": "tests/native-public-api-memory.test.js",
+      "sha256": "9d231175dd17d855e612d6989db8bbf40fa5948d143841fce528d6d198eb6e3a"
+    },
+    {
+      "title": "Royal Memory and Momentum batch4: packed staging and replay budget or exception failures preserve city,IDs,redo and exact recovery",
+      "file": "tests/native-public-api-memory.test.js",
+      "sha256": "8ed0d7efe2bf2c93ee1c463b51e0aaeb2a95f7fc863e74f938a96e776312c5f4"
+    },
+    {
+      "title": "Royal Quickening batch1: four matched cold/warm workloads preserve exact engine work and expose bounded phase costs",
+      "file": "tests/native-public-api-performance.test.js",
+      "sha256": "85d2e765ae0d7602295a0b253c913b5e406784d354537a2b9bda0084ebc6e7e3"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// Whole test registrations moved unchanged;shared fixtures remain test-only.
+import { NwDiagnosticError, nwGetDiagnostic, test, nwDc5Fixture, assert, nwCreatePublicApi, nwVerifyGroupMovementDelta, nwCreatePreviewHost, nwCreateEditorHost, nwCanonicalWorldBytes, nwValidateRelationships, nwValidateExclusiveAccessRoute, nwWithResearchRouteBounds, nwWithResearchRelationshipGrid, nwRepairReshapedRoadDependents, nwAccessFrontageProvider, nwReserveRoadEdit, nwBuildRoadEdit, nwVerifyRoadEditDelta, nwBuildPathPointEdit, nwVerifyPathPointDelta, nwFinishAccepted, nwFailureKind, nwCreateDiagnosticJournal, nwCreateRecoverySlot, NW_CHECKPOINT_KEY, NW_CHECKPOINT_ALTERNATE_KEY, NW_CHECKPOINT_LIMIT, NW_JOURNAL_LIMITS, readFile, nwRequireIndependentVerification, nwFormationMoves, nwNormalizeFormation, nwEncodeNativeDocument, nwDecodeNativeDocument, nwCreateStructureMeter, nwCreateResearchEditMeter, nwGeometryWorldPolygons, nwBuildObstructionGrid, nwQueryObstructionGrid, nwGuardianGeometry, nwPosePoint, nwChooseReplication, nwBuildReviewedReplication, nwVerifyReplicationDelta, nwReadApiManifestFile, nwCensusClassify, nwCensusWorldPolygons, nwCensusMeter, nwConstructionPosePoint, unitedCityFixture, assertUnitedRoadNetwork, encodeUnitedAdmission, decodeUnitedAdmission, withUnitedAdmissionGrid, nwCreateRoyalLedger, fixture, apiGroup, apiApprove, indexed, calamityHostFactory, replicationFunctionalFixture, replicationAssertService, nwManifestAccepts, nwApiBentFrontageFixture, cw3ObstructionFixture } from './native-public-api-support.mjs';
+
+test('Royal Memory and Momentum batch1: diagnostic clocks preserve exact editor work and expose retained storage duplication',async()=>{
+ const {measureMemoryBaseline}=await import('../scripts/development/royal-memory-baseline.mjs');
+ const report=await measureMemoryBaseline({samples:1});
+ assert.deepEqual(report.limits,{review:2000000,apply:4000000,preparation:6000000,historyBytes:16777216,historyEntries:32});
+ assert.equal(report.heapBytes,null);assert.equal(report.layouts.length,2);
+ for(const layout of report.layouts){
+  assert.equal(layout.initialBuildings,1024);assert.equal(layout.pairs.length,1);assert(layout.pairs[0].exactParity);
+  const latest=layout.retention.at(-1);assert.equal(latest.format,'chunked');assert.equal(latest.history.undo,3);assert.equal(latest.history.bytes,latest.storage.bytes);assert.equal(latest.storage.rawBytes,0);assert.equal(latest.storage.scribes,1);assert(latest.storage.bytes<report.limits.historyBytes);
+  assert(layout.uncompressed32EntryFloorBytes>report.limits.historyBytes);
+  const phases=layout.pairs[0].observed.phases.apply;for(const kind of ['apply-reconstruction','apply-proof','canonical-with-law','render-plan-build'])assert(phases.some(p=>p.kind===kind&&p.success));
+  assert.equal(layout.quietTiming.apply.samples,1);assert.equal(layout.quietTiming.apply.median,layout.pairs[0].quiet.times.apply);
+ }
+ let n=50000;assert.equal(nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0')}).auditHistory,undefined);
+ await assert.rejects(()=>measureMemoryBaseline({samples:0}));await assert.rejects(()=>measureMemoryBaseline({samples:6}));
+ console.log('ROYAL_MEMORY_BASELINE '+JSON.stringify({source:process.env.GITHUB_SHA??null,limits:report.limits,layouts:report.layouts.map(l=>({columns:l.columns,exactParity:l.pairs[0].exactParity,times:l.quietTiming,retained:l.retention.at(-1),uncompressed32EntryFloorBytes:l.uncompressed32EntryFloorBytes}))}));
+});
+
+test('Royal Memory and Momentum batch3: matched control preserves exact copies and history while reducing Apply and later preparation work',async()=>{
+ const {measureMomentum}=await import('../scripts/development/royal-memory-baseline.mjs');const report=await measureMomentum({samples:1});
+ for(const layout of report.layouts){
+  const pair=layout.pairs[0];assert(pair.exactParity);
+  for(let i=0;i<3;i++){assert(pair.candidate[i].applyWork<pair.control[i].applyWork);assert.deepEqual(pair.candidate[i].history,pair.control[i].history);if(i)assert(pair.candidate[i].preparation.spent<pair.control[i].preparation.spent);}
+ }
+ await assert.rejects(()=>measureMomentum({samples:0}));await assert.rejects(()=>measureMomentum({samples:6}));
+});
+
+test('Royal Quickening batch1: four matched cold/warm workloads preserve exact engine work and expose bounded phase costs',async()=>{
+ const {measureQuickening}=await import('../scripts/development/royal-memory-baseline.mjs');const r=await measureQuickening({samples:1,tiles:1});
+ assert.deepEqual(r.limits,{review:2000000,applyReplay:4000000,preparation:6000000,historyEntries:32,historyBytes:16777216});assert.equal(r.layouts.length,1);
+ assert.deepEqual(r.layouts[0].cases.map(c=>c.kind),['copy','direct','access','mixed']);
+ for(const c of r.layouts[0].cases){const p=c.pairs[0];assert(p.exactParity);assert.equal(c.quietTiming.apply.samples,1);for(const rows of Object.values(p.observed.phases)){assert(rows.length<512);assert(rows.every(x=>x.success));}
+  assert(p.observed.phases.apply.some(x=>x.kind==='canonical-writer'&&x.calls>0));assert(p.observed.phases.apply.some(x=>x.kind==='freeze'&&x.work===null));
+  assert(p.observed.accounting.apply.observedTopLevelMs<=p.observed.times.apply+.1);
+  if(c.kind==='copy')assert(p.observed.phases.apply.some(x=>x.kind==='history-pack'));
+ }
+ await assert.rejects(()=>measureQuickening({samples:0}));await assert.rejects(()=>measureQuickening({tiles:2}));
+});
