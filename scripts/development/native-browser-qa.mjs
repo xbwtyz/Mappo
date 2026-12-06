@@ -2195,7 +2195,7 @@ for(const engine of [chromium,firefox]){
     }else{const points=e.geometry.polygons[0].outer;p={x:points.reduce((n,q)=>n+q.x,0)/points.length,y:points.reduce((n,q)=>n+q.y,0)/points.length};}
     return {x:rect.x+rect.width/2+(p.x-camera.x)*camera.zoom,y:rect.y+rect.height/2-(p.y-camera.y)*camera.zoom};
    };
-   const openAt=async id=>{const p=await screenPoint(id);await page.mouse.click(p.x,p.y,{button:'right'});assert(await get('nw-context-menu').isVisible());};
+   const openAt=async id=>{const p=await screenPoint(id),hit=await page.evaluate(p=>{const e=document.elementFromPoint(p.x,p.y);return {id:e?.id,tag:e?.tagName};},p);assert.equal(hit.id,'nw-map','Object context pointer is obscured: '+JSON.stringify({id,point:p,hit}));await page.mouse.click(p.x,p.y,{button:'right'});assert(await get('nw-context-menu').isVisible());};
    await openAt(parcel.id);await get('nw-context-copy').click();assert.match(await get('nw-clipboard-status').textContent(),/1 copied/);
    await get('nw-inspector-copy').click();assert.deepEqual(await snapshot(),initial);
    await openAt(parcel.id);await get('nw-context-select').click();assert.equal(await get('nw-tool-select').getAttribute('aria-pressed'),'true');
@@ -2210,9 +2210,21 @@ for(const engine of [chromium,firefox]){
    assert(await get('nw-inspector-copy').isDisabled());const retirementEffects=await get('nw-effects').textContent();
    await openAt(parcel.id);assert(await get('nw-context-copy').isDisabled());assert(await get('nw-context-focus').isEnabled());
    assert.equal(await get('nw-selected-id').textContent(),parcel.id);assert.equal(await get('nw-selection-count').textContent(),'1 selected');assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),retirementEffects);assert.deepEqual(await snapshot(),initial);
-   await get('nw-context-focus').click();assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),retirementEffects);assert.deepEqual(await snapshot(),initial);
-   await openAt(parcel.id);assert(await get('nw-context-copy').isDisabled());assert(await get('nw-context-focus').isEnabled());
-   await page.keyboard.press('Escape');await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),initial);assert(await get('nw-apply').isDisabled());
+   await get('nw-context-focus').click();assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),retirementEffects);assert.deepEqual(await snapshot(),initial);assert.equal(await get('nw-selected-id').textContent(),parcel.id);
+   // Focus changes the camera, while floating review/inspector controls
+   // may cover the projected source. During Review the menu stays bound
+   // to its existing selection at any unobscured canvas location.
+   const preferred=await screenPoint(parcel.id),mapRect=await get('nw-map').boundingBox();
+   const contextPointer=await page.evaluate(({preferred,r})=>{
+    const top=p=>{const e=document.elementFromPoint(p.x,p.y);return {id:e?.id||null,tag:e?.tagName||null};};
+    const candidates=[preferred,...[.15,.3,.5,.7].flatMap(y=>[.15,.3,.5,.7].map(x=>({x:r.x+r.width*x,y:r.y+r.height*y})))];
+    return {preferred,preferredHit:top(preferred),point:candidates.find(p=>top(p).id==='nw-map')||null};
+   },{preferred,r:mapRect});
+   assert(contextPointer.point,'Review context needs an unobscured canvas point: '+JSON.stringify(contextPointer));console.log('R4_REVIEW_CONTEXT_POINTER '+JSON.stringify({browser:engine.name(),...contextPointer}));
+   await page.mouse.click(contextPointer.point.x,contextPointer.point.y,{button:'right'});assert(await get('nw-context-menu').isVisible());assert(await get('nw-context-copy').isDisabled());assert(await get('nw-context-focus').isEnabled());
+   assert.equal(await get('nw-selected-id').textContent(),parcel.id);assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),retirementEffects);assert.deepEqual(await snapshot(),initial);
+   await page.keyboard.press('Escape');assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),retirementEffects);await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),initial);assert(await get('nw-apply').isDisabled());
+   await get('nw-fit').click();assert.deepEqual(await snapshot(),initial);
    // Use an explicit policy fixture to prove inherited native eligibility is shared.
    const setLock=async enabled=>page.evaluate(({id,enabled})=>{const a=window.Mappo,r=a.edit.preview({operation:'policy',targetId:id,kind:'lock',aspect:'pose',enabled});return a.edit.apply(r.reviewId,r.effects.map(e=>e.id));},{id:parcel.id,enabled});
    await openAt(parcel.id);await setLock(true);assert(!(await get('nw-context-menu').isVisible()));
