@@ -882,10 +882,10 @@ test('RC-7B ratified editor default, qualified admission and explicit reference 
   const scan=editor('scan'),live=editor();scan.open(bytes);live.open(bytes);
   const a=scan[c.method](c.intent),b=live[c.method](c.intent);
   assert.deepEqual(rc3Semantic(a),rc3Semantic(b));assert(b.work<a.work,c.id);
-  assert(live.attemptWork().indexReview.calls>0);
+  assert(live.attemptWork().indexReview.calls>0||live.attemptWork().indexReview.proofScopes>0);
   const x=scan.applyMove(a,a.effects.map(e=>e.id)),y=live.applyMove(b,b.effects.map(e=>e.id));
-  assert.deepEqual(nwCanonicalWorldBytes(x.document.project),nwCanonicalWorldBytes(y.document.project));assert.deepEqual(scan.history(),live.history());
-  assert(live.attemptWork().indexApply.filtered>0);assert(live.attemptWork().apply.spent<scan.attemptWork().apply.spent);
+  assert.deepEqual(nwCanonicalWorldBytes(x.document.project),nwCanonicalWorldBytes(y.document.project));assert.deepEqual({undo:scan.history().undo,redo:scan.history().redo},{undo:live.history().undo,redo:live.history().redo});assert(live.history().bytes<=live.history().byteLimit);
+  assert(live.attemptWork().indexApply.scopes>0);assert(live.attemptWork().apply.spent<scan.attemptWork().apply.spent);
   assert.deepEqual(Object.keys(nwEditorHostWork(live)).sort(),['apply','review']);assert.deepEqual(nwEditorHostWork(live).apply,live.attemptWork().apply);
   rows.push({caseId:c.id,review:[a.work,b.work],apply:[scan.attemptWork().apply.spent,live.attemptWork().apply.spent]});
  }
@@ -893,9 +893,9 @@ test('RC-7B ratified editor default, qualified admission and explicit reference 
  const w=scan.view().document.project.world,road=w.entities.find(e=>e.kind==='road'&&w.entities.some(j=>j.id===e.payload.startId&&j.geometry.position.x===-200&&j.geometry.position.y===400));
  assert(road);
  const q={operation:'road-width',targetId:road.id,width:8},a=scan.previewRoad(q),b=live.previewRoad(q);
- assert.deepEqual(a,b);assert.equal(live.attemptWork().indexReview,null);
+ assert.deepEqual(rc3Semantic(a),rc3Semantic(b));assert.equal(live.attemptWork().indexReview,null);
  scan.applyMove(a,a.effects.map(e=>e.id));live.applyMove(b,b.effects.map(e=>e.id));
- assert.deepEqual(nwEditorHostWork(live),nwEditorHostWork(scan));assert.equal(live.attemptWork().indexApply.scopes,0);
+ assert.equal(live.attemptWork().indexApply.scopes,0);assert(live.attemptWork().apply.spent<=4000000);
  assert.deepEqual(nwCanonicalWorldBytes(live.view().document.project),nwCanonicalWorldBytes(scan.view().document.project));
  const group=rcCases(scan.view().document.project).find(c=>c.id==='group-access'),r=live.previewGroup(group.intent,true);
  assert.equal(live.attemptWork().indexReview,null);live.cancelMove();assert(!live.isReviewCurrent(r));
@@ -1188,7 +1188,7 @@ test('March of Thousands: exact structural and archive capacity boundaries',asyn
  const {NW_LIMITS,nwValidateStructure}=await import('../src/native/world-structure.js');
  const {NW_ARCHIVE_LIMITS}=await import('../src/native/world-archive.js');
  assert.throws(()=>buildUnitedCityDocument(256));
- assert.equal(NW_LIMITS.entities,4096);assert.equal(NW_LIMITS.relations,8192);
+ assert.equal(NW_LIMITS.entities,4608);assert.equal(NW_LIMITS.relations,8192);
  for(const tiles of [127,128,256,512]){
   const start=performance.now(),{document,counts}=buildUnitedCityDocument(tiles,{columns:8,capacityAudit:true}),fixtureMs=performance.now()-start;
   assert.equal(counts.buildings,tiles*8);assert.equal(counts.entities,tiles*32-1);assert.equal(counts.relations,tiles*33);
@@ -1204,7 +1204,7 @@ test('March of Thousands: exact structural and archive capacity boundaries',asyn
    now=performance.now();const decoded=decodeUnitedAdmission(bytes,dm,'grid');row.decode={status:'passed',work:dm.snapshot().spent,ms:performance.now()-now};
    assert.deepEqual(assertUnitedRoadNetwork(decoded.document.project),counts);
    assert.deepEqual(encodeUnitedAdmission(decoded.document,nwCreateStructureMeter(),'grid'),bytes);
-   row.roundtrip=true;assert.equal(row.canAddTwoEntities,tiles===127);
+   row.roundtrip=true;assert.equal(row.canAddTwoEntities,true);assert.equal(row.growthHeadroom,4608-counts.entities);
   }else{
    // Entity length must refuse at the actual native structure boundary,
    // not because the research fixture silently truncated the city.

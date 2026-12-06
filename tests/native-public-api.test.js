@@ -3199,14 +3199,15 @@ test('Royal Integration VIII: diversified 1024 matrix distinguishes roundtrips, 
   host.open(input.bytes);const base=host.view(),history=host.history(),bytes=canonical(base.document.project),start=performance.now();let diagnostic=null;
   try{if(operation==='copy')host.previewReplication(input.requests.copy);else host.previewRoad(operation==='road-split'?input.requests.split:{operation:'road-split',targetId:input.bridges[0],distance:52});}catch(e){diagnostic=nwGetDiagnostic(e);if(!diagnostic)throw e;}
   const reviewMs=performance.now()-start;assert(diagnostic);
-  if(operation==='copy'){assert.equal(diagnostic.code,'RESOURCE_EXHAUSTED');assert(diagnostic.message.includes('entity or relation capacity'));}
-  else{assert.equal(diagnostic.code,'INVALID_INPUT');assert(diagnostic.message.includes('entities length'));}
+  // Ratification explicitly moves the entity gate to4608. This historical
+  // raw-host configuration now reaches its unchanged computational limit.
+  assert.equal(diagnostic.code,'RESOURCE_EXHAUSTED');assert(diagnostic.message.includes('work exhausted'));assert.equal(diagnostic.work.budget,2000000);
   assert.equal(host.view(),base);assert.deepEqual(host.history(),history);assert.deepEqual(canonical(host.view().document.project),bytes);
-  const row={columns:4,operation,buildings:input.counts.buildings,entities:input.counts.entities,entityLimit:4096,additionalEntitiesRequired:2,outcome:'entity-capacity-refusal',reviewMs,diagnostic,work:host.attemptWork()};rows.push(row);
+  const row={columns:4,operation,buildings:input.counts.buildings,entities:input.counts.entities,entityLimit:4608,additionalEntitiesRequired:2,outcome:'review-work-refusal',reviewMs,diagnostic,work:host.attemptWork()};rows.push(row);
   console.log('ROYAL_DIVERSIFIED_1024_CASE '+JSON.stringify(row));
  }
- const summary={planned:9,completed:rows.filter(r=>r.outcome==='complete-roundtrip').length,searchRefusals:rows.filter(r=>r.outcome==='search-refusal').length,entityRefusals:rows.filter(r=>r.outcome==='entity-capacity-refusal').length};
- assert.deepEqual(summary,{planned:9,completed:4,searchRefusals:2,entityRefusals:3});
+ const summary={planned:9,completed:rows.filter(r=>r.outcome==='complete-roundtrip').length,searchRefusals:rows.filter(r=>r.outcome==='search-refusal').length,reviewWorkRefusals:rows.filter(r=>r.outcome==='review-work-refusal').length};
+ assert.deepEqual(summary,{planned:9,completed:4,searchRefusals:2,reviewWorkRefusals:3});
  console.log('ROYAL_DIVERSIFIED_1024_SUMMARY '+JSON.stringify(summary));
 });
 
@@ -3415,4 +3416,49 @@ test('Royal Integration X: late Apply faults clear proof scope and preserve city
  }
  const review=host.previewCoordinated(input.requests.move),after=host.applyMove(review,review.effects.map(e=>e.id));assert.equal(host.attemptWork().apply.proofReuse.captured,1);assert.equal(host.attemptWork().apply.proofReuse.reused,1);
  assert.equal(host.history().redo,0);assert.deepEqual(host.undo().document.project,base.document.project);assert.deepEqual(host.redo().document.project,after.document.project);
+});
+
+// R1/R2 approved development-editor integration. No manual setup or research switches.
+test('Royal Ratification: fixed editor profile owns revision preparation and1024 edit/history admission',()=>{
+ const canonical=p=>{const m=nwCreateStructureMeter();return withUnitedAdmissionGrid(m,()=>nwCanonicalWorldBytes(p,m));};
+ for(const columns of [1,4]){
+  const input=unitedCityFixture(128,{columns,admission:'grid'});
+  for(const operation of ['direct','access','road-split','connector-split','copy']){
+   let n=20000;const h=nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0')});
+   assert.equal(h.prepareJurisdiction,undefined);assert.equal(h.jurisdictionStats,undefined);
+   const times={},measure=(key,run)=>{const start=performance.now();try{return run();}finally{times[key]=performance.now()-start;}};
+   measure('open',()=>h.open(input.bytes));const base=h.view(),history=h.history(),before=canonical(base.document.project);
+   assert.equal(h.preparationWork(),null);
+   let review;
+   if(operation==='copy'){
+    assert.throws(()=>measure('review',()=>h.previewReplication(input.requests.copy)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED'&&nwGetDiagnostic(e).work.budget===2000000);
+    assert.equal(h.view(),base);assert.deepEqual(h.history(),history);assert.deepEqual(canonical(h.view().document.project),before);
+   }else{
+    const q=['direct','access'].includes(operation)?{...input.requests.move,dx:operation==='access'?1:0,dy:operation==='direct'?1:0}:operation==='road-split'?input.requests.split:{operation:'road-split',targetId:input.bridges[0],distance:52};
+    const preview=()=>['direct','access'].includes(operation)?h.previewCoordinated(q):h.previewRoad(q);
+    review=measure('review',preview);const preparation=h.preparationWork();assert.equal(preparation.success,true);assert.equal(preparation.revision,base.revision);assert(preparation.spent<=6000000);
+    assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
+    // Cancel/review retains immutable baseline preparation on this revision.
+    h.cancelMove();assert.throws(()=>h.applyMove(review,review.effects.map(e=>e.id)),e=>nwGetDiagnostic(e)?.code==='STALE_REVIEW');
+    review=preview();assert.equal(h.preparationWork(),preparation);
+    assert.throws(()=>h.applyMove(review,[]),e=>nwGetDiagnostic(e)?.code==='CONSENT_REQUIRED');assert.equal(h.view(),base);review=preview();
+    const after=measure('apply',()=>h.applyMove(review,review.effects.map(e=>e.id))),project=after.document.project;
+    assertUnitedRoadNetwork(project);const bytes=canonical(project);
+    assert.deepEqual(canonical(decodeUnitedAdmission(measure('save',()=>h.save()),nwCreateStructureMeter(),'grid').document.project),bytes);
+    const undo=measure('undo',()=>h.undo()),undoWork=h.historyWork();
+    assert.deepEqual(undo.document.project,{...base.document.project,world:{...base.document.project.world,allocation:project.world.allocation}});
+    assert.deepEqual(canonical(measure('redo',()=>h.redo()).document.project),bytes);const redoWork=h.historyWork();
+    for(const work of [h.attemptWork().review,h.attemptWork().apply,undoWork,redoWork]){assert(work.success);assert(work.spent<=work.limit);}
+    // New accepted revision must prepare again, never reuse a candidate proof.
+    const prior=h.preparationWork();h.previewCoordinated({...input.requests.move,dx:0,dy:1});assert.notEqual(h.preparationWork(),prior);assert.equal(h.preparationWork().revision,h.view().revision);h.cancelMove();
+   }
+   console.log('ROYAL_RATIFICATION_1024 '+JSON.stringify({columns,operation,outcome:review?'complete-roundtrip':'review-work-refusal',times,preparation:h.preparationWork(),work:h.attemptWork(),history:h.historyWork()}));
+   h.open(input.bytes);assert.equal(h.preparationWork(),null);assert.equal(h.history().undo,0);
+  }
+ }
+});
+
+test('Royal Ratification: caller cannot select private editor research policy or proof authority',()=>{
+ for(const options of [{editorProfile:Symbol('qualified-editor-profile')},{researchDoubleWork:true},{researchAccessRadius:100},{researchConnectedLocality:true},{researchGridSize:8},{researchMovementAgenda:true},{researchJurisdiction:true}])assert.throws(()=>nwCreateEditorHost(options),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreatePreviewHost({qualifiedOnly:true,researchReplicationIndex:true,geometryMode:'adaptive-seal'}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });

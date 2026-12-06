@@ -1,3 +1,4 @@
+import {unitedCityFixture,withUnitedAdmissionGrid,assertUnitedRoadNetwork} from './royal-connected-fixture.mjs';
 import {nwAreaHandleLayout,nwAxisScaleGrip,nwLocalScaleLayout} from '../../src/native/preview-handles.js';
 import assert from 'node:assert/strict';
 import {nwExpectedApiInventory,nwExpectedEffectText,nwCaptureCameraFrame,nwFramePoint} from './native-browser-helpers.mjs';
@@ -13,6 +14,7 @@ import {qualifyRotationApi} from './native-browser-rotation.mjs';
 const dir=new URL('../../artifacts/native-preview/',import.meta.url),file=new URL('mappo-new-world.html',dir);
 const results=[];
 const lcPerfResults=[];
+const ratificationResults=[];
 const rotationQualification=[];
 // Versioned public contract, never inferred from the implementation under test.
 const expectedApi=nwExpectedApiInventory(JSON.parse(await readFile(new URL('../../docs/api/0.43.0/manifest.json',import.meta.url),'utf8')));
@@ -2902,13 +2904,85 @@ for(const engine of [chromium,firefox]){
    await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');assert.deepEqual(nwCanonicalWorldBytes((await snap()).project),nwCanonicalWorldBytes(off.project));
    console.log('ACCESS_LIBERATION '+JSON.stringify({browser:engine.name(),inspector:true,exactEffects:true,disconnect:true,reconnect:true,history:true,archive:true}));
   }
+  // R3: actual mounted1,024-building editor. Never call private host setup.
+  {
+   const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
+   const canonical=project=>{const m=nwCreateStructureMeter();return withUnitedAdmissionGrid(m,()=>nwCanonicalWorldBytes(project,m));};
+   const expose=async id=>get(id).evaluate(e=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;});
+   const click=async id=>{await expose(id);await get(id).click();};
+   const timed=async(run)=>{const start=performance.now();const value=await run();return {value,ms:performance.now()-start};};
+   await page.setViewportSize({width:1600,height:900});
+   if(await get('nw-all-controls').getAttribute('aria-expanded')!=='true')await get('nw-all-controls').click();
+   await click('nw-pref-reset');await get('nw-auto-commit-gesture').uncheck();
+   await expose('nw-nudge-step');await get('nw-nudge-step').fill('1');await get('nw-live-snap').check();await get('nw-grid-step').fill('1');await get('nw-geometry-snap').selectOption('off');await get('nw-drag-axis').selectOption('free');
+   await get('nw-unified').check();await get('nw-adaptive').uncheck();await get('nw-reconstruct').uncheck();
+   for(const columns of [1,4]){
+    const input=unitedCityFixture(128,{columns,admission:'grid'}),times={},operations=[];
+    const open=await timed(async()=>{
+     await get('nw-open').setInputFiles({name:'ratification1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(input.bytes)});
+     await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+    });times.open=open.ms;
+    const base=await snap();assert.equal(base.project.world.entities.filter(e=>e.kind==='building').length,1024);assert.deepEqual(canonical(base.project),canonical(input.document.project));
+    const first=base.project.world.entities.find(e=>e.id===input.requests.move.targetId),offset={x:127%columns*200,y:Math.floor(127/columns)*64};
+    const last=base.project.world.entities.find(e=>e.kind==='building'&&e.geometry.transform.x===first.geometry.transform.x+offset.x&&e.geometry.transform.y===first.geometry.transform.y+offset.y);assert(last);
+    for(const target of [first,last]){
+     await chooseKind('building');await chooseEntity(target.id);await click('nw-focus-selection');await get('nw-zoom-out').click();await get('nw-zoom-out').click();
+     const frame=await captureCameraFrame(),point=nwFramePoint(frame,{x:target.geometry.transform.x+1,y:target.geometry.transform.y+1});
+     assert(await page.evaluate(p=>document.elementFromPoint(p.x,p.y)?.id==='nw-map',point),'ratification building must be visible');
+     await get('nw-clear').click();const picking=await timed(async()=>{await page.mouse.move(point.x,point.y);await page.waitForFunction(()=>document.getElementById('nw-hover').textContent.includes('Hover: building'));await page.mouse.click(point.x,point.y);});
+     assert.equal(await get('nw-selected-id').textContent(),target.id);assert.deepEqual((await snap()).project,base.project);
+     // Real visual drag: accepted geometry stays fixed through pointer samples.
+     await get('nw-map').focus();await page.keyboard.down('q');await page.mouse.move(point.x,point.y);await page.mouse.down();
+     const drag=await timed(async()=>{await page.mouse.move(point.x,point.y-frame.camera.zoom,{steps:6});await page.waitForFunction(()=>document.getElementById('nw-preview-label').textContent.startsWith('LIVE'));});
+     assert.match(await get('nw-preview-label').textContent(),/unvalidated/);assert.deepEqual((await snap()).project,base.project);assert(await get('nw-apply').isDisabled());
+     const release=await timed(async()=>{await page.mouse.up();await page.keyboard.up('q');assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());});
+     assert.deepEqual((await snap()).project,base.project);await get('nw-cancel').click();assert.deepEqual((await snap()).project,base.project);
+     operations.push({operation:'drag-cancel',target:target===first?'near':'far',pickingMs:picking.ms,visualDragMs:drag.ms,releaseReviewMs:release.ms,acceptedUnchanged:true});
+    }
+    // Pan and zoom are presentation-only; compare actual serialized camera.
+    const cameraBefore=await captureCameraFrame(),r=cameraBefore.rect;
+    await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down({button:'middle'});await page.mouse.move(r.x+r.width/2+30,r.y+r.height/2+20,{steps:4});await page.mouse.up({button:'middle'});
+    const panned=await captureCameraFrame();assert(panned.camera.x!==cameraBefore.camera.x||panned.camera.y!==cameraBefore.camera.y);
+    await get('nw-zoom-in').click();const cameraAfter=await captureCameraFrame();assert.notDeepEqual(cameraAfter.camera,cameraBefore.camera);assert.deepEqual((await snap()).project,base.project);
+    // Numeric review + Cancel, then keyboard direct movement + E commit.
+    await chooseKind('building');await chooseEntity(first.id);await expose('nw-dx');await get('nw-dx').fill('1');await get('nw-dy').fill('0');
+    const numeric=await timed(()=>get('nw-preview').click());assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual((await snap()).project,base.project);await get('nw-cancel').click();operations.push({operation:'numeric-cancel',ms:numeric.ms,acceptedUnchanged:true});
+    await get('nw-map').focus();const keyboard=await timed(()=>page.keyboard.press('w'));assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());
+    const apply=await timed(()=>page.keyboard.press('e')),moved=await snap(),movedBuilding=moved.project.world.entities.find(e=>e.id===first.id);
+    assert.equal(movedBuilding.geometry.transform.y,first.geometry.transform.y+1);assert.equal(movedBuilding.geometry.transform.x,first.geometry.transform.x);assertUnitedRoadNetwork(moved.project);canonical(moved.project);
+    const undo=await timed(()=>get('nw-undo').click());assert.deepEqual((await snap()).project,base.project);
+    const redo=await timed(()=>get('nw-redo').click());assert.deepEqual((await snap()).project,moved.project);await get('nw-undo').click();
+    operations.push({operation:'keyboard-direct',reviewMs:keyboard.ms,applyMs:apply.ms,undoMs:undo.ms,redoMs:redo.ms,roundtrip:true});
+    // Mounted public Review/Apply for the access-repair path, exact effects consent.
+    const access=await page.evaluate(q=>{const a=window.Mappo,start=performance.now(),review=a.edit.preview({operation:'translate',...q}),reviewMs=performance.now()-start;const t=performance.now(),result=a.edit.apply(review.reviewId,review.effects.map(e=>e.id));return {reviewMs,applyMs:performance.now()-t,work:result.work,strategy:review.strategy};},input.requests.move);
+    assert.equal(access.strategy,'access');assertUnitedRoadNetwork((await snap()).project);await get('nw-undo').click();assert.deepEqual((await snap()).project,base.project);operations.push({operation:'access',...access,roundtrip:true});
+    // Copy reaches the unchanged computational gate and must be atomic.
+    const beforeCopy=await snap(),history=await page.evaluate(()=>window.Mappo.edit.history());
+    const copy=await page.evaluate(q=>{const start=performance.now();try{window.Mappo.edit.preview(q);return {unexpectedSuccess:true};}catch(e){return {ms:performance.now()-start,diagnostic:e.diagnostic};}},input.requests.copy);
+    assert.equal(copy.diagnostic?.code,'RESOURCE_EXHAUSTED');assert.equal(copy.diagnostic.work.budget,2000000);assert.deepEqual(await snap(),beforeCopy);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),history);operations.push({operation:'copy',outcome:'review-work-refusal',...copy,acceptedUnchanged:true});
+    // Both splits use actual inspector controls; allocation remains consumed on Undo.
+    for(const [kind,q] of [['road-split',input.requests.split],['connector-split',{targetId:input.bridges[0],distance:columns===1?32:52}]]){
+     const before=await snap();await chooseKind('road');await chooseEntity(q.targetId);await expose('nw-road-split-distance');await get('nw-road-split-distance').fill(String(q.distance));
+     const review=await timed(()=>get('nw-road-split').click());assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snap(),before);
+     const apply=await timed(()=>get('nw-apply').click()),after=await snap();assert.equal(after.project.world.entities.length,before.project.world.entities.length+2);assertUnitedRoadNetwork(after.project);canonical(after.project);
+     const undo=await timed(()=>get('nw-undo').click()),undone=await snap();assert.deepEqual(undone.project,{...before.project,world:{...before.project.world,allocation:after.project.world.allocation}});
+     const redo=await timed(()=>get('nw-redo').click());assert.deepEqual((await snap()).project,after.project);
+     operations.push({operation:kind,reviewMs:review.ms,applyMs:apply.ms,undoMs:undo.ms,redoMs:redo.ms,roundtrip:true,consumedIds:true});
+    }
+    const accepted=await snap(),save=await timed(readCameraArchive);times.save=save.ms;assert.deepEqual(canonical(save.value.project),canonical(accepted.project));
+    await get('nw-open').setInputFiles({name:'ratified1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save.value))});await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');assert.deepEqual(canonical((await snap()).project),canonical(accepted.project));
+    await page.screenshot({path:new URL(engine.name()+'-ratification1024-'+columns+'.png',dir).pathname});
+    const row={browser:engine.name(),columns,buildings:1024,initialEntities:4095,entityLimit:4608,panZoom:true,saveReopen:true,times,operations};ratificationResults.push(row);console.log('ROYAL_RATIFICATION_BROWSER '+JSON.stringify(row));
+   }
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true,largeCityRatification:true});
  }finally{await browser.close();}
 }
 assert.equal(lcPerfResults.length,16);
 await writeFile(new URL('living-canvas-performance.json',dir),JSON.stringify({method:'24 animation-frame bursts of 4 pointer samples, actual redraw callback duration and spacing; headless shared-runner observations, not presentation FPS',trials:lcPerfResults},null,2)+'\n');
 console.log('LIVING_CANVAS_PERFORMANCE '+JSON.stringify(lcPerfResults));
+await writeFile(new URL('ratification-results.json',dir),JSON.stringify(ratificationResults,null,2)+'\n');
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');
 console.log('NATIVE_BROWSER '+JSON.stringify(results));
 

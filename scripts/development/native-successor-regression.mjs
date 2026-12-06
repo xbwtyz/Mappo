@@ -106,7 +106,7 @@ export function verifySuccessorCombined(plan,envelopes,browser,manifest,inventor
   fullBrowserCoverage:false,fullExperimentalCorpus:false,legacyGateCredit:false};
 }
 
-export const FULL_BROWSER_WITNESSES=Object.freeze(["offline","generation","render","saveOpen","invalidPreserved","inspection","panZoom","ultrawide","transformation","history","dragPreview","landLifecycle","adaptiveClearance","accessRepair","royalAuthority","engineReunification","roadLiberation","roadReassignment","roadClearance","roadReconstruction","reconstructedLifecycle","royalForeknowledge","roadDominion","publicApi","junctionLifecycle","roadSplit","livingCanvas","liveFeedback","livePerformance","royalEtiquette","repeatDragContinuity","keyboardApply","hoverSelection","overlapCycle","qDrag","shiftReserved","precisionMovement","multiSelection","boxSelection","groupEditGuard","groupNumericKeyboard","groupQDrag","groupRepeatedGrab","groupPublicApi","publicAtomicCommit","apiTournamentLifecycle","rotationControls","rotationPublicApi"]);
+export const FULL_BROWSER_WITNESSES=Object.freeze(["offline","generation","render","saveOpen","invalidPreserved","inspection","panZoom","ultrawide","transformation","history","dragPreview","landLifecycle","adaptiveClearance","accessRepair","royalAuthority","engineReunification","roadLiberation","roadReassignment","roadClearance","roadReconstruction","reconstructedLifecycle","royalForeknowledge","roadDominion","publicApi","junctionLifecycle","roadSplit","livingCanvas","liveFeedback","livePerformance","royalEtiquette","repeatDragContinuity","keyboardApply","hoverSelection","overlapCycle","qDrag","shiftReserved","precisionMovement","multiSelection","boxSelection","groupEditGuard","groupNumericKeyboard","groupQDrag","groupRepeatedGrab","groupPublicApi","publicAtomicCommit","apiTournamentLifecycle","rotationControls","rotationPublicApi","largeCityRatification"]);
 export function successorRequestedTier(message){
  if(typeof message!=='string')throw Error('Missing successor request');
  const markers=[...message.matchAll(/\[native-successor-([^\]]+)\]/g)].map(m=>m[1]);
@@ -131,24 +131,51 @@ export function verifyFullBrowserPayload(results,rotation){
  }
  return total;
 }
+// R3 evidence must contain every actual layout and operation, not only a boolean.
+export function verifyRatificationPayload(rows){
+ if(!Array.isArray(rows)||rows.length!==4)throw Error('Missing Ratification layouts');
+ const seen=new Set(),finite=n=>Number.isFinite(n)&&n>=0;
+ for(const r of rows){
+  const key=r.browser+':'+r.columns;
+  if(!['chromium','firefox'].includes(r.browser)||![1,4].includes(r.columns)||seen.has(key)||r.buildings!==1024||r.initialEntities!==4095||r.entityLimit!==4608||r.panZoom!==true||r.saveReopen!==true||!finite(r.times?.open)||!finite(r.times?.save)||!Array.isArray(r.operations)||r.operations.length!==8)throw Error('Invalid Ratification layout');seen.add(key);
+  const expected=['drag-cancel:near','drag-cancel:far','numeric-cancel','keyboard-direct','access','copy','road-split','connector-split'];
+  if(!same(r.operations.map(o=>o.operation+(o.operation==='drag-cancel'?':'+o.target:'')),expected))throw Error('Missing Ratification operation');
+  for(const o of r.operations){
+   if(o.operation==='drag-cancel'){
+    if(o.acceptedUnchanged!==true||![o.pickingMs,o.visualDragMs,o.releaseReviewMs].every(finite))throw Error('Invalid Ratification drag');
+   }else if(o.operation==='numeric-cancel'){
+    if(o.acceptedUnchanged!==true||!finite(o.ms))throw Error('Invalid Ratification numeric cancel');
+   }else if(o.operation==='copy'){
+    if(o.outcome!=='review-work-refusal'||o.acceptedUnchanged!==true||o.diagnostic?.code!=='RESOURCE_EXHAUSTED'||o.diagnostic?.work?.budget!==2000000||!integerWithin(o.diagnostic?.work?.spent,2000000)||!finite(o.ms))throw Error('Invalid Ratification copy refusal');
+   }else{
+    if(o.roundtrip!==true||![o.reviewMs,o.applyMs].every(finite))throw Error('Invalid Ratification roundtrip');
+    if(o.operation==='access'){
+     if(o.strategy!=='access'||o.work?.review?.success!==true||o.work?.apply?.success!==true||o.work.review.limit!==2000000||o.work.apply.limit!==4000000||!integerWithin(o.work.review.spent,2000000)||!integerWithin(o.work.apply.spent,4000000))throw Error('Invalid Ratification access work');
+    }else if(![o.undoMs,o.redoMs].every(finite)||o.operation.endsWith('split')&&o.consumedIds!==true)throw Error('Invalid Ratification history');
+   }
+  }
+ }
+ return rows.length;
+}
 export function verifySuccessorFull(plan,envelopes,browser,manifest,inventory,weights,identity){
  if(identity.tier!=='grand')throw Error('Full successor requires explicit Grand native tier');
  const node=verifySuccessorReports(plan,envelopes,manifest,inventory,weights,identity);
- if(!exactKeys(browser,['version','tier','mode','source','runId','attempt','manifest','results','rotation'])||browser.version!==1||browser.tier!=='grand'||browser.mode!=='full-browser'||browser.source!==identity.source||browser.runId!==identity.runId||browser.attempt!==identity.attempt||!same(browser.manifest,manifest))throw Error('Full browser identity differs');
+ if(!exactKeys(browser,['version','tier','mode','source','runId','attempt','manifest','results','rotation','ratification'])||browser.version!==1||browser.tier!=='grand'||browser.mode!=='full-browser'||browser.source!==identity.source||browser.runId!==identity.runId||browser.attempt!==identity.attempt||!same(browser.manifest,manifest))throw Error('Full browser identity differs');
  const rotationTrials=verifyFullBrowserPayload(browser.results,browser.rotation);
- return {version:1,kind:'native-successor-full-candidate',source:identity.source,runId:identity.runId,attempt:identity.attempt,tier:'grand',manifest:{...manifest},node,browser:{engines:browser.results.map(r=>r.engine),witnesses:[...FULL_BROWSER_WITNESSES],rotationTrials},fullBrowserCoverage:true,fullExperimentalCorpus:true,legacyGateCredit:false};
+ const ratificationLayouts=verifyRatificationPayload(browser.ratification);
+ return {version:1,kind:'native-successor-full-candidate',source:identity.source,runId:identity.runId,attempt:identity.attempt,tier:'grand',manifest:{...manifest},node,browser:{engines:browser.results.map(r=>r.engine),witnesses:[...FULL_BROWSER_WITNESSES],rotationTrials,ratificationLayouts},fullBrowserCoverage:true,fullExperimentalCorpus:true,legacyGateCredit:false};
 }
 async function fullBrowser(env){
  const source=env.GITHUB_SHA,runId=env.GITHUB_RUN_ID,attempt=env.GITHUB_RUN_ATTEMPT;
  const git=args=>execFileSync('git',['-c','safe.directory='+process.cwd(),...args],{encoding:'utf8'}).trim();
  if(env.GITHUB_REF_NAME!=='feature/new-world-native-foundation'||!sha(source)||!positive(runId)||!positive(attempt)||git(['rev-parse','HEAD'])!==source||successorRequestedTier(git(['show','-s','--format=%B',source]))!=='grand'||env.MAPPO_SUCCESSOR_TIER!=='grand')throw Error('Require exact full successor browser request');
  const dir=resolve('artifacts/native-preview'),manifest=await verifyNativePreview(dir,source);
- for(const f of ['browser-results.json','rotation-qualification.json','browser-full-evidence.json'])rmSync(resolve(dir,f),{force:true});
+ for(const f of ['browser-results.json','rotation-qualification.json','browser-full-evidence.json','ratification-results.json'])rmSync(resolve(dir,f),{force:true});
  execFileSync(process.execPath,['scripts/development/native-browser-qa.mjs'],{stdio:'inherit'});
- const results=json(resolve(dir,'browser-results.json')),rotation=json(resolve(dir,'rotation-qualification.json'));
- verifyFullBrowserPayload(results,rotation);
+ const results=json(resolve(dir,'browser-results.json')),rotation=json(resolve(dir,'rotation-qualification.json')),ratification=json(resolve(dir,'ratification-results.json'));
+ verifyFullBrowserPayload(results,rotation);verifyRatificationPayload(ratification);
  if(!same(await verifyNativePreview(dir,source),manifest))throw Error('Full browser artifact changed');
- writeFileSync(resolve(dir,'browser-full-evidence.json'),JSON.stringify({version:1,tier:'grand',mode:'full-browser',source,runId,attempt,manifest,results,rotation},null,2)+'\n');
+ writeFileSync(resolve(dir,'browser-full-evidence.json'),JSON.stringify({version:1,tier:'grand',mode:'full-browser',source,runId,attempt,manifest,results,rotation,ratification},null,2)+'\n');
 }
 
 const json=p=>JSON.parse(readFileSync(p,'utf8'));

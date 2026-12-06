@@ -95,3 +95,13 @@ test('bounded structure stage charges before work and refuses without changing i
  const small=nwCreateStructureMeter(r.work.spent-1);assert.throws(()=>nwValidateStructure(p,small),/work exhausted/);
  assert.deepEqual(p,before);assert.throws(()=>nwCreateStructureMeter(NW_LIMITS.work+1),/invalid work/);
 });
+
+test('Ratification: approved4608 entity boundary leaves all other native limits unchanged',()=>{
+ assert.deepEqual(NW_LIMITS,{coordinate:100000,entities:4608,relations:8192,namespaces:256,vertices:128,rings:16,polygons:8,path:128,ports:64,rules:8192,locks:8192,work:6000000});
+ const p=nwEmptyProject(world,ns,'Exact structural headroom');
+ p.world.allocation.namespaces[0].highWater=4609;
+ p.world.entities=Array.from({length:4608},(_,i)=>entity(i+1,'junction',{kind:'point',position:point(i,0)},{}));
+ assert.equal(nwValidateStructure(p).entityCount,4608);
+ p.world.entities.push(entity(4609,'junction',{kind:'point',position:point(4608,0)},{}));
+ assert.throws(()=>nwValidateStructure(p),/entities length/);
+});
