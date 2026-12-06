@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "qualifiedBaseline": {
+    "source": "0a2c4adb565e849f122feb5b3ff73da8868ebb3c",
+    "qualificationRun": 47610037711,
+    "sentinelRun": 47610037818,
+    "files": 65,
+    "tests": 737,
+    "engines": [
+      "chromium",
+      "firefox"
+    ],
+    "witnesses": 9,
+    "representativeTrials": 2
+  },
+  "artifact": {
+    "sha256": "b9c3bc8f2e411d060949a7e7b475b5f20b0c4be528ce718222d262c1f5965a55",
+    "bytes": 1139166,
+    "runtimeChanged": false
+  },
+  "mixed": {
+    "edits": 40,
+    "initialBuildings": 64,
+    "floor": 8,
+    "history": {
+      "undo": 32,
+      "redo": 0,
+      "limit": 32,
+      "bytes": 9618542,
+      "byteLimit": 16777216
+    },
+    "maxReview": 507343,
+    "maxApply": 1338178,
+    "maxReplay": 503178,
+    "branch": true,
+    "importDisposal": true,
+    "exact": true
+  },
+  "faults": [
+    {
+      "stage": "apply-before-cache",
+      "fault": "budget",
+      "exactPreservation": true,
+      "recovered": true
+    },
+    {
+      "stage": "apply-before-cache",
+      "fault": "exception",
+      "exactPreservation": true,
+      "recovered": true
+    },
+    {
+      "stage": "apply-after-cache",
+      "fault": "budget",
+      "exactPreservation": true,
+      "recovered": true
+    },
+    {
+      "stage": "apply-after-cache",
+      "fault": "exception",
+      "exactPreservation": true,
+      "recovered": true
+    },
+    {
+      "stage": "undo",
+      "fault": "budget",
+      "exactPreservation": true,
+      "recovered": true
+    },
+    {
+      "stage": "undo",
+      "fault": "exception",
+      "exactPreservation": true,
+      "recovered": true
+    },
+    {
+      "stage": "redo",
+      "fault": "budget",
+      "exactPreservation": true,
+      "recovered": true
+    },
+    {
+      "stage": "redo",
+      "fault": "exception",
+      "exactPreservation": true,
+      "recovered": true
+    }
+  ],
+  "browserQualification": {
+    "status": "pending-hosted",
+    "layouts": [
+      {
+        "browser": "chromium",
+        "columns": 1,
+        "initialBuildings": 1024,
+        "copies": 32,
+        "undo": 32,
+        "redo": 32
+      },
+      {
+        "browser": "chromium",
+        "columns": 4,
+        "initialBuildings": 1024,
+        "copies": 32,
+        "undo": 32,
+        "redo": 32
+      },
+      {
+        "browser": "firefox",
+        "columns": 1,
+        "initialBuildings": 1024,
+        "copies": 32,
+        "undo": 32,
+        "redo": 32
+      },
+      {
+        "browser": "firefox",
+        "columns": 4,
+        "initialBuildings": 1024,
+        "copies": 32,
+        "undo": 32,
+        "redo": 32
+      }
+    ],
+    "timing": "Real control-action duration;headless shared runner. Raw32 observations each for Review,Apply,Undo and Redo;min/median/max,not presentation FPS or a matched speedup.",
+    "existingFullWitnesses": 49,
+    "existingRotationTrials": 144
+  },
+  "limits": {
+    "review": 2000000,
+    "applyReplay": 4000000,
+    "preparation": 6000000,
+    "historyBytes": 16777216,
+    "historyEntries": 32,
+    "entities": 4608,
+    "archiveBytes": 20971520
+  },
+  "limitations": [
+    "Encoded-history ownership and fresh import cache state are tested;no total JS heap bound or deterministic GC claim.",
+    "The32-step mixed witness begins with64 buildings;the1024-building32-step witness is functional copying. Arbitrary mixed edits may still evict by bytes or exhaust work.",
+    "The30% Review/Apply campaign latency target remains partial as measured in Batch3.",
+    "No local mounted browser execution. Full-browser results must be exact-head hosted receipts."
+  ],
+  "localTestCorrections": [
+    "Fresh import legitimately warms a newly created fact cache during admission;compare its complete statistics against a separately opened identical archive instead of asserting empty entries.",
+    "Unexpected replay exceptions are deliberately wrapped as INTERNAL_VERIFICATION_DEFECT by independent verification;test the documented wrapper while retaining exact atomicity and recovery."
+  ],
+  "cleanCheckoutGuard": "Dirty tracked test checkout correctly refused during editing;rerun on the exact clean committed candidate after push."
+}

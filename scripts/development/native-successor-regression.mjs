@@ -148,6 +148,36 @@ function verifyClipboardPayload(c,columns){
  }
 }
 
+// Mandatory Momentum receipts: exact sequence,unchanged limits and raw timings.
+function verifyMomentumPayload(c,columns){
+ const finite=n=>Number.isFinite(n)&&n>=0;
+ if(!exactKeys(c,['version','input','viewport','baseOffset','initialBuildings','finalBuildings','copies','copyRows','replayRows','timing','history','cancelPreserves','allocationPreserved','sourcePreserved','exactReplay','saveReopen','replacementClears','saveMs'])||c.version!==1||c.input!=='clipboard-controls'||c.initialBuildings!==1024||c.finalBuildings!==1056||c.copies!==32||!same(c.viewport,columns===1?{width:1920,height:1080}:{width:2560,height:720})||!finite(c.saveMs)||!Array.isArray(c.copyRows)||c.copyRows.length!==32||!Array.isArray(c.replayRows)||c.replayRows.length!==64||!exactKeys(c.baseOffset,['dx','dy'])||!Number.isFinite(c.baseOffset.dx)||c.baseOffset.dy!==0)throw Error('Invalid Momentum layout');
+ for(const k of ['cancelPreserves','allocationPreserved','sourcePreserved','exactReplay','saveReopen','replacementClears'])if(c[k]!==true)throw Error('Missing Momentum witness: '+k);
+ const history=(h,undo,redo)=>{
+  if(!exactKeys(h,['undo','redo','limit','bytes','byteLimit'])||h.undo!==undo||h.redo!==redo||h.limit!==32||h.byteLimit!==16777216||!Number.isSafeInteger(h.bytes)||h.bytes<1||h.bytes>16777216)throw Error('Invalid Momentum retained history');
+ };
+ const ids=new Set();
+ for(const [i,r] of c.copyRows.entries()){
+  const tile=Math.floor(i/3),expected={dx:c.baseOffset.dx+(i%3)*24+(tile%columns)*200,dy:Math.floor(tile/columns)*64};
+  if(!exactKeys(r,['step','offset','reviewMs','applyMs','reviewWork','applyWork','createdIds','history'])||r.step!==i+1||!same(r.offset,expected)||!finite(r.reviewMs)||!finite(r.applyMs)||!Array.isArray(r.createdIds)||r.createdIds.length!==5)throw Error('Invalid Momentum copy');
+  for(const id of r.createdIds){if(typeof id!=='string'||id.length>51||!/^e:[a-f0-9]{32}:[1-9][0-9]*$/.test(id)||ids.has(id))throw Error('Momentum copy IDs are not fresh');ids.add(id);}
+  for(const [key,limit] of [['reviewWork',2000000],['applyWork',4000000]]){const w=r[key];if(w?.success!==true||w.limit!==limit||!integerWithin(w.spent,limit)||w.remaining!==limit-w.spent)throw Error('Invalid Momentum work');}
+  history(r.history,i+1,0);
+ }
+ history(c.history,32,0);if(!same(c.history,c.copyRows.at(-1).history))throw Error('Momentum final retention differs');
+ for(const [i,r] of c.replayRows.entries()){
+  const direction=i<32?'undo':'redo',step=i<32?31-i:i-31;
+  if(!exactKeys(r,['direction','step','ms','exact','history'])||r.direction!==direction||r.step!==step||r.exact!==true||!finite(r.ms))throw Error('Invalid Momentum replay');
+  history(r.history,step,32-step);if(r.history.bytes!==c.history.bytes)throw Error('Momentum replay storage differs');
+ }
+ if(!exactKeys(c.timing,['review','apply','undo','redo']))throw Error('Invalid Momentum timings');
+ const summarize=values=>{const v=[...values].sort((a,b)=>a-b);return {samples:v.length,min:v[0],median:(v[(v.length-1)>>1]+v[v.length>>1])/2,max:v.at(-1)};};
+ for(const stage of ['review','apply','undo','redo']){
+  const values=['review','apply'].includes(stage)?c.copyRows.map(r=>r[stage+'Ms']):c.replayRows.filter(r=>r.direction===stage).map(r=>r.ms);
+  if(!same(c.timing[stage],summarize(values)))throw Error('Momentum timing summary differs');
+ }
+}
+
 // R3 evidence must contain every actual layout and operation, not only a boolean.
 export function verifyRatificationPayload(rows){
  if(!Array.isArray(rows)||rows.length!==4)throw Error('Missing Ratification layouts');
@@ -156,6 +186,7 @@ export function verifyRatificationPayload(rows){
   const key=r.browser+':'+r.columns;
   if(!['chromium','firefox'].includes(r.browser)||![1,4].includes(r.columns)||seen.has(key)||r.buildings!==1024||r.initialEntities!==4095||r.entityLimit!==4608||r.panZoom!==true||r.saveReopen!==true||!finite(r.times?.open)||!finite(r.times?.save)||!Array.isArray(r.operations)||r.operations.length!==9)throw Error('Invalid Ratification layout');seen.add(key);
   verifyClipboardPayload(r.clipboard,r.columns);
+  verifyMomentumPayload(r.momentum,r.columns);
   const expected=['drag-cancel:near','drag-cancel:far','numeric-cancel','keyboard-direct','access','copy','unsupported-road-copy','road-split','connector-split'];
   if(!same(r.operations.map(o=>o.operation+(o.operation==='drag-cancel'?':'+o.target:'')),expected))throw Error('Missing Ratification operation');
   for(const o of r.operations){
@@ -183,7 +214,7 @@ export function verifySuccessorFull(plan,envelopes,browser,manifest,inventory,we
  if(!exactKeys(browser,['version','tier','mode','source','runId','attempt','manifest','results','rotation','ratification'])||browser.version!==1||browser.tier!=='grand'||browser.mode!=='full-browser'||browser.source!==identity.source||browser.runId!==identity.runId||browser.attempt!==identity.attempt||!same(browser.manifest,manifest))throw Error('Full browser identity differs');
  const rotationTrials=verifyFullBrowserPayload(browser.results,browser.rotation);
  const ratificationLayouts=verifyRatificationPayload(browser.ratification);
- return {version:1,kind:'native-successor-full-candidate',source:identity.source,runId:identity.runId,attempt:identity.attempt,tier:'grand',manifest:{...manifest},node,browser:{engines:browser.results.map(r=>r.engine),witnesses:[...FULL_BROWSER_WITNESSES],rotationTrials,ratificationLayouts},fullBrowserCoverage:true,fullExperimentalCorpus:true,legacyGateCredit:false};
+ return {version:1,kind:'native-successor-full-candidate',source:identity.source,runId:identity.runId,attempt:identity.attempt,tier:'grand',manifest:{...manifest},node,browser:{engines:browser.results.map(r=>r.engine),witnesses:[...FULL_BROWSER_WITNESSES],rotationTrials,ratificationLayouts,momentum:{layouts:ratificationLayouts,copies:browser.ratification.reduce((n,r)=>n+r.momentum.copyRows.length,0),replays:browser.ratification.reduce((n,r)=>n+r.momentum.replayRows.length,0)}},fullBrowserCoverage:true,fullExperimentalCorpus:true,legacyGateCredit:false};
 }
 async function fullBrowser(env){
  const source=env.GITHUB_SHA,runId=env.GITHUB_RUN_ID,attempt=env.GITHUB_RUN_ATTEMPT;
@@ -252,7 +283,7 @@ async function cli(mode,args,env=process.env){
   if(mode==='combined'){
    const evidence=(identity.tier==='grand'?verifySuccessorFull:verifySuccessorCombined)(plan,reports,json(args[2]),manifest,inventory,weights,identity);
    writeFileSync(args[3],JSON.stringify(evidence,null,2)+'\n');
-   console.log('NATIVE_SUCCESSOR_COMBINED '+JSON.stringify({source:evidence.source,tier:evidence.tier,files:evidence.node.activeFiles,tests:evidence.node.node.tests,engines:evidence.browser.engines,witnesses:evidence.browser.witnesses.length,representativeTrials:evidence.browser.representativeTrials,rotationTrials:evidence.browser.rotationTrials}));
+   console.log('NATIVE_SUCCESSOR_COMBINED '+JSON.stringify({source:evidence.source,tier:evidence.tier,files:evidence.node.activeFiles,tests:evidence.node.node.tests,engines:evidence.browser.engines,witnesses:evidence.browser.witnesses.length,representativeTrials:evidence.browser.representativeTrials,rotationTrials:evidence.browser.rotationTrials,momentum:evidence.browser.momentum}));
   }else{
    const evidence=verifySuccessorReports(plan,reports,manifest,inventory,weights,identity);
    writeFileSync(args[2],JSON.stringify(evidence,null,2)+'\n');

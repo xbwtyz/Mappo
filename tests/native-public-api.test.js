@@ -525,6 +525,7 @@ async function calamityHostFactory(editor=false){
  inject('const run=()=>nwCanonicalWorldBytes(project,m);','const run=()=>{calamity("history-canonical",m);return nwCanonicalWorldBytes(project,m);};');
  inject('const historyLaw=(kind,project)=>historyProof(kind,()=>{','const historyLaw=(kind,project)=>historyProof(kind,()=>{project=historyTamper(kind,project,m);');
  inject('const complete=next=>{','const complete=next=>{next=applyTamper(next);');
+ inject('const expectedBytes=entry.packed?', 'calamity("history-before-unpack",m);const expectedBytes=entry.packed?');
  inject('if(accepted!==p.base)throw new NwDiagnosticError','calamity("apply-before-cache",m);\n   if(accepted!==p.base)throw new NwDiagnosticError');
  inject('undoStack=history;redoStack=[];revision++;accepted=staged;','calamity("apply-after-cache",m);\n   undoStack=history;redoStack=[];revision++;accepted=staged;');
  return (await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64')))[editor?'nwCreateEditorHost':'nwCreatePreviewHost'];
@@ -3792,4 +3793,47 @@ test('Royal Memory and Momentum batch3: matched control preserves exact copies a
   for(let i=0;i<3;i++){assert(pair.candidate[i].applyWork<pair.control[i].applyWork);assert.deepEqual(pair.candidate[i].history,pair.control[i].history);if(i)assert(pair.candidate[i].preparation.spent<pair.control[i].preparation.spent);}
  }
  await assert.rejects(()=>measureMomentum({samples:0}));await assert.rejects(()=>measureMomentum({samples:6}));
+});
+
+test('Royal Memory and Momentum batch4: forty mixed edits preserve the bounded history floor,branch,archive and cache disposal',async()=>{
+ const {memoryAuditFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),create=await memoryAuditFactory();let n=90000;
+ const input=unitedCityFixture(8,{columns:1,admission:'grid'}),h=create({entropy:()=>String(++n).padStart(32,'0')});h.open(input.bytes);
+ const states=[h.view().document.project],policyTarget=states[0].world.entities.filter(e=>e.kind==='parcel').at(-1).id,rows=[];let copies=0;
+ const copyRequest=i=>{const tile=Math.floor(i/3);return {...input.requests.copy,dx:input.requests.copy.dx+(i%3)*24,dy:tile*64};};
+ for(let i=0;i<40;i++){
+  const kind=i%4;const r=kind===0?h.previewReplication(copyRequest(copies++)):kind===2?h.previewPolicy({kind:'lock',targetId:policyTarget,aspect:'existence',enabled:Math.floor(i/4)%2===0}):h.previewCoordinated({...input.requests.move,dx:0,dy:kind===1?1:-1});
+  states.push(h.applyMove(r,r.effects.map(e=>e.id)).document.project);assert.equal(h.history().undo,Math.min(i+1,32));assert(h.history().bytes<=16777216);rows.push({kind,review:h.attemptWork().review.spent,apply:h.attemptWork().apply.spent});
+ }
+ const final=states.at(-1),allocation=final.world.allocation,adjusted=p=>({...p,world:{...p.world,allocation}}),history=h.history(),replay=[];
+ for(let i=39;i>=8;i--){assert.deepEqual(h.undo().document.project,adjusted(states[i]));replay.push(h.historyWork().spent);assert(h.historyWork().success);}
+ assert.throws(()=>h.undo(),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');assert.equal(h.history().redo,32);assert.equal(h.history().bytes,history.bytes);
+ const base=h.view(),before=h.history(),r=h.previewReplication(copyRequest(copies));h.cancelMove();assert.equal(h.view(),base);assert.deepEqual(h.history(),before);assert(r.effects.length>0);
+ for(let i=9;i<=40;i++){assert.deepEqual(h.redo().document.project,adjusted(states[i]));replay.push(h.historyWork().spent);}
+ assert.deepEqual(h.view().document.project,final);for(let i=0;i<3;i++)h.undo();
+ const branch=h.previewReplication(copyRequest(copies)),branched=h.applyMove(branch,branch.effects.map(e=>e.id));assert.equal(h.history().redo,0);assert.equal(h.history().undo,30);assert.throws(()=>h.redo(),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ const saved=h.save(),canonical=p=>{const m=nwCreateStructureMeter();return withUnitedAdmissionGrid(m,()=>nwCanonicalWorldBytes(p,m));};
+ assert.deepEqual(canonical(decodeUnitedAdmission(saved,nwCreateStructureMeter(),'grid').document.project),canonical(branched.document.project));
+ const imported=h.open(saved);assert.deepEqual(canonical(imported.document.project),canonical(branched.document.project));assert.equal(h.history().bytes,0);assert.deepEqual(h.auditHistory().undo,[]);assert.deepEqual(h.auditHistory().redo,[]);assert.equal(h.preparationWork(),null);assert.notEqual(imported.document.project,branched.document.project);
+ const isolated=create({entropy:()=>String(++n).padStart(32,'0')});isolated.open(saved);assert.deepEqual(h.factStats(),isolated.factStats());
+ assert.throws(()=>h.undo(),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');h.previewReplication(copyRequest(copies+1));assert(h.preparationWork().success);assert.equal(h.preparationWork().kind,'scribe');h.cancelMove();
+ console.log('ROYAL_MOMENTUM_MIXED '+JSON.stringify({edits:40,initialBuildings:64,floor:8,history,maxReview:Math.max(...rows.map(r=>r.review)),maxApply:Math.max(...rows.map(r=>r.apply)),maxReplay:Math.max(...replay),branch:true,importDisposal:true,exact:true}));
+});
+
+test('Royal Memory and Momentum batch4: packed staging and replay budget or exception failures preserve city,IDs,redo and exact recovery',async()=>{
+ const create=await calamityHostFactory(true),input=unitedCityFixture(1,{admission:'grid'}),rows=[];
+ for(const stage of ['apply-before-cache','apply-after-cache','undo','redo'])for(const fault of ['budget','exception']){
+  let n=90000,armed=false,hits=0;const injected=new Error('Momentum injected failure'),h=create({entropy:()=>String(++n).padStart(32,'0'),calamity(at,m){
+   if(!armed||at!==(['undo','redo'].includes(stage)?'history-before-unpack':stage))return;hits++;if(fault==='budget')m.spend(m.snapshot().remaining+1);else throw injected;
+  }});
+  h.open(input.bytes);const states=[h.view().document.project];for(const step of [0,24]){const r=h.previewReplication({...input.requests.copy,dx:input.requests.copy.dx+step});states.push(h.applyMove(r,r.effects.map(e=>e.id)).document.project);}
+  if(stage!=='undo')h.undo();const base=h.view(),history=h.history();
+  let review;if(stage.startsWith('apply'))review=h.previewReplication({...input.requests.copy,dx:input.requests.copy.dx+48});
+  const run=()=>review?h.applyMove(review,review.effects.map(e=>e.id)):h[stage]();armed=true;
+  assert.throws(run,e=>fault==='budget'?nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED':review?e===injected:nwGetDiagnostic(e)?.code==='INTERNAL_VERIFICATION_DEFECT');assert.equal(hits,1);assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
+  assert.equal(review?h.attemptWork().apply.success:h.historyWork().success,false);armed=false;
+  if(review){const retry=h.previewReplication({...input.requests.copy,dx:input.requests.copy.dx+48});assert.deepEqual(retry.effects.map(e=>e.id),review.effects.map(e=>e.id));h.applyMove(retry,retry.effects.map(e=>e.id));assert.equal(h.history().redo,0);}
+  else {const expected=stage==='undo'?states[1]:states[2],after=h[stage]();assert.deepEqual(after.document.project,{...expected,world:{...expected.world,allocation:states[2].world.allocation}});assert(h.historyWork().success);}
+  rows.push({stage,fault,exactPreservation:true,recovered:true});
+ }
+ console.log('ROYAL_MOMENTUM_FAILURES '+JSON.stringify(rows));
 });

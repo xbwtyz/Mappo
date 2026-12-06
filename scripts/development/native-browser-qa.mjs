@@ -3092,6 +3092,50 @@ for(const engine of [chromium,firefox]){
     console.log('ROYAL_COPY_CARAVAN_BROWSER '+JSON.stringify({browser:engine.name(),columns,...result}));
     await page.setViewportSize({width:1600,height:900});if(await get('nw-all-controls').getAttribute('aria-expanded')!=='true')await get('nw-all-controls').click();await get('nw-tool-select').click();return result;
    };
+   // Momentum10:32 accepted clipboard copies and all64 toolbar replays.
+   // API reads observe actual UI actions;they never perform an edit here.
+   const qualifyMomentum=async(input,columns)=>{
+    const viewport=columns===1?{width:1920,height:1080}:{width:2560,height:720};await page.setViewportSize(viewport);
+    const prior=(await snap()).revision;await get('nw-open').setInputFiles({name:'momentum1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(input.bytes)});
+    await page.waitForFunction(revision=>window.Mappo.world.getSnapshot().revision>revision&&document.getElementById('nw-status').textContent==='Native archive opened',prior);
+    await get('nw-tool-select').click();if(await get('nw-all-controls').getAttribute('aria-expanded')==='true')await get('nw-all-controls').click();
+    await chooseKind('building');await chooseEntity(input.requests.copy.targetIds[0]);await get('nw-tool-groups').click();
+    for(const id of ['nw-copy','nw-paste','nw-copy-dx','nw-copy-dy','nw-copy-mode'])assert(await get(id).isVisible());
+    await get('nw-copy-mode').selectOption('copy');await get('nw-copy').click();
+    const initial=await snap(),source=initial.project.world.entities.find(e=>e.id===input.requests.copy.targetIds[0]),states=[JSON.stringify(initial.project)],copyRows=[],replayRows=[];
+    const history=()=>page.evaluate(()=>window.Mappo.edit.history());assert.equal((await history()).undo,0);
+    const offset=i=>{const tile=Math.floor(i/3);return {dx:input.requests.copy.dx+(i%3)*24+(tile%columns)*200,dy:Math.floor(tile/columns)*64};};
+    const lastWork=async(stage,revision)=>{const a=await page.evaluate(()=>window.Mappo.edit.lastAttempt());assert.equal(a.stage,stage);assert.equal(a.success,true);assert.equal(a.baseRevision,revision);assert.equal(a.work.limit,stage==='review'?2000000:4000000);assert(a.work.spent<=a.work.limit);return a.work;};
+    const ids=new Set([...initial.project.world.entities,...initial.project.world.relations].map(e=>e.id));
+    for(let i=0;i<32;i++){
+     const wanted=offset(i);await get('nw-copy-dx').fill(String(wanted.dx));await get('nw-copy-dy').fill(String(wanted.dy));
+     const before=await snap(),review=await timed(()=>get('nw-paste').click());assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snap(),before);
+     const reviewWork=await lastWork('review',before.revision),effects=await get('nw-effects').textContent(),expectedIds=[...new Set(effects.match(/e:[a-f0-9]{32}:[1-9][0-9]*/g)||[])];assert.equal(expectedIds.length,5,effects);
+     await get('nw-map').focus();const apply=await timed(()=>page.keyboard.press('e')),after=await snap(),applyWork=await lastWork('apply',before.revision);assert.equal(after.revision,before.revision+1);
+     const created=[...after.project.world.entities,...after.project.world.relations].filter(e=>!ids.has(e.id));assert.equal(created.length,5);assert.deepEqual(created.map(e=>e.id).sort(),expectedIds.sort());for(const e of created)ids.add(e.id);
+     for(const kind of ['entities','relations']){const byId=new Map(after.project.world[kind].map(e=>[e.id,e]));for(const e of before.project.world[kind])assert.deepEqual(byId.get(e.id),e);}
+     const building=created.find(e=>e.kind==='building');assert(building);assert.deepEqual(building.payload,source.payload);assert.deepEqual(building.geometry,{...source.geometry,transform:{...source.geometry.transform,x:source.geometry.transform.x+wanted.dx,y:source.geometry.transform.y+wanted.dy}});assert(after.project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===building.id));
+     const retained=await history();assert.equal(retained.undo,i+1);assert.equal(retained.redo,0);assert.equal(retained.limit,32);assert.equal(retained.byteLimit,16777216);assert(retained.bytes<=retained.byteLimit);
+     assert(await get('nw-paste').isEnabled());assert.match(await get('nw-clipboard-status').textContent(),/reusable/);states.push(JSON.stringify(after.project));
+     copyRows.push({step:i+1,offset:wanted,reviewMs:review.ms,applyMs:apply.ms,reviewWork,applyWork,createdIds:created.map(e=>e.id),history:retained});
+    }
+    const final=await snap(),allocation=final.project.world.allocation,retained=await history();assert.equal(final.project.world.entities.filter(e=>e.kind==='building').length,1056);assertUnitedRoadNetwork(final.project);canonical(final.project);
+    const next=offset(32);await get('nw-copy-dx').fill(String(next.dx));await get('nw-copy-dy').fill(String(next.dy));await get('nw-paste').click();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());await get('nw-cancel').click();assert.deepEqual(await snap(),final);assert.deepEqual(await history(),retained);
+    const expected=index=>{const p=JSON.parse(states[index]);return {...p,world:{...p.world,allocation}};};
+    for(const direction of ['undo','redo'])for(let i=0;i<32;i++){
+     const step=direction==='undo'?31-i:i+1;assert(await get('nw-'+direction).isEnabled());const action=await timed(()=>get('nw-'+direction).click()),after=await snap();assert.deepEqual(after.project,expected(step));
+     const h=await history();assert.equal(h.undo,step);assert.equal(h.redo,32-step);assert.equal(h.bytes,retained.bytes);replayRows.push({direction,step,ms:action.ms,exact:true,history:h});
+    }
+    assert(await get('nw-redo').isDisabled());assert.deepEqual((await snap()).project,final.project);
+    const save=await timed(async()=>{const pending=page.waitForEvent('download');await get('nw-save').click();const download=await pending;assert.equal(download.suggestedFilename(),'new-world.mappo.json');const path=await download.path();assert(path);return JSON.parse(await readFile(path,'utf8'));});assert.deepEqual(canonical(save.value.project),canonical(final.project));
+    const reopen=(await snap()).revision;await get('nw-open').setInputFiles({name:'momentum32.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save.value))});await page.waitForFunction(revision=>window.Mappo.world.getSnapshot().revision>revision&&document.getElementById('nw-status').textContent==='Native archive opened',reopen);
+    assert.deepEqual(canonical((await snap()).project),canonical(final.project));const cleared=await history();assert.equal(cleared.undo,0);assert.equal(cleared.redo,0);assert.equal(cleared.bytes,0);assert.equal(await get('nw-clipboard-status').textContent(),'Clipboard empty');
+    const summarize=values=>{const v=[...values].sort((a,b)=>a-b);return {samples:v.length,min:v[0],median:(v[(v.length-1)>>1]+v[v.length>>1])/2,max:v.at(-1)};};
+    const timing={review:summarize(copyRows.map(r=>r.reviewMs)),apply:summarize(copyRows.map(r=>r.applyMs)),undo:summarize(replayRows.filter(r=>r.direction==='undo').map(r=>r.ms)),redo:summarize(replayRows.filter(r=>r.direction==='redo').map(r=>r.ms))};
+    const result={version:1,input:'clipboard-controls',viewport,baseOffset:{dx:input.requests.copy.dx,dy:0},initialBuildings:1024,finalBuildings:1056,copies:32,copyRows,replayRows,timing,history:retained,cancelPreserves:true,allocationPreserved:true,sourcePreserved:true,exactReplay:true,saveReopen:true,replacementClears:true,saveMs:save.ms};
+    console.log('ROYAL_MOMENTUM_BROWSER '+JSON.stringify({browser:engine.name(),columns,history:retained,timing,copies:32,exactReplay:true,saveReopen:true}));
+    await page.setViewportSize({width:1600,height:900});if(await get('nw-all-controls').getAttribute('aria-expanded')!=='true')await get('nw-all-controls').click();await get('nw-tool-select').click();return result;
+   };
    for(const columns of [1,4]){
     const input=unitedCityFixture(128,{columns,admission:'grid'}),times={},operations=[];
     const open=await timed(async()=>{
@@ -3163,7 +3207,8 @@ for(const engine of [chromium,firefox]){
     await get('nw-open').setInputFiles({name:'ratified1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save.value))});await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');assert.deepEqual(canonical((await snap()).project),canonical(accepted.project));
     await page.screenshot({path:new URL(engine.name()+'-ratification1024-'+columns+'.png',dir).pathname});
     const clipboard=await qualifyClipboard(input,columns);
-    const row={browser:engine.name(),columns,buildings:1024,initialEntities:4095,entityLimit:4608,panZoom:true,saveReopen:true,times,operations,clipboard};ratificationResults.push(row);console.log('ROYAL_RATIFICATION_BROWSER '+JSON.stringify(row));
+    const momentum=await qualifyMomentum(input,columns);
+    const row={browser:engine.name(),columns,buildings:1024,initialEntities:4095,entityLimit:4608,panZoom:true,saveReopen:true,times,operations,clipboard,momentum};ratificationResults.push(row);console.log('ROYAL_RATIFICATION_BROWSER '+JSON.stringify(row));
    }
   }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
