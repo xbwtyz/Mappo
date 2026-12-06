@@ -2132,9 +2132,20 @@ for(const engine of [chromium,firefox]){
    await get('nw-angle-snap').selectOption('increment');await get('nw-angle-step').fill('15');await get('nw-angle-tolerance').fill('5');
    await get('nw-tool-snapping').locator('summary').click();
    const snappedEffects=await expectedEffects({operation:'rotate',targetIds:[parcel.id],angleDegrees:45,pivot,allowClearance:false});
-   // Earlier full-workspace scenarios deliberately hide guides. Handle
-   // tests must opt back in and preserve that presentation setting.
-   const priorGuides=await get('nw-transform-guides').isChecked();await get('nw-transform-guides').check();assert(await get('nw-transform-guides').isChecked());
+   // Compact R8a owns guides in Workspace > Preferences, not the
+   // transform toolbar. Navigate the actual UI and return before sampling.
+   const setCompactGuides=async checked=>{
+    const before=await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()})),section=await get('nw-workspace-section').inputValue();
+    assert.equal(await get('nw-tool-select').getAttribute('aria-pressed'),'true');
+    await get('nw-tool-workspace').click();assert(await get('nw-workspace-panel').isVisible());
+    await get('nw-workspace-section').selectOption('preferences');assert(await get('nw-transform-guides').isVisible());assert(await get('nw-transform-guides').isEnabled());
+    await get('nw-transform-guides').setChecked(checked);assert.equal(await get('nw-transform-guides').isChecked(),checked);
+    await get('nw-workspace-section').selectOption(section);await get('nw-tool-select').click();
+    assert.equal(await get('nw-tool-select').getAttribute('aria-pressed'),'true');assert.equal(await get('nw-selected-id').textContent(),parcel.id);
+    assert.equal(await get('nw-pivot-mode').inputValue(),'custom');assert.equal(Number(await get('nw-pivot-x').inputValue()),pivot.x);assert.equal(Number(await get('nw-pivot-y').inputValue()),pivot.y);
+    assert.deepEqual(await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()})),before);
+   };
+   const priorGuides=await get('nw-transform-guides').isChecked();await setCompactGuides(true);
    const {camera,rect}=await captureCameraFrame();
    const layout=nwAreaHandleLayout(nwRenderPlan(scaled.project),[parcel.id],camera,rect.width,rect.height,pivot),center=layout.handles[0],handle=layout.handles.find(h=>h.kind==='rotate');
    assert(handle,'selected parcel needs a rotation handle');
@@ -2146,7 +2157,7 @@ for(const engine of [chromium,firefox]){
    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),afterHistory);await page.mouse.up();
    assert.equal(Number(await get('nw-angle').inputValue()),45);assert.equal(await get('nw-effects').textContent(),snappedEffects);
    await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),afterHistory);
-   await get('nw-transform-guides').setChecked(priorGuides);assert.equal(await get('nw-transform-guides').isChecked(),priorGuides);
+   await setCompactGuides(priorGuides);
    // Movement snapping is visible in the workbench and does not quantize numeric nudges.
    await get('nw-tool-select').click();await get('nw-tool-snapping').locator('summary').click();
    await get('nw-live-snap').check();await get('nw-grid-step').fill('1');await get('nw-geometry-snap').selectOption('off');
