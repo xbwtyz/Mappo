@@ -51,3 +51,46 @@ The8-building reference passed exact independent reconstruction,source/access/hi
 03:single-revision preparation reuse already exists and is confirmed;do not build a duplicate cache. Measure construction/invalidation cost and identify preparation built for copying that its pipeline does not consume. 04:investigate conservative spatial filtering of route/provider obstruction candidates while retaining all potentially valid candidates and reference fallback. 05:measure repeated context/route reconstruction across candidate selection and validation;never retain validation outcomes as authority. 06:inspect canonical completion only after sufficient work is saved upstream;retain independent validation and exact bytes. Search and serialization are separate observed blockers;success in one layout is insufficient.
 
 Local validation:two focused batch1 tests passed;18 relevant evidence/tier/helper tests passed;whitespace checks passed. No product speedup implemented or claimed. Hosted Scout/Sentinel for this candidate pending;the previous full qualification remains evidence for ec22e70 only.
+
+## Batch 1 qualified; Batch 2 implementation (03–06)
+
+Verified c2d1af40ffa4f943f3bdfeff2fcbb3041f19d67c against Native Qualification47597463797 and Sentinel47597463809:all16 Node shards passed;combined Scout evidence reports65 files,720 cases,both engines,nine witnesses and two representative rotations. This is Scout,not another full browser qualification.
+
+Batch2 implements the approved fixed-editor copying optimization and updates its tests/evidence consumers. No new public flag,search radius,work allowance,validation receipt,workflow/job or permission change. Raw preview-host/default replication and the editor's scan fallback remain reference paths. Qualification remains provisional until exact-head hosted checks;the full mounted clipboard campaign belongs to operation10.
+
+| Operation | Decision and implementation |
+| --- | --- |
+|03 One Royal Census|Copy-first preparation builds only deeply immutable serialization fragments. It does not build an unused movement district. Copy-to-movement upgrade reuses those fragments and charges district construction to the same accepted revision's6M meter. No fresh meter on upgrade;failed preparation is not refunded. Import,Apply and history invalidate the budget/cache. Existing raw research preparation remains unchanged. |
+|04 Nearby Market|Use the existing physical corridor distance ordering and fresh staged obstacle inventory/grid. After a valid incumbent exists,prune a provider only if its doorway-to-corridor lower bound exceeds incumbent route length plus a conservative floating-point margin. Equal/tied candidates remain. Every eligible near contender still gets the original authority,terminal and exact obstruction checks. No radius cutoff or reduced candidate family. |
+|05 Candidate Ledger|Reuse obstacle geometry only within each private,unchanged staged entity map. All selected copies are staged before search. Candidate construction,Review delta verification and Apply reconstruction each create their own inventory. Additional cross-phase context or route-result caching was not selected:the measured gains already fit both layouts and independent reconstruction remains valuable. |
+|06 Scribe's Caravan|Existing qualified Scribe fragments now have enough remaining Review allowance to complete canonical serialization. Retain the canonical relationship gate,full independent Apply reconstruction and exact bytes. No extra writer cache or serialization bypass was needed. |
+
+An obstacle grid alone was insufficient in local trials;distance ordering/pruning supplies the decisive search saving. It changes exploration order,not route scoring:all contenders capable of beating or tying the incumbent remain eligible. Bounds derive from the staged copied entrance,not the source path endpoint. The source's old path endpoint is not a valid lower-bound origin after displacement.
+
+### Batch2 measurements and acceptance
+
+Raw local observations are recorded in royal-copy-caravan-batch2-local.json. Node24.22.3,one cold/warm pair per layout,ledger overhead included. They are not browser latency or a controlled elapsed-time speedup. Work counts are the appropriate algorithmic comparison with batch1;partially failed stages do not reveal their full cost.
+
+| Measure |1 column|4 columns|
+| --- | ---: | ---: |
+| Copy-only preparation work |1722014|1722014|
+| Batch1 preparation work |3861530|3860826|
+| Preparation work reduction |55.41%|55.40%|
+| Successful Review work /2M |1360485|1360069|
+| Remaining Review work |639515|639931|
+| Successful Apply work /4M |3102806|3100393|
+| Remaining Apply work |897194|899607|
+| Warm candidate span work |964557|963675|
+| Warm Review proof span work |269872|270384|
+| Warm canonical span work,completed |96342|96296|
+| Provider calls in warm Review |2|2|
+| Providers safely pruned in warm Review |382|382|
+| Local cold/warm copy Review,ms |329.56 /204.04|324.48 /195.36|
+
+Full movement preparation after a canceled copy charges cumulative3861530/3860826 work,matching direct movement-first preparation,not another6M allowance. Canonical serialization now completes;do not compare its completed96k spans with batch1's truncated6754 span as a cost increase/decrease.
+
+Tests now require cold/warm successful1,024 copies in both layouts,source preservation,fresh effects,independent fresh full-world relationship validation,canonical save/decode and exact allocation-aware Undo/Redo. The prior refusal receipts remain immutable historical metrics;they no longer qualify the edited fixed-editor copy behavior. Additional differential coverage compares full reference,bounds and grid paths across36 admitted/obstructed placement scenarios including reversed entity order;require identical reservations,providers,projects,intents and effects,plus independent replay/delta validation. Work telemetry is allowed to differ. Preparation transition tests verify shared cumulative cap,cache identity,reimport invalidation and caller research-policy rejection.
+
+Updated the existing full-browser mounted public-API copy witness to require success,fresh IDs,source/access preservation,work ceilings and allocation-aware Undo/Redo. The complete evidence verifier rejects the former expected refusal and rejects missing identity/source/access guarantees or over-budget work. No gate was loosened. This prepares the full consumer for current behavior;it does not claim the unexecuted browser witness passed or replace operation10's real clipboard placement coverage.
+
+Local checks:three fixed-editor large-matrix/reference tests passed;ten targeted replication/equivalence/preparation/API guards passed;14 relationship/archive tests and18 evidence/tier/helper tests passed. The equivalence test was extended to reversed order before the ten-test run. Standalone build and verification passed,SHA25627a6df88d11e9a0efeec30868f08590f2d5cec3eb00acdafa2a77ebbabc7fb33,1132028bytes;syntax/whitespace checks passed. These groups are targeted local validation,not the hosted suite. Routine Scout/Sentinel pending for this candidate;no full-native marker or Inquisition dispatch. Next approved batch:07–09 adversarial/refusal,repeated paste and broader history/archive coverage,followed by10 mounted clipboard qualification.

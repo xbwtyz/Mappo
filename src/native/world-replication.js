@@ -5,10 +5,10 @@ import {NwDiagnosticError,nwIsEngineRefusal,nwGetDiagnostic,nwCreateCandidateFai
 import {NW_LIMITS,nwCreateStructureMeter,nwPlanAddresses,nwParseAddress} from './world-structure.js';
 import {nwGroupCanonicalSort} from './world-group-intent.js';
 import {nwGeometryWorldPolygons,nwEntranceFacePosition} from './world-geometry.js';
-import {nwPoseBasis} from './world-pose.js';
+import {nwPoseBasis,nwPosePoint} from './world-pose.js';
 import {nwCreateAuthority,nwRequireAuthority} from './world-authority.js';
-import {nwAccessFrontageProvider,nwAccessRouteScore,nwCompareAccessScores} from './world-access.js';
-import {nwValidateRelationships} from './world-relationships.js';
+import {nwAccessFrontageProvider,nwAccessRouteScore,nwCompareAccessScores,nwAccessRoadDistance,nwAccessProviderRows} from './world-access.js';
+import {nwValidateRelationships,nwWithResearchRouteInventory} from './world-relationships.js';
 import {NW_TRANSLATION_MAX} from './world-primitives.js';
 // Selection is bounded by world inventory; actual edits share the host work meter.
 function nwRepFail(s,code='INVALID_INPUT',ids=[]){throw new NwDiagnosticError(code,'Native replication: '+s,{affectedRecordIds:ids},'replication');}
@@ -109,8 +109,17 @@ function nwRepRouteBody(c,row,building,path,binding,connection,es,m,provider){
  const bounds={minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity};
  for(const p of nwGeometryWorldPolygons(building,m))for(const v of p.outer){m.spend();bounds.minX=Math.min(bounds.minX,v.x);bounds.maxX=Math.max(bounds.maxX,v.x);bounds.minY=Math.min(bounds.minY,v.y);bounds.maxY=Math.max(bounds.maxY,v.y);}
  let best=null;const causes=[];
- for(const road of provider?[es.get(provider)]:es.values()){
+ const roads=c.routeInventory&&!provider?nwAccessProviderRows(es,nwPosePoint(port.point,t),m).map(row=>{m.spend();return row.road;}):provider?[es.get(provider)]:es.values();
+ for(const road of roads){
   m.spend();if(road?.kind!=='road')continue;
+  if(c.routeInventory&&best){
+   // A route cannot be shorter than doorway-to-corridor distance. Keep all
+   // ties and a conservative floating-point margin; no search-radius policy.
+   const entry=nwPosePoint(port.point,t);
+   const lower=nwAccessRoadDistance(entry,road,es,m),length=best.score.length;
+   const margin=1e-7*Math.max(1,Math.abs(entry.x),Math.abs(entry.y),length,Number.isFinite(lower)?lower:1);
+   if(lower>length+margin){nwLedgerDetail(m,'replication-provider-pruned',()=>{});continue;}
+  }
   try{
    c.require(road.id,'rebind','automated',{guard:true});
    c.require(row.connection.id,c.copy?'create':'rebind','automated',{recordOverride:{...row.connection,targetId:road.id}});
@@ -142,7 +151,10 @@ function nwRepRecordsBody(c,m,plan){
   const edge={...row.connection,id:id(row.connection.id),sourceId:path.id};
   const provider=reviewedProviders.get(row.e.id);
   if(plan&&!provider)nwRepFail('reviewed route missing','INTERNAL_VERIFICATION_DEFECT');
-  const route=nwRepRoute(c,row,building,path,binding,edge,es,m,provider);
+  // All copied buildings are staged above; this private obstacle map stays
+  // unchanged throughout each route search. Apply builds its own inventory.
+  const findRoute=()=>nwRepRoute(c,row,building,path,binding,edge,es,m,provider);
+  const route=c.routeInventory?nwWithResearchRouteInventory(m,es,c.routeInventory,findRoute):findRoute();
   const nextPath={...path,geometry:{...path.geometry,points:route.points}},nextEdge={...edge,targetId:route.roadId,payload:{...edge.payload,targetPort:route.station}};
   if(!c.copy)c.require(row.connection.id,'rebind','automated',{recordOverride:nextEdge});
   entities.set(path.id,nextPath);relations.set(edge.id,nextEdge);if(c.copy)relations.set(binding.id,binding);
@@ -162,11 +174,11 @@ function nwRepBuild(base,c,records,m){
  const project={...base,world:{...w,allocation:c.copy?c.reservation.allocation:w.allocation,entities:mergeRecords(w.entities,records.entities),relations:mergeRecords(w.relations,records.relations)}};
  const evidence=nwValidateRelationships(project,m);return {project,intent:c.i,effects:records.effects,evidence};
 }
-function nwRepRadius(c,radius){if(radius!==null&&(!Number.isFinite(radius)||radius<=0))nwRepFail('invalid research search radius');c.searchRadius=c.i.mode==='copy'?radius:null;return c;}
-export function nwChooseReplication(base,i,m,radius=null){const c=nwRepRadius(nwRepContext(base,i,m),radius),records=nwRepRecords(c,m);return {plan:records.plan,proposal:nwRepBuild(base,c,records,m)};}
-export function nwBuildReviewedReplication(base,i,plan,m,radius=null){const c=nwRepRadius(nwRepContext(base,i,m),radius);return nwRepBuild(base,c,nwRepRecords(c,m,plan),m);}
-export function nwVerifyReplicationDelta(base,after,i,plan,reported,m,radius=null){
- const c=nwRepRadius(nwRepContext(base,i,m),radius),records=nwRepRecords(c,m,plan),w=after.world;
+function nwRepRadius(c,radius,routeInventory=null){if(routeInventory!==null&&!['bounds','grid'].includes(routeInventory))nwRepFail('invalid route inventory');c.routeInventory=c.i.mode==='copy'?routeInventory:null;if(radius!==null&&(!Number.isFinite(radius)||radius<=0))nwRepFail('invalid research search radius');c.searchRadius=c.i.mode==='copy'?radius:null;return c;}
+export function nwChooseReplication(base,i,m,radius=null,routeInventory=null){const c=nwRepRadius(nwRepContext(base,i,m),radius,routeInventory),records=nwRepRecords(c,m);return {plan:records.plan,proposal:nwRepBuild(base,c,records,m)};}
+export function nwBuildReviewedReplication(base,i,plan,m,radius=null,routeInventory=null){const c=nwRepRadius(nwRepContext(base,i,m),radius,routeInventory);return nwRepBuild(base,c,nwRepRecords(c,m,plan),m);}
+export function nwVerifyReplicationDelta(base,after,i,plan,reported,m,radius=null,routeInventory=null){
+ const c=nwRepRadius(nwRepContext(base,i,m),radius,routeInventory),records=nwRepRecords(c,m,plan),w=after.world;
  const bad=s=>nwRepFail(s,'INTERNAL_VERIFICATION_DEFECT');
  if(!nwRepEq({...base,world:null},{...after,world:null},m)||!nwRepEq({...c.w,allocation:null,entities:null,relations:null},{...w,allocation:null,entities:null,relations:null},m)||!nwRepEq(w.allocation,c.copy?c.reservation.allocation:c.w.allocation,m))bad('metadata or allocation differs');
  for(const [before,actual,updates] of [[c.w.entities,w.entities,records.entities],[c.w.relations,w.relations,records.relations]]){

@@ -3062,12 +3062,23 @@ for(const engine of [chromium,firefox]){
     // Mounted public Review/Apply for the access-repair path, exact effects consent.
     const access=await page.evaluate(q=>{const a=window.Mappo,start=performance.now(),review=a.edit.preview({operation:'translate',...q}),reviewMs=performance.now()-start;const t=performance.now(),result=a.edit.apply(review.reviewId,review.effects.map(e=>e.id));return {reviewMs,applyMs:performance.now()-t,work:result.work,strategy:review.strategy};},input.requests.move);
     assert.equal(access.strategy,'access');const accessAfter=await snap();assertUnitedRoadNetwork(accessAfter.project);await get('nw-undo').click();assert.deepEqual((await snap()).project,base.project);await get('nw-redo').click();assert.deepEqual((await snap()).project,accessAfter.project);await get('nw-undo').click();assert.deepEqual((await snap()).project,base.project);operations.push({operation:'access',...access,roundtrip:true});
-    // Copy reaches the unchanged computational gate and must be atomic.
-    const beforeCopy=await snap(),history=await page.evaluate(()=>window.Mappo.edit.history());
-    const copy=await page.evaluate(q=>{const start=performance.now();try{window.Mappo.edit.preview(q);return {unexpectedSuccess:true};}catch(e){return {ms:performance.now()-start,diagnostic:e.diagnostic};}},input.requests.copy);
-    assert.equal(copy.diagnostic?.code,'RESOURCE_EXHAUSTED');assert.equal(copy.diagnostic.work.budget,2000000);assert.deepEqual(await snap(),beforeCopy);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),history);operations.push({operation:'copy',outcome:'review-work-refusal',...copy,acceptedUnchanged:true});
+    // Copy Caravan now requires an accepted copy, not the historical refusal.
+    // This public-API mounted witness complements later real clipboard placement.
+    const beforeCopy=await snap();
+    const copy=await page.evaluate(q=>{const start=performance.now(),r=window.Mappo.edit.preview(q);return {reviewMs:performance.now()-start,reviewId:r.reviewId,effects:r.effects};},input.requests.copy);
+    assert.deepEqual(await snap(),beforeCopy);assert.equal(copy.effects.length,5);assert(copy.effects.every(e=>e.action==='create'));
+    const appliedCopy=await page.evaluate(({reviewId,effects})=>{const start=performance.now(),r=window.Mappo.edit.apply(reviewId,effects.map(e=>e.id));return {applyMs:performance.now()-start,work:r.work};},copy);
+    const copied=await snap(),oldIds=new Set([...beforeCopy.project.world.entities,...beforeCopy.project.world.relations].map(e=>e.id));assert(copy.effects.every(e=>!oldIds.has(e.id)));
+    for(const kind of ['entities','relations'])for(const record of beforeCopy.project.world[kind])assert.deepEqual(copied.project.world[kind].find(e=>e.id===record.id),record);
+    const copiedId=copy.effects.find(e=>e.kind==='building').id,copiedBuilding=copied.project.world.entities.find(e=>e.id===copiedId),sourceBuilding=beforeCopy.project.world.entities.find(e=>e.id===input.requests.copy.targetIds[0]);
+    assert.deepEqual(copiedBuilding.payload,sourceBuilding.payload);assert.deepEqual(copiedBuilding.geometry,{...sourceBuilding.geometry,transform:{...sourceBuilding.geometry.transform,x:sourceBuilding.geometry.transform.x+input.requests.copy.dx,y:sourceBuilding.geometry.transform.y+input.requests.copy.dy}});
+    assert(copied.project.world.relations.some(e=>e.kind==='access-binding'&&e.sourceId===copiedId));assertUnitedRoadNetwork(copied.project);canonical(copied.project);
+    const copyUndo=await timed(()=>get('nw-undo').click());assert.deepEqual((await snap()).project,{...beforeCopy.project,world:{...beforeCopy.project.world,allocation:copied.project.world.allocation}});
+    const copyRedo=await timed(()=>get('nw-redo').click());assert.deepEqual((await snap()).project,copied.project);await get('nw-undo').click();
+    operations.push({operation:'copy',outcome:'complete-roundtrip',reviewMs:copy.reviewMs,...appliedCopy,undoMs:copyUndo.ms,redoMs:copyRedo.ms,roundtrip:true,consumedIds:true,freshIds:true,sourcePreserved:true,access:true});
+    const beforeUnsupported=await snap(),history=await page.evaluate(()=>window.Mappo.edit.history());
     const unsupported=await page.evaluate(targetId=>{try{window.Mappo.edit.preview({operation:'replicate',targetIds:[targetId],mode:'copy',dx:1,dy:0});return null;}catch(e){return e.diagnostic;}},input.requests.split.targetId);
-    assert.equal(unsupported?.code,'UNSUPPORTED_CAPABILITY');assert.deepEqual(await snap(),beforeCopy);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),history);operations.push({operation:'unsupported-road-copy',code:unsupported.code,acceptedUnchanged:true});
+    assert.equal(unsupported?.code,'UNSUPPORTED_CAPABILITY');assert.deepEqual(await snap(),beforeUnsupported);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),history);operations.push({operation:'unsupported-road-copy',code:unsupported.code,acceptedUnchanged:true});
     // Both splits use actual inspector controls; allocation remains consumed on Undo.
     for(const [kind,q] of [['road-split',input.requests.split],['connector-split',{targetId:input.bridges[0],distance:columns===1?32:52}]]){
      const before=await snap();await chooseKind('road');await chooseEntity(q.targetId);await expose('nw-road-split-distance');await get('nw-road-split-distance').fill(String(q.distance));

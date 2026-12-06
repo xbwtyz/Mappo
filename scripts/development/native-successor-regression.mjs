@@ -148,7 +148,7 @@ export function verifyRatificationPayload(rows){
    }else if(o.operation==='unsupported-road-copy'){
     if(o.code!=='UNSUPPORTED_CAPABILITY'||o.acceptedUnchanged!==true)throw Error('Invalid Ratification unsupported refusal');
    }else if(o.operation==='copy'){
-    if(o.outcome!=='review-work-refusal'||o.acceptedUnchanged!==true||o.diagnostic?.code!=='RESOURCE_EXHAUSTED'||o.diagnostic?.work?.budget!==2000000||!integerWithin(o.diagnostic?.work?.spent,2000000)||!finite(o.ms))throw Error('Invalid Ratification copy refusal');
+    if(o.outcome!=='complete-roundtrip'||o.roundtrip!==true||o.consumedIds!==true||o.freshIds!==true||o.sourcePreserved!==true||o.access!==true||![o.reviewMs,o.applyMs,o.undoMs,o.redoMs].every(finite)||o.work?.review?.success!==true||o.work?.apply?.success!==true||o.work.review.limit!==2000000||o.work.apply.limit!==4000000||!integerWithin(o.work.review.spent,2000000)||!integerWithin(o.work.apply.spent,4000000))throw Error('Invalid Ratification copy roundtrip');
    }else{
     if(o.roundtrip!==true||![o.reviewMs,o.applyMs].every(finite))throw Error('Invalid Ratification roundtrip');
     if(o.operation==='access'){
