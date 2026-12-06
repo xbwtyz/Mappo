@@ -890,14 +890,23 @@ for(const engine of [chromium,firefox]){
    console.log('ROYAL_CURVATURE_A1 '+JSON.stringify({browser:engine.name(),apiUiParity:true,addBend:true,removeBend:true,cancel:true,undo:true,redo:true,immutable:true}));
    // A2: use the existing Royal Sculptor path-point operations for road
    // control points; no second editing engine or endpoint mutation.
-   const straight=await page.evaluate(()=>window.Mappo.world.getSnapshot()),straightHistory=await page.evaluate(()=>window.Mappo.edit.history());
    await chooseEntity(targetId);await get('nw-fit').click();
+   // Exact midpoint witness: align world220,200 to integer CSS pixels at
+   // binary-exact zoom. Browser pointer coordinates otherwise quantize a
+   // fractional projected point; that is a different valid insert intent.
+   const calibration=await captureCameraFrame(),cr=calibration.rect,px=Math.round(cr.x+cr.width/2),py=Math.round(cr.y+cr.height/2),zoom=8;
+   const centered=await readCameraArchive();centered.workspace.view={camera:{x:220-(px-cr.x-cr.width/2)/zoom,y:200+(py-cr.y-cr.height/2)/zoom,zoom},fitOnLoad:false};
+   const centeredBytes=nwCanonicalWorldBytes(centered.project);
+   await get('nw-open').setInputFiles({name:'exact-midpoint.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(centered))});
+   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+   const straight=await page.evaluate(()=>window.Mappo.world.getSnapshot()),straightHistory=await page.evaluate(()=>window.Mappo.edit.history());
+   assert.deepEqual(nwCanonicalWorldBytes(straight.project),centeredBytes);await chooseEntity(targetId);
    await get('nw-live-snap').uncheck();await get('nw-geometry-snap').selectOption('off');
    await get('nw-vertex-mode').selectOption('insert');await get('nw-vertex-fraction').fill('0.5');
    const cameraDownload=page.waitForEvent('download');await get('nw-save').click();
    const cameraDoc=JSON.parse((await readFile(await (await cameraDownload).path())).toString()),cam=cameraDoc.workspace.view.camera,rect=await get('nw-map').boundingBox();
    const screen=(x,y)=>({x:rect.x+rect.width/2+(x-cam.x)*cam.zoom,y:rect.y+rect.height/2-(y-cam.y)*cam.zoom});
-   const pt=screen(220,200);
+   const pt=screen(220,200);assert.equal(pt.x,px);assert.equal(pt.y,py);
    const insertRequest={operation:'path-point-insert',targetId,segmentIndex:0,fraction:.5};
    const insertReview=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q,a.edit.vertexReference());a.edit.cancel(r.reviewId);return r;},insertRequest);
    await page.mouse.click(pt.x,pt.y);assert(await get('nw-apply').isEnabled());
