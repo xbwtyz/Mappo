@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {LEGACY_ANCHOR,LEGACY_TREE,SUCCESSOR_NATIVE,SUCCESSOR_SHARED} from '../scripts/development/native-successor-inventory.mjs';
-import {deriveSuccessorPlan,verifySuccessorPlan,verifySuccessorReports,verifySuccessorCombined,verifySuccessorFull,successorRequestedTier,FULL_BROWSER_WITNESSES} from '../scripts/development/native-successor-regression.mjs';
+import {deriveSuccessorPlan,verifySuccessorPlan,verifySuccessorReports,verifySuccessorCombined,verifySuccessorFull,successorRequestedTier,FULL_BROWSER_WITNESSES,successorBrowserLanes,combineFullBrowserLanes} from '../scripts/development/native-successor-regression.mjs';
 import {SCOUT_WITNESSES} from '../scripts/development/native-browser-tiers.mjs';
 import {rotationCases} from '../scripts/development/native-browser-rotation.mjs';
 function clipboardReceipt(columns){
@@ -130,6 +130,20 @@ test('full successor candidate independently binds full native Node and both com
  assert.equal(result.fullBrowserCoverage,true);assert.equal(result.fullExperimentalCorpus,true);assert.equal(result.legacyGateCredit,false);
  assert.deepEqual(result.browser.momentum,{layouts:4,copies:128,replays:256});
  assert.equal(result.browser.rotationTrials,144);assert.equal(result.node.activeFiles,p.tests.length);
+ // Each complete proof is reconstructed from four disjoint same-attempt
+ // worker envelopes;neither duplicate cores nor partial large evidence pass.
+ const lanes=['chromium','firefox'].flatMap(engine=>{
+  const core={...browser.results.find(r=>r.engine===engine)};delete core.largeCityRatification;
+  const shared={version:1,...id,mode:'full-browser-lane',manifest:{...manifest}};
+  return [{...shared,lane:engine+'-core',results:[core],rotation:browser.rotation.browsers.filter(r=>r.browser===engine),ratification:[],quickening:[],performance:Array.from({length:8},()=>({engine}))},
+   {...shared,lane:engine+'-large',results:[],rotation:[],performance:[],ratification:browser.ratification.filter(r=>r.browser===engine),quickening:[1,4].flatMap(columns=>[0,1,2].map(sample=>({browser:engine,columns,sample,initialBuildings:1024,exactParity:true,referenceParity:true,applyWork:{reference:1,candidate:1},modes:Object.fromEntries(['quiet','observed','rebuilt','reference'].map(mode=>[mode,{optionSemantics:true,times:{firstReview:1,repeatReview:1,apply:1,undo:1,redo:1}}]))})))}];
+ });
+ assert.deepEqual(combineFullBrowserLanes(lanes,manifest,id),browser);
+ for(const mutate of [r=>r.pop(),r=>r[1]=r[0],r=>r[0].attempt='2',r=>r[0].source='d'.repeat(40),r=>r[0].manifest.sha256='d'.repeat(64),r=>r[0].results[0].publicApi=false,r=>r[0].rotation[0].trials.pop(),r=>r[0].performance.pop(),r=>r[1].ratification[0].momentum.replayRows.pop(),r=>r[1].quickening.pop(),r=>r[1].quickening[0].sample=1,r=>r[1].quickening[0].referenceParity=false,r=>r[1].quickening[0].modes.quiet.times.apply=NaN,r=>r[1].quickening[0].applyWork.candidate=4000001]){
+  const bad=structuredClone(lanes);mutate(bad);assert.throws(()=>combineFullBrowserLanes(bad,manifest,id));
+ }
+ assert.deepEqual(successorBrowserLanes('scout'),['scout']);assert.deepEqual(successorBrowserLanes('grand'),['chromium-core','firefox-core','chromium-large','firefox-large']);assert.throws(()=>successorBrowserLanes('unknown'));
+
  assert.equal(FULL_BROWSER_WITNESSES.length,49);
  assert.throws(()=>verifySuccessorFull(p,reports,{version:1,browser:'chromium',source,qualification:false,message:'diagnostic only'},manifest,inventory,weights,id));
  for(const mutate of [b=>b.tier='scout',b=>b.mode='scout',b=>b.attempt='2',b=>b.source='d'.repeat(40),b=>b.manifest.sha256='d'.repeat(64),b=>b.results.pop(),b=>b.results[0].publicApi=false,b=>delete b.ratification,b=>delete b.ratification[0].clipboard,b=>delete b.ratification[0].momentum,b=>b.ratification[0].momentum.copies=31,b=>b.ratification[0].momentum.copyRows.pop(),b=>b.ratification[0].momentum.replayRows.pop(),b=>b.ratification[0].momentum.copyRows[0].step=2,b=>b.ratification[0].momentum.copyRows[1].createdIds[0]=b.ratification[0].momentum.copyRows[0].createdIds[0],b=>b.ratification[0].momentum.copyRows[0].applyWork.spent=4000001,b=>b.ratification[0].momentum.copyRows[0].history.byteLimit*=2,b=>b.ratification[0].momentum.copyRows[0].offset.dx++,b=>b.ratification[0].momentum.replayRows[0].exact=false,b=>b.ratification[0].momentum.replayRows[0].step=0,b=>b.ratification[0].momentum.replayRows[0].history.bytes++,b=>b.ratification[0].momentum.input='api',b=>b.ratification[0].momentum.timing.apply.median=0,b=>b.ratification[0].momentum.cancelPreserves=false,b=>b.ratification[0].momentum.allocationPreserved=false,b=>b.ratification[0].momentum.replacementClears=false,b=>b.ratification[0].momentum.copyRows[0].reviewWork.remaining++,b=>b.ratification[0].momentum.history.bytes=16777217,b=>b.ratification[0].momentum.copyRows[0].history.limit=64,b=>b.ratification[0].momentum.copyRows[0].reviewMs=NaN,b=>b.ratification[0].momentum.sourcePreserved=false,b=>b.ratification[0].momentum.finalBuildings=1055,b=>b.ratification[0].clipboard.cancelStamp=false,b=>b.ratification[0].clipboard.twoCopyHistory=false,b=>b.ratification[0].clipboard.placements.pop(),b=>b.ratification[0].clipboard.placements[1].mode='api',b=>b.ratification[0].clipboard.placements[1].ids[0]=b.ratification[0].clipboard.placements[0].ids[0],b=>b.ratification[0].clipboard.placements[0].firstReviewMs=-1,b=>b.ratification[0].clipboard.placements[1].actualOffset.dx+=100,b=>b.ratification[0].clipboard.placements[0].work.apply.spent=4000001,b=>b.ratification[0].clipboard.placements[1].expectedOffset.tolerance=100,b=>b.ratification[0].clipboard.saveReopen=false,b=>b.ratification.pop(),b=>b.ratification[1].columns=1,b=>b.ratification[0].operations.pop(),b=>b.ratification[0].operations[0].acceptedUnchanged=false,b=>b.ratification[0].operations[4].work.apply.spent=4000001,b=>b.ratification[0].operations[5].outcome='review-work-refusal',b=>b.ratification[0].operations[5].freshIds=false,b=>b.ratification[0].operations[5].sourcePreserved=false,b=>b.ratification[0].operations[5].access=false,b=>b.ratification[0].operations[5].work.review.spent=2000001,b=>delete b.results[1].roadSplit,b=>b.rotation.totalTrials=48,b=>b.rotation.browsers[0].trials.pop(),b=>b.rotation.browsers[0].trials[0].applyWork=4000001,b=>b.rotation.browsers.forEach(r=>r.trials[0].effects[0].action='retire')]){
@@ -166,4 +180,13 @@ test('native scheduling uses qualified native weights and conserves derived spli
  assert(partition.every(r=>r.basis.includes('estimate')));assert.deepEqual(deriveSuccessorPlan(inventory,native,identity).execution.shards,16);
  const producer=readFileSync(new URL('../scripts/development/native-successor-regression.mjs',import.meta.url),'utf8');assert(producer.includes("json('scripts/development/native-node-weights.json')"));
  const historical=JSON.parse(readFileSync(new URL('../scripts/ci-node-weights.json',import.meta.url),'utf8'));assert.equal(historical.source,'c959c45cb8cfdc64984187f664924ddd568b4327');
+});
+
+
+test('parallel browser workflow requires every worker and preserves timeouts,toolchain and failure diagnostics',()=>{
+ const workflow=readFileSync(new URL('../.github/workflows/native-successor.yml',import.meta.url),'utf8');
+ for(const text of ['browser_matrix: ${{ steps.plan.outputs.browser_matrix }}','max-parallel: 4','fail-fast: false','lane: ${{ fromJSON(needs.plan.outputs.browser_matrix) }}','MAPPO_BROWSER_LANE: ${{ matrix.lane }}','successor-browser-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.lane }}','merge-multiple: false','browser-combine browser-workers'])assert(workflow.includes(text),text);
+ const source=readFileSync(new URL('../scripts/development/native-browser-qa.mjs',import.meta.url),'utf8');
+ for(const text of ["if(cohort!=='large')","if(cohort!=='core')","engines.length*8","engines.length*6","witness.unchanged('before')","witness.project('state'+step,'state32')",'BROWSER_HARNESS_OVERHEAD','BROWSER_ENDURANCE_PROGRESS'])assert(source.includes(text),text);
+ assert(!workflow.includes('continue-on-error:'));assert(!source.includes('waitForTimeout'));
 });

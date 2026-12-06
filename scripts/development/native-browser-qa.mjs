@@ -2,7 +2,7 @@ import {qualifyQuickeningBrowser} from './royal-memory-baseline.mjs';
 import {unitedCityFixture,withUnitedAdmissionGrid,assertUnitedRoadNetwork} from './royal-connected-fixture.mjs';
 import {nwAreaHandleLayout,nwAxisScaleGrip,nwLocalScaleLayout} from '../../src/native/preview-handles.js';
 import assert from 'node:assert/strict';
-import {nwExpectedApiInventory,nwExpectedEffectText,nwCaptureCameraFrame,nwFramePoint} from './native-browser-helpers.mjs';
+import {nwExpectedApiInventory,nwExpectedEffectText,nwCaptureCameraFrame,nwFramePoint,nwInstallSnapshotWitness} from './native-browser-helpers.mjs';
 import {readFile,writeFile} from 'node:fs/promises';
 import {chromium,firefox} from 'playwright';
 import {nwValidateRelationships} from '../../src/native/world-relationships.js';
@@ -12,7 +12,10 @@ import {nwRenderPlan} from '../../src/native/preview-renderer.js';
 import {nwSnapInventory,nwSnapDisplacement} from '../../src/native/preview-snap.js';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
 import {qualifyRotationApi} from './native-browser-rotation.mjs';
-const dir=new URL('../../artifacts/native-preview/',import.meta.url),file=new URL('mappo-new-world.html',dir);
+const lane=process.env.MAPPO_BROWSER_LANE||'all';
+if(!['all','chromium-core','firefox-core','chromium-large','firefox-large'].includes(lane))throw Error('Invalid full browser lane');
+const cohort=lane==='all'?'all':lane.split('-')[1],engines=[chromium,firefox].filter(e=>lane==='all'||lane.startsWith(e.name()+'-'));
+const dir=new URL('../../artifacts/native-preview/'+(lane==='all'?'':'lanes/'+lane+'/'),import.meta.url),file=new URL('mappo-new-world.html',dir);
 const results=[];
 const lcPerfResults=[];
 const ratificationResults=[];
@@ -26,7 +29,7 @@ function lcTiming(values){
  const percentile=p=>Number(sorted[Math.max(0,Math.ceil(sorted.length*p)-1)].toFixed(2));
  return {samples:sorted.length,p50:percentile(.5),p95:percentile(.95),max:percentile(1)};
 }
-for(const engine of [chromium,firefox]){
+for(const engine of engines){
  const browser=await engine.launch({headless:true});let page=null;
  try{
   page=await browser.newPage({viewport:{width:1600,height:900},offline:true,acceptDownloads:true});
@@ -70,7 +73,9 @@ for(const engine of [chromium,firefox]){
   // click/serialization and verify its output, intercepting transport only
   // during these explicitly read-only probes. Real archive roundtrips below
   // continue to require actual Playwright download events.
-  const readCameraArchive=async(beforeSave=null)=>page.evaluate(async beforeSave=>{
+  const cameraOverhead=[];
+  const readCameraArchive=async(beforeSave=null,cameraOnly=false)=>{const hostStart=performance.now();const archive=await page.evaluate(async({beforeSave,cameraOnly})=>{
+   const browserStart=performance.now();
    const create=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;
    let blob=null,filename=null,anchorUrl=null,createdUrl=null;
    try{
@@ -81,9 +86,12 @@ for(const engine of [chromium,firefox]){
    }finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}
    const status=document.getElementById('nw-status').textContent;
    if(!(blob instanceof Blob)||filename!=='new-world.mappo.json'||anchorUrl!==createdUrl||status!=='Native download prepared')throw Error('Camera archive serialization failed: '+status);
-   return JSON.parse(await blob.text());
-  },beforeSave);
-  const captureCameraFrame=()=>nwCaptureCameraFrame(readCameraArchive,()=>get('nw-map').boundingBox());
+   const archive=JSON.parse(await blob.text());
+   if(!cameraOnly)return archive;
+   return {workspace:{view:{camera:archive.workspace?.view?.camera}},harness:{browserMs:performance.now()-browserStart,archiveBytes:blob.size}};
+  },{beforeSave,cameraOnly});if(cameraOnly)cameraOverhead.push({hostMs:performance.now()-hostStart,...archive.harness});return archive;};
+  const captureCameraFrame=()=>nwCaptureCameraFrame(()=>readCameraArchive(null,true),()=>get('nw-map').boundingBox());
+  if(cohort!=='large'){
   assert(await get('nw-unified').isChecked());await get('nw-unified').uncheck();
   assert.match(await get('nw-counts').textContent(),/7 roads · 24 buildings · 24 parcels/);
   const original=await get('nw-identity').textContent();
@@ -3012,6 +3020,8 @@ for(const engine of [chromium,firefox]){
    await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');assert.deepEqual(nwCanonicalWorldBytes((await snap()).project),nwCanonicalWorldBytes(off.project));
    console.log('ACCESS_LIBERATION '+JSON.stringify({browser:engine.name(),inspector:true,exactEffects:true,disconnect:true,reconnect:true,history:true,archive:true}));
   }
+  }
+  if(cohort!=='core'){
   // R3: actual mounted1,024-building editor. Never call private host setup.
   {
    const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
@@ -3104,29 +3114,33 @@ for(const engine of [chromium,firefox]){
     await chooseKind('building');await chooseEntity(input.requests.copy.targetIds[0]);await get('nw-tool-groups').click();
     for(const id of ['nw-copy','nw-paste','nw-copy-dx','nw-copy-dy','nw-copy-mode'])assert(await get(id).isVisible());
     await get('nw-copy-mode').selectOption('copy');await get('nw-copy').click();
-    const initial=await snap(),source=initial.project.world.entities.find(e=>e.id===input.requests.copy.targetIds[0]),states=[JSON.stringify(initial.project)],copyRows=[],replayRows=[];
+    const cohortStart=performance.now(),witness=await nwInstallSnapshotWitness(page);
+    const initial=await witness.capture('state0',true),source=initial.project.world.entities.find(e=>e.id===input.requests.copy.targetIds[0]),copyRows=[],replayRows=[];let previous=initial;
     const history=()=>page.evaluate(()=>window.Mappo.edit.history());assert.equal((await history()).undo,0);
     const offset=i=>{const tile=Math.floor(i/3);return {dx:input.requests.copy.dx+(i%3)*24+(tile%columns)*200,dy:Math.floor(tile/columns)*64};};
     const lastWork=async(stage,revision)=>{const a=await page.evaluate(()=>window.Mappo.edit.lastAttempt());assert.equal(a.stage,stage);assert.equal(a.success,true);assert.equal(a.baseRevision,revision);assert.equal(a.work.limit,stage==='review'?2000000:4000000);assert(a.work.spent<=a.work.limit);return a.work;};
     const ids=new Set([...initial.project.world.entities,...initial.project.world.relations].map(e=>e.id));
     for(let i=0;i<32;i++){
      const wanted=offset(i);await get('nw-copy-dx').fill(String(wanted.dx));await get('nw-copy-dy').fill(String(wanted.dy));
-     const before=await snap(),review=await timed(()=>get('nw-paste').click());assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snap(),before);
+     const before=await witness.capture('before'),review=await timed(()=>get('nw-paste').click());assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.equal((await witness.unchanged('before')).exact,true);
      const reviewWork=await lastWork('review',before.revision),effects=await get('nw-effects').textContent(),expectedIds=[...new Set(effects.match(/e:[a-f0-9]{32}:[1-9][0-9]*/g)||[])];assert.equal(expectedIds.length,5,effects);
-     await get('nw-map').focus();const apply=await timed(()=>page.keyboard.press('e')),after=await snap(),applyWork=await lastWork('apply',before.revision);assert.equal(after.revision,before.revision+1);
+     await get('nw-map').focus();const apply=await timed(()=>page.keyboard.press('e')),after=await witness.capture('state'+(i+1),true),applyWork=await lastWork('apply',before.revision);assert.equal(after.revision,before.revision+1);
      const created=[...after.project.world.entities,...after.project.world.relations].filter(e=>!ids.has(e.id));assert.equal(created.length,5);assert.deepEqual(created.map(e=>e.id).sort(),expectedIds.sort());for(const e of created)ids.add(e.id);
-     for(const kind of ['entities','relations']){const byId=new Map(after.project.world[kind].map(e=>[e.id,e]));for(const e of before.project.world[kind])assert.deepEqual(byId.get(e.id),e);}
+     for(const kind of ['entities','relations']){const byId=new Map(after.project.world[kind].map(e=>[e.id,e]));for(const e of previous.project.world[kind])assert.deepEqual(byId.get(e.id),e);}
+     previous=after;
      const building=created.find(e=>e.kind==='building');assert(building);assert.deepEqual(building.payload,source.payload);assert.deepEqual(building.geometry,{...source.geometry,transform:{...source.geometry.transform,x:source.geometry.transform.x+wanted.dx,y:source.geometry.transform.y+wanted.dy}});assert(after.project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===building.id));
      const retained=await history();assert.equal(retained.undo,i+1);assert.equal(retained.redo,0);assert.equal(retained.limit,32);assert.equal(retained.byteLimit,16777216);assert(retained.bytes<=retained.byteLimit);
-     assert(await get('nw-paste').isEnabled());assert.match(await get('nw-clipboard-status').textContent(),/reusable/);states.push(JSON.stringify(after.project));
+     assert(await get('nw-paste').isEnabled());assert.match(await get('nw-clipboard-status').textContent(),/reusable/);
      copyRows.push({step:i+1,offset:wanted,reviewMs:review.ms,applyMs:apply.ms,reviewWork,applyWork,createdIds:created.map(e=>e.id),history:retained});
+     if((i+1)%8===0)console.log('BROWSER_ENDURANCE_PROGRESS '+JSON.stringify({browser:engine.name(),columns,stage:'copy',completed:i+1,total:32}));
     }
-    const final=await snap(),allocation=final.project.world.allocation,retained=await history();assert.equal(final.project.world.entities.filter(e=>e.kind==='building').length,1056);assertUnitedRoadNetwork(final.project);canonical(final.project);
+    const final=await snap(),retained=await history();assert.equal(final.project.world.entities.filter(e=>e.kind==='building').length,1056);assertUnitedRoadNetwork(final.project);canonical(final.project);
     const next=offset(32);await get('nw-copy-dx').fill(String(next.dx));await get('nw-copy-dy').fill(String(next.dy));await get('nw-paste').click();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());await get('nw-cancel').click();assert.deepEqual(await snap(),final);assert.deepEqual(await history(),retained);
-    const expected=index=>{const p=JSON.parse(states[index]);return {...p,world:{...p.world,allocation}};};
+
     for(const direction of ['undo','redo'])for(let i=0;i<32;i++){
-     const step=direction==='undo'?31-i:i+1;assert(await get('nw-'+direction).isEnabled());const action=await timed(()=>get('nw-'+direction).click()),after=await snap();assert.deepEqual(after.project,expected(step));
+     const step=direction==='undo'?31-i:i+1;assert(await get('nw-'+direction).isEnabled());const action=await timed(()=>get('nw-'+direction).click());assert.equal((await witness.project('state'+step,'state32')).exact,true);
      const h=await history();assert.equal(h.undo,step);assert.equal(h.redo,32-step);assert.equal(h.bytes,retained.bytes);replayRows.push({direction,step,ms:action.ms,exact:true,history:h});
+     if((i+1)%16===0)console.log('BROWSER_ENDURANCE_PROGRESS '+JSON.stringify({browser:engine.name(),columns,stage:direction,completed:i+1,total:32}));
     }
     assert(await get('nw-redo').isDisabled());assert.deepEqual((await snap()).project,final.project);
     const save=await timed(async()=>{const pending=page.waitForEvent('download');await get('nw-save').click();const download=await pending;assert.equal(download.suggestedFilename(),'new-world.mappo.json');const path=await download.path();assert(path);return JSON.parse(await readFile(path,'utf8'));});assert.deepEqual(canonical(save.value.project),canonical(final.project));
@@ -3135,6 +3149,9 @@ for(const engine of [chromium,firefox]){
     const summarize=values=>{const v=[...values].sort((a,b)=>a-b);return {samples:v.length,min:v[0],median:(v[(v.length-1)>>1]+v[v.length>>1])/2,max:v.at(-1)};};
     const timing={review:summarize(copyRows.map(r=>r.reviewMs)),apply:summarize(copyRows.map(r=>r.applyMs)),undo:summarize(replayRows.filter(r=>r.direction==='undo').map(r=>r.ms)),redo:summarize(replayRows.filter(r=>r.direction==='redo').map(r=>r.ms))};
     const result={version:1,input:'clipboard-controls',viewport,baseOffset:{dx:input.requests.copy.dx,dy:0},initialBuildings:1024,finalBuildings:1056,copies:32,copyRows,replayRows,timing,history:retained,cancelPreserves:true,allocationPreserved:true,sourcePreserved:true,exactReplay:true,saveReopen:true,replacementClears:true,saveMs:save.ms};
+    const overhead={browser:engine.name(),columns,cohortMs:performance.now()-cohortStart,actionMs:copyRows.reduce((n,r)=>n+r.reviewMs+r.applyMs,0)+replayRows.reduce((n,r)=>n+r.ms,0),rows:witness.rows};
+    await writeFile(new URL(engine.name()+'-overhead-'+columns+'.json',dir),JSON.stringify(overhead,null,2)+'\n');
+    console.log('BROWSER_HARNESS_OVERHEAD '+JSON.stringify({...overhead,rows:undefined,calls:witness.rows.length,fullReturns:witness.rows.filter(r=>r.full).length,fullBytesReturned:witness.rows.filter(r=>r.full).reduce((n,r)=>n+r.snapshotBytes,0),compactBytesAvoided:witness.rows.filter(r=>!r.full).reduce((n,r)=>n+r.snapshotBytes,0),browserMs:witness.rows.reduce((n,r)=>n+r.browserMs,0),hostMs:witness.rows.reduce((n,r)=>n+r.hostMs,0),snapshotMs:witness.rows.reduce((n,r)=>n+r.snapshotMs,0),comparisonMs:witness.rows.reduce((n,r)=>n+r.compareMs,0),byteCountMs:witness.rows.reduce((n,r)=>n+r.byteCountMs,0),transferAndSchedulingMs:witness.rows.reduce((n,r)=>n+r.hostMs-r.browserMs,0),otherMs:overhead.cohortMs-overhead.actionMs-witness.rows.reduce((n,r)=>n+r.hostMs,0)}));
     console.log('ROYAL_MOMENTUM_BROWSER '+JSON.stringify({browser:engine.name(),columns,history:retained,timing,copies:32,exactReplay:true,saveReopen:true}));
     await page.setViewportSize({width:1600,height:900});if(await get('nw-all-controls').getAttribute('aria-expanded')!=='true')await get('nw-all-controls').click();await get('nw-tool-select').click();return result;
    };
@@ -3214,13 +3231,18 @@ for(const engine of [chromium,firefox]){
    }
   }
   quickeningResults.push(...await qualifyQuickeningBrowser(browser,engine.name(),dir,{samples:3}));
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true,largeCityRatification:true});
+  if(cohort!=='large')results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true,largeCityRatification:true});
+  await writeFile(new URL(engine.name()+'-camera-overhead.json',dir),JSON.stringify({scope:'actual mounted Save serialization retained;only returned camera projection compacted',rows:cameraOverhead},null,2)+'\n');
+  console.log('BROWSER_CAMERA_OVERHEAD '+JSON.stringify({browser:engine.name(),lane,calls:cameraOverhead.length,originalArchiveBytes:cameraOverhead.reduce((n,r)=>n+r.archiveBytes,0),hostMs:cameraOverhead.reduce((n,r)=>n+r.hostMs,0),browserMs:cameraOverhead.reduce((n,r)=>n+r.browserMs,0)}));
+  if(cohort==='core')delete results.at(-1).largeCityRatification;
  }catch(error){
   // Failure diagnostics are never qualification evidence. Preserve the
   // original failure even if screenshot/state collection also fails.
   const failure={version:1,browser:engine.name(),source:process.env.GITHUB_SHA||null,runId:process.env.GITHUB_RUN_ID||null,attempt:process.env.GITHUB_RUN_ATTEMPT||null,qualification:false,message:String(error?.message||error).slice(0,12000),stack:String(error?.stack||'').slice(0,16000),captureErrors:[]};
   if(page){
+   try{failure.snapshot=await page.evaluate(()=>window.__nwSnapshotWitness?.failure()??null);}catch(capture){failure.captureErrors.push('snapshot: '+String(capture?.message||capture));}
    try{failure.ui=await page.evaluate(()=>{
     const text=id=>document.getElementById(id)?.textContent?.slice(0,1600)||'',value=id=>document.getElementById(id)?.value??null,map=document.getElementById('nw-map')?.getBoundingClientRect();
     return {url:location.href,viewport:{width:innerWidth,height:innerHeight},activeElement:document.activeElement?.id||'',bodyClasses:document.body.className,status:text('nw-status'),counts:text('nw-counts'),selection:text('nw-selection-count'),selectedId:text('nw-selected-id'),review:text('nw-preview-label'),effects:text('nw-effects'),hover:text('nw-hover'),vertexMode:value('nw-vertex-mode'),workspaceSection:value('nw-workspace-section'),pivotMode:value('nw-pivot-mode'),zoom:text('nw-zoom'),map:map?{x:map.x,y:map.y,width:map.width,height:map.height}:null};
@@ -3232,18 +3254,18 @@ for(const engine of [chromium,firefox]){
   throw error;
  }finally{await browser.close();}
 }
-assert.equal(lcPerfResults.length,16);
+assert.equal(lcPerfResults.length,cohort==='large'?0:engines.length*8);
 await writeFile(new URL('living-canvas-performance.json',dir),JSON.stringify({method:'24 animation-frame bursts of 4 pointer samples, actual redraw callback duration and spacing; headless shared-runner observations, not presentation FPS',trials:lcPerfResults},null,2)+'\n');
 console.log('LIVING_CANVAS_PERFORMANCE '+JSON.stringify(lcPerfResults));
 await writeFile(new URL('ratification-results.json',dir),JSON.stringify(ratificationResults,null,2)+'\n');
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');
 console.log('NATIVE_BROWSER '+JSON.stringify(results));
 
-assert.equal(rotationQualification.length,2);
+assert.equal(rotationQualification.length,cohort==='large'?0:engines.length);
 const rotationOutcomes=trials=>trials.map(({preset,seed,group,angleDegrees,accepted,code,strategy,effects})=>({preset,seed,group,angleDegrees,accepted,code,strategy,effects}));
-assert.deepEqual(rotationOutcomes(rotationQualification[0].trials),rotationOutcomes(rotationQualification[1].trials),'rotation outcomes differ between browsers');
-await writeFile(new URL('rotation-qualification.json',dir),JSON.stringify({version:1,worlds:[['small',42],['medium',2026],['large',42]],angles:[15,90,-135,180],totalTrials:144,browsers:rotationQualification},null,2)+'\n');
+if(rotationQualification.length===2)assert.deepEqual(rotationOutcomes(rotationQualification[0].trials),rotationOutcomes(rotationQualification[1].trials),'rotation outcomes differ between browsers');
+await writeFile(new URL('rotation-qualification.json',dir),JSON.stringify({version:1,worlds:[['small',42],['medium',2026],['large',42]],angles:[15,90,-135,180],totalTrials:rotationQualification.reduce((n,r)=>n+r.trials.length,0),browsers:rotationQualification},null,2)+'\n');
 console.log('ROTATION_QUALIFICATION '+JSON.stringify(rotationQualification.map(({browser,trials})=>({browser,total:trials.length,accepted:trials.filter(t=>t.accepted).length,refused:trials.filter(t=>!t.accepted).length,groups:[...new Set(trials.map(t=>t.group))].map(group=>({group,total:trials.filter(t=>t.group===group).length,accepted:trials.filter(t=>t.group===group&&t.accepted).length}))}))));
 
-assert.equal(quickeningResults.length,12);
+assert.equal(quickeningResults.length,cohort==='core'?0:engines.length*6);
 await writeFile(new URL('quickening-final.json',dir),JSON.stringify({version:1,source:process.env.GITHUB_SHA||null,scope:'three fresh-import matched sequences per browser/layout;reference pinned byte packing plus rebuilt options;not FPS or stable tails',results:quickeningResults},null,2)+'\n');

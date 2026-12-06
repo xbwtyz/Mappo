@@ -20,6 +20,7 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       tier: ${{ steps.plan.outputs.tier }}
+      browser_matrix: ${{ steps.plan.outputs.browser_matrix }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (reviewed immutable commit)
         with:
@@ -94,10 +95,16 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   browser:
-    name: Successor ${{ needs.plan.outputs.tier }} offline browser witnesses
+    name: Successor ${{ needs.plan.outputs.tier }} offline browser witnesses (${{ matrix.lane }})
     needs: plan
     env:
       MAPPO_SUCCESSOR_TIER: ${{ needs.plan.outputs.tier }}
+      MAPPO_BROWSER_LANE: ${{ matrix.lane }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        lane: ${{ fromJSON(needs.plan.outputs.browser_matrix) }}
     runs-on: ubuntu-24.04
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
@@ -146,8 +153,8 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (reviewed immutable commit)
         if: always()
         with:
-          name: successor-browser-${{ github.run_id }}-${{ github.run_attempt }}
-          path: artifacts/native-preview/
+          name: successor-browser-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.lane }}
+          path: ${{ needs.plan.outputs.tier == 'grand' && format('artifacts/native-preview/lanes/{0}', matrix.lane) || 'artifacts/native-preview/' }}
           if-no-files-found: error
           retention-days: 14
   complete:
@@ -191,11 +198,14 @@ jobs:
           merge-multiple: true
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4 (reviewed immutable commit)
         with:
-          name: successor-browser-${{ github.run_id }}-${{ github.run_attempt }}
-          path: artifacts/native-preview
+          pattern: successor-browser-${{ github.run_id }}-${{ github.run_attempt }}-*
+          path: browser-workers
+          merge-multiple: false
       - name: Independently verify exact combined regression evidence
         run: |
+          node scripts/development/native-standalone.mjs
           node scripts/development/native-standalone.mjs --verify
+          node scripts/development/native-successor-regression.mjs browser-combine browser-workers
           case "$MAPPO_SUCCESSOR_TIER" in
             scout) evidence=browser-scout-evidence.json ;;
             grand) evidence=browser-full-evidence.json ;;

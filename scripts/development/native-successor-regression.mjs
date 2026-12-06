@@ -1,5 +1,5 @@
 // HK-04C2: independent successor Node regression contract. No workflow trigger.
-import {readFileSync,writeFileSync,rmSync,readdirSync,appendFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,rmSync,readdirSync,appendFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
@@ -216,11 +216,51 @@ export function verifySuccessorFull(plan,envelopes,browser,manifest,inventory,we
  const ratificationLayouts=verifyRatificationPayload(browser.ratification);
  return {version:1,kind:'native-successor-full-candidate',source:identity.source,runId:identity.runId,attempt:identity.attempt,tier:'grand',manifest:{...manifest},node,browser:{engines:browser.results.map(r=>r.engine),witnesses:[...FULL_BROWSER_WITNESSES],rotationTrials,ratificationLayouts,momentum:{layouts:ratificationLayouts,copies:browser.ratification.reduce((n,r)=>n+r.momentum.copyRows.length,0),replays:browser.ratification.reduce((n,r)=>n+r.momentum.replayRows.length,0)}},fullBrowserCoverage:true,fullExperimentalCorpus:true,legacyGateCredit:false};
 }
+export function successorBrowserLanes(tier){
+ if(tier==='scout')return ['scout'];
+ if(tier==='grand')return ['chromium-core','firefox-core','chromium-large','firefox-large'];
+ throw Error('Invalid browser execution tier');
+}
+export function combineFullBrowserLanes(lanes,manifest,identity){
+ const expected=successorBrowserLanes('grand');
+ if(identity.tier!=='grand'||!sha(identity.source)||!positive(identity.runId)||!positive(identity.attempt)||!manifestValid(manifest,identity.source)||!Array.isArray(lanes)||lanes.length!==4||new Set(lanes.map(x=>x.lane)).size!==4)throw Error('Missing or duplicate full browser lane');
+ for(const e of lanes){
+  if(!exactKeys(e,['version','tier','mode','source','runId','attempt','manifest','lane','results','rotation','ratification','quickening','performance'])||e.version!==1||e.mode!=='full-browser-lane'||e.tier!=='grand'||e.source!==identity.source||e.runId!==identity.runId||e.attempt!==identity.attempt||!same(e.manifest,manifest)||!expected.includes(e.lane))throw Error('Foreign full browser lane identity');
+ }
+ const results=[],rotation=[],ratification=[],quickening=[];
+ for(const engine of ['chromium','firefox']){
+  const core=lanes.find(x=>x.lane===engine+'-core'),large=lanes.find(x=>x.lane===engine+'-large');
+  const keys=FULL_BROWSER_WITNESSES.filter(k=>k!=='largeCityRatification');
+  if(!Array.isArray(core.results)||core.results.length!==1||!exactKeys(core.results[0],['engine',...keys])||core.results[0].engine!==engine||keys.some(k=>core.results[0][k]!==true)||!Array.isArray(core.rotation)||core.rotation.length!==1||core.rotation[0].browser!==engine||core.ratification.length!==0||core.quickening.length!==0||!Array.isArray(core.performance)||core.performance.length!==8||core.performance.some(r=>r.engine!==engine))throw Error('Incomplete core browser lane');
+  if(large.results.length!==0||large.rotation.length!==0||large.performance.length!==0||!Array.isArray(large.ratification)||large.ratification.length!==2||!same(large.ratification.map(r=>[r.browser,r.columns]),[[engine,1],[engine,4]])||!Array.isArray(large.quickening)||large.quickening.length!==6)throw Error('Incomplete large browser lane');
+  for(const [i,q]of large.quickening.entries()){
+   const columns=i<3?1:4,sample=i%3;
+   if(q.browser!==engine||q.columns!==columns||q.sample!==sample||q.initialBuildings!==1024||q.exactParity!==true||q.referenceParity!==true||!exactKeys(q.modes,['quiet','observed','rebuilt','reference'])||!q.applyWork||!integerWithin(q.applyWork.reference,4000000)||!integerWithin(q.applyWork.candidate,4000000))throw Error('Missing matched Quickening trial');
+   for(const m of Object.values(q.modes))if(m.optionSemantics!==true||!exactKeys(m.times,['firstReview','repeatReview','apply','undo','redo'])||Object.values(m.times).some(n=>!Number.isFinite(n)||n<0))throw Error('Invalid Quickening timing/option witness');
+  }
+  results.push({...core.results[0],largeCityRatification:true});rotation.push(core.rotation[0]);ratification.push(...large.ratification);quickening.push(...large.quickening);
+ }
+ const rotationPayload={version:1,worlds:[['small',42],['medium',2026],['large',42]],angles:[15,90,-135,180],totalTrials:144,browsers:rotation};
+ verifyFullBrowserPayload(results,rotationPayload);verifyRatificationPayload(ratification);
+ return {version:1,...identity,mode:'full-browser',manifest,results,rotation:rotationPayload,ratification};
+}
 async function fullBrowser(env){
  const source=env.GITHUB_SHA,runId=env.GITHUB_RUN_ID,attempt=env.GITHUB_RUN_ATTEMPT;
  const git=args=>execFileSync('git',['-c','safe.directory='+process.cwd(),...args],{encoding:'utf8'}).trim();
  if(env.GITHUB_REF_NAME!=='feature/new-world-native-foundation'||!sha(source)||!positive(runId)||!positive(attempt)||git(['rev-parse','HEAD'])!==source||successorRequestedTier(git(['show','-s','--format=%B',source]))!=='grand'||env.MAPPO_SUCCESSOR_TIER!=='grand')throw Error('Require exact full successor browser request');
  const dir=resolve('artifacts/native-preview'),manifest=await verifyNativePreview(dir,source);
+ const lane=env.MAPPO_BROWSER_LANE;
+ if(lane){
+  if(!successorBrowserLanes('grand').includes(lane))throw Error('Invalid full browser worker');
+  const out=resolve(dir,'lanes',lane);mkdirSync(out,{recursive:true});
+  for(const name of ['mappo-new-world.html','manifest.json'])copyFileSync(resolve(dir,name),resolve(out,name));
+  for(const name of ['browser-results.json','rotation-qualification.json','ratification-results.json','quickening-final.json','living-canvas-performance.json','browser-lane.json'])rmSync(resolve(out,name),{force:true});
+  execFileSync(process.execPath,['scripts/development/native-browser-qa.mjs'],{stdio:'inherit',env});
+  if(!same(await verifyNativePreview(out,source),manifest))throw Error('Lane browser artifact changed');
+  const payload={version:1,tier:'grand',mode:'full-browser-lane',source,runId,attempt,manifest,lane,results:json(resolve(out,'browser-results.json')),rotation:json(resolve(out,'rotation-qualification.json')).browsers,ratification:json(resolve(out,'ratification-results.json')),quickening:json(resolve(out,'quickening-final.json')).results,performance:json(resolve(out,'living-canvas-performance.json')).trials};
+  writeFileSync(resolve(out,'browser-lane.json'),JSON.stringify(payload,null,2)+'\n');return;
+ }
+
  for(const f of ['browser-results.json','rotation-qualification.json','browser-full-evidence.json','ratification-results.json'])rmSync(resolve(dir,f),{force:true});
  execFileSync(process.execPath,['scripts/development/native-browser-qa.mjs'],{stdio:'inherit'});
  const results=json(resolve(dir,'browser-results.json')),rotation=json(resolve(dir,'rotation-qualification.json')),ratification=json(resolve(dir,'ratification-results.json'));
@@ -244,10 +284,18 @@ function context(env){
 async function cli(mode,args,env=process.env){
  if(mode==='full-browser'&&args.length===0)return fullBrowser(env);
  const {identity,inventory,weights}=context(env);
+ if(mode==='browser-combine'&&args.length===1){
+  const manifest=await verifyNativePreview(undefined,identity.source),expected=successorBrowserLanes(identity.tier).map(lane=>'successor-browser-'+identity.runId+'-'+identity.attempt+'-'+lane).sort();
+  if(!same(readdirSync(args[0]).sort(),expected))throw Error('Missing,extra or duplicate browser artifacts');
+  const payloads=[];
+  for(const name of expected){const dir=resolve(args[0],name);if(!same(await verifyNativePreview(dir,identity.source),manifest))throw Error('Worker artifact differs');const p=json(resolve(dir,identity.tier==='grand'?'browser-lane.json':'browser-scout-evidence.json'));if(identity.tier==='grand'&&name!=='successor-browser-'+identity.runId+'-'+identity.attempt+'-'+p.lane)throw Error('Misnamed browser worker artifact');payloads.push(p);}
+  const browser=identity.tier==='grand'?combineFullBrowserLanes(payloads,manifest,identity):payloads[0];
+  writeFileSync(resolve('artifacts/native-preview',identity.tier==='grand'?'browser-full-evidence.json':'browser-scout-evidence.json'),JSON.stringify(browser,null,2)+'\n');return;
+ }
  if(mode==='plan'&&args.length===1){
   const plan=deriveSuccessorPlan(inventory,weights,identity);
   writeFileSync(args[0],JSON.stringify(plan,null,2)+'\n');
-  if(env.GITHUB_OUTPUT)appendFileSync(env.GITHUB_OUTPUT,'matrix='+JSON.stringify(plan.execution.groups.map(g=>g.shard))+'\n'+'tier='+identity.tier+'\n');
+  if(env.GITHUB_OUTPUT)appendFileSync(env.GITHUB_OUTPUT,'matrix='+JSON.stringify(plan.execution.groups.map(g=>g.shard))+'\n'+'tier='+identity.tier+'\n'+'browser_matrix='+JSON.stringify(successorBrowserLanes(identity.tier))+'\n');
   console.log('NATIVE_SUCCESSOR_PLAN '+JSON.stringify({source:plan.source,tier:plan.tier,files:plan.tests.length,shards:plan.execution.shards}));
   return;
  }

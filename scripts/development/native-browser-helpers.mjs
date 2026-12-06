@@ -47,3 +47,42 @@ export function nwDc5Fixture(archive){
  const connectionId=relation('connection',pathId,targetId,{sourcePort:{kind:'endpoint',end:'end'},targetPort:{kind:'roadStation',distance:72,side:'left'},mode:'pedestrian'});
  return {targetId,start,buildingId,pathId,connectionId};
 }
+
+// Private harness witness:full snapshot equality stays exact while guards and
+// replay comparisons avoid returning multi-megabyte projects over Playwright.
+// No app host,validation receipt or mutable accepted record is exposed.
+export function nwCreateSnapshotWitness(snapshot){
+ const states=new Map(),encoder=new TextEncoder();let failure=null;
+ function equal(a,b){
+  if(Object.is(a,b))return true;
+  if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b)||Object.getPrototypeOf(a)!==Object.getPrototypeOf(b))return false;
+  if(![Object.prototype,Array.prototype,null].includes(Object.getPrototypeOf(a)))return false;
+  const ak=Reflect.ownKeys(a),bk=Reflect.ownKeys(b);if(ak.length!==bk.length)return false;
+  for(const k of ak)if(!Object.hasOwn(b,k)||!equal(a[k],b[k]))return false;return true;
+ }
+ function run(label,full,projectOnly,allocationLabel,remember){
+  const start=performance.now(),copyStart=performance.now(),actual=snapshot(),snapshotMs=performance.now()-copyStart;
+  let compareMs=0;
+  if(!remember){
+   if(!states.has(label)||allocationLabel!==null&&!states.has(allocationLabel))throw Error('Unknown snapshot witness state');
+   const prior=states.get(label);let expected=projectOnly?prior.project:prior;
+   if(allocationLabel!==null)expected={...expected,world:{...expected.world,allocation:states.get(allocationLabel).project.world.allocation}};
+   const value=projectOnly?actual.project:actual,t=performance.now(),exact=equal(value,expected);compareMs=performance.now()-t;
+   if(!exact){failure={label,projectOnly,allocationLabel,expected,actual:value};throw Error('Exact browser snapshot differs: '+label);}
+  }else states.set(label,actual);
+  const bytesStart=performance.now(),snapshotBytes=encoder.encode(JSON.stringify(actual)).byteLength,byteCountMs=performance.now()-bytesStart;
+  return {revision:actual.revision,exact:true,...(full?{snapshot:actual}:{}),metrics:{snapshotMs,compareMs,byteCountMs,snapshotBytes,full,browserMs:performance.now()-start}};
+ }
+ return {capture:(label,full=false)=>run(label,full,false,null,true),unchanged:label=>run(label,false,false,null,false),project:(label,allocationLabel=null)=>run(label,false,true,allocationLabel,false),failure:()=>failure};
+}
+export async function nwInstallSnapshotWitness(page){
+ await page.evaluate(source=>{window.__nwSnapshotWitness=Function('return ('+source+')')()(()=>window.Mappo.world.getSnapshot());},nwCreateSnapshotWitness.toString());
+ const rows=[];
+ const call=async(kind,label,full=false,allocationLabel=null)=>{
+  const start=performance.now(),result=await page.evaluate(({kind,label,full,allocationLabel})=>{
+   const w=window.__nwSnapshotWitness;return kind==='capture'?w.capture(label,full):kind==='unchanged'?w.unchanged(label):w.project(label,allocationLabel);
+  },{kind,label,full,allocationLabel});
+  rows.push({kind,label,hostMs:performance.now()-start,...result.metrics});return full?result.snapshot:result;
+ };
+ return {capture:(label,full=false)=>call('capture',label,full),unchanged:label=>call('unchanged',label),project:(label,allocationLabel=null)=>call('project',label,false,allocationLabel),rows};
+}

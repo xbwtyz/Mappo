@@ -656,3 +656,33 @@ test('Quickening accepted options retain nodes while refreshing order,labels,rem
  sync(select,[['1023','Renamed junction'],['0','Renamed building']]);assert.equal(select.children[0],retained[1023]);assert.equal(select.children[1],retained[0]);assert.equal(select.children[0].textContent,'Renamed junction');assert.equal(select.value,'');
  const {quickeningUiHtml,quickeningOptionsReferenceHtml}=await import('../scripts/development/royal-memory-baseline.mjs'),html=await buildNativePreview(),control=quickeningOptionsReferenceHtml(quickeningUiHtml(html));new vm.Script(control.match(/<script>([\s\S]*?)<\/script>/)[1]);assert.throws(()=>quickeningOptionsReferenceHtml('invalid'));assert.equal(await buildNativePreview(),html);
 });
+
+test('compact browser snapshot witnesses compare every field,allocation and metadata and preserve failed evidence',async()=>{
+ const {nwCreateSnapshotWitness}=await import('../scripts/development/native-browser-helpers.mjs');
+ let state={revision:1,project:{world:{allocation:{highWater:3},entities:[{id:'same-id',geometry:{x:1,y:-0},metadata:{name:'authored',tags:['one','two']}}],relations:[]}}};
+ const snapshot=()=>structuredClone(state),w=nwCreateSnapshotWitness(snapshot),original=snapshot();
+ const retained=w.capture('initial',true);assert.deepEqual(retained.snapshot,original);assert.equal(retained.metrics.full,true);assert(retained.metrics.snapshotBytes>0);
+ const small=w.unchanged('initial');assert.equal(small.exact,true);assert(!Object.hasOwn(small,'snapshot'));assert.deepEqual(state,original);
+ for(const change of [s=>s.revision++,s=>s.project.world.entities[0].geometry.x++,s=>s.project.world.entities[0].geometry.y=0,s=>s.project.world.entities[0].metadata.name='changed',s=>s.project.world.entities[0].metadata.tags.reverse(),s=>s.project.world.entities[0].extra=undefined,s=>s.project.world.relations.push({id:'new'})]){
+  state=structuredClone(original);change(state);assert.throws(()=>w.unchanged('initial'),/differs/);assert.deepEqual(w.failure().actual,state);assert.deepEqual(w.failure().expected,original);
+ }
+ state=structuredClone(original);state.project.world.allocation.highWater=9;state.revision=2;w.capture('allocated');
+ assert.equal(w.project('initial','allocated').exact,true);assert.throws(()=>w.project('initial'),/differs/);
+ state.project.world.entities[0].metadata.name='other world with same ID';assert.throws(()=>w.project('initial','allocated'),/differs/);
+ assert.throws(()=>w.project('unknown'),/Unknown/);assert.throws(()=>w.project('initial','unknown'),/Unknown/);
+ // Same values in a different object-key insertion order retain Node's
+ // structural comparison semantics;array order and signed zero do not.
+ state={project:original.project,revision:1};assert.equal(w.unchanged('initial').exact,true);
+});
+
+test('compact snapshot transport wrapper returns full records only at requested checkpoints and accounts for each call',async()=>{
+ const {nwInstallSnapshotWitness}=await import('../scripts/development/native-browser-helpers.mjs');
+ const prior=globalThis.window;let state={revision:1,project:{world:{allocation:{highWater:1},entities:[{id:'one',metadata:{text:'unchanged'}}]}}};
+ try{
+  globalThis.window={Mappo:{world:{getSnapshot:()=>structuredClone(state)}}};
+  const page={evaluate:async(fn,arg)=>fn(arg)},w=await nwInstallSnapshotWitness(page),full=await w.capture('initial',true);
+  assert.deepEqual(full,state);assert.equal((await w.unchanged('initial')).exact,true);assert.equal((await w.project('initial')).snapshot,undefined);
+  assert.equal(w.rows.length,3);assert.equal(w.rows.filter(r=>r.full).length,1);assert(w.rows.every(r=>Number.isFinite(r.hostMs)&&r.hostMs>=0&&r.snapshotBytes>0));
+  state.project.world.entities[0].metadata.text='mutated';await assert.rejects(()=>w.unchanged('initial'),/differs/);assert.equal(w.rows.length,3);assert.deepEqual(window.__nwSnapshotWitness.failure().actual,state);
+ }finally{if(prior===undefined)delete globalThis.window;else globalThis.window=prior;}
+});

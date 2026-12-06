@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "source": "1d59c205a6f54553a331dea3a77929ab072df889",
+  "runId": 47682726470,
+  "browserJob": 146187386110,
+  "combinedJob": 146195547385,
+  "qualification": {
+    "files": 77,
+    "tests": 772,
+    "rotationTrials": 144,
+    "copies": 128,
+    "replays": 256
+  },
+  "scope": "Actual completed unsplit full-browser baseline. Endurance intervals start at preceding Clipboard milestone,so include cohort setup and final save/reopen. They do not isolate protocol time.",
+  "groups": [
+    {
+      "browser": "chromium",
+      "columns": 1,
+      "intervalStart": "2026-12-06T18:05:39.3561709Z",
+      "intervalEnd": "2026-12-06T18:08:50.6223895Z",
+      "intervalMs": 191266,
+      "actionMs": 46142.87207700027,
+      "timing": {
+        "review": {
+          "samples": 32,
+          "min": 218.62765899999067,
+          "median": 238.91250099999888,
+          "max": 270.6585040000209
+        },
+        "apply": {
+          "samples": 32,
+          "min": 346.4117280000064,
+          "median": 381.054022500015,
+          "max": 433.2005360000185
+        },
+        "undo": {
+          "samples": 32,
+          "min": 386.990392000007,
+          "median": 410.2122260000033,
+          "max": 457.3558909999847
+        },
+        "redo": {
+          "samples": 32,
+          "min": 392.676960999961,
+          "median": 406.83196800001315,
+          "max": 424.536914999946
+        }
+      },
+      "history": {
+        "undo": 32,
+        "redo": 0,
+        "limit": 32,
+        "bytes": 7355035,
+        "byteLimit": 16777216
+      }
+    },
+    {
+      "browser": "chromium",
+      "columns": 4,
+      "intervalStart": "2026-12-06T18:10:09.7298354Z",
+      "intervalEnd": "2026-12-06T18:13:21.6692501Z",
+      "intervalMs": 191940,
+      "actionMs": 46294.08361100004,
+      "timing": {
+        "review": {
+          "samples": 32,
+          "min": 214.3809369999799,
+          "median": 238.9548300000024,
+          "max": 296.3071110000019
+        },
+        "apply": {
+          "samples": 32,
+          "min": 344.87022300000535,
+          "median": 383.42270199998165,
+          "max": 404.7759519999963
+        },
+        "undo": {
+          "samples": 32,
+          "min": 387.5697030000156,
+          "median": 409.3647844999796,
+          "max": 433.41625900007784
+        },
+        "redo": {
+          "samples": 32,
+          "min": 400.24964699998964,
+          "median": 410.32345050002914,
+          "max": 426.097870000056
+        }
+      },
+      "history": {
+        "undo": 32,
+        "redo": 0,
+        "limit": 32,
+        "bytes": 7357989,
+        "byteLimit": 16777216
+      }
+    },
+    {
+      "browser": "firefox",
+      "columns": 1,
+      "intervalStart": "2026-12-06T18:17:49.2025741Z",
+      "intervalEnd": "2026-12-06T18:21:04.5225936Z",
+      "intervalMs": 195320,
+      "actionMs": 48560.65868700121,
+      "timing": {
+        "review": {
+          "samples": 32,
+          "min": 265.0843899999745,
+          "median": 284.2659675000468,
+          "max": 348.03153499995824
+        },
+        "apply": {
+          "samples": 32,
+          "min": 384.5845500000287,
+          "median": 416.67110199999297,
+          "max": 461.9245590000646
+        },
+        "undo": {
+          "samples": 32,
+          "min": 378.70891100005247,
+          "median": 411.2567595000146,
+          "max": 472.01720000000205
+        },
+        "redo": {
+          "samples": 32,
+          "min": 380.3772779998835,
+          "median": 389.33777050004574,
+          "max": 446.8320179999573
+        }
+      },
+      "history": {
+        "undo": 32,
+        "redo": 0,
+        "limit": 32,
+        "bytes": 7355035,
+        "byteLimit": 16777216
+      }
+    },
+    {
+      "browser": "firefox",
+      "columns": 4,
+      "intervalStart": "2026-12-06T18:22:25.6566220Z",
+      "intervalEnd": "2026-12-06T18:25:39.3990889Z",
+      "intervalMs": 193743,
+      "actionMs": 48617.97340899985,
+      "timing": {
+        "review": {
+          "samples": 32,
+          "min": 262.3900540000759,
+          "median": 274.5782139999792,
+          "max": 383.5136979999952
+        },
+        "apply": {
+          "samples": 32,
+          "min": 379.6787380001042,
+          "median": 400.20497299998533,
+          "max": 442.4822240001522
+        },
+        "undo": {
+          "samples": 32,
+          "min": 394.57425900013186,
+          "median": 424.8402360000182,
+          "max": 458.16958900005557
+        },
+        "redo": {
+          "samples": 32,
+          "min": 393.04048099997453,
+          "median": 408.2481835000217,
+          "max": 449.6208659999538
+        }
+      },
+      "history": {
+        "undo": 32,
+        "redo": 0,
+        "limit": 32,
+        "bytes": 7357989,
+        "byteLimit": 16777216
+      }
+    }
+  ],
+  "localProbe": {
+    "node": "v24.22.3",
+    "scope": "Bounded local Node microprobe;not hosted browser transport",
+    "projectJsonBytes": 2184760,
+    "fixtureMs": 425.773551,
+    "equality32Ms": 542.164981,
+    "clone32Ms": 888.812601,
+    "canonicalMs": 272.766468
+  },
+  "caveats": [
+    "Snapshot payload bytes are JSON-size accounting,not measured wire traffic.",
+    "No causal transport timing exists for this baseline;new per-call timings measure host elapsed and browser work separately.",
+    "Parallel hosted workloads change runner allocation;compare elapsed and runner totals separately."
+  ]
+}
