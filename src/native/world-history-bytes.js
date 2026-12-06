@@ -8,7 +8,7 @@ const NW_HISTORY_BYTE_GEAR=Array.from({length:256},(_,i)=>{let x=(i+1)*265443576
 function nwHistoryBytesFail(){throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Invalid private history byte storage');}
 function nwHistoryBytesCheck(m){if(!nwIsNativeWorkMeter(m))nwHistoryBytesFail();}
 function nwHistoryBytesData(pair){const p=NW_HISTORY_BYTE_PAIRS.get(pair);if(!p)nwHistoryBytesFail();return p;}
-function nwHistoryBytesEqual(a,b,m){if(a.length!==b.length)return false;m.spend(Math.max(1,Math.ceil(a.length/64)));for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true;}
+function nwHistoryBytesEqualRange(a,b,start,end,m){if(a.length!==end-start)return false;m.spend(Math.max(1,Math.ceil(a.length/64)));for(let i=0;i<a.length;i++)if(a[i]!==b[start+i])return false;return true;}
 // Content-defined boundaries survive insertions; hash collisions always receive
 // exact byte comparison. There is no global strong pool or cross-world cache.
 export function nwPackHistoryBytes(before,after,retained,m){
@@ -16,23 +16,42 @@ export function nwPackHistoryBytes(before,after,retained,m){
  // A bounded newest-pair dictionary avoids rescanning the whole Undo stack.
  // Older sharing is preserved transitively;cache misses store owned bytes.
  for(const pair of retained.length?[retained.at(-1)]:[]){m.spend();for(const manifest of nwHistoryBytesData(pair).manifests){m.spend();if(seenManifests.has(manifest))continue;seenManifests.add(manifest);for(const chunk of manifest.chunks){m.spend();if(seen.has(chunk))continue;seen.add(chunk);const key=chunk.key,list=pool.get(key)||[];list.push(chunk);pool.set(key,list);}}}
- function pack(bytes,previous=null){
+ function pack(bytes,previous=null,anchors=null){
   if(!(bytes instanceof Uint8Array)||bytes.byteLength>NW_HISTORY_BYTE_MAX)nwHistoryBytesFail();
   if(previous&&previous.length===bytes.length){m.spend(Math.max(1,Math.ceil(bytes.length/64)));let offset=0,same=true;for(const chunk of previous.chunks){m.spend();for(let i=0;i<chunk.bytes.length;i++)if(bytes[offset+i]!==chunk.bytes[i]){same=false;break;}offset+=chunk.bytes.length;if(!same)break;}if(same&&offset===bytes.length)return previous;}
   m.spend(Math.max(1,Math.ceil(bytes.length/64)));
-  const chunks=[];let start=0,rolling=0,hash=2166136261;
-  function emit(end){
-   m.spend();const view=bytes.subarray(start,end),key=(end-start)+':'+(hash>>>0),list=pool.get(key)||[];
-   let chunk=list.find(c=>nwHistoryBytesEqual(c.bytes,view,m));
-   if(!chunk){m.spend(Math.max(1,Math.ceil(view.length/64)));chunk=Object.freeze({key,bytes:view.slice()});list.push(chunk);pool.set(key,list);}
-   chunks.push(chunk);start=end;rolling=0;hash=2166136261;
+  const chunks=[];
+  function emit(start,end,hash){
+   m.spend();const key=(end-start)+':'+(hash>>>0),list=pool.get(key)||[];
+   let chunk;for(const candidate of list)if(nwHistoryBytesEqualRange(candidate.bytes,bytes,start,end,m)){chunk=candidate;break;}
+   if(!chunk){m.spend(Math.max(1,Math.ceil((end-start)/64)));chunk=Object.freeze({key,bytes:bytes.slice(start,end)});list.push(chunk);pool.set(key,list);}
+   chunks.push(chunk);
   }
-  for(let i=0;i<bytes.length;i++){rolling=((rolling<<1)+NW_HISTORY_BYTE_GEAR[bytes[i]])>>>0;hash=Math.imul(hash^bytes[i],16777619);const n=i-start+1;if(n>=2048||n>=128&&(rolling&511)===0)emit(i+1);}
-  if(start<bytes.length)emit(bytes.length);
+  let start=0;
+  while(start<bytes.length){
+   // Exact private bytes at a known reset boundary can replace rehashing.
+   // This table belongs to this packing call;it grants no validation authority.
+   if(anchors){
+    m.spend();const known=anchors.get(start),end=start+(known?.bytes.length??0);
+    if(known&&end<=bytes.length&&nwHistoryBytesEqualRange(known.bytes,bytes,start,end,m)){
+     m.spend();chunks.push(known);start=end;continue;
+    }
+   }
+   let end=start,rolling=0,hash=2166136261;
+   while(end<bytes.length){const value=bytes[end++];rolling=((rolling<<1)+NW_HISTORY_BYTE_GEAR[value])>>>0;hash=Math.imul(hash^value,16777619);const n=end-start;if(n>=2048||n>=128&&(rolling&511)===0)break;}
+   emit(start,end,hash);start=end;
+  }
   return Object.freeze({length:bytes.length,chunks:Object.freeze(chunks)});
  }
  const previous=retained.length?nwHistoryBytesData(retained.at(-1)).manifests[1]:null;
- const manifests=Object.freeze([pack(before,previous),pack(after)]),pair=Object.freeze({version:1,beforeLength:before.length,afterLength:after.length});NW_HISTORY_BYTE_PAIRS.set(pair,{manifests});return pair;
+ const beforeManifest=pack(before,previous),anchors=new Map();
+ if(!(after instanceof Uint8Array)||after.byteLength>NW_HISTORY_BYTE_MAX)nwHistoryBytesFail();
+ let offset=0;
+ for(let i=0;i<beforeManifest.chunks.length;i++){m.spend();const chunk=beforeManifest.chunks[i];
+  // A last short chunk is a document tail,not necessarily a reset boundary.
+  if(i<beforeManifest.chunks.length-1||chunk.bytes.length===2048||before.length===after.length)anchors.set(offset,chunk);offset+=chunk.bytes.length;
+ }
+ const manifests=Object.freeze([beforeManifest,pack(after,null,anchors)]),pair=Object.freeze({version:1,beforeLength:before.length,afterLength:after.length});NW_HISTORY_BYTE_PAIRS.set(pair,{manifests});return pair;
 }
 export function nwUnpackHistoryBytes(pair,side,m){
  nwHistoryBytesCheck(m);if(side!==0&&side!==1)nwHistoryBytesFail();const manifest=nwHistoryBytesData(pair).manifests[side],out=new Uint8Array(manifest.length);m.spend(Math.max(1,Math.ceil(out.length/64)));let at=0;

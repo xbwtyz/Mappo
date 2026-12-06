@@ -938,6 +938,23 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(workbench.active()==='road-shape'&&info?.kind!=='road'||workbench.active()==='vertices'&&!['parcel','building','accessPath','region','settlement'].includes(info?.kind))el('nw-vertex-mode').value='off';
   syncFrontage(view);syncVertex(view);syncHistory();adminSync(view);paint();
  }
+ // Reconcile labels/order while retaining unchanged option nodes. Every accepted
+ // view still rebuilds its semantic rows;selection and inspector refresh normally.
+ function syncAcceptedOptions(select,rows){
+  const prior=new Map([...select.children].map(option=>[option.value,option]));
+  const options=rows.map(([value,label])=>{
+   const option=prior.get(value)||doc.createElement('option');
+   if(option.textContent!==label)option.textContent=label;if(option.value!==value)option.value=value;
+   return option;
+  });
+  // Initial imports and different worlds still use one bulk insertion.
+  if(options.reduce((n,option)=>n+(option.parentElement===select),0)<options.length/2)select.replaceChildren(...options);
+  else{
+   for(let i=0;i<options.length;i++)if(select.children[i]!==options[i])select.insertBefore(options[i],select.children[i]||null);
+   while(select.children.length>options.length)select.lastElementChild.remove();
+  }
+  select.value='';
+ }
  function show(view,keep=false,nextSelection=null){
   surveyReset(true);savedGroups.adopt(view.session);adminCloseMenu();layerCache=null;filterCache=null;
   const priorIds=selectedIds;
@@ -950,15 +967,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-revision').textContent=String(view.revision);
   const v=view.document.workspace?.view;
   if(!keep){camera=v&&!v.fitOnLoad?{...v.camera}:null;canvasCenter=null;layoutFitPending=false;}gesture=null;selectedId=null;selectedIds=[];
-  const list=el('nw-entity'),empty=doc.createElement('option');empty.value='';empty.textContent='No selection';
-  const options=[empty],entities=[...w.entities].sort((a,b)=>a.kind<b.kind?-1:a.kind>b.kind?1:a.id<b.id?-1:a.id>b.id?1:0);
-  for(const e of entities){const option=doc.createElement('option');option.value=e.id;option.textContent=e.kind+' · '+e.id.slice(e.id.lastIndexOf(':')+1);options.push(option);}
-  list.replaceChildren(...options);
+  const list=el('nw-entity'),entities=[...w.entities].sort((a,b)=>a.kind<b.kind?-1:a.kind>b.kind?1:a.id<b.id?-1:a.id>b.id?1:0);
+  syncAcceptedOptions(list,[['','No selection'],...entities.map(e=>[e.id,e.kind+' · '+e.id.slice(e.id.lastIndexOf(':')+1)])]);
   for(const field of ['nw-road-start','nw-road-end']){
-   const select=el(field),prior=select.value,opts=[];
-   const blank=doc.createElement('option');blank.value='';blank.textContent='Choose junction';opts.push(blank);
-   for(const e of entities)if(e.kind==='junction'){const opt=doc.createElement('option');opt.value=e.id;opt.textContent='Junction '+e.id.slice(e.id.lastIndexOf(':')+1)+' · '+e.geometry.position.x+', '+e.geometry.position.y;opts.push(opt);}
-   select.replaceChildren(...opts);if(keep&&opts.some(o=>o.value===prior))select.value=prior;
+   const select=el(field),prior=select.value,rows=[['','Choose junction']];
+   for(const e of entities)if(e.kind==='junction')rows.push([e.id,'Junction '+e.id.slice(e.id.lastIndexOf(':')+1)+' · '+e.geometry.position.x+', '+e.geometry.position.y]);
+   syncAcceptedOptions(select,rows);if(keep&&rows.some(([value])=>value===prior))select.value=prior;
   }
   if(!keep)syncPivot(null);inspectSelection(nextSelection??(keep?priorIds:[]),keep?priorIds:[]);
  }

@@ -49,3 +49,10 @@ test('Royal Quickening batch2: matched detached contenders preserve exact cold a
  }
  for(const p of products)assert.deepEqual(p,products[0]);await assert.rejects(()=>quickeningReviewHostFactory({reuseFreeze:'invalid'}));
 });
+
+test('Royal Quickening batch3: detached Apply contenders preserve exact effects,history and replay at fixed limits',async()=>{
+ const {measureQuickeningApply}=await import('../scripts/development/royal-memory-baseline.mjs'),report=await measureQuickeningApply({samples:1,tiles:1});
+ assert.deepEqual(report.limits,{review:2000000,applyReplay:4000000,preparation:6000000,historyEntries:32,historyBytes:16777216});
+ assert.equal(report.layouts[0].initialBuildings,8);assert(report.layouts[0].pairs[0].exactParity);
+ await assert.rejects(()=>measureQuickeningApply({samples:0}));await assert.rejects(()=>measureQuickeningApply({tiles:2}));
+});

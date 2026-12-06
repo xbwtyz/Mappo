@@ -1,6 +1,6 @@
 # Royal Quickening — faster Review and Apply at fixed limits
 
-Owner approval: “green! appprioved!” after the ten-operation proposal. Current authorized work:Batch1,operations01–02. Subsequent batches require owner-directed continuation. Branch feature/new-world-native-foundation,draft PR165. No merge,release,deployment,migration,new runtime/work/history allowance,validation weakening,new CI job or deadline change. Push/report without waiting or polling future CI.
+Owner approval: “green! appprioved!” after the ten-operation proposal. Initial authorized work:Batch1,operations01–02. Owner green continued Batch2 and then Batch3,recorded below. Subsequent batches require owner-directed continuation. Branch feature/new-world-native-foundation,draft PR165. No merge,release,deployment,migration,new runtime/work/history allowance,validation weakening,new CI job or deadline change. Push/report without waiting or polling future CI.
 
 ## Verified starting point
 
@@ -120,3 +120,44 @@ The detached four-way control regression runs three small-fixture copies and eve
 Before push,recheck actual compiled-product copy parity and standalone identity. Routine Scout/Sentinel are appropriate for the new detached diagnostics;full candidate qualification remains operation10. Hosted results for this submission are pending. Every editor/history/entity/archive limit remains fixed. Next after owner-reported green:06–08,prioritizing measured independent reconstruction,before-city validation/encoding and history packing,with selective UI work only where the browser probe supports it. These declined variants are not silently bundled into later work. Rollback removes the added detached factories/tests/measurement records;qualified runtime and history remain intact.
 
 Pre-push completion:6 distinct focused cases passed(4 Quickening observer/contender cases plus2 actual compiled standalone history/copy parity cases). The compiled-product regression still exercises both1024 layouts,three copies per mode and all replay transitions. Syntax/whitespace and deterministic standalone verification passed at the unchangedc90d0b172f5c9bb61b44b6bfe04f48ddf079681db5fd2c94b76d8f56db8c28a8/1139612bytes. Final diff contains no src/runtime change. Second-pass audit reviewed prototype-only scope,source transformation anchors,reference restoration,all raw confirmations including regressions,and unchanged original test registration conservation. No separate reviewer execution is claimed. Actual new hosted Scout/Sentinel remain pending;there is no need to repeat the full21-minute browser gauntlet for declined private contenders.
+
+## Batch 3 — Single Inventory, Light Ledger and Quiet Inspector (06–08)
+
+Owner continuation: “green” after Batch 2. Independently verified branch/PR165 at `254b0887cd41e776c4bc5dc51511f0082259ed05`, Native Qualification47623350181 and Sentinel47623350257 succeeded. Same-run combined145999910665 confirms77files/747tests, all16 shards, both browsers, nine witnesses and two representative rotations. Browser job145999244917 verifies the original c90d0b17 artifact/1139612bytes and all four Quickening UI pairs. Its synchronous Apply presentation spans were50–73ms;these single observations justify investigating DOM cost,not a cross-run regression claim.
+
+### Decisions and user impact
+
+| Operation | Decision | Behavior |
+| --- | --- | --- |
+|06 Single Inventory|Decline reconstruction-map promotion|A detached contender reuses entity/incidence maps only inside one compact-copy Apply. Original authority resolution,independent reconstruction and every law gate rerun;original inventory charges remain. Timing gains were inconsistent,so product reconstruction stays unchanged. |
+|07 Light Ledger|Retain revised packing candidate for hosted qualification|A transient offset map identifies already owned before-city chunks at known content-defined reset boundaries. A full charged byte comparison is mandatory before reusing a chunk. Misses follow the ordinary rolling-hash route;hash collisions still require exact equality. No geometry/proof receipt is involved. |
+|08 Quiet Inspector|Retain selective-option candidate;mounted results pending|Accepted-view refresh reuses unchanged entity/junction option nodes,updates labels and ordering,removes obsolete options and resets/restores selection by the original rules. Inspector,policy,geometry and canvas refreshes still execute. Initial imports or mostly different worlds retain a bulk insertion path. No visible control or capability is removed. |
+
+The packing loop also avoids per-hit subarray views/callbacks and keeps rolling-hash state local to each fallback chunk. Short document tails are not treated as reusable interior boundaries:they qualify only when ending at the same document length,or when the max-size boundary is independently known. Existing immutable private chunks,manifests,pair branding,exact reconstruction and encoded history accounting remain unchanged. Lookup construction/probes and failed comparisons spend the original Apply meter. The offset map is local to one packing call and is discarded afterward;its temporary JS heap is not measured and the16MiB encoded-history limit is not a total heap bound.
+
+### Measurements and rejected paths
+
+Raw cohorts,all timing distributions/work/history,isolated packing rows and the qualified browser baseline are preserved in `docs/development/metrics/royal-quickening-batch3-local.json`.
+
+The first packing contender retained a per-byte anchor branch. It improved the isolated codec but produced mixed whole-Apply medians:462.15→473.46ms narrow and476.37→459.74ms wide. Do not credit it as an end-to-end success. The revised loop probes anchors once per chunk. It improved whole-Apply medians in both layouts in a five-sample three-way cohort (485.52→421.26ms narrow;473.23→438.70ms wide),then in a separate five-pair confirmation:
+
+| Copy Apply,1024 buildings | Pinned packing reference | Revised packing | Median change |
+| --- | ---: | ---: | ---: |
+|Narrow|465.14ms|432.30ms|7.1% lower |
+|Wide|512.90ms|453.52ms|11.6% lower |
+
+These are matched local Node engine timings,not hosted browser gains,statistical significance,stable tails or completion of the30% campaign goal. First/repeated Review and Undo/Redo rows remain visible,including slower observations;those code paths receive no packing change. The pure reconstruction-map contender's revised cohort was419.33ms narrow and473.01ms wide versus packing-only421.26/438.70ms:decline promotion. A faster isolated codec alone does not establish faster interaction.
+
+Across both three-way cohorts and the final two-way confirmation:80 successful measured Applies and160 replay transitions. Every pair matches exact canonical final project,effects,Review work,replay work and retained history. Inventory versus packing modes match full charged work. Packing adds19581/19583 work units per measured Apply (about0.67%);totals2937620/2935534 leave1062380/1064466 under the unchanged4M allowance. No computational-work saving is claimed.
+
+### Verification,qualification scope and rollback
+
+Twelve distinct focused checks passed across the final development checks:existing compiled codec/module parity and three-step1024 copy/replay parity in both layouts,prior Quickening observer/freeze/four-way contracts,new Apply contender parity,new option lifecycle semantics and four byte-codec regressions. The pinned original codec is a detached diagnostic oracle only. New boundary tests compare actual storage sharing and exact decoded bytes over60 shifted/tail/replacement pairs,retain prior entries across calls,inject exhausted meters and verify private owned bytes survive caller mutation. Existing real FNV collision/forged descriptor tests remain. No original test registration is removed or altered.
+
+The option lifecycle check includes browser-like option.value fallback to text when no value attribute exists;pre-push review caught and corrected the blank-option ordering hazard. A local test initially used an unavailable readFile binding;it was corrected to the existing readNativeArtifact import and passed. These local failures are recorded,not described as a flawless first pass. Neither has been submitted as a hosted failure.
+
+The existing browser probe keeps its eight quiet/observed imported pages and adds four rebuild-control pages:two layouts × both browsers. All12 pages perform first Review,Cancel,repeated Review,Apply,Undo/Redo. Original observation parity remains;the extra control requires identical project/effects/work/history. Actual option values/labels/order and unchanged initial node identities are checked after Apply,Undo and Redo. Rebuild control intentionally replaces nodes and is exempt only from identity reuse,not semantics. No new browser job,Node file,deadline,runner count or full marker. Actual mounted selection/history smoke remains intact. This is a bounded affected UI witness in routine Scout;full final qualification remains09–10.
+
+Pre-push deterministic standalone build/verify:`7df1628ba9e5a8b0afc659442785861717af30ad818380f0e541518cc70cf416`,1141250bytes. API0.43.0,Schema12,version0.4.0-dev unchanged. Runtime paths are limited to private history packing and accepted-view option reconciliation;no host reconstruction,relationship/authority law,archive writer,schema,public API or budget change. Source transformations assert their anchors;the diagnostic reference and inventory contender never enter the standalone. Second-pass review covers exact reset boundaries,collision fallback,temporary-cache ownership,meter exhaustion,publication atomicity and real option default/value/selection semantics. No separate reviewer execution is claimed.
+
+Routine exact-head Scout/Sentinel and matched DOM timing are pending at submission. UI response-time gains remain unclaimed;review actual matched rebuilt/observed spans after owner green. The next approved batch is09–10:integrated adversarial lifecycle checks and final bounded matched browser qualification. Keep the candidate provisional until its applicable hosted evidence passes. Rollback restores the two source files to254b0887 and removes this batch's diagnostic/test additions while retaining historical measurements. No main/archive/merge/release/deployment action.

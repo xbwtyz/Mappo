@@ -157,3 +157,23 @@ test('Momentum Scribe: immutable record identity reuse preserves exact encoding 
  assert.throws(()=>nwCreateResearchCanonicalScribe(next,nwCreateStructureMeter(1),seed),/budget|work/i);
  const forged=nwCreateResearchCanonicalScribe(next,nwCreateStructureMeter(),{retainedBytes:0,encode:()=>({bytes:new Uint8Array()})});assert.deepEqual(forged.encode(next).bytes,full.encode(next).bytes);
 });
+
+test('Quickening history packing matches pinned storage and exact bytes across shifted boundaries,tails and failed probes',async()=>{
+ const candidate=await import('../src/native/world-history-bytes.js'),reference=await (await import('../scripts/development/royal-memory-baseline.mjs')).quickeningHistoryReference();
+ let seed=0x174aad;const random=n=>Uint8Array.from({length:n},()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return seed&255;}),retained=[[],[]];
+ for(const length of [0,1,20,127,128,129,2047,2048,2049,8192]){
+  const before=random(length),mutated=before.slice();if(length)mutated[length>>1]^=17;
+  for(const after of [before,mutated,new Uint8Array([...before,9,8,7]),new Uint8Array([6,...before]),before.subarray(Math.min(37,length)),random(length+1)]){
+   const products=[];
+   for(const [i,api]of [reference,candidate].entries()){
+    const meter=nwCreateStructureMeter(),pair=api.nwPackHistoryBytes(before,after,retained[i],meter);
+    for(const side of [0,1])assert.deepEqual(api.nwUnpackHistoryBytes(pair,side,nwCreateStructureMeter()),side?after:before);
+    products.push(api.nwHistoryStorage([...retained[i],pair].map(packed=>({packed})),nwCreateStructureMeter()));retained[i].push(pair);if(retained[i].length>3)retained[i].shift();
+    const saved=api.nwUnpackHistoryBytes(pair,0,nwCreateStructureMeter());assert.throws(()=>api.nwPackHistoryBytes(before,after,[pair],nwCreateStructureMeter(1)));assert.deepEqual(api.nwUnpackHistoryBytes(pair,0,nwCreateStructureMeter()),saved);
+   }
+   assert.deepEqual(products[1],products[0],'Packing must preserve actual storage sharing,not only decoded content');
+  }
+ }
+ const before=random(9000),after=before.slice(),saved=after.slice(),pair=candidate.nwPackHistoryBytes(before,after,[],nwCreateStructureMeter());before.fill(0);after.fill(0);assert.deepEqual(candidate.nwUnpackHistoryBytes(pair,1,nwCreateStructureMeter()),saved);
+ assert.throws(()=>candidate.nwPackHistoryBytes(saved,null,[],nwCreateStructureMeter()),e=>e.message==='Invalid private history byte storage');
+});
