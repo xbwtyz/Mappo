@@ -152,6 +152,7 @@ test('full successor candidate independently binds full native Node and both com
 
 test('browser diagnostics upload on failure while all qualification job results remain mandatory',()=>{
  const workflow=readFileSync(new URL('../.github/workflows/native-successor.yml',import.meta.url),'utf8'),browser=workflow.slice(workflow.indexOf('  browser:'),workflow.indexOf('  complete:'));
+ assert.deepEqual(workflow.match(/^    timeout-minutes: .+$/gm),['    timeout-minutes: 5','    timeout-minutes: 15',"    timeout-minutes: ${{ needs.plan.outputs.tier == 'grand' && 30 || 10 }}",'    timeout-minutes: 5']);
  assert.match(browser,/- uses: actions\/upload-artifact@[a-f0-9]{40}[^\n]*\n        if: always\(\)\n        with:\n          name: successor-browser-/);
  assert(!workflow.includes('continue-on-error:'));
  for(const result of ['PLAN_RESULT','NODE_RESULT','BROWSER_RESULT'])assert(workflow.includes('test "$'+result+'" = success'));
