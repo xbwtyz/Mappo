@@ -2284,18 +2284,28 @@ for(const engine of [chromium,firefox]){
    assert.equal(await get('nw-tool-road-shape').getAttribute('aria-pressed'),'true');assert(await get('nw-road-shape-panel').isVisible());assert(!(await get('nw-road-create-panel').isVisible()));
    const beforeWidth=await snapshot(),width=await probe({operation:'road-width',targetId,width:7});
    await get('nw-road-edit-width').fill('7');await get('nw-road-width-preview').click();await reviewMatches(beforeWidth,width);
-   assert(await get('nw-tool-road-create').isDisabled());assert(await get('nw-vertex-mode').isDisabled());assert(await get('nw-road-edit-width').isDisabled());
+   assert(await get('nw-tool-road-create').isEnabled());assert(await get('nw-vertex-mode').isDisabled());assert(await get('nw-road-edit-width').isDisabled());
+   const widthHistory=await page.evaluate(()=>window.Mappo.edit.history());
+   await get('nw-tool-road-create').click();assert(await get('nw-road-create-panel').isVisible());assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),beforeWidth);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),widthHistory);
+   await get('nw-tool-road-shape').click();await get('nw-road-edit-width').fill('7');await get('nw-road-width-preview').click();await reviewMatches(beforeWidth,width);
    await get('nw-cancel').click();assert.deepEqual(await snapshot(),beforeWidth);
    await get('nw-road-edit-width').fill('7');await get('nw-road-width-preview').click();await applyKey();
    const straight=await snapshot(),find=s=>s.project.world.entities.find(e=>e.id===targetId);
    assert.equal(find(straight).payload.width,7);assert.deepEqual(find(straight).geometry,find(beforeWidth).geometry);
    await get('nw-fit').click();await get('nw-tool-snapping').locator('summary').click();
    await get('nw-live-snap').uncheck();await get('nw-geometry-snap').selectOption('off');await get('nw-tool-snapping').locator('summary').click();
+   // Same exact-midpoint calibration as Curvature A2, through a real
+   // archive roundtrip. Keep the strict220,200 geometry expectations.
+   const calibration=await captureCameraFrame(),cr=calibration.rect,px=Math.round(cr.x+cr.width/2),py=Math.round(cr.y+cr.height/2),zoom=8,centered=await readCameraArchive();
+   centered.workspace.view={camera:{x:220-(px-cr.x-cr.width/2)/zoom,y:200+(py-cr.y-cr.height/2)/zoom,zoom},fitOnLoad:false};
+   await get('nw-open').setInputFiles({name:'compact-exact-midpoint.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(centered))});await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+   await chooseKind('road');await chooseEntity(targetId);await get('nw-inspector-road-shape').click();
+   const insertionBase=await snapshot();assert.deepEqual(nwCanonicalWorldBytes(insertionBase.project),nwCanonicalWorldBytes(straight.project));
    await get('nw-vertex-mode').selectOption('insert');await get('nw-vertex-fraction').fill('0.5');
    const {camera,rect}=await captureCameraFrame();
-   const at={x:rect.x+rect.width/2+(220-camera.x)*camera.zoom,y:rect.y+rect.height/2-(200-camera.y)*camera.zoom};
+   const at={x:rect.x+rect.width/2+(220-camera.x)*camera.zoom,y:rect.y+rect.height/2-(200-camera.y)*camera.zoom};assert.equal(at.x,px);assert.equal(at.y,py);assert(await page.evaluate(p=>document.elementFromPoint(p.x,p.y)?.id==='nw-map',at));
    const insertedReview=await probe({operation:'path-point-insert',targetId,segmentIndex:0,fraction:.5});
-   await page.mouse.click(at.x,at.y);await reviewMatches(straight,insertedReview);await applyKey();
+   await page.mouse.click(at.x,at.y);await reviewMatches(insertionBase,insertedReview);await applyKey();
    const inserted=await snapshot();assert.deepEqual(find(inserted).geometry.interior,[{x:220,y:200,z:0}]);
    await get('nw-vertex-mode').selectOption('points');
    assert.deepEqual(await get('nw-vertex-index').locator('option').evaluateAll(a=>a.map(o=>o.value)),['','p:0:0:1']);
@@ -2344,7 +2354,10 @@ for(const engine of [chromium,firefox]){
    assert(await get('nw-road-topology-panel').isVisible());assert(await get('nw-road-split').isVisible());assert(!(await get('nw-road-merge').isVisible()));
    const splitBase=await snap(),split=await probe({operation:'road-split',targetId:served,distance:24});
    await get('nw-road-split-distance').fill('24');await get('nw-road-split').click();await reviewed(splitBase,split);
-   assert(await get('nw-tool-road-create').isDisabled());assert(await get('nw-road-split-distance').isDisabled());
+   assert(await get('nw-tool-road-create').isEnabled());assert(await get('nw-road-split-distance').isDisabled());
+   const splitHistory=await page.evaluate(()=>window.Mappo.edit.history());
+   await get('nw-tool-road-create').click();assert(await get('nw-road-create-panel').isVisible());assert(await get('nw-apply').isDisabled());assert.deepEqual(await snap(),splitBase);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),splitHistory);
+   await get('nw-tool-road-topology').click();await get('nw-road-split-distance').fill('24');await get('nw-road-split').click();await reviewed(splitBase,split);
    await get('nw-cancel').click();assert.deepEqual(await snap(),splitBase);
    await get('nw-road-split').click();await reviewed(splitBase,split);await apply();
    const junctionId=split.effects.find(e=>e.kind==='junction'&&e.action==='create').id,splitAfter=await snap();
