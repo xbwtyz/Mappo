@@ -1787,16 +1787,28 @@ for(const engine of [chromium,firefox]){
      assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),base);
      await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Royal replication applied');
      const after=await page.evaluate(()=>window.Mappo.world.getSnapshot()),oldIds=new Set(base.project.world.entities.map(e=>e.id)),added=after.project.world.entities.filter(e=>!oldIds.has(e.id));
-     assert.equal(added.length,1);assert.equal(added[0].kind,'parcel');assert.equal(after.revision,base.revision+1);assert(await get('nw-paste').isDisabled());
+     assert.equal(added.length,1);assert.equal(added[0].kind,'parcel');assert.equal(after.revision,base.revision+1);
+     // P5A made the clipboard reusable while its source witness is unchanged.
+     assert(await get('nw-paste').isEnabled());assert.match(await get('nw-clipboard-status').textContent(),/reusable/);
+     const repeatHistory=await page.evaluate(()=>window.Mappo.edit.history());
+     await get('nw-paste').click();assert(await get('nw-apply').isEnabled());
+     const repeatIds=(await get('nw-effects').textContent()).match(/e:[a-f0-9]{32}:[1-9][0-9]*/g)||[],acceptedIds=new Set([...after.project.world.entities,...after.project.world.relations].map(e=>e.id));
+     assert(repeatIds.length>0);assert(repeatIds.every(id=>!acceptedIds.has(id)),'repeat copy must reserve fresh IDs');
+     assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),after);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),repeatHistory);
+     await get('nw-cancel').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),after);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),repeatHistory);assert(await get('nw-paste').isEnabled());
      await get('nw-undo').click();const restored=await page.evaluate(()=>window.Mappo.world.getSnapshot());
      // Undo restores all original world records but cannot unallocate IDs.
      const beforeHigh=base.project.world.allocation.namespaces[0].highWater,afterHigh=after.project.world.allocation.namespaces[0].highWater;
      assert.equal(afterHigh-beforeHigh,after.project.world.entities.length-base.project.world.entities.length+after.project.world.relations.length-base.project.world.relations.length);
      assert(afterHigh>beforeHigh);
      assert.deepEqual(restored.project,{...base.project,world:{...base.project.world,allocation:after.project.world.allocation}});
-     assert.deepEqual(restored.project.world.allocation,after.project.world.allocation);
+     assert.deepEqual(restored.project.world.allocation,after.project.world.allocation);assert(await get('nw-paste').isEnabled());
+     // A source edit invalidates reuse; undo restores the original witness.
+     await page.evaluate(id=>{const a=window.Mappo,r=a.edit.preview({operation:'vertex-insert',edge:{targetId:id,polygonIndex:0,ringIndex:0,vertexIndex:0},fraction:.5},a.edit.vertexReference());a.edit.apply(r.reviewId,r.effects.map(e=>e.id));},parcel.id);
+     assert(await get('nw-paste').isDisabled());assert.match(await get('nw-clipboard-status').textContent(),/Copied source changed or missing/);
+     await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),restored.project);assert(await get('nw-paste').isEnabled());
      await chooseEntity(parcel.id);
-     console.log('ROYAL_REPLICATION '+JSON.stringify({browser:engine.name(),clipboard:true,copy:true,undo:true,stale:true}));
+     console.log('ROYAL_REPLICATION '+JSON.stringify({browser:engine.name(),clipboard:true,copy:true,reusable:true,freshIds:true,repeatCancel:true,sourceChangeInvalidates:true,undoRestoresClipboard:true,undo:true,stale:true}));
     }
     // RS-B: export without city by default. Offline file storage is
     // browser-dependent; the deterministic storage tests cover slot semantics.
