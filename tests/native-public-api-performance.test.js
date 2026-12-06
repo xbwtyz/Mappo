@@ -94,3 +94,74 @@ test('Royal Acceleration private reconstruction clocks preserve geometric and au
  }
  assert.deepEqual(products[1],products[0]);
 });
+
+test('Royal Acceleration BatchB five-way tournament preserves all work and complete lifecycle across copy,access,direct and mixed edits',async()=>{
+ const {measureAccelerationLaw}=await import('../scripts/development/royal-memory-baseline.mjs'),r=await measureAccelerationLaw({samples:1,tiles:1,kinds:['copy','access','direct','mixed']});
+ assert.deepEqual(r.limits,{review:2000000,applyReplay:4000000,preparation:6000000,historyEntries:32,historyBytes:16777216});assert.deepEqual(r.layouts[0].cases.map(c=>c.kind),['copy','access','direct','mixed']);
+ for(const c of r.layouts[0].cases){assert(c.pairs[0].exactParity);assert.deepEqual(Object.keys(c.timing),['qualified','reference','numbers','constants','combined']);
+  for(const mode of ['numbers','combined'])for(const phase of Object.values(c.pairs[0][mode].numberPhases)){assert.equal(phase.active,false);assert.equal(phase.dropped,0);assert(phase.rows.every(row=>row.maxSize<=row.capacity));}
+  for(const profile of Object.values(c.profiles))assert(profile.rows.every(row=>row.failed===0&&row.selfElapsedMs>=0));
+ }
+ await assert.rejects(()=>measureAccelerationLaw({samples:0}));await assert.rejects(()=>measureAccelerationLaw({tiles:2}));await assert.rejects(()=>measureAccelerationLaw({kinds:['copy','copy']}));
+});
+
+test('Royal Acceleration exact-number memo matches binary64 reference and discards scope after overflow,nesting and exceptions',async()=>{
+ const {accelerationLawFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),reference=await accelerationLawFactory(),memo=await accelerationLawFactory({numbers:true,constants:true,capacity:1}),uncached=await accelerationLawFactory({numbers:true,capacity:0});
+ const values=[0,-0,Number.MIN_VALUE,-Number.MIN_VALUE,1,-1,0.01,0.0001,Math.PI,1e-300,-1e-280,100000,-100000,.1+.2,1+Number.EPSILON];let seed=0x47ab92;const bits=new DataView(new ArrayBuffer(8));
+ for(let i=0;i<200;i++){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;bits.setUint32(0,seed>>>0);bits.setUint32(4,(seed*1664525+1013904223)>>>0);const n=bits.getFloat64(0);if(Number.isFinite(n))values.push(n);}
+ const expected=values.map(reference.dyadic);for(const runtime of [memo,uncached]){runtime.numberStats(true);assert.deepEqual(runtime.withNumbers('values',()=>values.map(runtime.dyadic)),expected);const stats=runtime.numberStats();assert.equal(stats.active,false);assert(stats.rows[0].overflow>0);assert(stats.rows[0].maxSize<=stats.rows[0].capacity);}
+ memo.numberStats(true);const fail=new Error('number scope interrupted');assert.throws(()=>memo.withNumbers('failed',()=>{memo.dyadic(1);throw fail;}),e=>e===fail);assert.equal(memo.numberStats().active,false);
+ memo.withNumbers('outer',()=>{memo.dyadic(1);memo.withNumbers('inner',()=>memo.dyadic(2));assert.equal(memo.dyadic(1),reference.dyadic(1));});memo.withNumbers('fresh',()=>memo.dyadic(1));
+ const rows=memo.numberStats().rows;assert.equal(rows.find(r=>r.kind==='outer').hits,1);assert.equal(rows.find(r=>r.kind==='fresh').hits,0);assert.equal(memo.numberStats().active,false);
+ await assert.rejects(()=>accelerationLawFactory({numbers:'yes'}));await assert.rejects(()=>accelerationLawFactory({capacity:2049}));
+});
+
+test('Royal Acceleration arithmetic contenders reject frozen invalid worlds with identical diagnostics and no proof reuse',async()=>{
+ const {accelerationLawFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),runtimes=[await accelerationLawFactory(),await accelerationLawFactory({numbers:true}),await accelerationLawFactory({numbers:true,constants:true,capacity:1})],input=unitedCityFixture(1,{admission:'grid'}),products=[];
+ const freeze=v=>{if(v&&typeof v==='object'){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;};
+ const mutations=[p=>{const b=p.world.entities.filter(e=>e.kind==='building');b[1].geometry.transform={...b[0].geometry.transform};},p=>p.world.entities.find(e=>e.kind==='building').geometry.polygons[0].outer.reverse(),p=>p.world.entities.find(e=>e.kind==='accessPath').geometry.points[0].x+=.125,p=>p.world.relations.find(r=>r.kind==='connection').targetId=p.world.entities.find(e=>e.kind==='building').id,p=>p.world.relations.push(structuredClone(p.world.relations[0]))];
+ for(const runtime of runtimes){
+  runtime.relationships(freeze(structuredClone(input.document.project)),runtime.meter());const diagnostics=[];
+  for(const mutate of mutations){const project=structuredClone(input.document.project);mutate(project);freeze(project);const before=JSON.stringify(project);let error;try{runtime.relationships(project,runtime.meter());}catch(e){error=e;}
+   assert(runtime.diagnostic(error));diagnostics.push(runtime.diagnostic(error));assert.equal(JSON.stringify(project),before);assert.equal(runtime.numberStats().active,false);
+  }products.push(diagnostics);
+ }
+ assert.deepEqual(products[1],products[0]);assert.deepEqual(products[2],products[0]);
+});
+
+test('Royal Acceleration numeric scopes preserve city,IDs,redo and recovery under real Apply and replay budget or exception failures',async()=>{
+ const {accelerationLawFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),input=unitedCityFixture(1,{admission:'grid'});
+ for(const options of [{numbers:true},{numbers:true,constants:true}]){
+  const runtime=await accelerationLawFactory(options);
+  for(const stage of ['apply','undo','redo','seal'])for(const fault of ['budget','exception']){
+   let n=200000,hits=0,armed=true;const h=runtime.create({entropy:()=>String(++n).padStart(32,'0')});h.open(input.bytes);
+   for(const dx of [0,24]){const r=h.previewReplication({...input.requests.copy,dx:input.requests.copy.dx+dx});h.applyMove(r,r.effects.map(e=>e.id));}
+   if(stage!=='undo')h.undo();const base=h.view(),history=h.history(),review=['apply','seal'].includes(stage)?h.previewReplication({...input.requests.copy,dx:input.requests.copy.dx+48}):null;runtime.numberStats(true);
+   const invoke=()=>review?h.applyMove(review,review.effects.map(e=>e.id)):h[stage]();
+   assert.throws(()=>runtime.observe(invoke,{fault(kind,m){if(!armed||kind!==(stage==='seal'?'seal-authentication':'geometry'))return;armed=false;hits++;if(fault==='budget')m.spend(m.snapshot().remaining+1);else throw Error('interrupted numeric contender');}}),e=>runtime.diagnostic(e)?.code===(fault==='budget'?'RESOURCE_EXHAUSTED':'INTERNAL_VERIFICATION_DEFECT'));
+   assert.equal(hits,1);assert.equal(h.view(),base);assert.deepEqual(h.history(),history);assert.equal(runtime.numberStats().active,false);assert.equal(review?h.attemptWork().apply.success:h.historyWork().success,false);
+   if(review){const retry=h.previewReplication({...input.requests.copy,dx:input.requests.copy.dx+48});assert.deepEqual(retry.effects.map(e=>e.id),review.effects.map(e=>e.id));h.applyMove(retry,retry.effects.map(e=>e.id));assert.equal(h.history().redo,0);}
+   else{h[stage]();assert(h.historyWork().success);}
+  }
+ }
+});
+
+test('Royal Acceleration independent numeric confirmation conserves qualified results and budgets',async()=>{
+ const {confirmAccelerationNumbers}=await import('../scripts/development/royal-memory-baseline.mjs'),r=await confirmAccelerationNumbers({samples:1,tiles:1,warmup:false});
+ assert.deepEqual(r.limits,{review:2000000,applyReplay:4000000,preparation:6000000,historyEntries:32,historyBytes:16777216});
+ assert.equal(r.warmup,false);assert.deepEqual(r.layouts[0].cases.map(c=>c.kind),['copy','access']);assert(r.layouts[0].cases.every(c=>c.pairs[0].exactParity));
+ await assert.rejects(()=>confirmAccelerationNumbers({samples:0}));await assert.rejects(()=>confirmAccelerationNumbers({tiles:2}));await assert.rejects(()=>confirmAccelerationNumbers({warmup:1}));
+});
+
+test('Royal Acceleration arithmetic contenders preserve exact archives,reopening and subsequent edits',async()=>{
+ const {accelerationLawFactory}=await import('../scripts/development/royal-memory-baseline.mjs'),runtime=await accelerationLawFactory({numbers:true}),input=unitedCityFixture(1,{admission:'grid'}),products=[];
+ for(const create of [nwCreateEditorHost,runtime.create]){
+  let n=230000;const h=create({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-06T00:00:00.000Z'});h.open(input.bytes);
+  const r=h.previewReplication(input.requests.copy);h.applyMove(r,r.effects.map(e=>e.id));const bytes=h.save(),before=h.view().document.project;
+  assert.deepEqual(decodeUnitedAdmission(bytes,nwCreateStructureMeter(),'grid').document.project.world.allocation,before.world.allocation);
+  h.open(bytes);assert.equal(h.history().undo,0);assert.equal(h.history().redo,0);assert.equal(h.history().bytes,0);
+  const next=h.previewReplication({...input.requests.copy,dx:input.requests.copy.dx+24});h.applyMove(next,next.effects.map(e=>e.id));const accepted=h.view().document.project;h.undo();h.redo();assert.deepEqual(h.view().document.project,accepted);
+  products.push({bytes,final:h.save(),project:accepted,effects:next.effects,history:h.history(),work:h.attemptWork()});
+ }
+ assert.deepEqual(products[1],products[0]);assert.equal(runtime.numberStats().active,false);
+});

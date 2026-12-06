@@ -1,7 +1,9 @@
 // Diagnostic-only baseline. No runtime switch,work allowance or validation receipt.
 import assert from 'node:assert/strict';
-import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,readdir,mkdtemp,rm} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {nwCreateEditorHost} from '../../src/native/preview-host.js';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
@@ -433,4 +435,135 @@ export async function measureAcceleration({samples=3,tiles=128}={}){
   layouts.push({columns,initialBuildings:tiles*8,pairs,quietTiming:Object.fromEntries(['firstReview','repeatReview','apply','undo','redo'].map(stage=>[stage,distribution(pairs.map(p=>p.quiet.times[stage]))]))});
  }
  return {version:1,source:process.env.GITHUB_SHA??null,environment:{node:process.version,platform:process.platform,arch:process.arch},limits:{review:2000000,applyReplay:4000000,preparation:6000000,historyEntries:32,historyBytes:16777216},samples,scope:'Functional copy;two1024-building layouts by default;independent reconstruction and delta verifier separately observed',caveats:['Observed clocks add overhead;quiet timing is the latency baseline.','Self time excludes only instrumented child spans;it is not a complete CPU profile.','Inclusive and self columns must not be added together.','First Review follows fresh import,not a cold process.','No production optimization or stable tail/heap claim.'],layouts};
+}
+
+
+// BatchB contenders live in a disposable,complete module graph so private
+// meter,fact,index and seal identities never mix with another implementation.
+export async function accelerationLawFactory({numbers=false,constants=false,capacity=2048}={}){
+ assert([numbers,constants].every(v=>typeof v==='boolean'));assert(Number.isInteger(capacity)&&capacity>=0&&capacity<=2048);
+ const root=new URL('../../src/native/',import.meta.url),directory=await mkdtemp(join(tmpdir(),'mappo-acceleration-'));
+ try{
+  await writeFile(join(directory,'package.json'),'{"type":"module","private":true}');
+  const wrap=(source,name,meter,kind,exported=false)=>{
+   const anchor=(exported?'export ':'')+'function '+name+'(';assert.equal(source.split(anchor).length,2,'Law clock anchor changed: '+name);
+   const original='nwAccelerationOriginal'+name;
+   return source.replace(anchor,'function '+original+'(')+'\n'+(exported?'export ':'')+'function '+name+'(...args){return accelerationClock('+JSON.stringify(kind)+',args['+meter+'],()=>'+original+'(...args));}\n';
+  };
+  for(const name of await readdir(root)){
+   if(!name.endsWith('.js'))continue;let source=await readFile(new URL(name,root),'utf8');
+   for(const match of source.matchAll(/from ['"]([^'"]+)['"]/g))assert(match[1].startsWith('./'),'Private runtime dependency escapes native graph');
+   if(name==='world-ledger.js'){
+    source="import {accelerationClock} from './acceleration-clock.js';\n"+source;
+    for(const name of ['nwLedgerMeasure','nwLedgerDetail']){
+     const original='nwAccelerationOriginal'+name,anchor='export function '+name+'(';assert.equal(source.split(anchor).length,2);source=source.replace(anchor,'function '+original+'(');
+     source+='\nexport function '+name+'(m,kind,run,...args){return accelerationClock(kind,m,()=>'+original+'(m,kind,run,...args));}\n';
+    }
+   }
+   if(name==='world-geometry.js'){
+    source="import {accelerationClock} from './acceleration-clock.js';\n"+source;
+    for(const [fn,meter,kind,exported]of [['nwValidateGeometry',1,'full-geometry',true],['nwGeoCheckPolygons',1,'polygon-check',false],['nwGeoTransformPolygons',2,'world-transform',false],['nwGeoCheckPath',1,'path-check',false],['nwGeoGridBuild',1,'grid-build',false],['nwGeoRoadsMeet',2,'road-pair',false],['nwGeoRoadHitsPolygon',2,'road-building-pair',false],['nwGeoPolygonsMeet',2,'building-pair',false]])source=wrap(source,fn,meter,kind,exported);
+    const anchor='function nwGeoDyadic(n){';assert.equal(source.split(anchor).length,2);source=source.replace(anchor,'function nwAccelerationDyadicOriginal(n){');
+    source+=`\nlet accelerationNumbers=null,accelerationNumberRows=[],accelerationNumberDrops=0;
+export function nwAccelerationNumbers(kind,run){const prior=accelerationNumbers,row={kind,calls:0,hits:0,misses:0,overflow:0,maxSize:0,capacity:${capacity}},scope={row,cache:${numbers?'new Map()':'null'}};accelerationNumbers=scope;try{return run();}finally{accelerationNumbers=prior;if(accelerationNumberRows.length<64)accelerationNumberRows.push({...row});else accelerationNumberDrops++;}}
+function nwGeoDyadic(n){const s=accelerationNumbers;if(!s)return nwAccelerationDyadicOriginal(n);s.row.calls++;if(s.cache?.has(n)){s.row.hits++;return s.cache.get(n);}const value=nwAccelerationDyadicOriginal(n);s.row.misses++;if(s.cache){if(s.cache.size<s.row.capacity){s.cache.set(n,value);s.row.maxSize=Math.max(s.row.maxSize,s.cache.size);}else s.row.overflow++;}return value;}
+export function nwAccelerationExactNumber(n){return nwGeoDyadic(n);}
+export function nwAccelerationNumberStats(reset=false){const result={rows:accelerationNumberRows.map(r=>({...r})),dropped:accelerationNumberDrops,active:accelerationNumbers!==null};if(reset){accelerationNumberRows=[];accelerationNumberDrops=0;}return result;}
+`;
+    // Independent geometry calls also receive a fresh arithmetic scope.
+    const a='return accelerationClock("full-geometry",args[1],()=>nwAccelerationOriginalnwValidateGeometry(...args));';assert.equal(source.split(a).length,2);source=source.replace(a,'return nwAccelerationNumbers("geometry",()=>'+a.slice(7,-1)+');');
+    if(constants){
+     const a='floor=nwGeoDyadic(NW_GEOMETRY_LIMITS.edge)',b='floor=nwGeoDyadic(NW_GEOMETRY_LIMITS.area)<<1075n';assert.equal(source.split(a).length,2);assert.equal(source.split(b).length,2);
+     source=source.replace(a,'floor=nwAccelerationEdgeFloor').replace(b,'floor=nwAccelerationAreaFloor');
+     source+='\nconst nwAccelerationEdgeFloor=nwAccelerationDyadicOriginal(NW_GEOMETRY_LIMITS.edge),nwAccelerationAreaFloor=nwAccelerationDyadicOriginal(NW_GEOMETRY_LIMITS.area)<<1075n;\n';
+    }
+   }
+   if(name==='world-relationships.js'){
+    source="import {accelerationClock} from './acceleration-clock.js';\nimport {nwAccelerationNumbers} from './world-geometry.js';\n"+source;
+    source=wrap(source,'nwValidateRelationships',1,'full-law',true);source=wrap(source,'nwSealImmutable',1,'seal-authentication');
+    const a='return accelerationClock("full-law",args[1],()=>nwAccelerationOriginalnwValidateRelationships(...args));';assert.equal(source.split(a).length,2);source=source.replace(a,'return nwAccelerationNumbers("relationships",()=>'+a.slice(7,-1)+');');
+   }
+   if(name==='world-structure.js'){source="import {accelerationClock} from './acceleration-clock.js';\n"+source;source=wrap(source,'nwValidateStructure',1,'structure',true);}
+   await writeFile(join(directory,name),source);
+  }
+  await writeFile(join(directory,'acceleration-clock.js'),`let active=null;
+export function accelerationClock(kind,m,run){if(!active)return run();const state=active,parent=state.stack.at(-1),frame={kind,childMs:0,childWork:0},root=state.stack[0]?.kind??kind,depth=state.stack.length,start=performance.now(),before=m?.snapshot().spent;state.stack.push(frame);let success=false;try{state.fault?.(kind,m);const value=run();success=true;return value;}finally{const elapsedMs=performance.now()-start,work=m?m.snapshot().spent-before:null;state.stack.pop();if(parent){parent.childMs+=elapsedMs;parent.childWork+=work??0;}const key=JSON.stringify([root,parent?.kind??null,kind,depth]);let row=state.rows.get(key);if(!row){if(state.rows.size>=512)throw Error('Private law clock category cap');row={root,parent:parent?.kind??null,kind,depth,calls:0,failed:0,elapsedMs:0,selfElapsedMs:0,work:work===null?null:0,selfWork:work===null?null:0};state.rows.set(key,row);}row.calls++;row.failed+=success?0:1;row.elapsedMs+=elapsedMs;row.selfElapsedMs+=Math.max(0,elapsedMs-frame.childMs);if(work!==null){row.work+=work;row.selfWork+=work-frame.childWork;}}}
+export function observeAcceleration(run,{fault=null}={}){if(active)throw Error('Nested law observation');if(fault!==null&&typeof fault!=='function')throw Error('Invalid law fault hook');const state={stack:[],rows:new Map(),fault};active=state;try{const value=run();return {value,rows:[...state.rows.values()]};}finally{active=null;}}
+`);
+  const at=name=>import(pathToFileURL(join(directory,name)).href),[host,geometry,structure,diagnostic,relationships,clock]=await Promise.all([at('preview-host.js'),at('world-geometry.js'),at('world-structure.js'),at('world-diagnostic.js'),at('world-relationships.js'),at('acceleration-clock.js')]);
+  return {create:host.nwCreateEditorHost,meter:structure.nwCreateStructureMeter,diagnostic:diagnostic.nwGetDiagnostic,geometry:geometry.nwValidateGeometry,relationships:relationships.nwValidateRelationships,dyadic:geometry.nwAccelerationExactNumber,withNumbers:geometry.nwAccelerationNumbers,numberStats:geometry.nwAccelerationNumberStats,observe:clock.observeAcceleration,options:{numbers,constants,capacity}};
+ }finally{await rm(directory,{recursive:true,force:true});}
+}
+
+
+export async function measureAccelerationLaw({samples=3,tiles=128,kinds=['copy','access']}={}){
+ assert(Number.isInteger(samples)&&samples>=1&&samples<=5);assert([1,128].includes(tiles));assert(Array.isArray(kinds)&&kinds.length>0&&new Set(kinds).size===kinds.length&&kinds.every(k=>['copy','access','direct','mixed'].includes(k)));
+ const reference=await accelerationLawFactory(),numbers=await accelerationLawFactory({numbers:true}),constants=await accelerationLawFactory({constants:true}),combined=await accelerationLawFactory({numbers:true,constants:true});
+ const variants={qualified:{create:nwCreateEditorHost},reference,numbers,constants,combined},layouts=[];
+ for(const columns of tiles===1?[1]:[1,4]){
+  const input=unitedCityFixture(tiles,{columns,admission:'grid'}),cases=[];
+  for(const kind of kinds){
+   const pairs=[];
+   for(let sample=0;sample<samples;sample++){
+    const order=Object.keys(variants);if(sample%2)order.reverse();const pair={sample,order},products={};
+    for(const mode of order){
+     const runtime=variants[mode];let entropy=180000;const h=runtime.create({entropy:()=>String(++entropy).padStart(32,'0'),now:()=> '2026-12-06T00:00:00.000Z'});h.open(input.bytes);
+     if(kind==='mixed'){const r=h.previewReplication(input.requests.copy);h.applyMove(r,r.effects.map(e=>e.id));}
+     const base=h.view(),history=h.history(),q=kind==='copy'?input.requests.copy:kind==='access'?input.requests.move:{...input.requests.move,dx:0,dy:1},times={},numberPhases={};
+     const preview=()=>kind==='copy'?h.previewReplication(q):h.previewCoordinated(q);
+     const clock=(stage,run)=>{runtime.numberStats?.(true);const start=performance.now();try{return run();}finally{times[stage]=performance.now()-start;if(runtime.numberStats)numberPhases[stage]=runtime.numberStats();}};
+     let r=clock('firstReview',preview);h.cancelMove();assert.equal(h.view(),base);assert.deepEqual(h.history(),history);r=clock('repeatReview',preview);
+     const accepted=clock('apply',()=>h.applyMove(r,r.effects.map(e=>e.id))),work=h.attemptWork();assert(work.review.success&&work.apply.success);assert.equal(work.review.limit,2000000);assert.equal(work.apply.limit,4000000);
+     const undone=clock('undo',()=>h.undo()),undoWork=h.historyWork();assert.deepEqual(undone.document.project,{...base.document.project,world:{...base.document.project.world,allocation:accepted.document.project.world.allocation}});
+     assert.deepEqual(clock('redo',()=>h.redo()).document.project,accepted.document.project);const redoWork=h.historyWork();
+     products[mode]={bytes:canonical(h.view().document.project),effects:r.effects,work,undoWork,redoWork,history:h.history()};pair[mode]={times,work,undoWork,redoWork,history:h.history(),numberPhases};
+    }
+    for(const mode of order)assert.deepEqual(products[mode],products.qualified,'Law contender changed exact output,work,effects or history: '+kind+'/'+mode);pair.exactParity=true;pairs.push(pair);
+   }
+   // A separate observed copy does not contaminate matched quiet timings.
+   const profiles={};
+   for(const mode of ['reference','combined']){
+    const runtime=variants[mode];let entropy=190000;const h=runtime.create({entropy:()=>String(++entropy).padStart(32,'0')});h.open(input.bytes);
+    if(kind==='mixed'){const r=h.previewReplication(input.requests.copy);h.applyMove(r,r.effects.map(e=>e.id));}
+    const q=kind==='copy'?input.requests.copy:kind==='access'?input.requests.move:{...input.requests.move,dx:0,dy:1},r=kind==='copy'?h.previewReplication(q):h.previewCoordinated(q);
+    runtime.numberStats(true);const observed=runtime.observe(()=>h.applyMove(r,r.effects.map(e=>e.id)));
+    const rows=observed.rows;assert(rows.length<512&&rows.every(r=>r.failed===0&&r.selfElapsedMs>=0&&(r.selfWork===null||r.selfWork>=0)));
+    const root=rows.filter(r=>r.depth===0);assert(Math.abs(root.reduce((n,r)=>n+r.elapsedMs,0)-rows.reduce((n,r)=>n+r.selfElapsedMs,0))<.001);assert.equal(root.reduce((n,r)=>n+(r.work??0),0),rows.reduce((n,r)=>n+(r.selfWork??0),0));
+    profiles[mode]={rows,numbers:runtime.numberStats()};
+   }
+   cases.push({kind,pairs,profiles,timing:Object.fromEntries(Object.keys(variants).map(mode=>[mode,Object.fromEntries(['firstReview','repeatReview','apply','undo','redo'].map(stage=>[stage,distribution(pairs.map(p=>p[mode].times[stage]))]))]))});
+  }
+  layouts.push({columns,initialBuildings:tiles*8,cases});
+ }
+ return {version:1,source:process.env.GITHUB_SHA??null,environment:{node:process.version,platform:process.platform,arch:process.arch},samples,limits:{review:2000000,applyReplay:4000000,preparation:6000000,historyEntries:32,historyBytes:16777216},scope:'Detached numeric arithmetic contenders;complete native module graphs;unchanged qualified host is exact oracle',caveats:['No validation result,shape or world proof is memoized.','Number cache belongs to one validation invocation;capacity exhaustion computes normally.','All original metered charges remain,including exact predicate surcharges.','Temporary numeric storage is bounded per scope;process heap is not measured.','Reference private clocks add wrapper cost even when disabled;compare contenders against both private reference and actual qualified host.','Observed profiles include clocks and must not be substituted for quiet timings.','Small local cohorts do not establish browser gains or stable tails.'],layouts};
+}
+
+// Independent two-way confirmation after selecting the numeric-only contender.
+export async function confirmAccelerationNumbers({samples=4,tiles=128,warmup=true}={}){
+ assert(Number.isInteger(samples)&&samples>=1&&samples<=5);assert([1,128].includes(tiles));assert.equal(typeof warmup,'boolean');
+ const contender=await accelerationLawFactory({numbers:true}),layouts=[];
+ for(const columns of tiles===1?[1]:[1,4]){
+  const input=unitedCityFixture(tiles,{columns,admission:'grid'}),cases=[];
+  for(const kind of ['copy','access']){
+   const q=kind==='copy'?input.requests.copy:input.requests.move,preview=h=>kind==='copy'?h.previewReplication(q):h.previewCoordinated(q),factories={qualified:nwCreateEditorHost,numbers:contender.create};
+   if(warmup)for(const create of Object.values(factories)){let n=210000;const h=create({entropy:()=>String(++n).padStart(32,'0')});h.open(input.bytes);const r=preview(h);h.applyMove(r,r.effects.map(e=>e.id));h.undo();h.redo();}
+   const pairs=[];
+   for(let sample=0;sample<samples;sample++){
+    const pair={sample,order:sample%2?['numbers','qualified']:['qualified','numbers']},products={};
+    for(const mode of pair.order){
+     let n=220000;const h=factories[mode]({entropy:()=>String(++n).padStart(32,'0')});h.open(input.bytes);const base=h.view(),history=h.history(),times={};
+     const clock=(name,run)=>{const start=performance.now();try{return run();}finally{times[name]=performance.now()-start;}};
+     let r=clock('firstReview',()=>preview(h));h.cancelMove();assert.equal(h.view(),base);assert.deepEqual(h.history(),history);r=clock('repeatReview',()=>preview(h));
+     const accepted=clock('apply',()=>h.applyMove(r,r.effects.map(e=>e.id))),work=h.attemptWork();assert(work.review.success&&work.apply.success);assert.equal(work.review.limit,2000000);assert.equal(work.apply.limit,4000000);
+     const undone=clock('undo',()=>h.undo()),undoWork=h.historyWork();assert.deepEqual(undone.document.project,{...base.document.project,world:{...base.document.project.world,allocation:accepted.document.project.world.allocation}});
+     assert.deepEqual(clock('redo',()=>h.redo()).document.project,accepted.document.project);const redoWork=h.historyWork();
+     pair[mode]={times,work,undoWork,redoWork,history:h.history()};products[mode]={bytes:canonical(h.view().document.project),effects:r.effects,work,undoWork,redoWork,history:h.history()};
+    }
+    assert.deepEqual(products.numbers,products.qualified);pair.exactParity=true;pairs.push(pair);
+   }
+   cases.push({kind,pairs,timing:Object.fromEntries(['qualified','numbers'].map(mode=>[mode,Object.fromEntries(['firstReview','repeatReview','apply','undo','redo'].map(stage=>[stage,distribution(pairs.map(p=>p[mode].times[stage]))]))]))});
+  }
+  layouts.push({columns,initialBuildings:tiles*8,cases});
+ }
+ return {version:1,source:process.env.GITHUB_SHA??null,environment:{node:process.version,platform:process.platform,arch:process.arch},samples,warmup,limits:{review:2000000,applyReplay:4000000,preparation:6000000,historyEntries:32,historyBytes:16777216},caveats:['Separate sequential confirmation;no concurrent test workload.','One unmeasured full sequence per mode/layout/workload warms process code when enabled.','Every measured first Review still uses a fresh imported host/world.','All native charged work is identical;no work-unit saving is claimed.','No browser latency,statistical significance,stable-tail or production activation claim.'],layouts};
 }

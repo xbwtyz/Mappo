@@ -65,3 +65,42 @@ All original performance-test registrations are retained;three additional cases 
 Use ordinary native Scout plus Sentinel for this detached measurement batch;do not request full native/Grand/Inquisition. The new hosted head remains pending at submission. Preserve all2MReview/4MApply+replay/6Mpreparation,32entry/16MiBhistory,entity/relationship/archive limits and all existing tests. Rollback removes this batch's optional observer/report/tests/notes while retaining the qualified runtime and historical measurements. Next action after owner-reported green:inspect exact-head Scout evidence and present the revised03–05proposal;Batch B requires owner authorization.
 
 Pre-push review completed:all five original performance-test registrations remain and three are added;all12final browser groups and six local pairs are present;the recorded diagnostic hash matches the measured source;actual meter positions/defaults and observer failure restoration are checked. No src/ or workflow diff. Final four performance-focused cases reran successfully after the refusal witness;the distinct focused total remains eight including the four compiled/UI contracts. Standalone504dfae2/1141481bytes reverified,syntax/whitespace clean. No separate reviewer,hosted pass on the new commit or runtime speedup is claimed.
+
+## Batch B — 03–05: law profile, detached arithmetic and qualification
+
+Owner approved the revised03–05proposal with “approved”. Starting head c428754c865ad8dfe05da957f819c3f2ad37e84e was independently qualified: Scout47689737446/combined146210204270 passed77files,758tests,both browsers,9witnesses and2representative rotations;Sentinel47689737443 passed. This supersedes the earlier recommendation to seek Batch B approval. Authorization remains detached research only: no product activation,merge,release,migration,full native or Inquisition. Preserve every test and application limit;submit routine Scout/Sentinel without waiting.
+
+### 03 — Full-law profile
+
+The private factory copies the complete native module graph to a disposable directory and asserts every source transformation anchor. Native meter,fact,index and seal brands stay within that graph. Thin clocks distinguish structural validation,polygon checks,transforms,paths,grid construction,pair predicates and immutable seal authentication,alongside the original ledger spans. Actual qualified source remains the exact oracle. Inclusive and self time/work conservation is asserted;observed profiles include wrapper overhead and are not quiet latency measurements. Direct native source and standalone bytes are untouched.
+
+Separate reference observations on copy reconstruction identify polygon self time78/93ms,building-obstruction self time26/46ms,structure31/34ms and seal authentication29/32ms for narrow/wide layouts. Each is a single observed Apply,not a median or additive inclusive total. Full law includes geometry and after-ledger seal authentication;the narrower ledger span does not cover the entire call. Repeated binary64-to-exact-BigInt conversion is a plausible arithmetic target:355461 conversion calls occur in one reference geometry scope.
+
+### 04 — Arithmetic tournament and selection
+
+Compare qualified host,private clock-only reference,numeric memo,precomputed fixed thresholds and combined contender. Memoization stores only the exact numeric conversion keyed by the finite number inside one fresh validator invocation. It stores no shape,world,validation result or authority. Original DataView/BigInt conversion remains the fallback. Original guards,independent verification,loops,meter charges and exact-predicate surcharges remain. Signed zeros safely share the original zero result. Nested validation owns fresh maps and restores its parent in finally;exceptions dispose the scope. Capacity0/1 saturation is explicitly tested. The2048-entry private cache bound is not an application limit:overflow computes normally and never refuses an edit. Scalar diagnostic retention is bounded separately to64rows.
+
+Exploratory raw evidence is `docs/development/metrics/royal-acceleration-batch-b-local.json`:two1024-building layouts × two workloads × three pairs × five modes =60measured successful Applies and120replays,plus8separate observed profile Applies. All pairs match exact canonical output,effects,charged work and history. A brief focused test workload overlapped early exploratory sampling;all rows remain and this cohort alone is not the confirmation. Its measured source is pinned by SHA256 of the recorded70939-byte source prefix;the later confirmation helper was appended after it.
+
+Numeric-only is retained provisionally. Constant-only gains are inconsistent;combined does not consistently beat numeric-only. Both remain diagnostic controls with no promotion. The combined narrow geometry profile exercises saturation:306111hits/337408calls,2048entries and29249fallback conversions. Wide geometry uses762entries with336646hits and no overflow. These counts characterize repeated arithmetic,not fewer law checks or charged work.
+
+### 05 — Separate confirmation and lifecycle/fault coverage
+
+`docs/development/metrics/royal-acceleration-batch-b-confirmation.json` records an independent sequential confirmation with no concurrent tests:four alternating qualified/numeric pairs per cell,32measured Applies/64replays,plus8unmeasured warmup Applies/16replays. Each measured host/world is freshly imported after process-code warmup. First Review,Cancel,repeated Review,Apply,Undo and Redo preserve exact results,work,effects and history in every pair. Full measured diagnostic source SHA256 is recorded.
+
+Local Node Apply medians(ms):
+
+| 1024-building layout/workload | Qualified | Numeric contender | Reduction |
+| --- | ---: | ---: | ---: |
+| Narrow copy | 464.78 | 413.67 | 11.0% |
+| Wide copy | 481.15 | 417.21 | 13.3% |
+| Narrow access repair | 462.67 | 392.84 | 15.1% |
+| Wide access repair | 495.17 | 394.48 | 20.3% |
+
+Raw first/repeated Review and Undo/Redo measurements remain in the confirmation file. These small local engine cohorts establish neither browser gains,statistical significance,heap behavior nor stable tails. Every original charged work value is identical;there is no work-unit saving. No production optimization has been activated and the30%campaign target remains unmet.
+
+Six appended test registrations cover five-way copy/access/direct/mixed lifecycle parity,binary64 equivalence including subnormals/negative/fractional/extreme finite and200generated bit patterns,cap0/1/nesting/exception cleanup,frozen invalid world refusals,16Apply/seal/Undo/Redo budget-or-exception cases with exact accepted state/history/redo/ID recovery,confirmation contracts,and exact save/reopen/subsequent-edit/replay parity. The original registrations remain intact. Ten performance-focused cases and four existing compiled/UI/freeze/options contracts pass:14distinct focused checks. Syntax,whitespace and deterministic standalone verification pass. No full local CI duplication.
+
+Second-pass implementing-agent review checked private source anchors,complete graph identities,scope/finally cleanup,numeric fallback and saturation,meter positions,independent canonical oracle,refusal/recovery parity,raw cohort completeness and measurement-source hashes. This is not a separate reviewer execution. Product stays0.4.0-dev/Schema12/API0.43.0,standalone504dfae239bcd52575b36b161dac2de593f44adbcbc903658dadbf9ec70445d7/1141481bytes. No src/,workflow,dependency,job,deadline or application-limit change. Review2M,Apply/replay4M,preparation6M,history32entries/16MiB and all entity/relationship/archive limits remain unchanged.
+
+Submit this detached evidence to routine Scout/Sentinel;new-head qualification is pending at submission. Rollback removes the optional private factory/reports and appended witnesses while retaining the qualified runtime and historical measurements. Batch C06–08 and any runtime activation remain outside this implementation and require a concrete next proposal.
