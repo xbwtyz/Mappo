@@ -136,3 +136,36 @@ Each replay freshly verifies both stored snapshots and records two successful sa
 81 distinct targeted tests passed across focused runs:six new batch3 tests,ten existing history/integration regressions and65 preview/clipboard,archive,relationship and evidence tests. The invalid-history test was also rerun under its final descriptive name with the additional valid-difference fallback test. Final replay measurement includes the subsequent effect-classification accounting charge. No full local CI duplication. Build/verification passed,SHA256f9b8849e950eca3ca15c6f00fa2806bf6552d9555b9ef5c4d4b87147acc3276f,1132901bytes;whitespace/syntax checks passed. Current hosted Scout/Sentinel pending;no full-native marker or Inquisition dispatch.
 
 Next approved operation10:actual mounted reusable clipboard placement and repeat/cancel/source-change/history/save behavior in Chromium and Firefox,first/subsequent latency and exact complete full-native evidence. The full public-API copy receipt prepared in batch2 is not a substitute for that UI witness. Do not claim the complete Copy Caravan qualified before operation10 succeeds. Owner cadence remains push/report without waiting/polling future runs.
+
+## Batch 3 qualified; Operation10 Browser Coronation prepared
+
+Owner returned “all green” after9080018ec4150705ed5a259e811a87487210e700. Verified Native Qualification47600307215 and Sentinel47600307216:all16 Node shards,both Scout browsers and combined evidence passed. Combined report65 files,728 tests,nine witnesses and two representative rotations. Artifact identityf9b8849e950eca3ca15c6f00fa2806bf6552d9555b9ef5c4d4b87147acc3276f,1132901bytes. This supplies batch3's Scout evidence;the complete Copy Caravan still needs operation10.
+
+Operation10 changes only the existing full browser harness,its complete evidence verifier,negative evidence tests and this record. No runtime,work/history limit,workflow/job,time allowance,public API or deployment change. The approved final bounded full-native qualification is requested with the existing native-successor-full marker;no Inquisition. Push/report without waiting/polling the new run. Rollback removes this clipboard cohort/required receipt together;no successful credit may be claimed from a partially removed contract.
+
+### Real UI witness per browser/layout
+
+Chromium and Firefox each must exercise both1,024 layouts. Each clipboard cohort starts with a fresh actual file import and explicit editor state:Select,compact Groups,one building selected,copy mode and offsets set through visible controls. Import waits for a new accepted revision as well as status,so a previous “archive opened” message cannot satisfy it. Source/initial canonical city must match the input fixture. No private setup,forced click,DOM unhiding,synthetic pointer event or API call performs a clipboard copy.
+
+| Step | Required evidence |
+| --- | --- |
+|Capture|Visible Copy action preserves city;clipboard becomes reusable |
+|First numeric Review|Actual Paste click;measure first Review including revision preparation;accepted city fixed |
+|Cancel/review|Cancel keeps city/history unchanged;repeat Review measured separately |
+|First commit|Real E key;five fresh IDs,exact numeric offset,unchanged prior records,source geometry/payload/access and full fresh canonical validation |
+|Mouse draft Cancel|Visible Paste on map;real mouse movement,live unvalidated feedback,Apply disabled,Escape preserves city/history |
+|Second placement|Actual mouse click reviews at a free destination;real E commits;five additional fresh IDs and exact source preservation |
+|Pointer precision|Target is fixed in world coordinates and must be an unobscured canvas hit;resample actual camera/layout after starting the draft. Accepted offset must match within one CSS pixel in world units;record camera zoom and actual/requested offsets |
+|History|Real toolbar Undo twice and Redo twice;exact allocation-aware city equality |
+|Source edit|Keyboard movement and E change source;both paste controls disable;Undo restores source and reusable clipboard |
+|Archive|Actual Save download/reopen preserves both copies;replacement session clears clipboard |
+
+One-column clipboard UI uses1920×1080;four-column uses2560×720. Camera navigation uses the visible inspector Focus command and toolbar zoom. Capture uses the existing native download/camera witness. Existing full API-copy work receipts,nine Ratification outcomes,49 mandatory browser witnesses and144 rotation trials remain. No new success screenshot flood;existing failure-only diagnostics remain available.
+
+### Evidence contract
+
+Every one of the four Ratification layout records now requires a version1 clipboard receipt. It binds the expected viewport,two ordered numeric/pointer placement receipts,ten distinct native record IDs,source/access guarantees,successful2M Review/4M Apply counters,first numeric Review timing,separate accepted Review/Apply timings,requested/actual offsets,camera-derived pointer tolerance,Cancel/history/source/restoration/archive/session booleans and save duration. These are measured UI roundtrips,including browser driver/DOM overhead;do not label them engine-only latency. The pointer's Review is the first Review after an accepted revision change and may include fresh preparation. The first numeric attempt is canceled,so its accepted repeat is separately reported rather than mislabeled cold.
+
+The independent complete verifier rejects missing clipboard evidence,API-only substitution,missing mouse placement,reused IDs,missing first-attempt timing,wrong destination or inflated tolerance,over-budget work and incomplete history/archive checks. Extended negative cases demonstrate these failures. Candidate-owned evidence remains distinct from protected independent repository review. No earlier API-only copy receipt or resource refusal earns the new UI credit.
+
+Local validation:60 targeted tests passed(18 evidence/tier/helper and42 preview/clipboard checks);browser harness syntax/whitespace checks and standalone verification passed. Runtime artifact remains f9b8849e950eca3ca15c6f00fa2806bf6552d9555b9ef5c4d4b87147acc3276f,1132901bytes. The local environment has no installed Playwright package;actual Chromium/Firefox execution and the new complete clipboard receipts are pending hosted qualification. No complete browser claim or copy-latency result is made before that run succeeds. Next owner result determines either a bounded corrective pass or exact-head ratification of all ten operations.

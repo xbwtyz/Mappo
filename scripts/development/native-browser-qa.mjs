@@ -3022,11 +3022,82 @@ for(const engine of [chromium,firefox]){
    await click('nw-pref-reset');await get('nw-auto-commit-gesture').uncheck();
    await expose('nw-nudge-step');await get('nw-nudge-step').fill('1');await get('nw-live-snap').check();await get('nw-grid-step').fill('1');await get('nw-geometry-snap').selectOption('off');await get('nw-drag-axis').selectOption('free');
    await get('nw-unified').check();await get('nw-adaptive').uncheck();await get('nw-reconstruct').uncheck();
+   // Operation10: isolated real clipboard controls and mouse placement.
+   // Public API reads supply evidence; no API call performs a copy here.
+   const qualifyClipboard=async(input,columns)=>{
+    const viewport=columns===1?{width:1920,height:1080}:{width:2560,height:720};await page.setViewportSize(viewport);
+    const priorImport=(await snap()).revision;
+    await get('nw-open').setInputFiles({name:'clipboard1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(input.bytes)});
+    await page.waitForFunction(revision=>window.Mappo.world.getSnapshot().revision>revision&&document.getElementById('nw-status').textContent==='Native archive opened',priorImport);
+    await get('nw-tool-select').click();
+    if(await get('nw-all-controls').getAttribute('aria-expanded')==='true')await get('nw-all-controls').click();
+    await chooseKind('building');await chooseEntity(input.requests.copy.targetIds[0]);await get('nw-tool-groups').click();
+    for(const id of ['nw-copy','nw-paste','nw-paste-map','nw-copy-dx','nw-copy-dy','nw-copy-mode'])assert(await get(id).isVisible(),id+' must be reachable in Groups');
+    assert(await get('nw-paste').isDisabled());await get('nw-copy-mode').selectOption('copy');await get('nw-copy-dx').fill(String(input.requests.copy.dx));await get('nw-copy-dy').fill('0');
+    const initial=await snap(),source=initial.project.world.entities.find(e=>e.id===input.requests.copy.targetIds[0]),placements=[];
+    assert.deepEqual(canonical(initial.project),canonical(input.document.project));
+    await get('nw-copy').click();assert.match(await get('nw-clipboard-status').textContent(),/1 copied.*reusable/);assert(await get('nw-paste').isEnabled());assert.deepEqual(await snap(),initial);
+    const lastWork=async(stage,revision)=>{
+     const attempt=await page.evaluate(()=>window.Mappo.edit.lastAttempt());assert.equal(attempt.stage,stage);assert.equal(attempt.success,true);assert.equal(attempt.baseRevision,revision);assert.equal(attempt.work.limit,stage==='review'?2000000:4000000);assert(attempt.work.spent<=attempt.work.limit);return attempt.work;
+    };
+    const reviewIds=async()=>{const text=await get('nw-effects').textContent(),ids=[...new Set(text.match(/e:[a-f0-9]{32}:[1-9][0-9]*/g)||[])];assert.equal(ids.length,5,text);return ids;};
+    const commitCopy=async(mode,before,reviewMs,reviewWork,expectedOffset,extra={})=>{
+     assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());const expectedIds=await reviewIds();assert.deepEqual(await snap(),before);
+     await get('nw-map').focus();const applied=await timed(()=>page.keyboard.press('e')),after=await snap(),applyWork=await lastWork('apply',before.revision);
+     assert.equal(after.revision,before.revision+1);const oldIds=new Set([...before.project.world.entities,...before.project.world.relations].map(e=>e.id)),created=[...after.project.world.entities,...after.project.world.relations].filter(e=>!oldIds.has(e.id));
+     assert.equal(created.length,5);assert.deepEqual(created.map(e=>e.id).sort(),expectedIds.sort());
+     for(const kind of ['entities','relations'])for(const record of before.project.world[kind])assert.deepEqual(after.project.world[kind].find(e=>e.id===record.id),record);
+     const building=created.find(e=>e.kind==='building');assert(building);assert.deepEqual(building.payload,source.payload);assert.deepEqual(building.geometry.polygons,source.geometry.polygons);assert.equal(building.geometry.transform.rotation,source.geometry.transform.rotation);
+     const actualOffset={dx:building.geometry.transform.x-source.geometry.transform.x,dy:building.geometry.transform.y-source.geometry.transform.y};
+     assert(Math.abs(actualOffset.dx-expectedOffset.dx)<=expectedOffset.tolerance&&Math.abs(actualOffset.dy-expectedOffset.dy)<=expectedOffset.tolerance,JSON.stringify({mode,actualOffset,expectedOffset}));
+     assert(after.project.world.relations.some(e=>e.kind==='access-binding'&&e.sourceId===building.id));assertUnitedRoadNetwork(after.project);canonical(after.project);
+     assert(await get('nw-paste').isEnabled());assert.match(await get('nw-clipboard-status').textContent(),/reusable/);
+     placements.push({mode,reviewMs,applyMs:applied.ms,work:{review:reviewWork,apply:applyWork},ids:created.map(e=>e.id),actualOffset,expectedOffset,sourcePreserved:true,access:true,...extra});return after;
+    };
+    // First revision's first Review includes automatic baseline preparation.
+    const beforeFirst=await snap(),historyBefore=await page.evaluate(()=>window.Mappo.edit.history()),firstReview=await timed(()=>get('nw-paste').click());assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());await lastWork('review',beforeFirst.revision);
+    await get('nw-cancel').click();assert.deepEqual(await snap(),beforeFirst);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),historyBefore);assert(await get('nw-paste').isEnabled());
+    const numericReview=await timed(()=>get('nw-paste').click()),numericWork=await lastWork('review',beforeFirst.revision);
+    const first=await commitCopy('numeric',beforeFirst,numericReview.ms,numericWork,{dx:input.requests.copy.dx,dy:0,tolerance:0},{firstReviewMs:firstReview.ms});
+    // Focus the unchanged source through the visible inspector command,then
+    // give the second destination room. Resample after every layout change.
+    await chooseEntity(source.id);assert(await get('nw-inspector-focus').isVisible());await get('nw-inspector-focus').click();
+    for(let i=0;i<7;i++)await get('nw-zoom-out').click();
+    const polygons=nwGeometryWorldPolygons(source,nwCreateStructureMeter()),vertices=polygons.flatMap(p=>p.outer),anchor={x:(Math.min(...vertices.map(p=>p.x))+Math.max(...vertices.map(p=>p.x)))/2,y:(Math.min(...vertices.map(p=>p.y))+Math.max(...vertices.map(p=>p.y)))/2};
+    const wanted={dx:input.requests.copy.dx+24,dy:0},destination={x:anchor.x+wanted.dx,y:anchor.y};
+    const pointer=async()=>{
+     const frame=await captureCameraFrame(),point=nwFramePoint(frame,destination);assert(await page.evaluate(p=>document.elementFromPoint(p.x,p.y)?.id==='nw-map',point),'Clipboard destination obscured: '+JSON.stringify({viewport,point,rect:frame.rect,camera:frame.camera}));return {frame,point};
+    };
+    const beforeSecond=await snap(),secondHistory=await page.evaluate(()=>window.Mappo.edit.history());
+    await get('nw-paste-map').click();let sample=await pointer();await page.mouse.move(sample.point.x,sample.point.y);
+    await page.waitForFunction(()=>document.getElementById('nw-preview-label').textContent.startsWith('LIVE — paste'));assert(await get('nw-apply').isDisabled());assert.deepEqual(await snap(),beforeSecond);
+    await page.keyboard.press('Escape');assert.deepEqual(await snap(),beforeSecond);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),secondHistory);assert(await get('nw-paste-map').isEnabled());
+    await get('nw-paste-map').click();sample=await pointer();await page.mouse.move(sample.point.x,sample.point.y);await page.waitForFunction(()=>document.getElementById('nw-preview-label').textContent.startsWith('LIVE — paste'));assert.deepEqual(await snap(),beforeSecond);
+    const stampReview=await timed(()=>page.mouse.click(sample.point.x,sample.point.y));assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.match(await get('nw-preview-label').textContent(),/REVIEW — paste/);
+    const stampWork=await lastWork('review',beforeSecond.revision),second=await commitCopy('pointer',beforeSecond,stampReview.ms,stampWork,{...wanted,tolerance:1/sample.frame.camera.zoom+1e-7},{cameraZoom:sample.frame.camera.zoom});
+    assert(placements[1].ids.every(id=>!placements[0].ids.includes(id)));
+    // Both retained entries must replay through real toolbar controls.
+    const allocation=second.project.world.allocation,allocated=p=>({...p,world:{...p.world,allocation}});
+    await get('nw-undo').click();assert.deepEqual((await snap()).project,allocated(first.project));await get('nw-undo').click();assert.deepEqual((await snap()).project,allocated(initial.project));
+    await get('nw-redo').click();assert.deepEqual((await snap()).project,allocated(first.project));await get('nw-redo').click();assert.deepEqual((await snap()).project,second.project);
+    // Actual source keyboard edit invalidates clipboard;Undo restores it.
+    await chooseEntity(source.id);await get('nw-tool-select').click();await get('nw-map').focus();await page.keyboard.press('w');assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());await page.keyboard.press('e');
+    await get('nw-tool-groups').click();assert(await get('nw-paste').isDisabled());assert(await get('nw-paste-map').isDisabled());assert.match(await get('nw-clipboard-status').textContent(),/Copied source changed or missing/);
+    await get('nw-undo').click();assert.deepEqual((await snap()).project,second.project);assert(await get('nw-paste').isEnabled());
+    const save=await timed(async()=>{const pending=page.waitForEvent('download');await get('nw-save').click();const download=await pending;assert.equal(download.suggestedFilename(),'new-world.mappo.json');const path=await download.path();assert(path);return JSON.parse(await readFile(path,'utf8'));});assert.deepEqual(canonical(save.value.project),canonical(second.project));
+    const beforeReopen=(await snap()).revision;
+    await get('nw-open').setInputFiles({name:'clipboard-copies1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save.value))});await page.waitForFunction(revision=>window.Mappo.world.getSnapshot().revision>revision&&document.getElementById('nw-status').textContent==='Native archive opened',beforeReopen);
+    assert.deepEqual(canonical((await snap()).project),canonical(second.project));await get('nw-tool-groups').click();assert(await get('nw-paste').isDisabled());assert(await get('nw-paste-map').isDisabled());assert.equal(await get('nw-clipboard-status').textContent(),'Clipboard empty');
+    const result={version:1,viewport,placements,cancelReview:true,cancelStamp:true,twoCopyHistory:true,sourceChangeInvalidates:true,undoRestoresClipboard:true,saveReopen:true,replacementClears:true,saveMs:save.ms};
+    console.log('ROYAL_COPY_CARAVAN_BROWSER '+JSON.stringify({browser:engine.name(),columns,...result}));
+    await page.setViewportSize({width:1600,height:900});if(await get('nw-all-controls').getAttribute('aria-expanded')!=='true')await get('nw-all-controls').click();await get('nw-tool-select').click();return result;
+   };
    for(const columns of [1,4]){
     const input=unitedCityFixture(128,{columns,admission:'grid'}),times={},operations=[];
     const open=await timed(async()=>{
+     const priorImport=(await snap()).revision;
      await get('nw-open').setInputFiles({name:'ratification1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(input.bytes)});
-     await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+     await page.waitForFunction(revision=>window.Mappo.world.getSnapshot().revision>revision&&document.getElementById('nw-status').textContent==='Native archive opened',priorImport);
     });times.open=open.ms;
     const base=await snap();assert.equal(base.project.world.entities.filter(e=>e.kind==='building').length,1024);assert.deepEqual(canonical(base.project),canonical(input.document.project));
     const first=base.project.world.entities.find(e=>e.id===input.requests.move.targetId),offset={x:127%columns*200,y:Math.floor(127/columns)*64};
@@ -3091,7 +3162,8 @@ for(const engine of [chromium,firefox]){
     const accepted=await snap(),save=await timed(readCameraArchive);times.save=save.ms;assert.deepEqual(canonical(save.value.project),canonical(accepted.project));
     await get('nw-open').setInputFiles({name:'ratified1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save.value))});await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');assert.deepEqual(canonical((await snap()).project),canonical(accepted.project));
     await page.screenshot({path:new URL(engine.name()+'-ratification1024-'+columns+'.png',dir).pathname});
-    const row={browser:engine.name(),columns,buildings:1024,initialEntities:4095,entityLimit:4608,panZoom:true,saveReopen:true,times,operations};ratificationResults.push(row);console.log('ROYAL_RATIFICATION_BROWSER '+JSON.stringify(row));
+    const clipboard=await qualifyClipboard(input,columns);
+    const row={browser:engine.name(),columns,buildings:1024,initialEntities:4095,entityLimit:4608,panZoom:true,saveReopen:true,times,operations,clipboard};ratificationResults.push(row);console.log('ROYAL_RATIFICATION_BROWSER '+JSON.stringify(row));
    }
   }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);

@@ -131,6 +131,23 @@ export function verifyFullBrowserPayload(results,rotation){
  }
  return total;
 }
+// Copy Caravan UI receipts cannot be replaced by API-only copies or refusals.
+function verifyClipboardPayload(c,columns){
+ const finite=n=>Number.isFinite(n)&&n>=0;
+ if(!c||c.version!==1||c.viewport?.width!==(columns===1?1920:2560)||c.viewport?.height!==(columns===1?1080:720)||!finite(c.saveMs)||!Array.isArray(c.placements)||c.placements.length!==2)throw Error('Missing clipboard layout');
+ for(const key of ['cancelReview','cancelStamp','twoCopyHistory','sourceChangeInvalidates','undoRestoresClipboard','saveReopen','replacementClears'])if(c[key]!==true)throw Error('Missing clipboard witness: '+key);
+ const ids=new Set();
+ for(const [i,p] of c.placements.entries()){
+  if(p.mode!==(i===0?'numeric':'pointer')||p.sourcePreserved!==true||p.access!==true||!finite(p.reviewMs)||!finite(p.applyMs)||!Array.isArray(p.ids)||p.ids.length!==5)throw Error('Invalid clipboard placement');
+  if(i===0&&!finite(p.firstReviewMs))throw Error('Missing first clipboard Review timing');
+  for(const id of p.ids){if(typeof id!=='string'||id.length>51||!/^e:[a-f0-9]{32}:[1-9][0-9]*$/.test(id)||ids.has(id))throw Error('Clipboard IDs are not fresh');ids.add(id);}
+  for(const [stage,limit] of [['review',2000000],['apply',4000000]]){const w=p.work?.[stage];if(w?.success!==true||w.limit!==limit||!integerWithin(w.spent,limit))throw Error('Invalid clipboard work');}
+  const expected=p.expectedOffset,actual=p.actualOffset;
+  if(!expected||!actual||![expected.dx,expected.dy,actual.dx,actual.dy].every(Number.isFinite)||!finite(expected.tolerance)||i===0&&expected.tolerance!==0||i===1&&(!Number.isFinite(p.cameraZoom)||p.cameraZoom<=0||Math.abs(expected.tolerance-(1/p.cameraZoom+1e-7))>1e-12))throw Error('Invalid clipboard pointer precision');
+  if(Math.abs(actual.dx-expected.dx)>expected.tolerance||Math.abs(actual.dy-expected.dy)>expected.tolerance)throw Error('Clipboard destination differs');
+ }
+}
+
 // R3 evidence must contain every actual layout and operation, not only a boolean.
 export function verifyRatificationPayload(rows){
  if(!Array.isArray(rows)||rows.length!==4)throw Error('Missing Ratification layouts');
@@ -138,6 +155,7 @@ export function verifyRatificationPayload(rows){
  for(const r of rows){
   const key=r.browser+':'+r.columns;
   if(!['chromium','firefox'].includes(r.browser)||![1,4].includes(r.columns)||seen.has(key)||r.buildings!==1024||r.initialEntities!==4095||r.entityLimit!==4608||r.panZoom!==true||r.saveReopen!==true||!finite(r.times?.open)||!finite(r.times?.save)||!Array.isArray(r.operations)||r.operations.length!==9)throw Error('Invalid Ratification layout');seen.add(key);
+  verifyClipboardPayload(r.clipboard,r.columns);
   const expected=['drag-cancel:near','drag-cancel:far','numeric-cancel','keyboard-direct','access','copy','unsupported-road-copy','road-split','connector-split'];
   if(!same(r.operations.map(o=>o.operation+(o.operation==='drag-cancel'?':'+o.target:'')),expected))throw Error('Missing Ratification operation');
   for(const o of r.operations){
