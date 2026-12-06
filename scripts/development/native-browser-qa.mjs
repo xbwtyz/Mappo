@@ -2132,15 +2132,21 @@ for(const engine of [chromium,firefox]){
    await get('nw-angle-snap').selectOption('increment');await get('nw-angle-step').fill('15');await get('nw-angle-tolerance').fill('5');
    await get('nw-tool-snapping').locator('summary').click();
    const snappedEffects=await expectedEffects({operation:'rotate',targetIds:[parcel.id],angleDegrees:45,pivot,allowClearance:false});
+   // Earlier full-workspace scenarios deliberately hide guides. Handle
+   // tests must opt back in and preserve that presentation setting.
+   const priorGuides=await get('nw-transform-guides').isChecked();await get('nw-transform-guides').check();assert(await get('nw-transform-guides').isChecked());
    const {camera,rect}=await captureCameraFrame();
    const layout=nwAreaHandleLayout(nwRenderPlan(scaled.project),[parcel.id],camera,rect.width,rect.height,pivot),center=layout.handles[0],handle=layout.handles.find(h=>h.kind==='rotate');
-   const theta=43*Math.PI/180,v={x:handle.x-center.x,y:handle.y-center.y};
-   await page.mouse.move(rect.x+handle.x,rect.y+handle.y);await page.mouse.down();
-   await page.mouse.move(rect.x+center.x+Math.cos(theta)*v.x+Math.sin(theta)*v.y,rect.y+center.y-Math.sin(theta)*v.x+Math.cos(theta)*v.y,{steps:5});
+   assert(handle,'selected parcel needs a rotation handle');
+   const theta=43*Math.PI/180,v={x:handle.x-center.x,y:handle.y-center.y},from={x:rect.x+handle.x,y:rect.y+handle.y},to={x:rect.x+center.x+Math.cos(theta)*v.x+Math.sin(theta)*v.y,y:rect.y+center.y-Math.sin(theta)*v.x+Math.cos(theta)*v.y};
+   for(const point of [from,to])assert(await page.evaluate(p=>document.elementFromPoint(p.x,p.y)?.id==='nw-map',point),'rotation pointer must reach unobscured canvas');
+   await page.mouse.move(from.x,from.y);await page.waitForFunction(()=>document.getElementById('nw-hover').textContent.includes('Rotate · drag around pivot'));
+   await page.mouse.down();await page.mouse.move(to.x,to.y,{steps:5});
    await page.waitForFunction(()=>document.getElementById('nw-review-strip').dataset.state==='live');
    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),afterHistory);await page.mouse.up();
    assert.equal(Number(await get('nw-angle').inputValue()),45);assert.equal(await get('nw-effects').textContent(),snappedEffects);
    await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),afterHistory);
+   await get('nw-transform-guides').setChecked(priorGuides);assert.equal(await get('nw-transform-guides').isChecked(),priorGuides);
    // Movement snapping is visible in the workbench and does not quantize numeric nudges.
    await get('nw-tool-select').click();await get('nw-tool-snapping').locator('summary').click();
    await get('nw-live-snap').check();await get('nw-grid-step').fill('1');await get('nw-geometry-snap').selectOption('off');
