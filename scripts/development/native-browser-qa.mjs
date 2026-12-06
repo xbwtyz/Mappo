@@ -2847,13 +2847,15 @@ for(const engine of [chromium,firefox]){
   // I4: integrated real pointer gestures on already qualified seed-42 worlds.
   {
    const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
-   const applyApi=async q=>page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return a.world.getSnapshot();},q);
+   const applyApi=async q=>page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q,q.operation==='building-ring-add'?a.edit.vertexReference():undefined);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return a.world.getSnapshot();},q);
    const inspectApi=async q=>page.evaluate(q=>{const a=window.Mappo;try{const r=a.edit.preview(q);a.edit.cancel(r.reviewId);return {review:r};}catch(e){return {diagnostic:e.diagnostic};}},q);
    const actualReview=async()=>({label:await get('nw-preview-label').textContent(),effects:await get('nw-effects').textContent()});
    // The advanced control is inside a collapsed native details element,
    // not directly exposed by entering advanced mode. Preserve its prior
    // presentation state, then give the camera handles room at both sizes.
    const focusForGrip=async()=>{
+    assert(await get('nw-transform-guides').isVisible());await get('nw-transform-guides').check();
+    assert(await get('nw-transform-guides').isChecked());
     const admin=get('nw-administration'),wasOpen=await admin.evaluate(e=>e.open);
     if(!wasOpen)await admin.locator(':scope > summary').click();
     assert(await get('nw-focus-selection').isVisible());
@@ -2861,36 +2863,48 @@ for(const engine of [chromium,firefox]){
     if(!wasOpen)await admin.locator(':scope > summary').click();
     await get('nw-zoom-out').click();await get('nw-zoom-out').click();
    };
-   // Reuse the qualified fresh medium first-building quarter turn.
+   // Ordinary building grips now expand boundaries. Courtyard grips retain
+   // whole-footprint local affine resize; use that real supported gesture,
+   // including its opposite-edge anchor, and verify both outer and hole rings.
    await page.evaluate(()=>window.Mappo.world.generate({preset:'medium',seed:42,name:'Grand Transformer Inspection',replace:true}));
    const initial=await snap(),id=initial.project.world.entities.find(e=>e.kind==='building').id;
+   const original=initial.project.world.entities.find(e=>e.id===id),outer=original.geometry.polygons[0].outer;
+   const x=Math.min(...outer.map(p=>p.x)),y=Math.min(...outer.map(p=>p.y)),w=Math.max(...outer.map(p=>p.x))-x,height=Math.max(...outer.map(p=>p.y))-y;
+   const points=[{x:x+w*.25,y:y+height*.25},{x:x+w*.25,y:y+height*.5},{x:x+w*.5,y:y+height*.5},{x:x+w*.5,y:y+height*.25}];
+   await applyApi({operation:'building-ring-add',targetId:id,polygonIndex:0,points});
    await applyApi({operation:'rotate',targetIds:[id],angleDegrees:90});
    if(await get('nw-all-controls').getAttribute('aria-expanded')!=='true')await get('nw-all-controls').click();
    await chooseKind('building');await chooseEntity(id);await get('nw-tool-select').click();
+   assert(await get('nw-transform-guides').isVisible());await get('nw-transform-guides').check();
+   assert(await get('nw-transform-guides').isChecked());
    const states=[(await snap()).project],trials=[];
    assert.equal(states[0].world.entities.find(e=>e.id===id).geometry.transform.rotation,Math.PI/2);
    for(const viewport of [{width:1920,height:1080},{width:2560,height:720}]){
     await page.setViewportSize(viewport);
     const base=await snap(),building=base.project.world.entities.find(e=>e.id===id),angle=building.geometry.transform.rotation;
     const render=nwRenderPlan(base.project),pivot=nwAreaHandleLayout(render,[id],{x:0,y:0,zoom:1},1000,600).pivot;
+    const probeCamera={x:0,y:0,zoom:1},probeLayout=nwLocalScaleLayout(render,[id],probeCamera,1000,600,angle,pivot,true);
+    assert.equal(building.geometry.polygons[0].holes.length,1);
     // Choose a bounded admitted shrink from real public reviews. A valid
     // route is not assumed for every axis; report refusal causes honestly.
     let candidate=null;const refusals=[];
     for(const [edge,fx,fy] of [['e',.75,1],['n',1,.75],['e',.5,1],['n',1,.5],['e',.9,1],['n',1,.9]]){
-     const q={operation:'scale',mode:'resize',targetIds:[id],factorX:fx,factorY:fy,axisSpace:'local',pivot};
+     const probeGrip=nwAxisScaleGrip(probeLayout,probeLayout.handles.find(h=>h.edge===edge),probeCamera,1000,600,false);
+     assert(probeGrip?.localFrame);
+     const q={operation:'scale',mode:'resize',targetIds:[id],factorX:fx,factorY:fy,axisSpace:'local',pivot:probeGrip.pivot};
      const probe=await inspectApi(q);
      assert.deepEqual(await snap(),base);
-     if(probe.review){candidate={edge,fx,fy};break;}
+     if(probe.review){candidate={edge,fx,fy,pivot:probeGrip.pivot};break;}
      refusals.push({edge,fx,fy,code:probe.diagnostic?.code});
     }
     assert(candidate,'No admissible rotated local shrink: '+JSON.stringify(refusals));
     await get('nw-scale-space').selectOption('local');await get('nw-pivot-mode').selectOption('custom');
     await get('nw-pivot-x').fill(String(pivot.x));await get('nw-pivot-y').fill(String(pivot.y));
     await focusForGrip();
-    const frame=await captureCameraFrame(),{camera,rect}=frame,layout=nwLocalScaleLayout(render,[id],camera,rect.width,rect.height,angle,pivot);
-    const h=layout.handles.find(h=>h.edge===candidate.edge),grip=nwAxisScaleGrip(layout,h,camera,rect.width,rect.height,true);
-    assert(grip&&grip.localFrame);
-    const p=nwFramePoint(frame,pivot),from={x:rect.x+h.x,y:rect.y+h.y},factor=candidate.edge==='e'?candidate.fx:candidate.fy,to={x:p.x+(from.x-p.x)*factor,y:p.y+(from.y-p.y)*factor};
+    const frame=await captureCameraFrame(),{camera,rect}=frame,layout=nwLocalScaleLayout(render,[id],camera,rect.width,rect.height,angle,pivot,true);
+    const h=layout.handles.find(h=>h.edge===candidate.edge),grip=nwAxisScaleGrip(layout,h,camera,rect.width,rect.height,false);
+    assert(grip&&grip.localFrame);assert(Math.hypot(grip.pivot.x-candidate.pivot.x,grip.pivot.y-candidate.pivot.y)<1e-8);
+    const p=nwFramePoint(frame,grip.pivot),from={x:rect.x+h.x,y:rect.y+h.y},factor=candidate.edge==='e'?candidate.fx:candidate.fy,to={x:p.x+(from.x-p.x)*factor,y:p.y+(from.y-p.y)*factor};
     assert(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='nw-map',from),'local grip is obscured');
     await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(to.x,to.y,{steps:5});
     await page.waitForFunction(()=>document.getElementById('nw-live-feedback').textContent.includes('local axes'));
@@ -2899,20 +2913,29 @@ for(const engine of [chromium,firefox]){
     const displayed=await actualReview();assert.match(displayed.label,/local axes/);
     const fx=Number(await get('nw-scale-x').inputValue()),fy=Number(await get('nw-scale-y').inputValue());
     assert(Math.abs(fx-candidate.fx)<.025&&Math.abs(fy-candidate.fy)<.025);
-    const exact={operation:'scale',mode:'resize',targetIds:[id],factorX:fx,factorY:fy,axisSpace:'local',pivot};
+    const exact={operation:'scale',mode:'resize',targetIds:[id],factorX:fx,factorY:fy,axisSpace:'local',pivot:grip.pivot};
     // Commit the actual gesture, then independently replay the same exact
     // request from undo-restored geometry and compare full accepted state.
     await get('nw-map').focus();await page.keyboard.press('e');const after=await snap();
     assert.equal(after.revision,base.revision+1);nwValidateRelationships(after.project,nwCreateStructureMeter());
     const next=after.project.world.entities.find(e=>e.id===id);
     assert.equal(next.geometry.transform.rotation,angle);
-    for(let i=0;i<building.geometry.polygons[0].outer.length;i++){
-     const v=building.geometry.polygons[0].outer[i],z=next.geometry.polygons[0].outer[i];assert(Math.hypot(z.x-v.x*fx,z.y-v.y*fy)<1e-8);
+    assert.equal(next.geometry.polygons.length,building.geometry.polygons.length);
+    for(let pi=0;pi<building.geometry.polygons.length;pi++){
+     const beforePolygon=building.geometry.polygons[pi],afterPolygon=next.geometry.polygons[pi];
+     assert.equal(afterPolygon.holes.length,beforePolygon.holes.length);
+     const oldRings=[beforePolygon.outer,...beforePolygon.holes],newRings=[afterPolygon.outer,...afterPolygon.holes];
+     for(let ri=0;ri<oldRings.length;ri++){
+      assert.equal(newRings[ri].length,oldRings[ri].length);
+      for(let i=0;i<oldRings[ri].length;i++){
+       const v=oldRings[ri][i],z=newRings[ri][i];assert(Math.hypot(z.x-v.x*fx,z.y-v.y*fy)<1e-8);
+      }
+     }
     }
     await get('nw-undo').click();assert.deepEqual((await snap()).project,base.project);
     const replay=await inspectApi(exact);assert(replay.review,JSON.stringify(replay.diagnostic));assert.equal(displayed.effects,nwExpectedEffectText(replay.review.effects));
     assert.deepEqual((await applyApi(exact)).project,after.project);
-    states.push(after.project);trials.push({viewport,edge:candidate.edge,factorX:fx,factorY:fy,refusals});
+    states.push(after.project);trials.push({viewport,edge:candidate.edge,factorX:fx,factorY:fy,pivot:grip.pivot,courtyard:true,refusals});
     await page.screenshot({path:new URL(engine.name()+'-transformer-local-'+viewport.width+'.png',dir).pathname});
    }
    for(let i=states.length-2;i>=0;i--){await get('nw-undo').click();assert.deepEqual((await snap()).project,states[i]);}

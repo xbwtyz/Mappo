@@ -3468,3 +3468,27 @@ test('Royal Ratification: current manifest entity and selection ceilings match t
  assert.equal(manifest.limits.entities,4608);assert.equal(manifest.limits.relations,8192);assert.equal(manifest.limits.reviewWork,2000000);assert.equal(manifest.limits.applyWork,4000000);
  let selections=0;const todo=[manifest];while(todo.length){const v=todo.pop();if(!v||typeof v!=='object')continue;if(v.properties?.targetIds?.maxItems>12){assert.equal(v.properties.targetIds.maxItems,4608);selections++;}todo.push(...Object.values(v));}assert.equal(selections,12);
 });
+
+test('I4 medium courtyard local grip fixture preserves all rings and exact anchored replay at both viewport sizes',async()=>{
+ const {nwAreaHandleLayout,nwLocalScaleLayout,nwAxisScaleGrip,nwSampleAxisScale}=await import('../src/native/preview-handles.js');
+ const {nwRenderPlan,nwWorldToScreen}=await import('../src/native/preview-renderer.js');
+ const {api,host}=fixture();host.generate({preset:'medium',seed:42,name:'Grand Transformer Inspection'});
+ const apply=q=>{const r=api.edit.preview(q,q.operation==='building-ring-add'?api.edit.vertexReference():undefined);api.edit.apply(r.reviewId,r.effects.map(e=>e.id));};
+ const b=api.world.getEntities('building')[0],outer=b.geometry.polygons[0].outer,x=Math.min(...outer.map(p=>p.x)),y=Math.min(...outer.map(p=>p.y)),w=Math.max(...outer.map(p=>p.x))-x,h=Math.max(...outer.map(p=>p.y))-y;
+ const points=[{x:x+w*.25,y:y+h*.25},{x:x+w*.25,y:y+h*.5},{x:x+w*.5,y:y+h*.5},{x:x+w*.5,y:y+h*.25}];
+ apply({operation:'building-ring-add',targetId:b.id,polygonIndex:0,points});apply({operation:'rotate',targetIds:[b.id],angleDegrees:90});
+ for(const {width,height} of [{width:1920,height:1080},{width:2560,height:720}]){
+  const base=api.world.getSnapshot(),old=api.world.getEntity(b.id),render=nwRenderPlan(base.project),angle=old.geometry.transform.rotation;
+  const pivot=nwAreaHandleLayout(render,[b.id],{x:0,y:0,zoom:1},1000,600).pivot,camera={...pivot,zoom:20};
+  const layout=nwLocalScaleLayout(render,[b.id],camera,width,height,angle,pivot,true),handle=layout.handles.find(h=>h.edge==='e'),grip=nwAxisScaleGrip(layout,handle,camera,width,height,false);
+  assert(grip.localFrame);assert.notDeepEqual(grip.pivot,pivot);
+  const center=nwWorldToScreen(grip.pivot,camera,width,height),to={x:center.x+(handle.x-center.x)*.75,y:center.y+(handle.y-center.y)*.75},sample=nwSampleAxisScale(grip,handle,to);
+  assert.deepEqual(sample,{factorX:.75,factorY:1});
+  const q={operation:'scale',mode:'resize',targetIds:[b.id],...sample,axisSpace:'local',pivot:grip.pivot},review=api.edit.preview(q);
+  assert.deepEqual(api.world.getSnapshot(),base);api.edit.apply(review.reviewId,review.effects.map(e=>e.id));
+  const after=api.world.getSnapshot(),next=api.world.getEntity(b.id),scale=v=>({x:v.x*.75||0,y:v.y});
+  assert.deepEqual(next.geometry.polygons[0].outer,old.geometry.polygons[0].outer.map(scale));assert.deepEqual(next.geometry.polygons[0].holes,[old.geometry.polygons[0].holes[0].map(scale)]);
+  assert.equal(next.geometry.transform.rotation,angle);nwValidateRelationships(after.project);
+  api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,base.project);apply(q);assert.deepEqual(api.world.getSnapshot().project,after.project);
+ }
+});
