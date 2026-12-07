@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "kind": "separate-native2k-field-trial",
+  "source": "249aa422689ce4b0d330321b487c2dfdb14945be",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner explicitly approved Royal Coronation01\u201310;every test and limit unchanged;current playable and rectangle untouched;launch CI without waiting.",
+  "status": "submitted-field-trial-with-known-blockers",
+  "activeCandidate": false,
+  "startingQualification": {
+    "scout": 47742476914,
+    "sentinel": 47742476922,
+    "combinedJob": 146378488950,
+    "files": 87,
+    "tests": 852,
+    "chromiumWorker": 146376722577,
+    "firefoxWorker": 146376722621,
+    "nativeCohortPerEngine": "30API+2mixed+2actual-control"
+  },
+  "completed": [
+    "01sealed exact qualified build and receipts",
+    "02separate ZIP trial with byte-identical native HTML and4independently admitted2Kmaps",
+    "03owner QA guide delivered;manual checks explicitly pending",
+    "04compact6/6,stretched6/6,sparse0/6 safely refused",
+    "05complex6/6 with chamfer,hole,rotated parcel,bent road",
+    "06infrastructure witnesses and first15mixed edit ancestry preserved",
+    "07extended40-step session:18accepted,step19road-width refusal,21unattempted",
+    "08post-refusal exact replay,allocation,branch,stale,consent,invalid import,reopen and independent law passed",
+    "09actual qualified-browser timing CSV/chart plus raw field evidence",
+    "10HOLD default activation;known sparse and step19budget blockers"
+  ],
+  "limits": {
+    "coordinate": 100000,
+    "entities": 9216,
+    "relations": 10240,
+    "namespaces": 256,
+    "vertices": 128,
+    "rings": 16,
+    "polygons": 8,
+    "path": 128,
+    "ports": 64,
+    "rules": 8192,
+    "locks": 8192,
+    "work": 6000000,
+    "archive": {
+      "bytes": 20971520,
+      "depth": 64,
+      "values": 1200000,
+      "token": 4096,
+      "zoomMin": 0.0001,
+      "zoomMax": 10000
+    },
+    "review": 2000000,
+    "applyReplay": 4000000,
+    "preparation": 6000000,
+    "historyEntries": 32,
+    "historyBytes": 16777216,
+    "factEntries": 8192,
+    "factEstimatedBytes": 2097152
+  },
+  "artifact": {
+    "sha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+    "bytes": 1142592,
+    "changed": false
+  },
+  "candidateArtifact": {
+    "sha256": "98940d4d2fe71232c552b66cffa0b04b8c68c383f0704be513e01a2b5ea59ceb",
+    "bytes": 1167136,
+    "active": false
+  },
+  "trialPackage": {
+    "version": 1,
+    "qualifiedSource": "249aa422689ce4b0d330321b487c2dfdb14945be",
+    "filename": "MappoStudio-Royal-Coronation-2K-Trial.zip",
+    "bytes": 1110778,
+    "sha256": "53451c75946407b26526cbc8ffceeb74de2f3cceeb76be61830b9e0fd04580c4",
+    "candidateSha256": "98940d4d2fe71232c552b66cffa0b04b8c68c383f0704be513e01a2b5ea59ceb",
+    "active": false,
+    "recommendation": "HOLD default activation;known sparse and step19budget gaps;manual QA pending"
+  },
+  "localTests": {
+    "distinct": 34,
+    "passed": 34,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "added": 7,
+    "newTrialRunMs": 40427.344908,
+    "schedulerTimingRunMs": 5808.783526
+  },
+  "pending": [
+    "Submitted-head routine CI and strict Coronation Chromium/Firefox receipts",
+    "Owner manual trial QA",
+    "Separately approved optimization of sparse and step19road-width witnesses;no budget increase or activation implied"
+  ],
+  "evidence": [
+    "docs/development/metrics/royal-coronation-seal.json",
+    "docs/development/metrics/royal-coronation-field-trial.json",
+    "docs/development/metrics/royal-coronation-response-times.json",
+    "docs/development/metrics/royal-coronation-package.json",
+    "docs/plans/0.4x/royal-coronation.md",
+    "docs/plans/0.4x/royal-coronation-owner-qa.md"
+  ],
+  "recommendation": "HOLD default activation;18/24extended lifecycle cells accepted and18/40long-session edits accepted;safe refusal does not earn completion credit",
+  "rollback": "Remove trial tooling and appended witnesses;retain evidence and all native/playable/rectangle/reference bytes",
+  "next": "Inspect exact-head Coronation receipts and owner QA;prepare bounded blocker optimization proposal"
+}

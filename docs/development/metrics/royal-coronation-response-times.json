@@ -1,0 +1,77 @@
+{
+  "source": "249aa422689ce4b0d330321b487c2dfdb14945be",
+  "runId": "47742476914",
+  "summary": [
+    {
+      "engine": "chromium",
+      "stage": "firstReview",
+      "samples": 30,
+      "median_across_workflows_ms": 403.4999999999709,
+      "max_ms": 580
+    },
+    {
+      "engine": "chromium",
+      "stage": "repeatReview",
+      "samples": 30,
+      "median_across_workflows_ms": 202.30000000001746,
+      "max_ms": 292.8999999999651
+    },
+    {
+      "engine": "chromium",
+      "stage": "apply",
+      "samples": 30,
+      "median_across_workflows_ms": 405.5999999999767,
+      "max_ms": 549.6999999999534
+    },
+    {
+      "engine": "chromium",
+      "stage": "undo",
+      "samples": 30,
+      "median_across_workflows_ms": 436.75,
+      "max_ms": 529.0999999999767
+    },
+    {
+      "engine": "chromium",
+      "stage": "redo",
+      "samples": 30,
+      "median_across_workflows_ms": 423.1499999999942,
+      "max_ms": 523.5
+    },
+    {
+      "engine": "firefox",
+      "stage": "firstReview",
+      "samples": 30,
+      "median_across_workflows_ms": 598.5,
+      "max_ms": 898
+    },
+    {
+      "engine": "firefox",
+      "stage": "repeatReview",
+      "samples": 30,
+      "median_across_workflows_ms": 283.5,
+      "max_ms": 422
+    },
+    {
+      "engine": "firefox",
+      "stage": "apply",
+      "samples": 30,
+      "median_across_workflows_ms": 492.0,
+      "max_ms": 613
+    },
+    {
+      "engine": "firefox",
+      "stage": "undo",
+      "samples": 30,
+      "median_across_workflows_ms": 507.0,
+      "max_ms": 588
+    },
+    {
+      "engine": "firefox",
+      "stage": "redo",
+      "samples": 30,
+      "median_across_workflows_ms": 508.0,
+      "max_ms": 637
+    }
+  ],
+  "scope": "Actual exact-build browser measurements from sealed prior head;one sample per workflow/viewport;cross-workflow medians,not repeated-operation latency statistics,FPS or forecasts."
+}

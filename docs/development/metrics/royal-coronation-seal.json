@@ -1,0 +1,3885 @@
+{
+  "version": 1,
+  "source": "249aa422689ce4b0d330321b487c2dfdb14945be",
+  "runId": "47742476914",
+  "receipts": [
+    {
+      "version": 1,
+      "source": "249aa422689ce4b0d330321b487c2dfdb14945be",
+      "runId": "47742476914",
+      "attempt": "1",
+      "engine": "chromium",
+      "profile": "royal-breakthrough-e-inactive",
+      "active": false,
+      "rectangles": false,
+      "baseInputSha256": "7e040215dda0558b8d3dfeffd0c82e1a351aaaf90a91a64d66628f505226cb17",
+      "mixedInputSha256": "adb75b6ef3c6ccc6545df74b5abd20cb007ec1f523818035c1a0cac3967aa70f",
+      "targetId": "e:00000000000000000000000000000002:16713",
+      "artifactSha256": "98940d4d2fe71232c552b66cffa0b04b8c68c383f0704be513e01a2b5ea59ceb",
+      "playableSha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+      "inventorySha256": "f00a6b0cc86980f961d0974d90805607914a3b4743b82f9288fd551ef3f27692",
+      "counts": {
+        "components": 1,
+        "reachableJunctions": 768,
+        "servedBuildings": 2048,
+        "entities": 8191,
+        "relations": 8448,
+        "buildings": 2048,
+        "roads": 767,
+        "junctions": 768,
+        "accessPaths": 2048
+      },
+      "mixedCounts": {
+        "buildings": 2049,
+        "entities": 8201,
+        "relations": 8451
+      },
+      "workflows": [
+        {
+          "id": "direct-near",
+          "status": "passed",
+          "times": {
+            "firstReview": 576.7999999999884,
+            "repeatReview": 155.60000000003492,
+            "apply": 429.6000000000349,
+            "undo": 453.20000000001164,
+            "redo": 442.29999999998836,
+            "save": 255.10000000003492,
+            "reopen": 577.5999999999767
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1094522,
+              "remaining": 905478
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2979856,
+              "remaining": 1020144,
+              "scribe": {
+                "calls": 2,
+                "reused": 33276,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758009,
+              "remaining": 3241991
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "direct-middle",
+          "status": "passed",
+          "times": {
+            "firstReview": 516.9000000000233,
+            "repeatReview": 151.19999999995343,
+            "apply": 398.4000000000233,
+            "undo": 421.8999999999651,
+            "redo": 433.3999999999651,
+            "save": 265.29999999998836,
+            "reopen": 574.2000000000116
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1124151,
+              "remaining": 875849
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2979858,
+              "remaining": 1020142,
+              "scribe": {
+                "calls": 2,
+                "reused": 33276,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758009,
+              "remaining": 3241991
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "direct-far",
+          "status": "passed",
+          "times": {
+            "firstReview": 489.8999999999651,
+            "repeatReview": 142.69999999995343,
+            "apply": 402.20000000001164,
+            "undo": 420,
+            "redo": 466.9000000000233,
+            "save": 272.3999999999651,
+            "reopen": 662.5
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1151340,
+              "remaining": 848660
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2979858,
+              "remaining": 1020142,
+              "scribe": {
+                "calls": 2,
+                "reused": 33276,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758009,
+              "remaining": 3241991
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "copy-functional",
+          "status": "passed",
+          "times": {
+            "firstReview": 522.7999999999884,
+            "repeatReview": 172.89999999996508,
+            "apply": 549.6999999999534,
+            "undo": 447.8999999999651,
+            "redo": 413.5,
+            "save": 276.8999999999651,
+            "reopen": 544.5
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4397594,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 935744,
+              "remaining": 1064256
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3782165,
+              "remaining": 217835,
+              "scribe": {
+                "calls": 2,
+                "reused": 33278,
+                "bytes": 8793345
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758948,
+              "remaining": 3241052
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "access-repair",
+          "status": "passed",
+          "times": {
+            "firstReview": 537.5,
+            "repeatReview": 201.59999999997672,
+            "apply": 424.19999999995343,
+            "undo": 423.5,
+            "redo": 439.69999999995343,
+            "save": 246.10000000003492,
+            "reopen": 534.7999999999884
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1334569,
+              "remaining": 665431
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3114684,
+              "remaining": 885316,
+              "scribe": {
+                "calls": 2,
+                "reused": 33275,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758009,
+              "remaining": 3241991
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "group-buildings-2",
+          "status": "passed",
+          "times": {
+            "firstReview": 434.4000000000233,
+            "repeatReview": 259.20000000001164,
+            "apply": 416.4000000000233,
+            "undo": 438,
+            "redo": 395.79999999998836,
+            "save": 254.39999999996508,
+            "reopen": 525.2000000000116
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1684280,
+              "remaining": 315720
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3356605,
+              "remaining": 643395,
+              "scribe": {
+                "calls": 2,
+                "reused": 33274,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758009,
+              "remaining": 3241991
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "group-copy-parcels-2",
+          "status": "passed",
+          "times": {
+            "firstReview": 570.9000000000233,
+            "repeatReview": 273.4000000000233,
+            "apply": 442.79999999998836,
+            "undo": 529.0999999999767,
+            "redo": 463,
+            "save": 250.19999999995343,
+            "reopen": 529.2000000000116
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4397067,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1487376,
+              "remaining": 512624
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3671780,
+              "remaining": 328220,
+              "scribe": {
+                "calls": 2,
+                "reused": 33278,
+                "bytes": 8792818
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758543,
+              "remaining": 3241457
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "group-buildings-8",
+          "status": "passed",
+          "times": {
+            "firstReview": 431.29999999998836,
+            "repeatReview": 207.20000000001164,
+            "apply": 417.5,
+            "undo": 413.0999999999767,
+            "redo": 423.5,
+            "save": 254.29999999998836,
+            "reopen": 523.7000000000116
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396166,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1692105,
+              "remaining": 307895
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3361908,
+              "remaining": 638092,
+              "scribe": {
+                "calls": 2,
+                "reused": 33262,
+                "bytes": 8791917
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757999,
+              "remaining": 3242001
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "group-copy-parcels-8",
+          "status": "passed",
+          "times": {
+            "firstReview": 580,
+            "repeatReview": 258.79999999998836,
+            "apply": 452.4000000000233,
+            "undo": 495.5,
+            "redo": 444.8999999999651,
+            "save": 240.40000000002328,
+            "reopen": 574.7999999999884
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4399767,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1491023,
+              "remaining": 508977
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3675435,
+              "remaining": 324565,
+              "scribe": {
+                "calls": 2,
+                "reused": 33278,
+                "bytes": 8795518
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2760145,
+              "remaining": 3239855
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "group-buildings-32",
+          "status": "passed",
+          "times": {
+            "firstReview": 423.29999999998836,
+            "repeatReview": 213.60000000003492,
+            "apply": 425,
+            "undo": 422.70000000001164,
+            "redo": 470.6000000000349,
+            "save": 250.60000000003492,
+            "reopen": 525.8999999999651
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396175,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1725087,
+              "remaining": 274913
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3384468,
+              "remaining": 615532,
+              "scribe": {
+                "calls": 2,
+                "reused": 33214,
+                "bytes": 8791926
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757967,
+              "remaining": 3242033
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "group-copy-parcels-32",
+          "status": "passed",
+          "times": {
+            "firstReview": 548,
+            "repeatReview": 276.20000000001164,
+            "apply": 459.70000000001164,
+            "undo": 491.5,
+            "redo": 448.1000000000349,
+            "save": 245.79999999998836,
+            "reopen": 587.2000000000116
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4410711,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1506357,
+              "remaining": 493643
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3690423,
+              "remaining": 309577,
+              "scribe": {
+                "calls": 2,
+                "reused": 33278,
+                "bytes": 8806462
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2766556,
+              "remaining": 3233444
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "rotate-parcel-90",
+          "status": "passed",
+          "times": {
+            "firstReview": 405.0999999999767,
+            "repeatReview": 223.5,
+            "apply": 401.20000000001164,
+            "undo": 476.5,
+            "redo": 422.79999999998836,
+            "save": 242.89999999996508,
+            "reopen": 486.6000000000349
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1351482,
+              "remaining": 648518,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3475470,
+              "remaining": 524530,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758009,
+              "remaining": 3241991
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "rotate-parcel-180",
+          "status": "passed",
+          "times": {
+            "firstReview": 389,
+            "repeatReview": 205.40000000002328,
+            "apply": 387.19999999995343,
+            "undo": 447.4000000000233,
+            "redo": 400.5999999999767,
+            "save": 225.20000000001164,
+            "reopen": 571.6000000000349
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1351482,
+              "remaining": 648518,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3475470,
+              "remaining": 524530,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758009,
+              "remaining": 3241991
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "rotate-parcel-270",
+          "status": "passed",
+          "times": {
+            "firstReview": 383.70000000001164,
+            "repeatReview": 201.10000000003492,
+            "apply": 392.19999999995343,
+            "undo": 488.8999999999651,
+            "redo": 403.0999999999767,
+            "save": 243.10000000003492,
+            "reopen": 567.7000000000116
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1351482,
+              "remaining": 648518,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3475470,
+              "remaining": 524530,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758009,
+              "remaining": 3241991
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "rotate-parcel-15",
+          "status": "passed",
+          "times": {
+            "firstReview": 378.29999999998836,
+            "repeatReview": 201.60000000003492,
+            "apply": 382.4000000000233,
+            "undo": 434.5,
+            "redo": 400.29999999998836,
+            "save": 229.59999999997672,
+            "reopen": 489.5
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396291,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1351482,
+              "remaining": 648518,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3475476,
+              "remaining": 524524,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8792042
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758011,
+              "remaining": 3241989
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "rotate-building-90",
+          "status": "passed",
+          "times": {
+            "firstReview": 401.8999999999651,
+            "repeatReview": 215.79999999998836,
+            "apply": 382.3999999999651,
+            "undo": 438,
+            "redo": 389.3999999999651,
+            "save": 224.10000000003492,
+            "reopen": 573.3999999999651
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396203,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1569983,
+              "remaining": 430017,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3542681,
+              "remaining": 457319,
+              "scribe": {
+                "calls": 2,
+                "reused": 33275,
+                "bytes": 8791954
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758098,
+              "remaining": 3241902
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "resize-parcel",
+          "status": "passed",
+          "times": {
+            "firstReview": 382.5,
+            "repeatReview": 199.59999999997672,
+            "apply": 458.3999999999651,
+            "undo": 430.9000000000233,
+            "redo": 397.30000000004657,
+            "save": 258.79999999998836,
+            "reopen": 511.20000000001164
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396213,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1213787,
+              "remaining": 786213,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3337779,
+              "remaining": 662221,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791964
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758009,
+              "remaining": 3241991
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "vertex-parcel",
+          "status": "passed",
+          "times": {
+            "firstReview": 372.5,
+            "repeatReview": 198.39999999996508,
+            "apply": 391.9000000000233,
+            "undo": 409.6000000000349,
+            "redo": 483.5,
+            "save": 230.20000000001164,
+            "reopen": 486.20000000001164
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396166,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1239928,
+              "remaining": 760072,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3363914,
+              "remaining": 636086,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791917
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758009,
+              "remaining": 3241991
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "edge-parcel",
+          "status": "passed",
+          "times": {
+            "firstReview": 367,
+            "repeatReview": 220.20000000001164,
+            "apply": 400.1000000000349,
+            "undo": 483.70000000001164,
+            "redo": 393.79999999998836,
+            "save": 234.60000000003492,
+            "reopen": 484.8999999999651
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396169,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1239930,
+              "remaining": 760070,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3363918,
+              "remaining": 636082,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791920
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758009,
+              "remaining": 3241991
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "corner-parcel",
+          "status": "passed",
+          "times": {
+            "firstReview": 380.80000000004657,
+            "repeatReview": 203,
+            "apply": 383.20000000001164,
+            "undo": 434.19999999995343,
+            "redo": 394.79999999998836,
+            "save": 275,
+            "reopen": 507.29999999998836
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396175,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1240003,
+              "remaining": 759997,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3363994,
+              "remaining": 636006,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791926
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758009,
+              "remaining": 3241991
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "split-local",
+          "status": "passed",
+          "times": {
+            "firstReview": 378.8999999999651,
+            "repeatReview": 183.89999999996508,
+            "apply": 427.29999999998836,
+            "undo": 425.20000000001164,
+            "redo": 523.5,
+            "save": 238.59999999997672,
+            "reopen": 469.0999999999767
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396618,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1339459,
+              "remaining": 660541,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3113269,
+              "remaining": 886731,
+              "scribe": {
+                "calls": 2,
+                "reused": 33275,
+                "bytes": 8792369
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758198,
+              "remaining": 3241802
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "split-connector",
+          "status": "passed",
+          "times": {
+            "firstReview": 357,
+            "repeatReview": 186.5,
+            "apply": 431.8999999999651,
+            "undo": 454.8999999999651,
+            "redo": 445.29999999998836,
+            "save": 228.30000000004657,
+            "reopen": 469.5999999999767
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396613,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1330706,
+              "remaining": 669294,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3104488,
+              "remaining": 895512,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8792364
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758194,
+              "remaining": 3241806
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "road-width",
+          "status": "passed",
+          "times": {
+            "firstReview": 477.70000000001164,
+            "repeatReview": 274.0999999999767,
+            "apply": 460.70000000001164,
+            "undo": 421.29999999998836,
+            "redo": 389.70000000001164,
+            "save": 280.70000000001164,
+            "reopen": 533.7999999999884
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396182,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1811324,
+              "remaining": 188676,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3549354,
+              "remaining": 450646,
+              "scribe": {
+                "calls": 2,
+                "reused": 33273,
+                "bytes": 8791933
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758009,
+              "remaining": 3241991
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "road-bend",
+          "status": "passed",
+          "times": {
+            "firstReview": 438.1000000000349,
+            "repeatReview": 235.79999999998836,
+            "apply": 407.3999999999651,
+            "undo": 407.5999999999767,
+            "redo": 401.70000000001164,
+            "save": 236.60000000003492,
+            "reopen": 492
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396529,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1857634,
+              "remaining": 142366,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3328366,
+              "remaining": 671634,
+              "scribe": {
+                "calls": 2,
+                "reused": 33269,
+                "bytes": 8792280
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758871,
+              "remaining": 3241129
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "junction-create",
+          "status": "passed",
+          "times": {
+            "firstReview": 350.5999999999767,
+            "repeatReview": 223.60000000003492,
+            "apply": 403.79999999998836,
+            "undo": 426.4000000000233,
+            "redo": 437.5,
+            "save": 229.59999999997672,
+            "reopen": 493.70000000001164
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396329,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1344382,
+              "remaining": 655618,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3080052,
+              "remaining": 919948,
+              "scribe": {
+                "calls": 2,
+                "reused": 33278,
+                "bytes": 8792080
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758057,
+              "remaining": 3241943
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "road-draw",
+          "status": "passed",
+          "times": {
+            "firstReview": 428.29999999998836,
+            "repeatReview": 292.8999999999651,
+            "apply": 449.6000000000349,
+            "undo": 491.0999999999767,
+            "redo": 428.9000000000233,
+            "save": 231.70000000001164,
+            "reopen": 488.5
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396783,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1882199,
+              "remaining": 117801,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3424755,
+              "remaining": 575245,
+              "scribe": {
+                "calls": 2,
+                "reused": 33278,
+                "bytes": 8792534
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758209,
+              "remaining": 3241791
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "land-create",
+          "status": "passed",
+          "times": {
+            "firstReview": 338.5,
+            "repeatReview": 180.5,
+            "apply": 380.8999999999651,
+            "undo": 459.0999999999767,
+            "redo": 432.9000000000233,
+            "save": 230.90000000002328,
+            "reopen": 547.3999999999651
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396431,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1189825,
+              "remaining": 810175,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2980005,
+              "remaining": 1019995,
+              "scribe": {
+                "calls": 2,
+                "reused": 33278,
+                "bytes": 8792182
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758247,
+              "remaining": 3241753
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "move-region",
+          "status": "passed",
+          "times": {
+            "firstReview": 372.20000000001164,
+            "repeatReview": 146.90000000002328,
+            "apply": 340.29999999998836,
+            "undo": 424.29999999998836,
+            "redo": 385.79999999998836,
+            "save": 241.09999999997672,
+            "reopen": 499
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1172451,
+              "remaining": 827549,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2987744,
+              "remaining": 1012256,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758009,
+              "remaining": 3241991
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "move-settlement",
+          "status": "passed",
+          "times": {
+            "firstReview": 363.79999999998836,
+            "repeatReview": 146.79999999998836,
+            "apply": 352.0999999999767,
+            "undo": 435.5,
+            "redo": 392.29999999998836,
+            "save": 233.70000000001164,
+            "reopen": 496
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396161,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1172329,
+              "remaining": 827671,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2987623,
+              "remaining": 1012377,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791912
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758009,
+              "remaining": 3241991
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "container-create",
+          "status": "passed",
+          "times": {
+            "firstReview": 324.5,
+            "repeatReview": 173.40000000002328,
+            "apply": 370.5,
+            "undo": 466.4000000000233,
+            "redo": 420.70000000001164,
+            "save": 239.29999999998836,
+            "reopen": 516.1000000000349
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396430,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1223125,
+              "remaining": 776875,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3013304,
+              "remaining": 986696,
+              "scribe": {
+                "calls": 2,
+                "reused": 33278,
+                "bytes": 8792181
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758247,
+              "remaining": 3241753
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        }
+      ],
+      "mixed": [
+        {
+          "id": "mixed-copy-move",
+          "status": "passed",
+          "times": {
+            "firstReview": 595.6999999999534,
+            "repeatReview": 200.70000000001164,
+            "apply": 385.79999999998836,
+            "undo": 433.70000000001164,
+            "redo": 383.79999999998836,
+            "save": 234.89999999996508,
+            "reopen": 502.69999999995343
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4399876,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1667345,
+              "remaining": 332655
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3125926,
+              "remaining": 874074,
+              "scribe": {
+                "calls": 2,
+                "reused": 33301,
+                "bytes": 8799338
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2760814,
+              "remaining": 3239186
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification",
+          "width": 1600,
+          "height": 900
+        },
+        {
+          "id": "mixed-copy-move",
+          "status": "passed",
+          "times": {
+            "firstReview": 606.3000000000466,
+            "repeatReview": 199.10000000003492,
+            "apply": 436.9000000000233,
+            "undo": 508.1000000000349,
+            "redo": 466.0999999999767,
+            "save": 238.70000000001164,
+            "reopen": 523.7999999999884
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4399876,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1667345,
+              "remaining": 332655
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3125926,
+              "remaining": 874074,
+              "scribe": {
+                "calls": 2,
+                "reused": 33301,
+                "bytes": 8799338
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2760814,
+              "remaining": 3239186
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification",
+          "width": 2560,
+          "height": 900
+        }
+      ],
+      "controls": [
+        {
+          "width": 1600,
+          "height": 900,
+          "actualControls": true,
+          "cancel": true,
+          "exactReplay": true,
+          "elapsedMs": 2883.178353000025,
+          "work": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3125926,
+            "remaining": 874074,
+            "scribe": {
+              "calls": 2,
+              "reused": 33301,
+              "bytes": 8799338
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2760814,
+              "remaining": 3239186
+            }
+          }
+        },
+        {
+          "width": 2560,
+          "height": 900,
+          "actualControls": true,
+          "cancel": true,
+          "exactReplay": true,
+          "elapsedMs": 2871.3518710000208,
+          "work": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3125926,
+            "remaining": 874074,
+            "scribe": {
+              "calls": 2,
+              "reused": 33301,
+              "bytes": 8799338
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2760814,
+              "remaining": 3239186
+            }
+          }
+        }
+      ],
+      "errors": [],
+      "network": [],
+      "offline": true
+    },
+    {
+      "version": 1,
+      "source": "249aa422689ce4b0d330321b487c2dfdb14945be",
+      "runId": "47742476914",
+      "attempt": "1",
+      "engine": "firefox",
+      "profile": "royal-breakthrough-e-inactive",
+      "active": false,
+      "rectangles": false,
+      "baseInputSha256": "7e040215dda0558b8d3dfeffd0c82e1a351aaaf90a91a64d66628f505226cb17",
+      "mixedInputSha256": "adb75b6ef3c6ccc6545df74b5abd20cb007ec1f523818035c1a0cac3967aa70f",
+      "targetId": "e:00000000000000000000000000000002:16713",
+      "artifactSha256": "98940d4d2fe71232c552b66cffa0b04b8c68c383f0704be513e01a2b5ea59ceb",
+      "playableSha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+      "inventorySha256": "f00a6b0cc86980f961d0974d90805607914a3b4743b82f9288fd551ef3f27692",
+      "counts": {
+        "components": 1,
+        "reachableJunctions": 768,
+        "servedBuildings": 2048,
+        "entities": 8191,
+        "relations": 8448,
+        "buildings": 2048,
+        "roads": 767,
+        "junctions": 768,
+        "accessPaths": 2048
+      },
+      "mixedCounts": {
+        "buildings": 2049,
+        "entities": 8201,
+        "relations": 8451
+      },
+      "workflows": [
+        {
+          "id": "direct-near",
+          "status": "passed",
+          "times": {
+            "firstReview": 761,
+            "repeatReview": 215,
+            "apply": 453,
+            "undo": 481,
+            "redo": 510,
+            "save": 287,
+            "reopen": 670
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1094300,
+              "remaining": 905700
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2978837,
+              "remaining": 1021163,
+              "scribe": {
+                "calls": 2,
+                "reused": 33276,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757497,
+              "remaining": 3242503
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "direct-middle",
+          "status": "passed",
+          "times": {
+            "firstReview": 783,
+            "repeatReview": 214,
+            "apply": 443,
+            "undo": 515,
+            "redo": 513,
+            "save": 288,
+            "reopen": 632
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1123990,
+              "remaining": 876010
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2978839,
+              "remaining": 1021161,
+              "scribe": {
+                "calls": 2,
+                "reused": 33276,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757497,
+              "remaining": 3242503
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "direct-far",
+          "status": "passed",
+          "times": {
+            "firstReview": 734,
+            "repeatReview": 223,
+            "apply": 411,
+            "undo": 490,
+            "redo": 424,
+            "save": 272,
+            "reopen": 607
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1152144,
+              "remaining": 847856
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2978839,
+              "remaining": 1021161,
+              "scribe": {
+                "calls": 2,
+                "reused": 33276,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757497,
+              "remaining": 3242503
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "copy-functional",
+          "status": "passed",
+          "times": {
+            "firstReview": 697,
+            "repeatReview": 222,
+            "apply": 589,
+            "undo": 483,
+            "redo": 539,
+            "save": 302,
+            "reopen": 607
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4397594,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 935649,
+              "remaining": 1064351
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3781160,
+              "remaining": 218840,
+              "scribe": {
+                "calls": 2,
+                "reused": 33278,
+                "bytes": 8793345
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758437,
+              "remaining": 3241563
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "access-repair",
+          "status": "passed",
+          "times": {
+            "firstReview": 719,
+            "repeatReview": 270,
+            "apply": 418,
+            "undo": 438,
+            "redo": 448,
+            "save": 286,
+            "reopen": 608
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1334345,
+              "remaining": 665655
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3113665,
+              "remaining": 886335,
+              "scribe": {
+                "calls": 2,
+                "reused": 33275,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757497,
+              "remaining": 3242503
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "group-buildings-2",
+          "status": "passed",
+          "times": {
+            "firstReview": 677,
+            "repeatReview": 327,
+            "apply": 474,
+            "undo": 478,
+            "redo": 510,
+            "save": 283,
+            "reopen": 588
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1683256,
+              "remaining": 316744
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3355584,
+              "remaining": 644416,
+              "scribe": {
+                "calls": 2,
+                "reused": 33274,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757497,
+              "remaining": 3242503
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "group-copy-parcels-2",
+          "status": "passed",
+          "times": {
+            "firstReview": 807,
+            "repeatReview": 346,
+            "apply": 612,
+            "undo": 556,
+            "redo": 568,
+            "save": 285,
+            "reopen": 582
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4397067,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1486356,
+              "remaining": 513644
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3670762,
+              "remaining": 329238,
+              "scribe": {
+                "calls": 2,
+                "reused": 33278,
+                "bytes": 8792818
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758031,
+              "remaining": 3241969
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "group-buildings-8",
+          "status": "passed",
+          "times": {
+            "firstReview": 636,
+            "repeatReview": 300,
+            "apply": 492,
+            "undo": 442,
+            "redo": 432,
+            "save": 329,
+            "reopen": 595
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396166,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1691070,
+              "remaining": 308930
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3360882,
+              "remaining": 639118,
+              "scribe": {
+                "calls": 2,
+                "reused": 33262,
+                "bytes": 8791917
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757487,
+              "remaining": 3242513
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "group-copy-parcels-8",
+          "status": "passed",
+          "times": {
+            "firstReview": 898,
+            "repeatReview": 374,
+            "apply": 613,
+            "undo": 572,
+            "redo": 612,
+            "save": 318,
+            "reopen": 602
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4399767,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1490009,
+              "remaining": 509991
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3674423,
+              "remaining": 325577,
+              "scribe": {
+                "calls": 2,
+                "reused": 33278,
+                "bytes": 8795518
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2759633,
+              "remaining": 3240367
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "group-buildings-32",
+          "status": "passed",
+          "times": {
+            "firstReview": 591,
+            "repeatReview": 304,
+            "apply": 441,
+            "undo": 480,
+            "redo": 476,
+            "save": 286,
+            "reopen": 576
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396175,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1723864,
+              "remaining": 276136
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3383352,
+              "remaining": 616648,
+              "scribe": {
+                "calls": 2,
+                "reused": 33214,
+                "bytes": 8791926
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757455,
+              "remaining": 3242545
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "group-copy-parcels-32",
+          "status": "passed",
+          "times": {
+            "firstReview": 789,
+            "repeatReview": 405,
+            "apply": 577,
+            "undo": 577,
+            "redo": 587,
+            "save": 316,
+            "reopen": 585
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4410711,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1505335,
+              "remaining": 494665
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3689403,
+              "remaining": 310597,
+              "scribe": {
+                "calls": 2,
+                "reused": 33278,
+                "bytes": 8806462
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2766044,
+              "remaining": 3233956
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "rotate-parcel-90",
+          "status": "passed",
+          "times": {
+            "firstReview": 547,
+            "repeatReview": 278,
+            "apply": 469,
+            "undo": 458,
+            "redo": 471,
+            "save": 318,
+            "reopen": 638
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1350972,
+              "remaining": 649028,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3474450,
+              "remaining": 525550,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757497,
+              "remaining": 3242503
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "rotate-parcel-180",
+          "status": "passed",
+          "times": {
+            "firstReview": 531,
+            "repeatReview": 284,
+            "apply": 480,
+            "undo": 477,
+            "redo": 490,
+            "save": 296,
+            "reopen": 638
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1350972,
+              "remaining": 649028,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3474450,
+              "remaining": 525550,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757497,
+              "remaining": 3242503
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "rotate-parcel-270",
+          "status": "passed",
+          "times": {
+            "firstReview": 512,
+            "repeatReview": 265,
+            "apply": 501,
+            "undo": 475,
+            "redo": 481,
+            "save": 323,
+            "reopen": 609
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1350972,
+              "remaining": 649028,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3474450,
+              "remaining": 525550,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757497,
+              "remaining": 3242503
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "rotate-parcel-15",
+          "status": "passed",
+          "times": {
+            "firstReview": 486,
+            "repeatReview": 263,
+            "apply": 480,
+            "undo": 493,
+            "redo": 506,
+            "save": 303,
+            "reopen": 713
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396291,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1350972,
+              "remaining": 649028,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3474456,
+              "remaining": 525544,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8792042
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757499,
+              "remaining": 3242501
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "rotate-building-90",
+          "status": "passed",
+          "times": {
+            "firstReview": 528,
+            "repeatReview": 314,
+            "apply": 543,
+            "undo": 446,
+            "redo": 486,
+            "save": 275,
+            "reopen": 605
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396203,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1569474,
+              "remaining": 430526,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3541662,
+              "remaining": 458338,
+              "scribe": {
+                "calls": 2,
+                "reused": 33275,
+                "bytes": 8791954
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757586,
+              "remaining": 3242414
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "resize-parcel",
+          "status": "passed",
+          "times": {
+            "firstReview": 583,
+            "repeatReview": 283,
+            "apply": 492,
+            "undo": 504,
+            "redo": 504,
+            "save": 314,
+            "reopen": 598
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396213,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1213277,
+              "remaining": 786723,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3336759,
+              "remaining": 663241,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791964
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757497,
+              "remaining": 3242503
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "vertex-parcel",
+          "status": "passed",
+          "times": {
+            "firstReview": 606,
+            "repeatReview": 291,
+            "apply": 554,
+            "undo": 503,
+            "redo": 489,
+            "save": 312,
+            "reopen": 601
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396166,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1239418,
+              "remaining": 760582,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3362894,
+              "remaining": 637106,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791917
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757497,
+              "remaining": 3242503
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "edge-parcel",
+          "status": "passed",
+          "times": {
+            "firstReview": 551,
+            "repeatReview": 288,
+            "apply": 579,
+            "undo": 532,
+            "redo": 567,
+            "save": 347,
+            "reopen": 620
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396169,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1239420,
+              "remaining": 760580,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3362898,
+              "remaining": 637102,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791920
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757497,
+              "remaining": 3242503
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "corner-parcel",
+          "status": "passed",
+          "times": {
+            "firstReview": 529,
+            "repeatReview": 288,
+            "apply": 527,
+            "undo": 512,
+            "redo": 523,
+            "save": 368,
+            "reopen": 592
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396175,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1239493,
+              "remaining": 760507,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3362974,
+              "remaining": 637026,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791926
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757497,
+              "remaining": 3242503
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "split-local",
+          "status": "passed",
+          "times": {
+            "firstReview": 644,
+            "repeatReview": 246,
+            "apply": 490,
+            "undo": 516,
+            "redo": 516,
+            "save": 286,
+            "reopen": 611
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396618,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1338953,
+              "remaining": 661047,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3112253,
+              "remaining": 887747,
+              "scribe": {
+                "calls": 2,
+                "reused": 33275,
+                "bytes": 8792369
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757686,
+              "remaining": 3242314
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "split-connector",
+          "status": "passed",
+          "times": {
+            "firstReview": 485,
+            "repeatReview": 242,
+            "apply": 519,
+            "undo": 588,
+            "redo": 599,
+            "save": 378,
+            "reopen": 627
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396613,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1330200,
+              "remaining": 669800,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3103472,
+              "remaining": 896528,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8792364
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757682,
+              "remaining": 3242318
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "road-width",
+          "status": "passed",
+          "times": {
+            "firstReview": 625,
+            "repeatReview": 404,
+            "apply": 552,
+            "undo": 511,
+            "redo": 492,
+            "save": 303,
+            "reopen": 616
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396182,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1810810,
+              "remaining": 189190,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3548330,
+              "remaining": 451670,
+              "scribe": {
+                "calls": 2,
+                "reused": 33273,
+                "bytes": 8791933
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757497,
+              "remaining": 3242503
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "road-bend",
+          "status": "passed",
+          "times": {
+            "firstReview": 694,
+            "repeatReview": 422,
+            "apply": 486,
+            "undo": 536,
+            "redo": 472,
+            "save": 284,
+            "reopen": 607
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396529,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1857139,
+              "remaining": 142861,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3327361,
+              "remaining": 672639,
+              "scribe": {
+                "calls": 2,
+                "reused": 33269,
+                "bytes": 8792280
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2758359,
+              "remaining": 3241641
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "junction-create",
+          "status": "passed",
+          "times": {
+            "firstReview": 564,
+            "repeatReview": 298,
+            "apply": 508,
+            "undo": 572,
+            "redo": 584,
+            "save": 302,
+            "reopen": 624
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396329,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1343872,
+              "remaining": 656128,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3079032,
+              "remaining": 920968,
+              "scribe": {
+                "calls": 2,
+                "reused": 33278,
+                "bytes": 8792080
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757545,
+              "remaining": 3242455
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "road-draw",
+          "status": "passed",
+          "times": {
+            "firstReview": 612,
+            "repeatReview": 350,
+            "apply": 610,
+            "undo": 554,
+            "redo": 596,
+            "save": 294,
+            "reopen": 624
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396783,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1881691,
+              "remaining": 118309,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3423737,
+              "remaining": 576263,
+              "scribe": {
+                "calls": 2,
+                "reused": 33278,
+                "bytes": 8792534
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757697,
+              "remaining": 3242303
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "land-create",
+          "status": "passed",
+          "times": {
+            "firstReview": 507,
+            "repeatReview": 244,
+            "apply": 503,
+            "undo": 578,
+            "redo": 553,
+            "save": 337,
+            "reopen": 580
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396431,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1189315,
+              "remaining": 810685,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2978985,
+              "remaining": 1021015,
+              "scribe": {
+                "calls": 2,
+                "reused": 33278,
+                "bytes": 8792182
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757735,
+              "remaining": 3242265
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "move-region",
+          "status": "passed",
+          "times": {
+            "firstReview": 475,
+            "repeatReview": 229,
+            "apply": 410,
+            "undo": 483,
+            "redo": 443,
+            "save": 275,
+            "reopen": 577
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396163,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1171941,
+              "remaining": 828059,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2986724,
+              "remaining": 1013276,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791914
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757497,
+              "remaining": 3242503
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "move-settlement",
+          "status": "passed",
+          "times": {
+            "firstReview": 526,
+            "repeatReview": 225,
+            "apply": 443,
+            "undo": 514,
+            "redo": 505,
+            "save": 290,
+            "reopen": 603
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396161,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1171819,
+              "remaining": 828181,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2986603,
+              "remaining": 1013397,
+              "scribe": {
+                "calls": 2,
+                "reused": 33277,
+                "bytes": 8791912
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 0,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757497,
+              "remaining": 3242503
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        },
+        {
+          "id": "container-create",
+          "status": "passed",
+          "times": {
+            "firstReview": 500,
+            "repeatReview": 249,
+            "apply": 479,
+            "undo": 510,
+            "redo": 637,
+            "save": 272,
+            "reopen": 588
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4396430,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1222615,
+              "remaining": 777385,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3012284,
+              "remaining": 987716,
+              "scribe": {
+                "calls": 2,
+                "reused": 33278,
+                "bytes": 8792181
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2757735,
+              "remaining": 3242265
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification"
+        }
+      ],
+      "mixed": [
+        {
+          "id": "mixed-copy-move",
+          "status": "passed",
+          "times": {
+            "firstReview": 809,
+            "repeatReview": 268,
+            "apply": 467,
+            "undo": 465,
+            "redo": 533,
+            "save": 287,
+            "reopen": 607
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4399876,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1667418,
+              "remaining": 332582
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3124895,
+              "remaining": 875105,
+              "scribe": {
+                "calls": 2,
+                "reused": 33301,
+                "bytes": 8799338
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2760304,
+              "remaining": 3239696
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification",
+          "width": 1600,
+          "height": 900
+        },
+        {
+          "id": "mixed-copy-move",
+          "status": "passed",
+          "times": {
+            "firstReview": 800,
+            "repeatReview": 264,
+            "apply": 506,
+            "undo": 569,
+            "redo": 507,
+            "save": 301,
+            "reopen": 642
+          },
+          "cancel": true,
+          "consent": true,
+          "stale": true,
+          "exactReplay": true,
+          "reopened": true,
+          "archiveBytes": 4399876,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1667418,
+              "remaining": 332582
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3124895,
+              "remaining": 875105,
+              "scribe": {
+                "calls": 2,
+                "reused": 33301,
+                "bytes": 8799338
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2760304,
+              "remaining": 3239696
+            }
+          },
+          "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification",
+          "width": 2560,
+          "height": 900
+        }
+      ],
+      "controls": [
+        {
+          "width": 1600,
+          "height": 900,
+          "actualControls": true,
+          "cancel": true,
+          "exactReplay": true,
+          "elapsedMs": 3483.027031000005,
+          "work": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3124895,
+            "remaining": 875105,
+            "scribe": {
+              "calls": 2,
+              "reused": 33301,
+              "bytes": 8799338
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2760304,
+              "remaining": 3239696
+            }
+          }
+        },
+        {
+          "width": 2560,
+          "height": 900,
+          "actualControls": true,
+          "cancel": true,
+          "exactReplay": true,
+          "elapsedMs": 3793.731022999971,
+          "work": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3124895,
+            "remaining": 875105,
+            "scribe": {
+              "calls": 2,
+              "reused": 33301,
+              "bytes": 8799338
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "independent": {
+            "status": "passed",
+            "work": {
+              "limit": 6000000,
+              "spent": 2760304,
+              "remaining": 3239696
+            }
+          }
+        }
+      ],
+      "errors": [],
+      "network": [],
+      "offline": true
+    }
+  ],
+  "runs": [
+    {
+      "id": 47742476914,
+      "name": "Mappo Native Qualification",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 324,
+      "jobs_url": "https://api.github.com/repos/xbwtyz/Mappo/actions/runs/47742476914/jobs",
+      "logs_url": "https://api.github.com/repos/xbwtyz/Mappo/actions/runs/47742476914/logs",
+      "workflow_id": 439133024
+    },
+    {
+      "id": 47742476922,
+      "name": "Mappo Native Security Sentinel",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 332,
+      "jobs_url": "https://api.github.com/repos/xbwtyz/Mappo/actions/runs/47742476922/jobs",
+      "logs_url": "https://api.github.com/repos/xbwtyz/Mappo/actions/runs/47742476922/logs",
+      "workflow_id": 439175335
+    },
+    {
+      "id": 47742476849,
+      "name": "Mappo Native Preview",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_number": 460,
+      "jobs_url": "https://api.github.com/repos/xbwtyz/Mappo/actions/runs/47742476849/jobs",
+      "logs_url": "https://api.github.com/repos/xbwtyz/Mappo/actions/runs/47742476849/logs",
+      "workflow_id": 436364940
+    }
+  ],
+  "combined": [
+    "2026-12-07T03:32:56.1450691Z NATIVE_INACTIVE_COMBINED {\"source\":\"249aa422689ce4b0d330321b487c2dfdb14945be\",\"runId\":\"47742476914\",\"attempt\":\"1\",\"tier\":\"scout\",\"artifactSha256\":\"98940d4d2fe71232c552b66cffa0b04b8c68c383f0704be513e01a2b5ea59ceb\",\"playableSha256\":\"84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3\",\"inventorySha256\":\"f00a6b0cc86980f961d0974d90805607914a3b4743b82f9288fd551ef3f27692\",\"active\":false,\"workers\":[{\"engine\":\"chromium\",\"workflows\":30,\"mixed\":2,\"controls\":2},{\"engine\":\"firefox\",\"workflows\":30,\"mixed\":2,\"controls\":2}]}",
+    "2026-12-07T03:32:56.3592687Z NATIVE_SUCCESSOR_COMBINED {\"source\":\"249aa422689ce4b0d330321b487c2dfdb14945be\",\"tier\":\"scout\",\"files\":87,\"tests\":852,\"engines\":[\"chromium\",\"firefox\"],\"witnesses\":9,\"representativeTrials\":2}"
+  ]
+}

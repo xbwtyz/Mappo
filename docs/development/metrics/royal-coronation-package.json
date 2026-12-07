@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "qualifiedSource": "249aa422689ce4b0d330321b487c2dfdb14945be",
+  "filename": "MappoStudio-Royal-Coronation-2K-Trial.zip",
+  "bytes": 1110778,
+  "sha256": "53451c75946407b26526cbc8ffceeb74de2f3cceeb76be61830b9e0fd04580c4",
+  "candidateSha256": "98940d4d2fe71232c552b66cffa0b04b8c68c383f0704be513e01a2b5ea59ceb",
+  "active": false,
+  "recommendation": "HOLD default activation;known sparse and step19budget gaps;manual QA pending"
+}

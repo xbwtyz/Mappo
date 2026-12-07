@@ -366,3 +366,7 @@ test('Royal Integration IV: 1024-building baseline setup fits the original cap w
   assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
  }
 });
+
+test('Royal Coronation longer2Ksession records actual acceptance refusal and exact retained recovery',async()=>{
+ const {measureCoronationSession}=await import('../scripts/development/royal-coronation.mjs'),r=await measureCoronationSession();assert.equal(r.planned,40);assert.equal(r.status,'partial');assert.equal(r.rows.length,18);assert.equal(r.blocked.length,1);assert.equal(r.blocked[0].step,19);assert.equal(r.blocked[0].id,'road-width');assert.equal(r.blocked[0].diagnostic.code,'RESOURCE_EXHAUSTED');assert(r.blocked[0].atomic);assert.equal(r.notAttempted,21);assert.equal(r.rows[14].request.targetId,'e:00000000000000000000000000000002:16713');assert.equal(r.retained,1);assert.equal(r.evicted,17);assert.equal(r.replays.length,2);for(const x of r.replays){assert(x.work.success);assert.equal(x.work.limit,4000000);}assert(r.consent&&r.stale&&r.branch&&r.invalidImport&&r.reopened&&r.consumedAllocation);assert.equal(r.independent.status,'passed');console.log('ROYAL_CORONATION_SESSION '+JSON.stringify(r));
+});

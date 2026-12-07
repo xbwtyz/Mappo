@@ -1,0 +1,44 @@
+# Royal Coronation 01–10 — separate 2K field trial
+
+Owner approved01–10,preserving every test and limit,current playable and rectangle,and launching routine CI without waiting. Starting PR165/head `249aa422689ce4b0d330321b487c2dfdb14945be` was independently verified open/draft. Scout47742476914 and Sentinel47742476922 passed. Combined job146378488950 confirms87files/852tests,both ordinary Scouts,and strict source-bound inactive Chromium/Firefox receipts with30API+2mixed+2actual-control cases each. Preview47742476849 was skipped,not credited. The prior qualified native artifact remains the exact trial HTML;this pass changes no engine source.
+
+## Results and disposition
+
+| Operation | Concrete result |
+| --- | --- |
+| 01 Seal | Exact starting head,run,receipts and hashes retained in `royal-coronation-seal.json` |
+| 02 Trial package | Separately named offline HTML,four2048-building native maps,QA guide,raw timing CSV,chart and qualification seal;default untouched |
+| 03 Owner checklist | Delivered with all manual boxes unverified;no claim of owner hands-on acceptance |
+| 04 Layouts | Compact6/6,stretched6/6,sparse0/6;every sparse failure is an explicit atomic budget gap |
+| 05 Complex shapes |6/6on a valid2Kcity with chamfer,hole,rotated parcel and bent road;fresh original-law admission and result proof |
+| 06 Infrastructure | Road-bend lifecycle passes in compact,stretched and complex layouts;the mixed session also accepts split,width,bend,junction creation and road drawing |
+| 07 Longer session |18accepted edits;step19road-width Review refuses at2M;21remaining planned steps unattempted |
+| 08 Recovery | Every retained Undo/Redo exact;consumed allocation,branch,stale,consent,invalid import,reopen and fresh original law pass after the refusal |
+| 09 Timings | Actual sealed-build Chromium/Firefox CSV and chart;new local layout/session timing evidence retained;new submitted-head browser trials pending |
+| 10 Activation decision | **HOLD default activation** due sparse and longer-history blockers;no change to existing compact qualification credit |
+
+All four32-building legal controls complete6/6,and the32-building mixed control completes40/40. Thus the sparse and long-history2Kgaps are not explained away as illegal requests. Every2Kinput independently passes original full law within6Mbefore execution. The sparse fixture spaces tiles600map units horizontally and128vertically;bridges retain their real junction identities. Stretched uses one column;compact uses16;none replaces the failed large city with a smaller one. The complex fixture changes only synthetic test data and then performs actual native parcel rotation and road bending. An initial fixture recipe made the later bend intent a no-op;the recipe's earlier bend was changed from.25to.125so the measured later intent is a real edit. That fixture correction did not change a test,guard or engine algorithm.
+
+Across24new large-city lifecycle cells,18complete and6are safely refused. Sparse direct/copy/access reach Apply before exhausting4M;rotation/road-bend/region movement exhaust Review2M. All six preserve accepted city and empty history exactly. Refusal is recorded as `refused`,not completion. The long mixed pass reproduces the exact first15D/Eedits,including moving copied building `e:00000000000000000000000000000002:16713`,then adds movement,region and vertex edits. The next width6.5request fails Review at2Mwithout mutation. No remaining step is attempted or credited. One entry remains,17are evicted under the original32-entry/16MiBtreasury;both retained replay directions pass4M. The session still branches,saves,reopens and validates independently after the failure.
+
+The known sparse and step19witnesses are durable regressions for this frozen inactive engine. CI success for this batch means the recorded positive results and exact safe failures/recovery were reproduced;it does **not** mean all planned2Kactions completed. Source-controlled evidence and owner guide state the gaps explicitly.
+
+## Exact trial and timing evidence
+
+Trial HTML is1167136bytes/SHA256 `98940d4d2fe71232c552b66cffa0b04b8c68c383f0704be513e01a2b5ea59ceb`,the same byte-qualified inactive native build. The current playable remains1142592bytes/SHA256 `84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3`. The separate package filename identifies the qualified starting revision and the guide calls it experimental. Every bundled map passes fresh original-law/grid admission. Package seal includes actual input hashes;no schema11migration or saved mode switch.
+
+The response-time report is extracted from actual browser job receipts in qualified run47742476914. Across the30different workflows,the Chromium cross-workflow median was403.5msfirst Review,202.3msrepeat Review,405.6msApply,436.8msUndo and423.1msRedo. Firefox:598.5/283.5/492/507/508msrespectively. These are one sample per operation/viewport,including synchronous mounted work,not FPS,repeated-operation distributions,latency guarantees or predictions. The raw CSV retains all30core plus2mixed rows per engine. The chart is a derivative of those exact values,not generated imagery. New Coronation browser timings are not invented in advance.
+
+## Qualification and safeguards
+
+Seven tests are appended to existing low-weight suites. Every prior test byte remains an exact prefix;the prior96-registration relocation manifest and historical references remain unchanged. No new test files or inventory retirement. Large-city layout/session checks are distributed across territory/locality/copy/roads/integration;small legal controls and strict receipt negatives extend the existing scheduler suite. Current scheduling estimates account for the new witnesses,with labels distinguishing local Node24estimates from historical hosted measurements. Sixteen Node workers and all existing job/test/engine limits remain;old historical timing manifests remain unchanged.
+
+Local evidence:seven new registrations pass in40427.3ms,including all four large layouts,the longer session,all small controls and strict evidence negatives. The complete scheduler/timing regression plus selected inventory and historical reference/build checks is rerun separately;distinct total is recorded in the checkpoint. The source hash/build and all old-test prefix checks pass. Local Node24evidence is not actual-browser execution.
+
+The explicit `[royal-coronation]` push marker requires the explicit inactive native Scout marker;it cannot launch Grand. Existing inactive Chromium/Firefox workers first execute their entire30+2+2cohorts,then run the Coronation representative stretched direct movement,sparse functional copy and complex access repair on the exact unmodified candidate HTML. Each successful row requires the complete public API lifecycle and fresh separately compiled original-law proof. Sparse resource refusal requires exact city/history preservation,failed-meter accounting and independent accepted-world validation;no replay credit is fabricated. Header status must be partial if any row is blocked. Browser receipt validation rejects missing rows,wrong source/run/attempt/engine/build/inventory/input/target,budget changes,unknown errors,partial-as-complete or false replay flags. The aggregate independently rebuilds expected fixture hashes and requires both source-bound Coronation receipts before completing. Existing native/ordinary cohorts,timeouts,pins,permissions,artifact boundaries and all previous gates remain intact.
+
+The owner checklist includes navigation,Qdrag/E,numeric movement,copy→move,groups,rotation,shape/holes,roads/junctions,containers,history/refusals and portable save/reopen. It requests accepted/safely-refused/unexpected-failure outcomes distinctly. Manual owner QA is outstanding;not replaced by automation.
+
+Second-pass implementing-agent review examined fixture legality/determinism,independent input/result law,unchanged entity/relationship and every work/cache/history/archive limit,exact15-edit ancestry,all early-stop/unattempted accounting,failed-Apply history,post-failure recovery,old-test prefixes,source-bound browser/aggregate producer-consumer,package hashes and chart provenance. This is implementing-agent review,not independent protected review. Candidate-owned checks do not substitute for repository protection. No activation,merge,release,deployment,main/archive changes,paid services or migrations.
+
+**Recommendation:** deliver the separate trial and keep the default switch on hold. Next propose a bounded optimization against the retained sparse Apply/Review and step19road-width witnesses,under exactly the same budgets,with the frozen playable,inactive trial and rectangle retained as references. Submit routine Scout/Sentinel and Coronation witnesses without waiting. Rollback removes only this trial tooling,new tests and documents while retaining all historical evidence and engine bytes.

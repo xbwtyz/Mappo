@@ -428,3 +428,9 @@ test('replication selection boundaries preserve current9216 normalization and hi
  const old=await accelerationLawFactory({numbers:true,historicalCapacity:true});assert.equal(old.limits.entities,4608);let n=310000;const h=old.create({entropy:()=>String(++n).padStart(32,'0')});h.generate({preset:'small',seed:42,name:'Historical selection boundary'});const base=h.view(),history=h.history();
  assert.throws(()=>h.previewReplication(request(4609)),e=>old.diagnostic(e)?.code==='RESOURCE_EXHAUSTED'&&/selection exceeds native world entity capacity/.test(e.message));assert.equal(h.view(),base);assert.deepEqual(h.history(),history);assert.equal(NW_LIMITS.entities,9216);assert.equal(NW_LIMITS.relations,10240);
 });
+
+test('Royal Coronation compact2K lifecycle evidence retains original budgets and original-law oracle',async()=>{
+ const {measureCoronationLayout}=await import('../scripts/development/royal-coronation.mjs'),r=await measureCoronationLayout('compact');assert.equal(r.rows.length,6);assert.equal(r.admission.status,'passed');assert.equal(r.counts.buildings,2048);assert.equal(r.counts.entities,8191);assert.equal(r.counts.relations,8448);
+ assert.equal(r.status,'passed');for(const x of r.rows){assert.equal(x.status,'passed');assert.equal(x.independent.status,'passed');assert.equal(x.work.review.limit,2000000);assert.equal(x.work.apply.limit,4000000);assert(x.undoWork.success&&x.redoWork.success);assert.equal(x.undoWork.limit,4000000);assert.equal(x.redoWork.limit,4000000);}
+ console.log('ROYAL_CORONATION_NODE '+JSON.stringify(r));
+});

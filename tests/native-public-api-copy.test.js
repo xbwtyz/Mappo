@@ -233,3 +233,9 @@ test('Royal Copy Caravan batch3: valid non-allocation differences retain full hi
  // target reconstructed from the independently authenticated private snapshot.
  assert.deepEqual(restored.document.project,{...original,world:{...original.world,allocation:restored.document.project.world.allocation}});
 });
+
+test('Royal Coronation sparse2K lifecycle evidence retains original budgets and original-law oracle',async()=>{
+ const {measureCoronationLayout}=await import('../scripts/development/royal-coronation.mjs'),r=await measureCoronationLayout('sparse');assert.equal(r.rows.length,6);assert.equal(r.admission.status,'passed');assert.equal(r.counts.buildings,2048);assert.equal(r.counts.entities,8191);assert.equal(r.counts.relations,8448);
+ assert.equal(r.status,'partial');assert(r.rows.some(x=>x.status==='refused'));for(const x of r.rows){if(x.status==='refused'){assert.equal(x.diagnostic.code,'RESOURCE_EXHAUSTED');assert(x.atomic);assert(['review','apply'].includes(x.stage));}else{assert.equal(x.independent.status,'passed');assert(x.undoWork.success&&x.redoWork.success);}}
+ console.log('ROYAL_CORONATION_NODE '+JSON.stringify(r));
+});
