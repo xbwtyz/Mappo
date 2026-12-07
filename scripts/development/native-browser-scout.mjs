@@ -1,4 +1,4 @@
-import {qualifyQuickeningBrowser,qualifyAccelerationBrowser,accelerationBrowserRequested,qualifyTwoThousandBrowser,twoThousandBrowserRequested,qualifyBreakthroughBrowser,breakthroughBrowserRequested} from './royal-memory-baseline.mjs';
+import {qualifyQuickeningBrowser,qualifyAccelerationBrowser,accelerationBrowserRequested,qualifyTwoThousandBrowser,twoThousandBrowserRequested,qualifyBreakthroughBrowser,breakthroughBrowserRequested,qualifyMixedCopyBrowser,mixedCopyBrowserRequested} from './royal-memory-baseline.mjs';
 import {unitedCityFixture} from './royal-connected-fixture.mjs';
 // Swift Preview Scout: independent mounted smoke in both offline browsers.
 import assert from 'node:assert/strict';
@@ -44,6 +44,7 @@ const accelerationRequested=accelerationBrowserRequested(accelerationEvent,proce
 const accelerationDRequested=accelerationBrowserRequested(accelerationEvent,process.env.GITHUB_SHA,'d');
 const twoThousandRequested=twoThousandBrowserRequested(accelerationEvent,process.env.GITHUB_SHA);
 const breakthroughRequested=breakthroughBrowserRequested(accelerationEvent,process.env.GITHUB_SHA);
+const mixedCopyRequested=mixedCopyBrowserRequested(accelerationEvent,process.env.GITHUB_SHA);
 for(const engine of [chromium,firefox]){
  const browser=await engine.launch({headless:true});
  try{
@@ -1346,6 +1347,7 @@ for(const engine of [chromium,firefox]){
   quickeningUiResults.push(...await qualifyQuickeningBrowser(browser,engine.name(),dir));
   if(twoThousandRequested)await qualifyTwoThousandBrowser(browser,engine.name(),dir);
   if(breakthroughRequested)await qualifyBreakthroughBrowser(browser,engine.name(),dir);
+  if(mixedCopyRequested)await qualifyMixedCopyBrowser(browser,engine.name(),dir);
   if(accelerationDRequested){
    const acceleration=await qualifyAccelerationBrowser(browser,engine.name(),dir,{campaign:'d'});
    assert.equal(acceleration.length,8);assert(acceleration.every(row=>row.exactParity&&row.rectangleOutputParity));

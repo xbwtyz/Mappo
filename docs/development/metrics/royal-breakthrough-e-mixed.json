@@ -1,0 +1,3194 @@
+{
+  "version": 1,
+  "source": "c7653d384873f21dfd0d0231de66438849caed31",
+  "exactBeforeParity": true,
+  "control": {
+    "version": 1,
+    "status": "partial",
+    "source": "c7653d384873f21dfd0d0231de66438849caed31",
+    "buildings": 2048,
+    "counts": {
+      "components": 1,
+      "reachableJunctions": 768,
+      "servedBuildings": 2048,
+      "entities": 8191,
+      "relations": 8448,
+      "buildings": 2048,
+      "roads": 767,
+      "junctions": 768,
+      "accessPaths": 2048
+    },
+    "options": {
+      "numbers": true,
+      "constants": false,
+      "capacity": 2048,
+      "rectangles": false,
+      "historicalCapacity": false,
+      "preparationFacts": true,
+      "movementApplyFacts": true,
+      "stableGeometryFacts": true,
+      "batchedWriter": true,
+      "sharedFrozenPreparation": true,
+      "preparationGeometryOnly": false,
+      "warmAcceptedFacts": true,
+      "descriptorSeal": true,
+      "replayFacts": true,
+      "localCopy": true,
+      "entranceFacts": true,
+      "localSealReference": false,
+      "expensiveFacts": false,
+      "combinedShapeFacts": true,
+      "ownedStructureSeal": true,
+      "proofRouteBounds": true,
+      "adjacentSegments": true,
+      "ownedReplay": true,
+      "recordStructureAliases": true,
+      "orderedScribe": true,
+      "broadStructure": false,
+      "broadScribe": false,
+      "splitStructure": true,
+      "splitScribe": true,
+      "transformScopes": true,
+      "transformLaw": true,
+      "transformEquality": true,
+      "rotationPreflight": true,
+      "infrastructureScopes": true,
+      "structuralShapes": true,
+      "routeProofInventory": false,
+      "operationCensus": false
+    },
+    "planned": 15,
+    "attempted": 15,
+    "rows": [
+      {
+        "id": "group-buildings-8",
+        "request": {
+          "operation": "group-translate",
+          "targetIds": [
+            "e:00000000000000000000000000000002:72",
+            "e:00000000000000000000000000000002:75",
+            "e:00000000000000000000000000000002:78",
+            "e:00000000000000000000000000000002:81",
+            "e:00000000000000000000000000000002:85",
+            "e:00000000000000000000000000000002:88",
+            "e:00000000000000000000000000000002:91",
+            "e:00000000000000000000000000000002:94"
+          ],
+          "dx": 0,
+          "dy": 1
+        },
+        "times": {
+          "firstReview": 689.477075,
+          "repeatReview": 391.47056599999996,
+          "apply": 654.7832549999998
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1693788,
+            "remaining": 306212
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3363592,
+            "remaining": 636408,
+            "scribe": {
+              "calls": 2,
+              "reused": 33262,
+              "bytes": 8791917
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 1,
+            "coordinatorCompleted": 1,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 3,
+            "proofCalls": 1,
+            "proofCompleted": 1,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": true,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13170890,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "rotate-parcel-15",
+        "request": {
+          "operation": "rotate",
+          "targetIds": [
+            "e:00000000000000000000000000000002:71"
+          ],
+          "angleDegrees": 15
+        },
+        "times": {
+          "firstReview": 360.85453899999993,
+          "repeatReview": 243.554126,
+          "apply": 576.8086759999997
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1352304,
+            "remaining": 647696,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3477124,
+            "remaining": 522876,
+            "scribe": {
+              "calls": 2,
+              "reused": 33277,
+              "bytes": 8792048
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13171024,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "resize-parcel",
+        "request": {
+          "operation": "scale",
+          "mode": "resize",
+          "targetIds": [
+            "e:00000000000000000000000000000002:71"
+          ],
+          "factor": 0.99
+        },
+        "times": {
+          "firstReview": 367.5504659999997,
+          "repeatReview": 291.822956,
+          "apply": 598.9949740000002
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1214628,
+            "remaining": 785372,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3339451,
+            "remaining": 660549,
+            "scribe": {
+              "calls": 2,
+              "reused": 33277,
+              "bytes": 8792180
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13171284,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "vertex-parcel",
+        "request": {
+          "operation": "vertex-move",
+          "vertices": [
+            {
+              "targetId": "e:00000000000000000000000000000002:71",
+              "polygonIndex": 0,
+              "ringIndex": 0,
+              "vertexIndex": 0
+            }
+          ],
+          "dx": -0.25,
+          "dy": 0
+        },
+        "times": {
+          "firstReview": 378.89011800000026,
+          "repeatReview": 209.49035600000025,
+          "apply": 466.9508310000001
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1240758,
+            "remaining": 759242,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3365578,
+            "remaining": 634422,
+            "scribe": {
+              "calls": 2,
+              "reused": 33277,
+              "bytes": 8792184
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13171292,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "split-local",
+        "request": {
+          "operation": "road-split",
+          "targetId": "e:00000000000000000000000000000002:70",
+          "distance": 24
+        },
+        "times": {
+          "firstReview": 370.2417580000001,
+          "repeatReview": 243.20446399999946,
+          "apply": 478.5275219999994
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1340289,
+            "remaining": 659711,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3114934,
+            "remaining": 885066,
+            "scribe": {
+              "calls": 2,
+              "reused": 33275,
+              "bytes": 8792639
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13171747,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "road-width",
+        "request": {
+          "operation": "road-width",
+          "targetId": "e:00000000000000000000000000000002:70",
+          "width": 6.25
+        },
+        "times": {
+          "firstReview": 486.1850279999999,
+          "repeatReview": 382.722452,
+          "apply": 631.2541500000007
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1687057,
+            "remaining": 312943,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3425994,
+            "remaining": 574006,
+            "scribe": {
+              "calls": 2,
+              "reused": 33279,
+              "bytes": 8793105
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13172666,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "road-bend",
+        "request": {
+          "operation": "road-reshape",
+          "targetId": "e:00000000000000000000000000000002:70",
+          "interior": [
+            {
+              "x": 12,
+              "y": -0.25
+            }
+          ]
+        },
+        "times": {
+          "firstReview": 447.9095470000011,
+          "repeatReview": 322.2280189999983,
+          "apply": 503.32785500000136
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1734229,
+            "remaining": 265771,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3205869,
+            "remaining": 794131,
+            "scribe": {
+              "calls": 2,
+              "reused": 33277,
+              "bytes": 8793328
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13172900,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "junction-create",
+        "request": {
+          "operation": "junction-create",
+          "x": 17000,
+          "y": 17000
+        },
+        "times": {
+          "firstReview": 369.3088770000013,
+          "repeatReview": 263.08158600000024,
+          "apply": 570.2565329999998
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1346029,
+            "remaining": 653971,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3083126,
+            "remaining": 916874,
+            "scribe": {
+              "calls": 2,
+              "reused": 33282,
+              "bytes": 8793708
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13173492,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "road-draw",
+        "request": {
+          "operation": "road-draw",
+          "nodes": [
+            {
+              "x": 18000,
+              "y": 18000
+            },
+            {
+              "x": 18040,
+              "y": 18000
+            }
+          ],
+          "width": 6
+        },
+        "times": {
+          "firstReview": 505.6725180000012,
+          "repeatReview": 372.7350640000004,
+          "apply": 561.8987969999998
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1884003,
+            "remaining": 115997,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3427947,
+            "remaining": 572053,
+            "scribe": {
+              "calls": 2,
+              "reused": 33284,
+              "bytes": 8794500
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13174451,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "land-create",
+        "request": {
+          "operation": "create",
+          "minX": 19000,
+          "minY": 19000,
+          "maxX": 19010,
+          "maxY": 19010
+        },
+        "times": {
+          "firstReview": 339.48459699999876,
+          "repeatReview": 215.59986199999912,
+          "apply": 527.6920360000004
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1191484,
+            "remaining": 808516,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 0,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 2983370,
+            "remaining": 1016630,
+            "scribe": {
+              "calls": 2,
+              "reused": 33290,
+              "bytes": 8795400
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 0,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13175972,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "move-region",
+        "request": {
+          "targetId": "e:00000000000000000000000000000002:66",
+          "dx": 1,
+          "dy": 0
+        },
+        "times": {
+          "firstReview": 316.6121699999985,
+          "repeatReview": 271.95474099999956,
+          "apply": 545.7495529999997
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1174203,
+            "remaining": 825797,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 0,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 2991335,
+            "remaining": 1008665,
+            "scribe": {
+              "calls": 2,
+              "reused": 33291,
+              "bytes": 8795676
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 0,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0,
+            "localCalls": 0,
+            "localPairs": 0,
+            "localUnchanged": 0,
+            "localFallbacks": 1
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0,
+            "localCalls": 0,
+            "localPairs": 0,
+            "localUnchanged": 0,
+            "localFallbacks": 2
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13176523,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "move-settlement",
+        "request": {
+          "targetId": "e:00000000000000000000000000000002:65",
+          "dx": 1,
+          "dy": 0
+        },
+        "times": {
+          "firstReview": 318.47146900000007,
+          "repeatReview": 196.88635500000055,
+          "apply": 471.13646100000005
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1174081,
+            "remaining": 825919,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 0,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 2991214,
+            "remaining": 1008786,
+            "scribe": {
+              "calls": 2,
+              "reused": 33291,
+              "bytes": 8795674
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 0,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0,
+            "localCalls": 0,
+            "localPairs": 0,
+            "localUnchanged": 0,
+            "localFallbacks": 1
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0,
+            "localCalls": 0,
+            "localPairs": 0,
+            "localUnchanged": 0,
+            "localFallbacks": 2
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13176521,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "container-create",
+        "request": {
+          "operation": "container-create",
+          "containerKind": "region",
+          "minX": 22000,
+          "minY": 22000,
+          "maxX": 22010,
+          "maxY": 22010
+        },
+        "times": {
+          "firstReview": 310.0148509999999,
+          "repeatReview": 270.6297110000014,
+          "apply": 447.6796060000015
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1224878,
+            "remaining": 775122,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3016889,
+            "remaining": 983111,
+            "scribe": {
+              "calls": 2,
+              "reused": 33292,
+              "bytes": 8795947
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13176792,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "copy-functional",
+        "request": {
+          "operation": "replicate",
+          "targetIds": [
+            "e:00000000000000000000000000000002:72"
+          ],
+          "mode": "copy",
+          "dx": 11,
+          "dy": 0
+        },
+        "times": {
+          "firstReview": 612.996529,
+          "repeatReview": 185.7802530000008,
+          "apply": 621.5099810000029
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 945371,
+            "remaining": 1054629
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3830817,
+            "remaining": 169183,
+            "scribe": {
+              "calls": 2,
+              "reused": 33294,
+              "bytes": 8797779
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 0,
+            "completed": 0,
+            "rebuilt": 0,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0,
+            "localCalls": 0,
+            "localPairs": 0,
+            "localUnchanged": 0,
+            "localFallbacks": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0,
+            "localCalls": 0,
+            "localPairs": 0,
+            "localUnchanged": 0,
+            "localFallbacks": 2
+          },
+          "sealReview": true,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 9710730,
+          "byteLimit": 16777216
+        }
+      }
+    ],
+    "blocked": [
+      {
+        "id": "direct-far",
+        "request": {
+          "targetId": "e:00000000000000000000000000000002:16713",
+          "dx": 0,
+          "dy": 1,
+          "allowClearance": false
+        },
+        "status": "refused",
+        "diagnostic": {
+          "version": 1,
+          "code": "RESOURCE_EXHAUSTED",
+          "category": "resource",
+          "message": "Native access treasury: search work exhausted",
+          "affectedRecordIds": [],
+          "recoverability": "none",
+          "work": {
+            "spent": 1383597,
+            "budget": 1383597
+          }
+        },
+        "work": {
+          "review": {
+            "success": false,
+            "limit": 2000000,
+            "spent": 1400000,
+            "remaining": 600000
+          },
+          "apply": null,
+          "indexReview": {
+            "calls": 0,
+            "completed": 0,
+            "rebuilt": 0,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 1,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": null,
+          "sealReview": null,
+          "sealApply": null
+        },
+        "preparation": {
+          "success": true,
+          "revision": 15,
+          "spent": 2568821,
+          "remaining": 3431179,
+          "ms": 375.93528700000024,
+          "kind": "district",
+          "preparationFacts": {
+            "entries": 6681,
+            "estimatedBytes": 1274590,
+            "hits": 208806,
+            "misses": 6681,
+            "evictions": 0,
+            "avoidedWork": 26171476,
+            "overheadWork": 1260109,
+            "maxEntries": 8192,
+            "maxEstimatedBytes": 2097152
+          }
+        },
+        "atomic": true,
+        "independentAccepted": {
+          "status": "passed",
+          "limit": 6000000,
+          "spent": 2761644,
+          "remaining": 3238356
+        }
+      }
+    ],
+    "retained": 1,
+    "evicted": 13,
+    "replays": [
+      {
+        "direction": "undo",
+        "ms": 626.9139680000008,
+        "work": {
+          "direction": "undo",
+          "success": true,
+          "limit": 4000000,
+          "spent": 3483029,
+          "remaining": 516971,
+          "scopes": [
+            {
+              "kind": "stored-expected",
+              "success": true,
+              "work": 1799462,
+              "index": {
+                "calls": 1,
+                "completed": 1,
+                "rebuilt": 2,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 1
+              }
+            },
+            {
+              "kind": "stored-target",
+              "success": true,
+              "work": 942478,
+              "index": {
+                "calls": 1,
+                "completed": 1,
+                "rebuilt": 2,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 1
+              }
+            },
+            {
+              "kind": "expected-live-exact",
+              "success": true,
+              "work": 2,
+              "index": null
+            },
+            {
+              "kind": "live-base-law",
+              "success": true,
+              "work": 10,
+              "index": {
+                "calls": 0,
+                "completed": 0,
+                "rebuilt": 0,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 0
+              }
+            },
+            {
+              "kind": "target-law",
+              "success": true,
+              "work": 33075,
+              "index": {
+                "calls": 0,
+                "completed": 0,
+                "rebuilt": 0,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 0
+              }
+            }
+          ],
+          "scribe": {
+            "calls": 2,
+            "reused": 33292,
+            "bytes": 8797779
+          },
+          "proofReuse": {
+            "fresh": 2,
+            "reused": 2,
+            "fallbacks": 0,
+            "allocationReused": 1
+          }
+        },
+        "history": {
+          "undo": 0,
+          "redo": 1,
+          "limit": 32,
+          "bytes": 9710730,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "direction": "redo",
+        "ms": 611.6908690000018,
+        "work": {
+          "direction": "redo",
+          "success": true,
+          "limit": 4000000,
+          "spent": 3466803,
+          "remaining": 533197,
+          "scopes": [
+            {
+              "kind": "stored-expected",
+              "success": true,
+              "work": 1789531,
+              "index": {
+                "calls": 1,
+                "completed": 1,
+                "rebuilt": 2,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 1
+              }
+            },
+            {
+              "kind": "stored-target",
+              "success": true,
+              "work": 952409,
+              "index": {
+                "calls": 1,
+                "completed": 1,
+                "rebuilt": 2,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 1
+              }
+            },
+            {
+              "kind": "expected-live-exact",
+              "success": true,
+              "work": 93,
+              "index": null
+            },
+            {
+              "kind": "allocation-encoding-bound",
+              "success": true,
+              "work": 3,
+              "index": null
+            },
+            {
+              "kind": "live-base-law",
+              "success": true,
+              "work": 182,
+              "index": {
+                "calls": 0,
+                "completed": 0,
+                "rebuilt": 0,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 0
+              }
+            },
+            {
+              "kind": "target-law",
+              "success": true,
+              "work": 16554,
+              "index": {
+                "calls": 0,
+                "completed": 0,
+                "rebuilt": 0,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 0
+              }
+            }
+          ],
+          "scribe": {
+            "calls": 2,
+            "reused": 33292,
+            "bytes": 8797779
+          },
+          "proofReuse": {
+            "fresh": 2,
+            "reused": 2,
+            "fallbacks": 0,
+            "allocationReused": 1
+          }
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 9710730,
+          "byteLimit": 16777216
+        }
+      }
+    ],
+    "branch": true,
+    "consent": true,
+    "stale": true,
+    "invalidImport": true,
+    "reopened": true,
+    "archiveBytes": 4398317,
+    "independent": {
+      "status": "passed",
+      "limit": 6000000,
+      "spent": 2760237,
+      "remaining": 3239763
+    },
+    "scope": "15requested mixed-family edits;refusals are unqualified gaps;real byte eviction;all retained exact replay;consumed allocation;branch/stale/consent/import;fresh original law;no activation"
+  },
+  "candidate": {
+    "version": 1,
+    "status": "passed",
+    "source": "c7653d384873f21dfd0d0231de66438849caed31",
+    "buildings": 2048,
+    "counts": {
+      "components": 1,
+      "reachableJunctions": 768,
+      "servedBuildings": 2048,
+      "entities": 8191,
+      "relations": 8448,
+      "buildings": 2048,
+      "roads": 767,
+      "junctions": 768,
+      "accessPaths": 2048
+    },
+    "options": {
+      "numbers": true,
+      "constants": false,
+      "capacity": 2048,
+      "rectangles": false,
+      "historicalCapacity": false,
+      "preparationFacts": true,
+      "movementApplyFacts": true,
+      "stableGeometryFacts": true,
+      "batchedWriter": true,
+      "sharedFrozenPreparation": true,
+      "preparationGeometryOnly": false,
+      "warmAcceptedFacts": true,
+      "descriptorSeal": true,
+      "replayFacts": true,
+      "localCopy": true,
+      "entranceFacts": true,
+      "localSealReference": false,
+      "expensiveFacts": false,
+      "combinedShapeFacts": true,
+      "ownedStructureSeal": true,
+      "proofRouteBounds": true,
+      "adjacentSegments": true,
+      "ownedReplay": true,
+      "recordStructureAliases": true,
+      "orderedScribe": true,
+      "broadStructure": false,
+      "broadScribe": false,
+      "splitStructure": true,
+      "splitScribe": true,
+      "transformScopes": true,
+      "transformLaw": true,
+      "transformEquality": true,
+      "rotationPreflight": true,
+      "infrastructureScopes": true,
+      "structuralShapes": true,
+      "routeProofInventory": true,
+      "operationCensus": false
+    },
+    "planned": 15,
+    "attempted": 15,
+    "rows": [
+      {
+        "id": "group-buildings-8",
+        "request": {
+          "operation": "group-translate",
+          "targetIds": [
+            "e:00000000000000000000000000000002:72",
+            "e:00000000000000000000000000000002:75",
+            "e:00000000000000000000000000000002:78",
+            "e:00000000000000000000000000000002:81",
+            "e:00000000000000000000000000000002:85",
+            "e:00000000000000000000000000000002:88",
+            "e:00000000000000000000000000000002:91",
+            "e:00000000000000000000000000000002:94"
+          ],
+          "dx": 0,
+          "dy": 1
+        },
+        "times": {
+          "firstReview": 599.7402099999999,
+          "repeatReview": 326.55125899999985,
+          "apply": 585.4070049999973
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1693788,
+            "remaining": 306212
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3363592,
+            "remaining": 636408,
+            "scribe": {
+              "calls": 2,
+              "reused": 33262,
+              "bytes": 8791917
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 1,
+            "coordinatorCompleted": 1,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 3,
+            "proofCalls": 1,
+            "proofCompleted": 1,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": true,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13170890,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "rotate-parcel-15",
+        "request": {
+          "operation": "rotate",
+          "targetIds": [
+            "e:00000000000000000000000000000002:71"
+          ],
+          "angleDegrees": 15
+        },
+        "times": {
+          "firstReview": 363.15514600000097,
+          "repeatReview": 242.47865599999932,
+          "apply": 503.9619329999987
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1352304,
+            "remaining": 647696,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3477124,
+            "remaining": 522876,
+            "scribe": {
+              "calls": 2,
+              "reused": 33277,
+              "bytes": 8792048
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13171024,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "resize-parcel",
+        "request": {
+          "operation": "scale",
+          "mode": "resize",
+          "targetIds": [
+            "e:00000000000000000000000000000002:71"
+          ],
+          "factor": 0.99
+        },
+        "times": {
+          "firstReview": 328.2081240000007,
+          "repeatReview": 229.33066900000267,
+          "apply": 485.37343500000134
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1214628,
+            "remaining": 785372,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3339451,
+            "remaining": 660549,
+            "scribe": {
+              "calls": 2,
+              "reused": 33277,
+              "bytes": 8792180
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13171284,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "vertex-parcel",
+        "request": {
+          "operation": "vertex-move",
+          "vertices": [
+            {
+              "targetId": "e:00000000000000000000000000000002:71",
+              "polygonIndex": 0,
+              "ringIndex": 0,
+              "vertexIndex": 0
+            }
+          ],
+          "dx": -0.25,
+          "dy": 0
+        },
+        "times": {
+          "firstReview": 313.9343590000026,
+          "repeatReview": 247.2348299999976,
+          "apply": 543.001146999999
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1240758,
+            "remaining": 759242,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3365578,
+            "remaining": 634422,
+            "scribe": {
+              "calls": 2,
+              "reused": 33277,
+              "bytes": 8792184
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13171292,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "split-local",
+        "request": {
+          "operation": "road-split",
+          "targetId": "e:00000000000000000000000000000002:70",
+          "distance": 24
+        },
+        "times": {
+          "firstReview": 333.2418340000004,
+          "repeatReview": 215.89529799999946,
+          "apply": 428.4154649999982
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1340289,
+            "remaining": 659711,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3114934,
+            "remaining": 885066,
+            "scribe": {
+              "calls": 2,
+              "reused": 33275,
+              "bytes": 8792639
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13171747,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "road-width",
+        "request": {
+          "operation": "road-width",
+          "targetId": "e:00000000000000000000000000000002:70",
+          "width": 6.25
+        },
+        "times": {
+          "firstReview": 535.2911440000025,
+          "repeatReview": 380.00699899999745,
+          "apply": 569.8272040000011
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1687057,
+            "remaining": 312943,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3425994,
+            "remaining": 574006,
+            "scribe": {
+              "calls": 2,
+              "reused": 33279,
+              "bytes": 8793105
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13172666,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "road-bend",
+        "request": {
+          "operation": "road-reshape",
+          "targetId": "e:00000000000000000000000000000002:70",
+          "interior": [
+            {
+              "x": 12,
+              "y": -0.25
+            }
+          ]
+        },
+        "times": {
+          "firstReview": 431.369614999996,
+          "repeatReview": 357.89400100000057,
+          "apply": 591.3053589999981
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1734229,
+            "remaining": 265771,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3205869,
+            "remaining": 794131,
+            "scribe": {
+              "calls": 2,
+              "reused": 33277,
+              "bytes": 8793328
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13172900,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "junction-create",
+        "request": {
+          "operation": "junction-create",
+          "x": 17000,
+          "y": 17000
+        },
+        "times": {
+          "firstReview": 404.20273499999894,
+          "repeatReview": 275.75633299999754,
+          "apply": 530.1656890000013
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1346029,
+            "remaining": 653971,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3083126,
+            "remaining": 916874,
+            "scribe": {
+              "calls": 2,
+              "reused": 33282,
+              "bytes": 8793708
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13173492,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "road-draw",
+        "request": {
+          "operation": "road-draw",
+          "nodes": [
+            {
+              "x": 18000,
+              "y": 18000
+            },
+            {
+              "x": 18040,
+              "y": 18000
+            }
+          ],
+          "width": 6
+        },
+        "times": {
+          "firstReview": 498.84529199999815,
+          "repeatReview": 400.707445,
+          "apply": 496.242803000001
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1884003,
+            "remaining": 115997,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3427947,
+            "remaining": 572053,
+            "scribe": {
+              "calls": 2,
+              "reused": 33284,
+              "bytes": 8794500
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13174451,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "land-create",
+        "request": {
+          "operation": "create",
+          "minX": 19000,
+          "minY": 19000,
+          "maxX": 19010,
+          "maxY": 19010
+        },
+        "times": {
+          "firstReview": 302.755634000001,
+          "repeatReview": 220.9558130000005,
+          "apply": 478.410398
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1191484,
+            "remaining": 808516,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 0,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 2983370,
+            "remaining": 1016630,
+            "scribe": {
+              "calls": 2,
+              "reused": 33290,
+              "bytes": 8795400
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 0,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13175972,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "move-region",
+        "request": {
+          "targetId": "e:00000000000000000000000000000002:66",
+          "dx": 1,
+          "dy": 0
+        },
+        "times": {
+          "firstReview": 366.1938799999989,
+          "repeatReview": 213.46411299999454,
+          "apply": 436.77812500000437
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1174203,
+            "remaining": 825797,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 0,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 2991335,
+            "remaining": 1008665,
+            "scribe": {
+              "calls": 2,
+              "reused": 33291,
+              "bytes": 8795676
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 0,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0,
+            "localCalls": 0,
+            "localPairs": 0,
+            "localUnchanged": 0,
+            "localFallbacks": 1
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0,
+            "localCalls": 0,
+            "localPairs": 0,
+            "localUnchanged": 0,
+            "localFallbacks": 2
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13176523,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "move-settlement",
+        "request": {
+          "targetId": "e:00000000000000000000000000000002:65",
+          "dx": 1,
+          "dy": 0
+        },
+        "times": {
+          "firstReview": 321.86695000000327,
+          "repeatReview": 236.61648000000423,
+          "apply": 526.2760760000019
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1174081,
+            "remaining": 825919,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 0,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 2991214,
+            "remaining": 1008786,
+            "scribe": {
+              "calls": 2,
+              "reused": 33291,
+              "bytes": 8795674
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 0,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0,
+            "localCalls": 0,
+            "localPairs": 0,
+            "localUnchanged": 0,
+            "localFallbacks": 1
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0,
+            "localCalls": 0,
+            "localPairs": 0,
+            "localUnchanged": 0,
+            "localFallbacks": 2
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13176521,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "container-create",
+        "request": {
+          "operation": "container-create",
+          "containerKind": "region",
+          "minX": 22000,
+          "minY": 22000,
+          "maxX": 22010,
+          "maxY": 22010
+        },
+        "times": {
+          "firstReview": 323.7648479999989,
+          "repeatReview": 209.37504500000068,
+          "apply": 486.9667859999972
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1224878,
+            "remaining": 775122,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3016889,
+            "remaining": 983111,
+            "scribe": {
+              "calls": 2,
+              "reused": 33292,
+              "bytes": 8795947
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 2,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": false,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13176792,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "copy-functional",
+        "request": {
+          "operation": "replicate",
+          "targetIds": [
+            "e:00000000000000000000000000000002:72"
+          ],
+          "mode": "copy",
+          "dx": 11,
+          "dy": 0
+        },
+        "times": {
+          "firstReview": 578.8299610000031,
+          "repeatReview": 187.3516940000045,
+          "apply": 628.7289729999975
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 945371,
+            "remaining": 1054629
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3830817,
+            "remaining": 169183,
+            "scribe": {
+              "calls": 2,
+              "reused": 33294,
+              "bytes": 8797779
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 0,
+            "completed": 0,
+            "rebuilt": 0,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 2,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0,
+            "localCalls": 0,
+            "localPairs": 0,
+            "localUnchanged": 0,
+            "localFallbacks": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0,
+            "localCalls": 0,
+            "localPairs": 0,
+            "localUnchanged": 0,
+            "localFallbacks": 2
+          },
+          "sealReview": true,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 9710730,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "id": "direct-far",
+        "request": {
+          "targetId": "e:00000000000000000000000000000002:16713",
+          "dx": 0,
+          "dy": 1,
+          "allowClearance": false
+        },
+        "times": {
+          "firstReview": 684.597130999995,
+          "repeatReview": 304.64945799999987,
+          "apply": 500.51259500000015
+        },
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1667265,
+            "remaining": 332735
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3166603,
+            "remaining": 833397,
+            "scribe": {
+              "calls": 2,
+              "reused": 33301,
+              "bytes": 8799338
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "indexReview": {
+            "calls": 0,
+            "completed": 0,
+            "rebuilt": 0,
+            "reused": 0,
+            "updated": 0,
+            "scan": 0,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 0,
+            "obstructionCompleted": 0,
+            "obstructionFiltered": 0,
+            "obstructionSetupWork": 0,
+            "proofScopes": 4,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 2,
+            "completed": 2,
+            "filtered": 0,
+            "rebuilt": 4,
+            "reused": 0
+          },
+          "sealReview": true,
+          "sealApply": false
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13182009,
+          "byteLimit": 16777216
+        }
+      }
+    ],
+    "blocked": [],
+    "retained": 1,
+    "evicted": 14,
+    "replays": [
+      {
+        "direction": "undo",
+        "ms": 600.9655700000003,
+        "work": {
+          "direction": "undo",
+          "success": true,
+          "limit": 4000000,
+          "spent": 3307152,
+          "remaining": 692848,
+          "scopes": [
+            {
+              "kind": "stored-expected",
+              "success": true,
+              "work": 1799256,
+              "index": {
+                "calls": 1,
+                "completed": 1,
+                "rebuilt": 2,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 1
+              }
+            },
+            {
+              "kind": "stored-target",
+              "success": true,
+              "work": 935205,
+              "index": {
+                "calls": 1,
+                "completed": 1,
+                "rebuilt": 2,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 1
+              }
+            },
+            {
+              "kind": "expected-live-exact",
+              "success": true,
+              "work": 2,
+              "index": null
+            },
+            {
+              "kind": "live-base-law",
+              "success": true,
+              "work": 4,
+              "index": {
+                "calls": 0,
+                "completed": 0,
+                "rebuilt": 0,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 0
+              }
+            },
+            {
+              "kind": "target-law",
+              "success": true,
+              "work": 41127,
+              "index": {
+                "calls": 0,
+                "completed": 0,
+                "rebuilt": 0,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 0
+              }
+            }
+          ],
+          "scribe": {
+            "calls": 2,
+            "reused": 33301,
+            "bytes": 8799338
+          },
+          "proofReuse": {
+            "fresh": 2,
+            "reused": 2,
+            "fallbacks": 0
+          }
+        },
+        "history": {
+          "undo": 0,
+          "redo": 1,
+          "limit": 32,
+          "bytes": 13182009,
+          "byteLimit": 16777216
+        }
+      },
+      {
+        "direction": "redo",
+        "ms": 630.5069719999956,
+        "work": {
+          "direction": "redo",
+          "success": true,
+          "limit": 4000000,
+          "spent": 3307152,
+          "remaining": 692848,
+          "scopes": [
+            {
+              "kind": "stored-expected",
+              "success": true,
+              "work": 1782258,
+              "index": {
+                "calls": 1,
+                "completed": 1,
+                "rebuilt": 2,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 1
+              }
+            },
+            {
+              "kind": "stored-target",
+              "success": true,
+              "work": 952203,
+              "index": {
+                "calls": 1,
+                "completed": 1,
+                "rebuilt": 2,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 1
+              }
+            },
+            {
+              "kind": "expected-live-exact",
+              "success": true,
+              "work": 2,
+              "index": null
+            },
+            {
+              "kind": "live-base-law",
+              "success": true,
+              "work": 4,
+              "index": {
+                "calls": 0,
+                "completed": 0,
+                "rebuilt": 0,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 0
+              }
+            },
+            {
+              "kind": "target-law",
+              "success": true,
+              "work": 41127,
+              "index": {
+                "calls": 0,
+                "completed": 0,
+                "rebuilt": 0,
+                "reused": 0,
+                "updated": 0,
+                "scan": 0,
+                "coordinatorCalls": 0,
+                "coordinatorCompleted": 0,
+                "obstructionCalls": 0,
+                "obstructionCompleted": 0,
+                "obstructionFiltered": 0,
+                "obstructionSetupWork": 0,
+                "localCalls": 0,
+                "localPairs": 0,
+                "localUnchanged": 0,
+                "localFallbacks": 0
+              }
+            }
+          ],
+          "scribe": {
+            "calls": 2,
+            "reused": 33301,
+            "bytes": 8799338
+          },
+          "proofReuse": {
+            "fresh": 2,
+            "reused": 2,
+            "fallbacks": 0
+          }
+        },
+        "history": {
+          "undo": 1,
+          "redo": 0,
+          "limit": 32,
+          "bytes": 13182009,
+          "byteLimit": 16777216
+        }
+      }
+    ],
+    "branch": true,
+    "consent": true,
+    "stale": true,
+    "invalidImport": true,
+    "reopened": true,
+    "archiveBytes": 4399874,
+    "independent": {
+      "status": "passed",
+      "limit": 6000000,
+      "spent": 2761597,
+      "remaining": 3238403
+    },
+    "scope": "15requested mixed-family edits;refusals are unqualified gaps;real byte eviction;all retained exact replay;consumed allocation;branch/stale/consent/import;fresh original law;no activation"
+  },
+  "submittedDiagnosticSha256": "a91313d7c759d74452c0a236f1e340b82c5fce906bb7b6e2061372f49e2228bb",
+  "measurementNote": "Exact matched live pre-final documents; final submitted algorithm rerun by mixed regression. Single local elapsed samples, no stable latency claim."
+}

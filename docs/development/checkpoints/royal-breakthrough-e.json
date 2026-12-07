@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "kind": "detached-native-research-evidence",
+  "source": "c7653d384873f21dfd0d0231de66438849caed31",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner requested exact copy\u2192move after longer mixed sequence, reduce search/proof work, rerun mixed acceptance; preserve every test, limit, playable engine and rectangle contender.",
+  "startingQualification": {
+    "scout": 47731843942,
+    "sentinel": 47731843809,
+    "combinedJob": 146346598760,
+    "expandedBrowserJob": 146342859560,
+    "files": 77,
+    "tests": 836,
+    "browsers": 2,
+    "expandedApiPerEngine": 30,
+    "expandedControlsPerEngine": 9
+  },
+  "artifact": {
+    "sha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+    "bytes": 1142592,
+    "changed": false
+  },
+  "status": "submitted-not-qualified",
+  "activeCandidate": false,
+  "completed": [
+    "Reproduced exact newly copied identity16713 after14mixed edits; matched accepted documents before final move",
+    "Detached E candidate15of15mixed versus C14of15; original-law validation and exact retained replay",
+    "Detached E30of30independent2Kworkflows; all30small exact original native products/effects/archives",
+    "Fresh Review/Apply route-grid fault recovery; pose/service authority locks; compiled bent-road copy movement",
+    "Six appended tests; every original performance-test byte preserved; playable and rectangle unchanged"
+  ],
+  "pending": [
+    "Exact-head Node Scout and Sentinel",
+    "Exact copied-target Chromium/Firefox receipts at1600and2560widths",
+    "Separate activation review"
+  ],
+  "limits": {
+    "coordinate": 100000,
+    "entities": 9216,
+    "relations": 10240,
+    "namespaces": 256,
+    "vertices": 128,
+    "rings": 16,
+    "polygons": 8,
+    "path": 128,
+    "ports": 64,
+    "rules": 8192,
+    "locks": 8192,
+    "work": 6000000,
+    "archive": {
+      "bytes": 20971520,
+      "depth": 64,
+      "values": 1200000,
+      "token": 4096,
+      "zoomMin": 0.0001,
+      "zoomMax": 10000
+    },
+    "review": 2000000,
+    "applyReplay": 4000000,
+    "preparation": 6000000,
+    "historyEntries": 32,
+    "historyBytes": 16777216,
+    "factEntries": 8192,
+    "factEstimatedBytes": 2097152
+  },
+  "evidence": [
+    "docs/development/metrics/royal-breakthrough-e-mixed.json",
+    "docs/development/metrics/royal-breakthrough-e-operations.json",
+    "docs/development/metrics/royal-breakthrough-e-probe.json"
+  ],
+  "localTests": {
+    "cases": 10,
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "added": 6,
+    "mainTargetedRunMs": 70386.501072,
+    "separateReceiptRunMs": 205.832331
+  },
+  "rollback": "Remove detached E flag and qualification helpers; retain historical evidence and unchanged playable",
+  "next": "Inspect exact-head routine and focused mixed-copy browser receipts when owner returns; hold activation",
+  "recommendation": "HOLD activation pending actual submitted-head receipts and explicit review"
+}
