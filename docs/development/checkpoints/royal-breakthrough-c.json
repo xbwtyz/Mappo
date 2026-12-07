@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "kind": "detached-native-research-evidence",
+  "source": "f2255d7ce536ce1362f820af4d6cb683760ff8c0",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner approved Royal Breakthrough C07\u201308; every test and limit, playable engine and rectangle contender unchanged; launch routine CI without waiting",
+  "startingQualification": {
+    "scout": 47725338527,
+    "sentinel": 47725338615,
+    "combinedJob": 146324033475,
+    "files": 77,
+    "tests": 824,
+    "browsers": 2
+  },
+  "artifact": {
+    "sha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+    "bytes": 1142592,
+    "changed": false
+  },
+  "status": "submission-pending-not-qualified",
+  "activeCandidate": false,
+  "completed": [
+    "30of30complete2Kworkflows with fresh original law",
+    "All10remaining road and land/container blockers cleared in detached Node lifecycle matrix",
+    "Road drawing JSON comparison reuses exact immutable children with full fallback",
+    "Same-invocation structural shapes preserve allocation identity topology policy and full world law",
+    "54core workflows preserve exact B project/effects/history digests",
+    "Four matched quiet/observed traces retain exact work and outcome parity"
+  ],
+  "pending": [
+    "Exact-head hosted Scout and Sentinel",
+    "Separate D09\u201310 broader lifecycle and actual expanded2Kbrowser approval",
+    "Activation review after remaining qualification"
+  ],
+  "limits": {
+    "coordinate": 100000,
+    "entities": 9216,
+    "relations": 10240,
+    "namespaces": 256,
+    "vertices": 128,
+    "rings": 16,
+    "polygons": 8,
+    "path": 128,
+    "ports": 64,
+    "rules": 8192,
+    "locks": 8192,
+    "work": 6000000,
+    "archive": {
+      "bytes": 20971520,
+      "depth": 64,
+      "values": 1200000,
+      "token": 4096,
+      "zoomMin": 0.0001,
+      "zoomMax": 10000
+    },
+    "review": 2000000,
+    "applyReplay": 4000000,
+    "preparation": 6000000,
+    "historyEntries": 32,
+    "historyBytes": 16777216,
+    "factEntries": 8192,
+    "factEstimatedBytes": 2097152
+  },
+  "evidence": [
+    "docs/development/metrics/royal-breakthrough-c-operations.json",
+    "docs/development/metrics/royal-breakthrough-c-core.json",
+    "docs/development/metrics/royal-breakthrough-c-traces.json"
+  ],
+  "localTests": {
+    "cases": 96,
+    "passed": 96,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "added": 7,
+    "breakdown": {
+      "performanceAccelerationTwoThousandBreakthrough": 73,
+      "historyArchive": 23
+    },
+    "performanceRunMs": 509346.59596,
+    "historyArchiveRunMs": 81143.10166,
+    "note": "72-case affected regression plus separately executed nontrivial-road test; strengthened structural and container-authority registrations rerun after final assertions;distinct registrations counted once"
+  },
+  "rollback": "Remove detached pass;retain historical evidence and byte-identical qualified playable engine",
+  "next": "Verify exact-head routine CI. Obtain separate D09\u201310 approval; no automatic activation,merge,release or deeper CI.",
+  "recommendation": "HOLD activation;30of30detached matrix complete;expanded mounted2Kbrowser and broader qualification remain outstanding"
+}

@@ -442,10 +442,12 @@ export async function measureAcceleration({samples=3,tiles=128}={}){
 
 // BatchB contenders live in a disposable,complete module graph so private
 // meter,fact,index and seal identities never mix with another implementation.
-export async function accelerationLawFactory({numbers=false,constants=false,capacity=2048,rectangles=false,browserHtml=null,historicalCapacity=false,preparationFacts=false,movementApplyFacts=false,stableGeometryFacts=false,batchedWriter=false,sharedFrozenPreparation=false,preparationGeometryOnly=false,warmAcceptedFacts=false,descriptorSeal=false,replayFacts=false,localCopy=false,entranceFacts=false,localSealReference=false,expensiveFacts=false,combinedShapeFacts=false,ownedStructureSeal=false,proofRouteBounds=false,adjacentSegments=false,ownedReplay=false,recordStructureAliases=false,orderedScribe=false,broadStructure=false,broadScribe=false,splitStructure=false,splitScribe=false,transformScopes=false,transformLaw=false,transformEquality=false,rotationPreflight=false,operationCensus=false}={}){
+export async function accelerationLawFactory({numbers=false,constants=false,capacity=2048,rectangles=false,browserHtml=null,historicalCapacity=false,preparationFacts=false,movementApplyFacts=false,stableGeometryFacts=false,batchedWriter=false,sharedFrozenPreparation=false,preparationGeometryOnly=false,warmAcceptedFacts=false,descriptorSeal=false,replayFacts=false,localCopy=false,entranceFacts=false,localSealReference=false,expensiveFacts=false,combinedShapeFacts=false,ownedStructureSeal=false,proofRouteBounds=false,adjacentSegments=false,ownedReplay=false,recordStructureAliases=false,orderedScribe=false,broadStructure=false,broadScribe=false,splitStructure=false,splitScribe=false,transformScopes=false,transformLaw=false,transformEquality=false,rotationPreflight=false,infrastructureScopes=false,structuralShapes=false,operationCensus=false}={}){
  if(recordStructureAliases)assert(ownedStructureSeal);
  if(transformLaw)assert(transformScopes);
- assert([numbers,constants,rectangles,historicalCapacity,preparationFacts,movementApplyFacts,stableGeometryFacts,batchedWriter,sharedFrozenPreparation,preparationGeometryOnly,warmAcceptedFacts,descriptorSeal,replayFacts,localCopy,entranceFacts,localSealReference,expensiveFacts,combinedShapeFacts,ownedStructureSeal,proofRouteBounds,adjacentSegments,ownedReplay,recordStructureAliases,orderedScribe,broadStructure,broadScribe,splitStructure,splitScribe,transformScopes,transformLaw,transformEquality,rotationPreflight,operationCensus].every(v=>typeof v==='boolean'));assert(browserHtml===null||typeof browserHtml==='string');assert(Number.isInteger(capacity)&&capacity>=0&&capacity<=2048);
+ if(infrastructureScopes)assert(transformScopes&&transformLaw);
+ if(structuralShapes)assert(infrastructureScopes&&recordStructureAliases);
+ assert([numbers,constants,rectangles,historicalCapacity,preparationFacts,movementApplyFacts,stableGeometryFacts,batchedWriter,sharedFrozenPreparation,preparationGeometryOnly,warmAcceptedFacts,descriptorSeal,replayFacts,localCopy,entranceFacts,localSealReference,expensiveFacts,combinedShapeFacts,ownedStructureSeal,proofRouteBounds,adjacentSegments,ownedReplay,recordStructureAliases,orderedScribe,broadStructure,broadScribe,splitStructure,splitScribe,transformScopes,transformLaw,transformEquality,rotationPreflight,infrastructureScopes,structuralShapes,operationCensus].every(v=>typeof v==='boolean'));assert(browserHtml===null||typeof browserHtml==='string');assert(Number.isInteger(capacity)&&capacity>=0&&capacity<=2048);
  const root=new URL('../../src/native/',import.meta.url),directory=await mkdtemp(join(tmpdir(),'mappo-acceleration-'));
  try{
   await writeFile(join(directory,'package.json'),'{"type":"module","private":true}');
@@ -576,6 +578,7 @@ export function nwAccelerationNumberStats(reset=false){const result={rows:accele
     replace('entities:nwArchiveSort(w.entities,x=>x.id,m),relations:nwArchiveSort(w.relations,x=>x.id,m),','entities:ordered?ordered.entities:nwArchiveSort(w.entities,x=>x.id,m),relations:ordered?ordered.relations:nwArchiveSort(w.relations,x=>x.id,m),');
     source+='\n'+NW_TWO_K_ORDERED_RECORDS;
    }
+   if(name==='world-road-edit.js'&&infrastructureScopes){const a=source.indexOf('function nwRoadEditEq('),b=source.indexOf('export function nwNormalizeRoadEdit(',a);assert(a>=0&&b>a);source=source.slice(0,a)+NW_BREAKTHROUGH_EQUAL.replace('nwRotationEditEqual','nwRoadEditEq')+'\n'+source.slice(b);}
    if(name==='world-rotation-edit.js'&&transformEquality){const a=source.indexOf('function nwRotationEditEqual('),b=source.indexOf('function nwRotationAuthority(',a);assert(a>=0&&b>a);source=source.slice(0,a)+NW_BREAKTHROUGH_EQUAL+'\n'+source.slice(b);source+='\nexport function nwResearchTransformEqual(a,b,m){return nwRotationEditEqual(a,b,m); }\n';}
    if(name==='world-rotation-edit.js'&&rotationPreflight){
     const replace=(a,b)=>{assert.equal(source.split(a).length,2);source=source.replace(a,b);};
@@ -658,12 +661,34 @@ export function nwAccelerationNumberStats(reset=false){const result={rows:accele
 
     }
 
+    if(infrastructureScopes){
+     replace('pending={base,review,bytes,', 'pending={base,review,bytes,infrastructureMove:infrastructureMove,');
+     // Reuse B's invocation-local machinery; each independent proof still
+     // opens fresh indexes/facts and validates the complete native graph.
+     replace('const transformScopedReview=["group","rotation","scale","vertex"].includes(kind);', 'const infrastructureMove=kind==="move"&&project.world.entities.some(e=>{m.spend();return e.id===Object.getOwnPropertyDescriptor(request??{},"targetId")?.value&&["region","settlement"].includes(e.kind);});const transformScopedReview=infrastructureMove||["group","rotation","scale","vertex","road","land"].includes(kind);');
+     replace('const transformScopedApply=!!(p.group||p.rotation||p.scale||p.vertex);', 'const transformScopedApply=!!(p.group||p.rotation||p.scale||p.vertex||p.road||p.land||p.infrastructureMove);');
+     if(structuralShapes){
+      replace('nwBeginOwnedStructure,nwOwnedRetainAllocation', 'nwBeginOwnedStructure,nwBeginInfrastructureStructure,nwOwnedRetainAllocation');
+      replace('const closeReviewOwned=transformScopedReview?', 'const closeReviewOwned=infrastructureMove||["road","land"].includes(kind)?nwBeginInfrastructureStructure(m):transformScopedReview?');
+      replace('const closeOwned=transformScopedApply?', 'const closeOwned=p.road||p.land||p.infrastructureMove?nwBeginInfrastructureStructure(m):transformScopedApply?');
+     }
+
+    }
+
    }
    if(sharedFrozenPreparation&&['world-geometry.js','world-archive.js'].includes(name)){const anchor='const seen=new Set(),todo=[base];';assert.equal(source.split(anchor).length,2);source=source.replace(anchor,'const seen=nwPreparationFrozenSeen(m),todo=[base];');source="import {nwPreparationFrozenSeen} from './acceleration-clock.js';\n"+source;}
    if(name==='world-structure.js'){
     source="import {accelerationClock} from './acceleration-clock.js';\n"+source;source=wrap(source,'nwValidateStructure',1,'structure',true);
     if(ownedStructureSeal){const a=' return v;\n}';assert.equal(source.split(a).length,3);source=source.replaceAll(a,' return nwOwnedStructureFreeze(v,m);\n}');const b='return accelerationClock("structure",args[1],()=>nwAccelerationOriginalnwValidateStructure(...args));';assert.equal(source.split(b).length,2);source=source.replace(b,'return nwOwnedStructureCapture(args[0],args[1],()=>accelerationClock("structure",args[1],()=>nwAccelerationOriginalnwValidateStructure(...args)));');source+='\n'+NW_TWO_K_OWNED_STRUCTURE;
      if(recordStructureAliases){const replace=(a,b)=>{assert.equal(source.split(a).length,2);source=source.replace(a,b);};replace('active:null,proofs:new WeakMap(),capture:true','active:null,proofs:new WeakMap(),rosters:new WeakMap(),capture:true');replace('const prior=scope.proofs.get(project);','const prior=scope.proofs.get(project)??nwOwnedAliasProject(project,m,scope);');replace('scope.proofs.set(project,result);return result;','scope.proofs.set(project,result);m.spend();scope.rosters.set(project.world.entities,project);return result;');replace('scope.proofs.set(next,proof);return next;','scope.proofs.set(next,proof);m.spend();scope.rosters.set(next.world.entities,next);return next;');source+='\n'+NW_TWO_K_STRUCTURAL_ALIAS;}
+     if(structuralShapes){
+      const replace=(a,b)=>{assert.equal(source.split(a).length,2);source=source.replace(a,b);};
+      replace('function nwGeometry(g,kind,m){', 'function nwOwnedOriginalGeometry(g,kind,m){');
+      replace('function nwPayload(p,kind,allocation,m){','function nwOwnedOriginalPayload(p,kind,allocation,m){');
+      replace('function nwRelation(r,allocation,m){','function nwOwnedOriginalRelation(r,allocation,m){');
+      source+='\n'+NW_BREAKTHROUGH_STRUCTURAL_SHAPES;
+     }
+
 
     }
    }
@@ -683,7 +708,7 @@ export function observeAcceleration(run,{fault=null}={}){if(active)throw Error('
   const transformEqual=transformEquality?(await import(pathToFileURL(join(directory,'world-rotation-edit.js')).href)).nwResearchTransformEqual:null;
   const at=name=>import(pathToFileURL(join(directory,name)).href),[host,geometry,structure,diagnostic,relationships,clock,archive,replication,view,factModule]=await Promise.all([at('preview-host.js'),at('world-geometry.js'),at('world-structure.js'),at('world-diagnostic.js'),at('world-relationships.js'),at('acceleration-clock.js'),at('world-archive.js'),at('world-replication.js'),at('preview-renderer.js'),at('world-facts.js')]);
   const admission=(m,mode,run)=>{assert(['scan','grid'].includes(mode));if(mode==='scan')return run();const token=geometry.nwCreateGeometryIndexContext(),scope=geometry.nwOpenGeometryReview(m,token);try{return relationships.nwWithResearchRelationshipGrid(m,run);}finally{scope.close();geometry.nwResetGeometryIndexContext(token);}};
-  return {transformEqual,create:host.nwCreateEditorHost,meter:structure.nwCreateStructureMeter,diagnostic:diagnostic.nwGetDiagnostic,geometry:geometry.nwValidateGeometry,relationships:relationships.nwValidateRelationships,dyadic:geometry.nwAccelerationExactNumber,ring:geometry.nwAccelerationRing,withNumbers:geometry.nwAccelerationNumbers,numberStats:geometry.nwAccelerationNumberStats,observe:clock.observeAcceleration,observations:clock.readAccelerationObservation,frozenActive:clock.nwPreparationFrozenActive,beginFrozen:clock.nwTwoKBeginFrozen,createScribe:archive.nwCreateResearchCanonicalScribe,withScribe:archive.nwWithResearchCanonicalScribe,canonicalAdmission:(project,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>archive.nwCanonicalWorldBytes(project,m)),createFacts:factModule.nwCreateFactCache,attachFacts:factModule.nwAttachFacts,owned:ownedStructureSeal?{begin:structure.nwBeginOwnedStructure,known:structure.nwOwnedStructureKnown,seal:structure.nwOwnedStructureSeal,active:structure.nwOwnedStructureActive,lease:structure.nwOwnedStructureLease,retain:structure.nwOwnedRetainAllocation}:null,createDistrict:relationships.nwCreateResearchLocalRelationships,chooseReplica:(base,request,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>relationships.nwWithResearchRouteBounds(m,()=>replication.nwChooseReplication(base,request,m,null,'grid'))),validateAdmission:(project,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>relationships.nwValidateRelationships(project,m)),verifyReplica:(base,after,request,plan,effects,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>replication.nwVerifyReplicationDelta(base,after,request,plan,effects,m,null,'grid')),render:view.nwRenderPlan,writer:archive.nwTwoKWriter,seal:relationships.nwTwoKSeal,structure:structure.nwValidateStructure,html,limits:structure.NW_LIMITS,decode:archive.nwDecodeNativeDocument,encodeAdmission:(doc,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwEncodeNativeDocument(doc,m)),decodeAdmission:(bytes,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwDecodeNativeDocument(bytes,m)),options:{numbers,constants,capacity,rectangles,historicalCapacity,preparationFacts,movementApplyFacts,stableGeometryFacts,batchedWriter,sharedFrozenPreparation,preparationGeometryOnly,warmAcceptedFacts,descriptorSeal,replayFacts,localCopy,entranceFacts,localSealReference,expensiveFacts,combinedShapeFacts,ownedStructureSeal,proofRouteBounds,adjacentSegments,ownedReplay,recordStructureAliases,orderedScribe,broadStructure,broadScribe,splitStructure,splitScribe,transformScopes,transformLaw,transformEquality,rotationPreflight,operationCensus}};
+  return {transformEqual,create:host.nwCreateEditorHost,meter:structure.nwCreateStructureMeter,diagnostic:diagnostic.nwGetDiagnostic,geometry:geometry.nwValidateGeometry,relationships:relationships.nwValidateRelationships,dyadic:geometry.nwAccelerationExactNumber,ring:geometry.nwAccelerationRing,withNumbers:geometry.nwAccelerationNumbers,numberStats:geometry.nwAccelerationNumberStats,observe:clock.observeAcceleration,observations:clock.readAccelerationObservation,frozenActive:clock.nwPreparationFrozenActive,beginFrozen:clock.nwTwoKBeginFrozen,createScribe:archive.nwCreateResearchCanonicalScribe,withScribe:archive.nwWithResearchCanonicalScribe,canonicalAdmission:(project,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>archive.nwCanonicalWorldBytes(project,m)),createFacts:factModule.nwCreateFactCache,attachFacts:factModule.nwAttachFacts,owned:ownedStructureSeal?{begin:structure.nwBeginOwnedStructure,known:structure.nwOwnedStructureKnown,seal:structure.nwOwnedStructureSeal,active:structure.nwOwnedStructureActive,lease:structure.nwOwnedStructureLease,retain:structure.nwOwnedRetainAllocation,...(structuralShapes?{beginInfrastructure:structure.nwBeginInfrastructureStructure}: {})}:null,createDistrict:relationships.nwCreateResearchLocalRelationships,chooseReplica:(base,request,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>relationships.nwWithResearchRouteBounds(m,()=>replication.nwChooseReplication(base,request,m,null,'grid'))),validateAdmission:(project,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>relationships.nwValidateRelationships(project,m)),verifyReplica:(base,after,request,plan,effects,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>replication.nwVerifyReplicationDelta(base,after,request,plan,effects,m,null,'grid')),render:view.nwRenderPlan,writer:archive.nwTwoKWriter,seal:relationships.nwTwoKSeal,structure:structure.nwValidateStructure,html,limits:structure.NW_LIMITS,decode:archive.nwDecodeNativeDocument,encodeAdmission:(doc,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwEncodeNativeDocument(doc,m)),decodeAdmission:(bytes,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwDecodeNativeDocument(bytes,m)),options:{numbers,constants,capacity,rectangles,historicalCapacity,preparationFacts,movementApplyFacts,stableGeometryFacts,batchedWriter,sharedFrozenPreparation,preparationGeometryOnly,warmAcceptedFacts,descriptorSeal,replayFacts,localCopy,entranceFacts,localSealReference,expensiveFacts,combinedShapeFacts,ownedStructureSeal,proofRouteBounds,adjacentSegments,ownedReplay,recordStructureAliases,orderedScribe,broadStructure,broadScribe,splitStructure,splitScribe,transformScopes,transformLaw,transformEquality,rotationPreflight,infrastructureScopes,structuralShapes,operationCensus}};
  }finally{await rm(directory,{recursive:true,force:true});}
 }
 
@@ -1391,6 +1416,7 @@ export const BREAKTHROUGH_B_GRID_OPTIONS=Object.freeze({...BREAKTHROUGH_OPTIONS,
 export const BREAKTHROUGH_B_LAW_OPTIONS=Object.freeze({...BREAKTHROUGH_B_GRID_OPTIONS,transformLaw:true});
 export const BREAKTHROUGH_B_EQUAL_OPTIONS=Object.freeze({...BREAKTHROUGH_B_LAW_OPTIONS,transformEquality:true});
 export const BREAKTHROUGH_B_OPTIONS=Object.freeze({...BREAKTHROUGH_B_EQUAL_OPTIONS,rotationPreflight:true});
+export const BREAKTHROUGH_C_OPTIONS=Object.freeze({...BREAKTHROUGH_B_OPTIONS,infrastructureScopes:true,structuralShapes:true});
 
 // Preserve JSON equality (including property order and numeric zero), but
 // stop at identical children. Unsafe/non-JSON shapes use the original writer.
@@ -1422,3 +1448,25 @@ export async function measureBreakthroughBHistory(){
  const m=oracle.meter(),verified=oracle.decodeAdmission(new TextEncoder().encode(JSON.stringify(h.view().document)),m,'grid');assert.deepEqual(verified.document.project,h.view().document.project);
  return {version:1,source:process.env.GITHUB_SHA??null,buildings:2048,columns:4,rows,retained,evicted:rows.length-retained,replays,independent:{spent:m.snapshot().spent,limit:6000000,passed:true},scope:'Six mixed new-family/core edits;all retained entries replay;byte eviction and consumed allocation;ordinary original law'};
 }
+
+// Only context-free record shapes are reused in this invocation. Allocator
+// membership, duplicate identity, endpoint kinds and policies always rerun.
+const NW_BREAKTHROUGH_STRUCTURAL_SHAPES=String.raw`export function nwBeginInfrastructureStructure(m){
+ const close=nwBeginOwnedStructure(m),s=nwOwnedScope(m);s.infrastructure=true;s.geometryShapes=new WeakMap();s.payloadShapes=new WeakMap();s.relationShapes=new WeakSet();return close;
+}
+function nwGeometry(g,kind,m){
+ const s=nwOwnedScope(m);if(!s?.infrastructure)return nwOwnedOriginalGeometry(g,kind,m);
+ m.spend();if(s.geometryShapes.get(g)===kind)return;
+ nwOwnedOriginalGeometry(g,kind,m);if(s.active&&Object.isFrozen(g))s.geometryShapes.set(g,kind);
+}
+function nwPayload(p,kind,allocation,m){
+ const s=nwOwnedScope(m);if(!s?.infrastructure)return nwOwnedOriginalPayload(p,kind,allocation,m);
+ m.spend();if(s.payloadShapes.get(p)===kind){if(kind==='road'){nwAddressIn(p.startId,allocation);nwAddressIn(p.endId,allocation);}return;}
+ nwOwnedOriginalPayload(p,kind,allocation,m);if(s.active&&Object.isFrozen(p))s.payloadShapes.set(p,kind);
+}
+function nwRelation(r,allocation,m){
+ const s=nwOwnedScope(m);if(!s?.infrastructure)return nwOwnedOriginalRelation(r,allocation,m);
+ m.spend();if(s.relationShapes.has(r)){nwAddressIn(r.id,allocation);nwAddressIn(r.sourceId,allocation);nwAddressIn(r.targetId,allocation);return;}
+ nwOwnedOriginalRelation(r,allocation,m);if(s.active&&Object.isFrozen(r))s.relationShapes.add(r);
+}
+`;
