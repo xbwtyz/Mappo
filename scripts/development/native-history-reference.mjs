@@ -35,3 +35,17 @@ export function loadArchivedE(){if(!archivedRuntime)archivedRuntime=(async()=>{
  const [runtime,diagnostic,clock]=await Promise.all([import(url('preview-host.js')),import(url('world-diagnostic.js')),import(url('acceleration-clock.js'))]);
  return {...runtime,nwGetDiagnostic:diagnostic.nwGetDiagnostic,observeAcceleration:clock.observeAcceleration};
 })();return archivedRuntime;}
+
+// The activated F baseline is immutable test evidence while engine/ advances.
+export const FLUENCY_BASELINE='d13381924f0b57954eb674eb939f27d24e2e17d4';
+export function frozenFSource(name){assert(/^[a-z0-9-]+\.(?:js|json)$/.test(name));const key='f:'+name;if(!cache.has(key))cache.set(key,execFileSync('git',['-c','safe.directory='+root,'show',FLUENCY_BASELINE+':src/native/engine/'+name],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024}));return cache.get(key);}
+export function frozenFInventory(){const m=JSON.parse(frozenFSource('manifest.json'));for(const row of m.modules)assert.equal(hash(frozenFSource(row.name)),row.sha256);return m;}
+let frozenFRuntime=null;
+export function loadFrozenF(){if(!frozenFRuntime)frozenFRuntime=(async()=>{
+ const m=frozenFInventory(),parent=join(root,'.cache/native-history',FLUENCY_BASELINE),dir=join(parent,'f');await mkdir(parent,{recursive:true});const stage=await mkdtemp(join(parent,'f-stage-'));
+ const clock=join(root,'src/native/engine/acceleration-clock.js');assert.equal(hash(await readFile(clock)),hash(frozenFSource('acceleration-clock.js')),'Frozen test observer must stay byte-identical');
+ const text=name=>name==='acceleration-clock.js'?'export * from '+JSON.stringify(pathToFileURL(clock).href)+';\n':frozenFSource(name);
+ try{await writeFile(join(stage,'package.json'),'{"type":"module"}');for(const row of m.modules)await writeFile(join(stage,row.name),text(row.name));try{await rename(stage,dir);}catch(e){if(!['EEXIST','ENOTEMPTY'].includes(e.code))throw e;}}finally{await rm(stage,{recursive:true,force:true});}
+ for(const row of m.modules)assert.equal(await readFile(join(dir,row.name),'utf8'),text(row.name));
+ const url=name=>pathToFileURL(join(dir,name)).href,[runtime,diagnostic]=await Promise.all([import(url('preview-host.js')),import(url('world-diagnostic.js'))]);return {...runtime,nwCreateInactiveFHost:runtime.nwCreateEditorHost,NW_INACTIVE_F_PROFILE:m.profile,nwGetDiagnostic:diagnostic.nwGetDiagnostic};
+})();return frozenFRuntime;}

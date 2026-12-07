@@ -39,8 +39,11 @@
     "roadRepairInventory": true
   },
   "changed": [
+    "preview-host.js",
     "world-access.js",
-    "world-geometry.js"
+    "world-archive.js",
+    "world-geometry.js",
+    "world-history-bytes.js"
   ],
   "modules": [
     {
@@ -50,8 +53,8 @@
     },
     {
       "name": "preview-host.js",
-      "sha256": "97f064f32a30439e13dd71a208045b475e258a54130b1e4b29329aadf1960f9b",
-      "bytes": 60337
+      "sha256": "775adcfc710180b68a915cc4d4280e051e4fd65e728c9a4106141b602c366c40",
+      "bytes": 61616
     },
     {
       "name": "preview-renderer.js",
@@ -95,8 +98,8 @@
     },
     {
       "name": "world-archive.js",
-      "sha256": "1d6abdeb21adaff4890400e9adf9f48962c9aaa88a0aa1ab9bdd5e594a4b49ad",
-      "bytes": 16523
+      "sha256": "0a9bdaeb2e530ceabf815b465ed75b526254c8e5e9a54e4b4e54aeec69e778e7",
+      "bytes": 16564
     },
     {
       "name": "world-authority.js",
@@ -165,8 +168,8 @@
     },
     {
       "name": "world-history-bytes.js",
-      "sha256": "745414d4799dedfc2d180915a292e260ea5e77f2a47486c05cf69b8f9ac92807",
-      "bytes": 6390
+      "sha256": "23341ce371cc39e75750a1789826702a87b09ac00e095ef731ec3acf0269be79",
+      "bytes": 7524
     },
     {
       "name": "world-land.js",
@@ -258,5 +261,9 @@
       "sha256": "0ae12974b6bfb4aa156e889e3b28b3343488e73aba2a70c76109207bd5183654",
       "bytes": 42851
     }
-  ]
+  ],
+  "fluency": {
+    "baseline": "d13381924f0b57954eb674eb939f27d24e2e17d4",
+    "baselineSha256": "b0ae4b0dda9a04e82a1984988b5ce067c1cf9ca9f1569d8a3100a4cdbce4472e"
+  }
 }

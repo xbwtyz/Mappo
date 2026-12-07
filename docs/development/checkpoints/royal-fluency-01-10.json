@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "kind": "royal-fluency-completed-implementation",
+  "date": "2026-12-07 Pacific",
+  "parent": "d13381924f0b57954eb674eb939f27d24e2e17d4",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "ownerApproval": "Hell yeah, approved for Royal Fluency 01\u201310!",
+  "scope": "Maintained F performance/history/archive engineering; every existing test and limit retained; rectangle untouched; completed-batch exact-head qualification without waiting",
+  "tasks": [
+    {
+      "id": "01",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "02",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "03",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "04",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "05",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "06",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "07",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "08",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "09",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "10",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    }
+  ],
+  "seal": {
+    "version": 1,
+    "baseline": {
+      "source": "d13381924f0b57954eb674eb939f27d24e2e17d4",
+      "sha256": "b0ae4b0dda9a04e82a1984988b5ce067c1cf9ca9f1569d8a3100a4cdbce4472e"
+    },
+    "candidate": {
+      "sha256": "b8845eae9fc04ec467f633671d46529b9e2362c94bfc3fc066657b540a3be9d4",
+      "bytes": 1169912
+    },
+    "rollbackSha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+    "status": "local-qualification-pending-hosted-exact-head",
+    "limitsUnchanged": true
+  },
+  "localEvidence": {
+    "currentLaws": 59,
+    "smallPairedWorkflows": 30,
+    "actualTwoKWorkflows": 30,
+    "layoutCells": 24,
+    "mixedEdits": 40,
+    "retainedUndo": 32,
+    "exactReplaySteps": 64,
+    "additionalTests": 7,
+    "allExistingRegistrationsRetained": true,
+    "browserProtocol": "compiled candidate public API session passed in Node; actual browsers pending",
+    "partition": "Seven test bodies preserved byte-for-byte across four files; full native inventory93files"
+  },
+  "limitsChanged": false,
+  "geometryAccessKernelsChanged": false,
+  "rectangleChanged": false,
+  "merge": false,
+  "release": false,
+  "deployment": false,
+  "grandRequested": false,
+  "next": "Complete native qualification at the submitted exact head; no waiting for CI",
+  "rollback": "Revert this batch to qualified F; retain unchanged pre-F rollback HTML"
+}

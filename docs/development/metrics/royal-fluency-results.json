@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "seal": {
+    "version": 1,
+    "baseline": {
+      "source": "d13381924f0b57954eb674eb939f27d24e2e17d4",
+      "sha256": "b0ae4b0dda9a04e82a1984988b5ce067c1cf9ca9f1569d8a3100a4cdbce4472e"
+    },
+    "candidate": {
+      "sha256": "b8845eae9fc04ec467f633671d46529b9e2362c94bfc3fc066657b540a3be9d4",
+      "bytes": 1169912
+    },
+    "rollbackSha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+    "status": "local-qualification-pending-hosted-exact-head",
+    "limitsUnchanged": true
+  },
+  "method": "Four alternating-order paired samples per operation, same local Node process; no statistical or browser latency claim. No samples omitted. Timings are mixed for Review/Apply.",
+  "summary": [
+    {
+      "operation": "direct-far",
+      "engine": "activated-F",
+      "samples": 4,
+      "medianMs": {
+        "open": 799.6936055000006,
+        "firstReview": 886.5179910000006,
+        "repeatReview": 222.84519000000364,
+        "apply": 575.6915399999998,
+        "undo": 635.309763999999,
+        "redo": 646.5369880000035,
+        "save": 388.062611499995,
+        "reopen": 751.1793670000043
+      },
+      "reviewWork": 1152116,
+      "applyWork": 3133146
+    },
+    {
+      "operation": "direct-far",
+      "engine": "fluency-F",
+      "samples": 4,
+      "medianMs": {
+        "open": 677.0735165000006,
+        "firstReview": 750.9545750000034,
+        "repeatReview": 184.85922149999715,
+        "apply": 555.1285904999968,
+        "undo": 628.2158879999988,
+        "redo": 565.8293270000013,
+        "save": 252.1765674999997,
+        "reopen": 652.4708194999985
+      },
+      "reviewWork": 1152116,
+      "applyWork": 3373889
+    },
+    {
+      "operation": "copy-functional",
+      "engine": "activated-F",
+      "samples": 4,
+      "medianMs": {
+        "open": 727.0489189999971,
+        "firstReview": 722.7070929999973,
+        "repeatReview": 190.7434730000059,
+        "apply": 706.6863255000026,
+        "undo": 656.0421295000015,
+        "redo": 637.7122560000062,
+        "save": 399.0528639999975,
+        "reopen": 732.7395110000016
+      },
+      "reviewWork": 936514,
+      "applyWork": 3935204
+    },
+    {
+      "operation": "copy-functional",
+      "engine": "fluency-F",
+      "samples": 4,
+      "medianMs": {
+        "open": 692.2830940000013,
+        "firstReview": 770.908829,
+        "repeatReview": 207.52079200000117,
+        "apply": 705.8541504999957,
+        "undo": 616.3818340000034,
+        "redo": 639.070734500001,
+        "save": 243.2829780000011,
+        "reopen": 642.0180304999994
+      },
+      "reviewWork": 936514,
+      "applyWork": 3822474
+    },
+    {
+      "operation": "road-width",
+      "engine": "activated-F",
+      "samples": 4,
+      "medianMs": {
+        "open": 774.9552315000037,
+        "firstReview": 768.8889860000018,
+        "repeatReview": 427.06372999999803,
+        "apply": 751.6334165000026,
+        "undo": 663.6631549999984,
+        "redo": 624.5766105000021,
+        "save": 403.6083669999971,
+        "reopen": 750.0791129999998
+      },
+      "reviewWork": 1747571,
+      "applyWork": 3562661
+    },
+    {
+      "operation": "road-width",
+      "engine": "fluency-F",
+      "samples": 4,
+      "medianMs": {
+        "open": 652.0520959999976,
+        "firstReview": 685.813632000003,
+        "repeatReview": 449.8522845000043,
+        "apply": 762.9307345000016,
+        "undo": 588.3865180000012,
+        "redo": 570.157634500003,
+        "save": 237.20587700000033,
+        "reopen": 603.9837650000009
+      },
+      "reviewWork": 1747571,
+      "applyWork": 3852534
+    }
+  ],
+  "history": {
+    "baselineRetained": 1,
+    "baselineEvidence": "qualified activated F source assertions at d1338192; not a paired elapsed-time session",
+    "candidateRetained": 32,
+    "byteLimit": 16777216,
+    "candidateBytes": 14587041,
+    "entriesLimit": 32,
+    "edits": 40,
+    "exactReplays": 64,
+    "maxApplyWork": 3869773,
+    "maxReplayWork": 3510023
+  }
+}

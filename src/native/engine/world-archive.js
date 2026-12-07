@@ -223,7 +223,7 @@ export function nwCanonicalWorldBytes(project,m=nwCreateStructureMeter()){
 }
 export function nwEncodeNativeDocument(document,m=nwCreateStructureMeter()){
  nwArchiveEnvelope(document,m);
- return nwArchiveWrite({...document,project:nwArchiveCanonicalProject(document.project,m)},m);
+ return nwArchiveWrite({...document,project:nwArchiveCanonicalProject(document.project,m)},m,NW_SCRIBE_SCOPES.get(m)?.fragments??null);
 }
 export function nwDecodeNativeDocument(bytes,m=nwCreateStructureMeter()){
  const document=nwArchiveParse(bytes,m);

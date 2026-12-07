@@ -1,3 +1,4 @@
+import {frozenFSource,frozenFInventory,loadFrozenF} from './native-history-reference.mjs';
 import {currentProfilesRequested} from './native-push-routing.mjs';
 // Frozen inactive-F evidence adapter. Current builds use native-playable and engine/.
 import assert from 'node:assert/strict';
@@ -7,18 +8,17 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {buildNativePreview,buildNativePreviewGraph} from './native-standalone.mjs';
 import {buildInactiveTwoKPreview,inactiveTwoKInventory,qualifyInactiveTwoKBrowser,verifyInactiveTwoKBrowserReceipt,inactiveTwoKReceiptInputs,runInactivePublicOperation} from './native-inactive-two-k.mjs';
-import {nwCreateInactiveFHost,NW_INACTIVE_F_PROFILE} from '../../src/native/engine/profile.js';
-import {nwGetDiagnostic} from '../../src/native/engine/world-diagnostic.js';
+const {nwCreateInactiveFHost,NW_INACTIVE_F_PROFILE,nwGetDiagnostic}=await loadFrozenF();
 import {budgetFInput,budgetFInputIdentity,verifyBudgetFBrowserReceipt} from './royal-budget-f.mjs';
 import {breakthroughPublicRequest} from './royal-memory-baseline.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url)),native=resolve(root,'src/native'),overlay=resolve(native,'engine'),hash=s=>createHash('sha256').update(s).digest('hex');
 export {nwCreateInactiveFHost,NW_INACTIVE_F_PROFILE};
 export const inactiveFRuntime=Object.freeze({create:nwCreateInactiveFHost,diagnostic:nwGetDiagnostic});
 export async function inactiveFInventory(){
- const m=JSON.parse(await readFile(resolve(overlay,'manifest.json'),'utf8')),e=await inactiveTwoKInventory();assert.equal(m.version,1);assert.equal(m.profile,NW_INACTIVE_F_PROFILE);assert.equal(m.active,false);assert.equal(m.rectangles,false);assert.equal(m.referenceInventorySha256,hash(JSON.stringify(e)));assert.deepEqual(m.modules.map(r=>r.name),e.modules.map(r=>r.name));assert.deepEqual([...m.changed].sort(),['world-access.js','world-geometry.js']);
- const names=new Set(m.modules.map(r=>r.name)),changed=[];for(const r of m.modules){assert(/^[a-z0-9-]+\.js$/.test(r.name));const s=await readFile(resolve(overlay,r.name));assert.equal(hash(s),r.sha256);assert.equal(s.length,r.bytes);if(r.sha256!==e.modules.find(x=>x.name===r.name).sha256)changed.push(r.name);for(const x of s.toString().matchAll(/from ['"]([^'"]+)['"]/g))assert(x[1].startsWith('./')&&names.has(x[1].slice(2)),'F dependency escapes frozen graph');}assert.deepEqual(changed.sort(),[...m.changed].sort());return m;
+ const m=frozenFInventory(),e=await inactiveTwoKInventory();assert.equal(m.version,1);assert.equal(m.profile,NW_INACTIVE_F_PROFILE);assert.equal(m.active,false);assert.equal(m.rectangles,false);assert.equal(m.referenceInventorySha256,hash(JSON.stringify(e)));assert.deepEqual(m.modules.map(r=>r.name),e.modules.map(r=>r.name));assert.deepEqual([...m.changed].sort(),['world-access.js','world-geometry.js']);
+ const names=new Set(m.modules.map(r=>r.name)),changed=[];for(const r of m.modules){assert(/^[a-z0-9-]+\.js$/.test(r.name));const s=Buffer.from(frozenFSource(r.name));assert.equal(hash(s),r.sha256);assert.equal(s.length,r.bytes);if(r.sha256!==e.modules.find(x=>x.name===r.name).sha256)changed.push(r.name);for(const x of s.toString().matchAll(/from ['"]([^'"]+)['"]/g))assert(x[1].startsWith('./')&&names.has(x[1].slice(2)),'F dependency escapes frozen graph');}assert.deepEqual(changed.sort(),[...m.changed].sort());return m;
 }
-export async function buildInactiveFPreview(){const m=await inactiveFInventory(),names=new Set(m.modules.map(r=>r.name));return buildNativePreviewGraph(file=>dirname(file)===native&&names.has(basename(file))?resolve(overlay,basename(file)):file);}
+export async function buildInactiveFPreview(){const m=await inactiveFInventory(),names=new Set(m.modules.map(r=>r.name));return buildNativePreviewGraph(file=>dirname(file)===native&&names.has(basename(file))?resolve(overlay,basename(file)):file,file=>dirname(file)===overlay?frozenFSource(basename(file)):readFile(file,'utf8'));}
 export async function writeInactiveFPreview(directory=resolve(root,'artifacts/native-preview'),source=process.env.GITHUB_SHA??null){
  assert(source===null||/^[a-f0-9]{40}$/.test(source));const html=await buildInactiveFPreview(),inventory=await inactiveFInventory(),m={version:1,profile:NW_INACTIVE_F_PROFILE,source,active:false,rectangles:false,sha256:hash(html),bytes:Buffer.byteLength(html),playableSha256:hash(await buildNativePreview()),referenceSha256:hash(await buildInactiveTwoKPreview()),inventorySha256:hash(JSON.stringify(inventory)),qualifiedDetachedSha256:inventory.qualifiedDetachedSha256};await mkdir(directory,{recursive:true});await writeFile(resolve(directory,'inactive-f.html'),html);await writeFile(resolve(directory,'inactive-f-manifest.json'),JSON.stringify(m,null,2)+'\n');return m;
 }

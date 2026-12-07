@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "baseline": {
+    "source": "d13381924f0b57954eb674eb939f27d24e2e17d4",
+    "sha256": "b0ae4b0dda9a04e82a1984988b5ce067c1cf9ca9f1569d8a3100a4cdbce4472e"
+  },
+  "candidate": {
+    "sha256": "b8845eae9fc04ec467f633671d46529b9e2362c94bfc3fc066657b540a3be9d4",
+    "bytes": 1169912
+  },
+  "rollbackSha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+  "status": "local-qualification-pending-hosted-exact-head",
+  "limitsUnchanged": true
+}

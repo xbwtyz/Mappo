@@ -1,6 +1,6 @@
 import {nwBeginOwnedStructure,nwBeginInfrastructureStructure,nwOwnedRetainAllocation} from './world-structure.js';
-import {nwTwoKBeginFrozen} from './acceleration-clock.js';
-import {nwPackHistoryBytes,nwUnpackHistoryBytes,nwHistoryStorage} from './world-history-bytes.js';
+import {nwTwoKBeginFrozen,accelerationClock} from './acceleration-clock.js';
+import {nwPackFluentHistoryBytes,nwUnpackHistoryBytes,nwHistoryStorage} from './world-history-bytes.js';
 import {nwLedgerMeasure} from './world-ledger.js';
 import {nwNormalizeAccessService,nwChooseAccessService,nwBuildAccessService,nwVerifyAccessServiceDelta} from './world-access-service.js';
 import {nwReviewConnectivity,nwVerifyConnectivityReview} from './world-connectivity-policy.js';
@@ -135,7 +135,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   ex.add(w.id.slice(2));ex.add(document.documentId.slice(2));
   for(const n of w.allocation.namespaces)ex.add(n.namespace);
   const session=fresh(ex);
-  const detached=nwHostFreeze(structuredClone(document)),m=nwCreateStructureMeter();
+  const detached=nwHostFreeze(imported?document:structuredClone(document)),m=nwCreateStructureMeter();
   const nextFacts=factMode==='off'?null:nwCreateFactCache();
   if(nextFacts)nextFacts.registerWorld(detached.project,m);
   if(factMode==='warm')nwAttachFacts(m,nextFacts);
@@ -148,7 +148,13 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  }
  function sameBytes(a,b,m){
   m.spend(1+Math.ceil((a.length+b.length)/64));
-  return a.length===b.length&&!a.some((x,i)=>x!==b[i]);
+  if(a.length!==b.length)return false;
+  // Compare all bytes exactly; aligned native encoders permit four at once.
+  // Unaligned inputs and the final tail retain the byte comparison.
+  let at=0;
+  if((a.byteOffset&3)===0&&(b.byteOffset&3)===0){const count=Math.floor(a.length/4),aw=new Uint32Array(a.buffer,a.byteOffset,count),bw=new Uint32Array(b.buffer,b.byteOffset,count);for(let i=0;i<count;i++)if(aw[i]!==bw[i])return false;at=count*4;}
+  for(;at<a.length;at++)if(a[at]!==b[at])return false;
+  return true;
  }
  // Exact sufficient equality of native JSON records, not a hash or a
  // retained validation receipt. Array order is deliberately strict;
@@ -231,16 +237,16 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const historyLaw=(kind,project)=>historyProof(kind,()=>{
    if(researchHistoryProofReuse){
     // Fresh structural law and exact full-record equality are mandatory.
-    // Copy history may additionally match monotone counter-only changes
+    // Qualified history may additionally match monotone counter-only changes
     // against this replay's fresh snapshot law. Other differences use full law.
     nwValidateStructure(project,m);
-    const copyHistory=editorQualifiedProfile&&entry.effects.every(e=>{m.spend();return e.action==='create';})&&entry.effects.some(e=>{m.spend();return e.kind==='building';});
+    const allocationHistory=editorQualifiedProfile;
     for(const checked of freshHistoryProofs){
      m.spend();if(historyExact(checked.project,project,m)){proofReuseStats.reused++;return;}
      // No geometry/relationship law depends on a counter's high-water value.
      // Structure above validates IDs/allocation; same roster,monotone counters,
      // byte growth and exact equality of ALL other fields are still required.
-     if(copyHistory&&historyAllocationEncodingSafe(checked.project.world.allocation,project.world.allocation,checked.bytes,m)&&historyExact({...checked.project,world:{...checked.project.world,allocation:project.world.allocation}},project,m)){
+     if(allocationHistory&&historyAllocationEncodingSafe(checked.project.world.allocation,project.world.allocation,checked.bytes,m)&&historyExact({...checked.project,world:{...checked.project.world,allocation:project.world.allocation}},project,m)){
       proofReuseStats.reused++;proofReuseStats.allocationReused=(proofReuseStats.allocationReused??0)+1;return;
      }
     }
@@ -318,7 +324,7 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
  function prepare(request,kind,allowGroupClearance=false,directOnly=false){
   pending=null;if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');
   const base=accepted,m=nwAttachFacts(editMeter(REVIEW_WORK),facts),project=base.document.project;
-  lastReviewWork=null;lastApplyWork=null;lastIndexReview=null;lastIndexApply=null;lastSealReview=null;lastSealApply=null;const infrastructureMove=kind==="move"&&project.world.entities.some(e=>{m.spend();return e.id===Object.getOwnPropertyDescriptor(request??{},"targetId")?.value&&["region","settlement"].includes(e.kind);});const transformScopedReview=infrastructureMove||["group","rotation","scale","vertex","road","land"].includes(kind);const closeReviewOwned=kind==="coordinated"?nwBeginInfrastructureStructure(m):infrastructureMove||["road","land"].includes(kind)?nwBeginInfrastructureStructure(m):transformScopedReview?nwBeginOwnedStructure(m):["coordinated","replication"].includes(kind)||kind==="road"&&Object.getOwnPropertyDescriptor(request??{},"operation")?.value==="road-split"?nwBeginOwnedStructure(m):()=>{};let success=false;
+  lastReviewWork=null;lastApplyWork=null;lastIndexReview=null;lastIndexApply=null;lastSealReview=null;lastSealApply=null;const moveTarget=kind==="move"?Object.getOwnPropertyDescriptor(request??{},"targetId")?.value:null;const infrastructureMove=kind==="move"&&project.world.entities.some(e=>{m.spend();return e.id===moveTarget&&["region","settlement"].includes(e.kind);});const transformScopedReview=infrastructureMove||["group","rotation","scale","vertex","road","land"].includes(kind);const closeReviewOwned=kind==="coordinated"?nwBeginInfrastructureStructure(m):infrastructureMove||["road","land"].includes(kind)?nwBeginInfrastructureStructure(m):transformScopedReview?nwBeginOwnedStructure(m):["coordinated","replication"].includes(kind)||kind==="road"&&Object.getOwnPropertyDescriptor(request??{},"operation")?.value==="road-split"?nwBeginOwnedStructure(m):()=>{};let success=false;
   const reviewLawStats={captured:0,reused:0,fallbacks:0,immutableWork:0};
   const localityBase=researchLocality&&['move','replication'].includes(kind)?project:null;
   const openIndexReview=()=>nwOpenGeometryReview(m,indexContext,{proofEnabled:geometryMode==='adaptive-proof'||optimizedApply,localBase:localityBase});
@@ -447,8 +453,11 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
    const applyLawStats={captured:0,reused:0,fallbacks:0,immutableWork:0};
    const reuseApplyLaw=researchApplyProofReuse&&(transformScopedApply||p.movementProof||editorQualifiedProfile&&(p.copyProof||p.road&&review.intent.operation==='road-split'))&&!!applyScribe;
    const compactCopy=editorQualifiedProfile&&p.replication&&review.intent.mode==='copy';
-   const historyScribe=researchHistoryScribe?(compactCopy?([...undoStack,...redoStack].find(e=>e.scribe)?.scribe??applyScribe):applyScribe):null;
+   const historyScribe=researchHistoryScribe?(editorQualifiedProfile?([...undoStack,...redoStack].find(e=>e.scribe)?.scribe??applyScribe):applyScribe):null;
    const historyCacheBytes=historyScribe?.retainedBytes??0;
+   // All qualified edits store the same exact canonical bytes with private,
+   // lossless chunk sharing. No law or verification receipt is reused.
+   const packedHistory=editorQualifiedProfile;
    const scribeApplyStats={calls:0,reused:0,bytes:0};
    const canonicalApply=project=>{const run=()=>applyProof(()=>nwCanonicalWorldBytes(project,m));return applyScribe?nwWithResearchCanonicalScribe(m,applyScribe,scribeApplyStats,run):run();};
    const eligible=optimizedApply&&p.indexEligible&&(transformScopedApply||p.gridSeal||p.localityEligible||researchReplicationIndex&&p.replication||nwHostProofEligible({...p,intent:review.intent}));
@@ -506,13 +515,16 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
    if(JSON.stringify(next.effects)!==JSON.stringify(review.effects))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed effects differ');
     if(JSON.stringify(next.policyTransfers??[])!==JSON.stringify(review.policyTransfers??[]))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed policy transfers differ');
    const beforeBytes=nwRequireIndependentVerification(()=>canonicalApply(p.base.document.project));
-   m.spend(Math.ceil((bytes.length+beforeBytes.length)/64));
-   if(!compactCopy&&beforeBytes.length+bytes.length+historyCacheBytes>HISTORY_BYTES)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','History capacity exceeded');
+   // Packed history retains owned chunks, not these contiguous buffers.
+   // Its codec meters each hash scan, exact comparison and owned byte copy.
+   // The raw representation keeps its original full-buffer retention charge.
+   m.spend(packedHistory?1:Math.ceil((bytes.length+beforeBytes.length)/64));
+   if(!packedHistory&&beforeBytes.length+bytes.length+historyCacheBytes>HISTORY_BYTES)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','History capacity exceeded');
    const document=nwHostFreeze({...p.base.document,project:next.project}),plan=nwRequireIndependentVerification(()=>nwHostFreeze(nwRenderPlan(document.project,m)));
    const staged=Object.freeze({document,plan,session:p.base.session,revision:revision+1});
    // Private immutable snapshots and exact bytes; discard redo only after
    // successful new commit. Evict oldest undo entries at explicit limits.
-   const packed=compactCopy?nwPackHistoryBytes(beforeBytes,bytes,[...undoStack,...redoStack].filter(e=>e.packed).map(e=>e.packed),m):null;
+   const packed=packedHistory?accelerationClock('history-packing',m,()=>nwPackFluentHistoryBytes(beforeBytes,bytes,[...undoStack,...redoStack].filter(e=>e.packed).map(e=>e.packed),m)):null;
    const entry=Object.freeze({before:p.base.document.project,after:document.project,...(packed?{packed}:{beforeBytes,afterBytes:bytes,bytes:beforeBytes.length+bytes.length+historyCacheBytes}),session:p.base.session,effects:review.effects,...(historyScribe?{scribe:historyScribe}:{})});
    const history=[...undoStack,entry];
    const storage=()=>editorQualifiedProfile?nwHistoryStorage(history,m).bytes:history.reduce((n,e)=>n+e.bytes,0);
@@ -529,7 +541,9 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
    if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');
    const document={...accepted.document,savedAt:now()};
    if(workspace!==undefined)document.workspace=workspace;
-   const m=nwCreateStructureMeter();return admissionProof(m,()=>nwEncodeNativeDocument(document,m));
+   const m=nwCreateStructureMeter(),scribe=editorQualifiedProfile?(jurisdiction?.base===accepted?jurisdiction.scribe:null)??[...undoStack,...redoStack].find(e=>e.scribe)?.scribe:null;
+   // Reuse bytes only after the unchanged fresh archive envelope/law gate.
+   return admissionProof(m,()=>scribe?nwWithResearchCanonicalScribe(m,scribe,{calls:0,reused:0,bytes:0},()=>nwEncodeNativeDocument(document,m)):nwEncodeNativeDocument(document,m));
   }
  });
 }

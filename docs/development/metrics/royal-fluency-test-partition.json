@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "originalSha256": "d5a330fbae168a77c7b8bed68baf4859440d5b8a39fae8456050edf5e6079d99",
+  "registrations": 7,
+  "calls": [
+    {
+      "title": "Fluent byte accounting equals an exhaustive chunk inventory after retention, eviction and branching",
+      "file": "tests/native-fluency.test.js",
+      "sha256": "86a262195582e18ed87c3d507df45bec64a663ece99cd1bae74dad39617b68b9"
+    },
+    {
+      "title": "Fluency small paired workflows preserve exact products and portable archives",
+      "file": "tests/native-fluency.test.js",
+      "sha256": "cfb900070575f0745ff79cbe2fc808f57de689c05bb747292e8ad0a8f5b63601"
+    },
+    {
+      "title": "Fluency packing faults preserve accepted state and redo, and imported bytes remain detached",
+      "file": "tests/native-fluency.test.js",
+      "sha256": "381e440a6b8773af6893adc6409746cf80bcf9b44c8cc0cbd9827b27b76a3076"
+    },
+    {
+      "title": "Fluency cached saves retain exact Unicode archive bytes and reject invalid workspace and UTF-8",
+      "file": "tests/native-fluency.test.js",
+      "sha256": "8c0e3a9cbb203600c1fd2b75065b79b81e21674339375f49b8b41756c35e944c"
+    },
+    {
+      "title": "Fluency forty-edit 2K session completes and exactly replays retained history under original caps",
+      "file": "tests/native-fluency-session.test.js",
+      "sha256": "f26115729deab3cb00950140d59936cd5844c3c06e70addc1abd53b02a96103d"
+    },
+    {
+      "title": "Fluency actual2K matrix completes all thirty workflows with original independent law",
+      "file": "tests/native-fluency-matrix.test.js",
+      "sha256": "f10a55e7c944f21b97ef4bc1027abf74726bb1ca4e63cfe7af32fd9c1863708a"
+    },
+    {
+      "title": "Fluency preserves all twenty-four compact stretched sparse and complex 2K lifecycle witnesses",
+      "file": "tests/native-fluency-layouts.test.js",
+      "sha256": "e42120eb5a117f8f8e1accbd98d4164e22dac05126c40b0e1c2a2ccd610cddfb"
+    }
+  ]
+}
