@@ -84,5 +84,11 @@
   "rectangleChanged": false,
   "mergeReleaseDeployment": false,
   "rollback": "Explicit revert to qualified parent; immutable pre-F rollback unchanged",
-  "nextAction": "Verify complete exact-head qualification; no CI wait during implementation"
+  "nextAction": "Verify complete exact-head qualification; no CI wait during implementation",
+  "ciLaunchRecovery": {
+    "originalCommit": "1b46324c01fb337fa7795532e2d83e8661ea5200",
+    "observation": "Commit and branch verified, but no push, pull_request or workflow_dispatch runs were created; workflow definitions enabled.",
+    "action": "Checkpoint-only Contents API commit requesting the same complete batch qualification. Runtime, tests, limits and artifact unchanged.",
+    "qualification": "pending actual exact-head run"
+  }
 }
