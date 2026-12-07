@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "parent": "a88871b9fd00414b0d8287f80abcd55e1d09bb80",
+  "status": "checker-corrected-hosted-rerun-pending",
+  "failure": {
+    "runId": 47754071240,
+    "engineWorkers": [
+      146413436450,
+      146413436483
+    ],
+    "message": "2049 !== 2048",
+    "location": "qualifyBudgetFBrowser before step19 lifecycle",
+    "cause": "The earlier mixed-session copy legitimately increases the original 2048 building fixture to 2049. Browser producer and receipt verifier incorrectly retained the starting count.",
+    "combined": "Correctly failed because both mixed-road workers failed;no combined acceptance credit"
+  },
+  "observed": {
+    "nodeShards": 16,
+    "nodeShardsPassed": 16,
+    "sentinel": 47754071300,
+    "sentinelStatus": "success",
+    "sparseBrowserReceipts": [
+      {
+        "version": 1,
+        "source": "a88871b9fd00414b0d8287f80abcd55e1d09bb80",
+        "runId": "47754071240",
+        "attempt": "1",
+        "engine": "chromium",
+        "profile": "royal-budget-f-detached",
+        "kind": "sparse",
+        "artifactSha256": "cf823958b32d6b37a35a51c564cc9ab42dc12d13d2318d7837029437cbba3673",
+        "referenceSha256": "98940d4d2fe71232c552b66cffa0b04b8c68c383f0704be513e01a2b5ea59ceb",
+        "playableSha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+        "inventorySha256": "1e1f869b2b6af386c78d874e834993c6cca2f8c46e1c17c5ec5bafd39c329bcc",
+        "active": false,
+        "rectangles": false,
+        "rows": [
+          {
+            "id": "copy-functional",
+            "status": "passed",
+            "times": {
+              "firstReview": 522.3000000000029,
+              "repeatReview": 201,
+              "apply": 497.40000000000873,
+              "undo": 474.3000000000029,
+              "redo": 400.79999999998836,
+              "save": 234.5,
+              "reopen": 553.5
+            },
+            "cancel": true,
+            "consent": true,
+            "stale": true,
+            "exactReplay": true,
+            "reopened": true,
+            "archiveBytes": 4410945,
+            "work": {
+              "review": {
+                "success": true,
+                "limit": 2000000,
+                "spent": 936498,
+                "remaining": 1063502
+              },
+              "apply": {
+                "success": true,
+                "limit": 4000000,
+                "spent": 3936460,
+                "remaining": 63540,
+                "scribe": {
+                  "calls": 2,
+                  "reused": 33278,
+                  "bytes": 8820047
+                },
+                "proofReuse": {
+                  "captured": 1,
+                  "reused": 1,
+                  "fallbacks": 1,
+                  "immutableWork": 1
+                }
+              }
+            },
+            "independent": {
+              "status": "passed",
+              "work": {
+                "limit": 6000000,
+                "spent": 4339538,
+                "remaining": 1660462
+              }
+            },
+            "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification",
+            "kind": "sparse",
+            "layout": "sparse",
+            "inputSha256": "fb34acd9104e4021a6b373d3c68f97c49d0bb17e13cf073e6aaaa4e72a451abb",
+            "targetId": "e:00000000000000000000000000000002:72",
+            "prefix": 0,
+            "buildings": 2048
+          }
+        ],
+        "status": "passed",
+        "offline": true,
+        "errors": [],
+        "network": []
+      },
+      {
+        "version": 1,
+        "source": "a88871b9fd00414b0d8287f80abcd55e1d09bb80",
+        "runId": "47754071240",
+        "attempt": "1",
+        "engine": "firefox",
+        "profile": "royal-budget-f-detached",
+        "kind": "sparse",
+        "artifactSha256": "cf823958b32d6b37a35a51c564cc9ab42dc12d13d2318d7837029437cbba3673",
+        "referenceSha256": "98940d4d2fe71232c552b66cffa0b04b8c68c383f0704be513e01a2b5ea59ceb",
+        "playableSha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+        "inventorySha256": "1e1f869b2b6af386c78d874e834993c6cca2f8c46e1c17c5ec5bafd39c329bcc",
+        "active": false,
+        "rectangles": false,
+        "rows": [
+          {
+            "id": "copy-functional",
+            "status": "passed",
+            "times": {
+              "firstReview": 717,
+              "repeatReview": 294,
+              "apply": 623,
+              "undo": 505,
+              "redo": 455,
+              "save": 282,
+              "reopen": 730
+            },
+            "cancel": true,
+            "consent": true,
+            "stale": true,
+            "exactReplay": true,
+            "reopened": true,
+            "archiveBytes": 4410945,
+            "work": {
+              "review": {
+                "success": true,
+                "limit": 2000000,
+                "spent": 935837,
+                "remaining": 1064163
+              },
+              "apply": {
+                "success": true,
+                "limit": 4000000,
+                "spent": 3932552,
+                "remaining": 67448,
+                "scribe": {
+                  "calls": 2,
+                  "reused": 33278,
+                  "bytes": 8820047
+                },
+                "proofReuse": {
+                  "captured": 1,
+                  "reused": 1,
+                  "fallbacks": 1,
+                  "immutableWork": 1
+                }
+              }
+            },
+            "independent": {
+              "status": "passed",
+              "work": {
+                "limit": 6000000,
+                "spent": 4339027,
+                "remaining": 1660973
+              }
+            },
+            "replayMeter": "not exposed by public API;4M enforced by exact native code and measured by Node profile qualification",
+            "kind": "sparse",
+            "layout": "sparse",
+            "inputSha256": "fb34acd9104e4021a6b373d3c68f97c49d0bb17e13cf073e6aaaa4e72a451abb",
+            "targetId": "e:00000000000000000000000000000002:72",
+            "prefix": 0,
+            "buildings": 2048
+          }
+        ],
+        "status": "passed",
+        "offline": true,
+        "errors": [],
+        "network": []
+      }
+    ]
+  },
+  "correction": {
+    "paths": [
+      "scripts/development/royal-budget-f.mjs",
+      "tests/native-successor-regression.test.js",
+      "scripts/development/native-node-weights-20261207.json"
+    ],
+    "behavior": "Derive exact counts from each immutable input,compare imported live counts,record actual count,and independently require reconstructed input counts in the combined receipt verifier.",
+    "mixedCounts": {
+      "buildings": 2049,
+      "entities": 8201
+    },
+    "mixedInputSha256": "27879e370b46de602b4ed956fc6093b0766012d4b3942b90f764aecb911a0ada",
+    "preservation": "Historical synthetic v1 receipts without count metadata retain their original 2048 contract. Production input identities always include exact counts;missing or altered receipt counts then refuse.",
+    "regression": "Append full producer/consumer Node protocol using actual F mounted source and exact18edit prefix;complete lifecycle plus wrong/missing count negatives. Historical test bytes preserved;only active scheduling estimates refreshed."
+  },
+  "unchanged": [
+    "Every previous test",
+    "Every engine/search/proof/archive/history limit",
+    "Current playable",
+    "Native and frozen inactive E graphs",
+    "Detached F engine artifact",
+    "Rectangle contender",
+    "All workers,timeouts,parallelism and full/main gates"
+  ],
+  "activation": false,
+  "localProducerRegression": {
+    "status": "passed",
+    "durationMs": 58523.560219,
+    "buildings": 2049,
+    "entities": 8201,
+    "completeLifecycle": true,
+    "wrongOrMissingCountsRefuse": true,
+    "actualBrowsers": "Pending hosted rerun;Node protocol is not a browser claim"
+  }
+}
