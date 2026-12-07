@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "kind": "detached-native-research-evidence",
+  "source": "ec843d7bb8f41b3071a8e7d6306ddeb69ed533bf",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner approved Royal Breakthrough A01\u201303 only;all tests/limits/playable/rectangle unchanged;no CI waiting",
+  "startingQualification": {
+    "scout": 47719648715,
+    "sentinel": 47719648816,
+    "combinedJob": 146305220276,
+    "files": 77,
+    "tests": 810,
+    "browsers": 2,
+    "actual2KbrowserJob": 146304129879
+  },
+  "artifact": {
+    "sha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+    "bytes": 1142592,
+    "changed": false
+  },
+  "status": "submission-pending-not-qualified",
+  "activeCandidate": false,
+  "completed": [
+    "22matched quiet/observed refusal profiles with work parity",
+    "30operations under2broad contenders and narrowed selected contender",
+    "54core cells complete with previous exact product digests",
+    "Split preparation39.25percent lower;2splitReviews now fit",
+    "Broad generic scope/writer experiments remain unselected"
+  ],
+  "pending": [
+    "20Review resource blockers",
+    "2splitApply resource blockers",
+    "Separate B04\u201306 approval",
+    "Broader2Kbrowser qualification and separate activation review"
+  ],
+  "limits": {
+    "coordinate": 100000,
+    "entities": 9216,
+    "relations": 10240,
+    "namespaces": 256,
+    "vertices": 128,
+    "rings": 16,
+    "polygons": 8,
+    "path": 128,
+    "ports": 64,
+    "rules": 8192,
+    "locks": 8192,
+    "work": 6000000,
+    "archive": {
+      "bytes": 20971520,
+      "depth": 64,
+      "values": 1200000,
+      "token": 4096,
+      "zoomMin": 0.0001,
+      "zoomMax": 10000
+    },
+    "review": 2000000,
+    "applyReplay": 4000000,
+    "preparation": 6000000,
+    "historyEntries": 32,
+    "historyBytes": 16777216,
+    "factEntries": 8192,
+    "factEstimatedBytes": 2097152
+  },
+  "evidence": [
+    "docs/development/metrics/royal-breakthrough-census.json",
+    "docs/development/metrics/royal-breakthrough-contenders.json",
+    "docs/development/metrics/royal-breakthrough-candidate-traces.json",
+    "docs/development/metrics/royal-breakthrough-core.json",
+    "docs/development/metrics/royal-breakthrough-selected.json"
+  ],
+  "localTests": {
+    "cases": 81,
+    "passed": 81,
+    "failed": 0,
+    "skipped": 0,
+    "added": 6
+  },
+  "rollback": "Remove detached pass;retain historical evidence and byte-identical qualified playable engine",
+  "next": "Verify exact-head routine CI;obtain B04\u201306 approval. No automatic activation,merge,release or deeper CI.",
+  "recommendation": "HOLD activation;complete8of30 unchanged,Review10of30;propose conservative geometry/obstruction work for B04\u201306"
+}
