@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "kind": "detached-native-research-evidence",
+  "source": "6a5b61aefd6c924396ba8aa7b727efd0946c689c",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner approved Royal Breakthrough B04\u201306;all tests/limits/playable/rectangle unchanged;no CI waiting",
+  "startingQualification": {
+    "scout": 47722104656,
+    "sentinel": 47722104632,
+    "combinedJob": 146312976200,
+    "files": 77,
+    "tests": 816,
+    "browsers": 2
+  },
+  "artifact": {
+    "sha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+    "bytes": 1142592,
+    "changed": false
+  },
+  "status": "submission-pending-not-qualified",
+  "activeCandidate": false,
+  "completed": [
+    "All12BatchB2Ktargets complete",
+    "20of30complete2Kworkflows with fresh original law",
+    "54core workflows preserve previous exact products/effects/history",
+    "Six mixed2Knew-family/core edits with exact retained replay",
+    "Original route preflight clears served rotation without changing agenda or authority"
+  ],
+  "pending": [
+    "8road/landReview resource blockers",
+    "2splitApply resource blockers",
+    "Separate C07\u201308 approval",
+    "Final broad lifecycle/browser proof and activation review"
+  ],
+  "limits": {
+    "coordinate": 100000,
+    "entities": 9216,
+    "relations": 10240,
+    "namespaces": 256,
+    "vertices": 128,
+    "rings": 16,
+    "polygons": 8,
+    "path": 128,
+    "ports": 64,
+    "rules": 8192,
+    "locks": 8192,
+    "work": 6000000,
+    "archive": {
+      "bytes": 20971520,
+      "depth": 64,
+      "values": 1200000,
+      "token": 4096,
+      "zoomMin": 0.0001,
+      "zoomMax": 10000
+    },
+    "review": 2000000,
+    "applyReplay": 4000000,
+    "preparation": 6000000,
+    "historyEntries": 32,
+    "historyBytes": 16777216,
+    "factEntries": 8192,
+    "factEstimatedBytes": 2097152
+  },
+  "evidence": [
+    "docs/development/metrics/royal-breakthrough-b-operations.json",
+    "docs/development/metrics/royal-breakthrough-b-core.json",
+    "docs/development/metrics/royal-breakthrough-b-history.json",
+    "docs/development/metrics/royal-breakthrough-b-traces.json"
+  ],
+  "localTests": {
+    "cases": 89,
+    "passed": 89,
+    "failed": 0,
+    "skipped": 0,
+    "added": 8
+  },
+  "rollback": "Remove detached pass;retain historical evidence and byte-identical qualified playable engine",
+  "next": "Verify exact-head routine CI;obtain C07\u201308approval. No automatic activation,merge,release or deeper CI.",
+  "recommendation": "HOLD activation;20of30complete;propose C07\u201308 for remaining ten road/land blockers"
+}
