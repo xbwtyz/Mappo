@@ -32,3 +32,11 @@ test('Current aggregate binds all five active receipts and rejects false green s
  assert.deepEqual(verifyCurrentWorkers(workers,manifest,identity,build,base,inputs),core);
  for(const mutate of [x=>x.pop(),x=>x.push(x[0]),x=>x[1].payload.active=false,x=>x[1].payload.profile='royal-budget-f-inactive',x=>x[1].payload.engine='firefox',x=>x[1].payload.source='f'.repeat(40),x=>x[1].payload.attempt='2',x=>x[1].payload.artifactSha256=ROLLBACK_SHA256,x=>x[1].payload.rollbackSha256='0'.repeat(64),x=>x[1].payload.workflows.pop(),x=>x[1].payload.controls.pop(),x=>x[1].payload.workflows[0].work.apply.spent=4000001,x=>x[3].payload.rows[1].prefix=17,x=>x[3].payload.rows[1].counts.entities--,x=>x[3].payload.rows[0].exactReplay=false,x=>x[3].payload.network=['https://example.invalid'],x=>x[0].payload.results.pop()]){const bad=structuredClone(workers);mutate(bad);assert.throws(()=>verifyCurrentWorkers(bad,manifest,identity,build,base,inputs));}
 });
+
+test('Archived E keeps exact source paths, shared fault scope and its own trusted diagnostic identity',async()=>{
+ const {loadArchivedE,archivedEInventory,historySource}=await import('../scripts/development/native-history-reference.mjs'),runtime=await loadArchivedE(),clock=await import('../src/native/inactive-2k/acceleration-clock.js'),diagnostic=await import('../src/native/inactive-2k/world-diagnostic.js'),{nwGetDiagnostic:rootDiagnostic}=await import('../src/native/world-diagnostic.js');
+ assert.equal(clock.observeAcceleration,runtime.observeAcceleration);assert.equal(diagnostic.nwGetDiagnostic,runtime.nwGetDiagnostic);
+ for(const row of archivedEInventory().modules)assert.equal(await readFile(new URL('../src/native/inactive-2k/'+row.name,import.meta.url),'utf8'),historySource('src/native/inactive-2k/'+row.name));
+ let error;try{runtime.nwCreateEditorHost({researchDoubleWork:true});}catch(e){error=e;}
+ assert(error);assert.equal(runtime.nwGetDiagnostic(error)?.code,'INVALID_INPUT');assert.equal(rootDiagnostic(error),null);assert.equal(runtime.nwGetDiagnostic({diagnostic:{code:'INVALID_INPUT'}}),null);
+});

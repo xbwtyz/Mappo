@@ -16,7 +16,7 @@ Owner approved F activation review and then retirement of superseded maintained 
 
 ## Bounded retirement and coverage
 
-The 43-module E graph and its two metadata files have been removed from the branch. `native-history-reference.mjs` loads and validates their original hashes from immutable ancestor `a3a336266f4729358dd95a8a96e72f2ed9e9c131` when historical regression tests need that control. It materializes temporary test modules, imports them and removes the files. Full Node checkouts retain the ancestor. No historical test registration was removed, skipped or weakened.
+The 43-module E graph and its two metadata files have been removed from the branch. `native-history-reference.mjs` loads and validates their original hashes from immutable ancestor `a3a336266f4729358dd95a8a96e72f2ed9e9c131` when historical regression tests need that control. It publishes a hash-verified graph atomically in the ignored test cache and exposes a generated link at the old test path. Parallel tests share the same module URLs, fault observer and branded diagnostic reader. This cache survives until checkout cleanup; it is neither maintained source nor a playable selector. Full Node checkouts retain the ancestor. No historical test registration was removed, skipped or weakened.
 
 The complete current browser matrix replaces 13 superseded/duplicate worker assignments with five: general editor Scout in both browsers, one API worker per browser and one blocker worker per browser. API workers retain thirty 2K operation lifecycles, two mixed-copy viewport lifecycles and two actual Cancel/Apply/Undo/Redo control witnesses. Blocker workers retain sparse copy and exact road-width step 19 after eighteen mixed edits. Every current receipt must be active F and match the default artifact, source, run, attempt, browser, input hashes and unchanged budgets; the aggregate rejects missing or duplicate workers. General Scout now mounts F and keeps all nine editor witnesses and required rotation witnesses. Grand remains opt-in with its four existing lanes.
 
@@ -27,3 +27,7 @@ Additional current coverage runs the existing geometry, relationship, structure,
 ## Unchanged boundaries
 
 Review 2M; Apply and replay 4M; preparation 6M; search 1.4M plus 600k proof reserve; 9,216 entities; 10,240 relations; 32 history entries and 16 MiB; archive 20 MiB/depth 64/1.2M values/token 4,096; facts 8,192/2 MiB; numeric cache 2,048. No limit was raised. Sparse copy remains close to its 4M Apply ceiling, and 2K history can retain only one entry under the byte cap. This does not claim arbitrary 2K maps or release readiness.
+
+## Activation adapter correction
+
+The first activation run passed all five actual browser workers, but five Node shards failed because the archived-E adapter removed two paths still read by frozen tests and supplied a diagnostic reader from a different module instance. The correction restores those paths through the ignored archive cache and binds historical callers to the archived graph's actual diagnostic module. It does not accept unbranded diagnostic payloads or alter historical assertions. All F source modules, the default artifact and engine limits remain unchanged. The corrected exact head requires a fresh complete activation run.

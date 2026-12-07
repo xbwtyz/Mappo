@@ -28,3 +28,6 @@ yarn-debug.log*
 yarn-error.log*
 
 # Deliberately NOT ignored: index.html, dist/, tests/fixtures/, docs/images/
+
+# Generated immutable historical-test link; never a maintained engine graph
+/src/native/inactive-2k

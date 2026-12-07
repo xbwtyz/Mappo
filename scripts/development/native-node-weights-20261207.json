@@ -28,7 +28,7 @@
     {
       "file": "tests/native-current-engine.test.js",
       "ms": 90000,
-      "tests": 4,
+      "tests": 5,
       "basis": "conservative activation estimate; local blocker protocol approximately53s, not hosted timing"
     },
     {

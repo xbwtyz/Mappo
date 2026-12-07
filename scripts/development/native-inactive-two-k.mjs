@@ -7,11 +7,10 @@ import {resolve,basename,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {buildNativePreview,buildNativePreviewGraph} from './native-standalone.mjs';
-const {nwCreateEditorHost:nwCreateInactiveTwoKHost}=await loadArchivedE();const NW_INACTIVE_TWO_K_PROFILE='royal-breakthrough-e-inactive';
-import {nwGetDiagnostic as nwInactiveDiagnostic} from '../../src/native/world-diagnostic.js';
+const {nwCreateEditorHost:nwCreateInactiveTwoKHost,nwGetDiagnostic:nwInactiveDiagnostic}=await loadArchivedE();const NW_INACTIVE_TWO_K_PROFILE='royal-breakthrough-e-inactive';
 const root=fileURLToPath(new URL('../../',import.meta.url)),native=resolve(root,'src/native'),overlay=resolve(native,'inactive-2k');
 const hash=s=>createHash('sha256').update(s).digest('hex');
-export {nwCreateInactiveTwoKHost};
+export {nwCreateInactiveTwoKHost,nwInactiveDiagnostic};
 export async function inactiveTwoKInventory(){return archivedEInventory();}
 export async function buildInactiveTwoKPreview(){
  const manifest=await inactiveTwoKInventory(),names=new Set(manifest.modules.map(x=>x.name));
