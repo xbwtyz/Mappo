@@ -34,7 +34,18 @@ export function nwAdminRelated(project,ids){
  }
  return [...result].sort();
 }
-export function nwAdminFocus(plan,ids,width,height){
+export function nwAdminFocus(plan,ids,width,height,reviewPlan=null){
+ // Focus the geometry currently displayed by Review. A retirement can omit
+ // a selected root: keep its accepted geometry as a navigation fallback.
+ // This presentation overlay never enters an edit, validator or archive.
+ if(reviewPlan){
+  const overlay={};
+  for(const key of ['areas','roads','paths','junctions']){
+   const visible=new Set(reviewPlan[key].map(row=>row.id));
+   overlay[key]=[...reviewPlan[key],...plan[key].filter(row=>!visible.has(row.id))];
+  }
+  plan=overlay;
+ }
  const targets=new Set(ids);let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
  function add(p,pad=0){minX=Math.min(minX,p.x-pad);minY=Math.min(minY,p.y-pad);maxX=Math.max(maxX,p.x+pad);maxY=Math.max(maxY,p.y+pad);}
  for(const a of plan.areas)if(targets.has(a.id))for(const p of a.polygons)for(const v of p.outer)add(v);

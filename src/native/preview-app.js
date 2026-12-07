@@ -431,7 +431,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function adminIdle(){if(gesture||review||landDraft||insertionDraft||stampDraft){status('Finish or cancel the current edit first');return false;}return true;}
  function adminFocus(){
   if(gesture||!selectedIds.length)return;
-  const view=host.view(),{width,height}=dimensions(),next=nwAdminFocus(view.plan,selectedIds,width,height);
+  const view=host.view(),{width,height}=dimensions(),next=nwAdminFocus(view.plan,selectedIds,width,height,review?.plan);
   if(next){clearHover();camera=next;paint();}
  }
  function adminReveal(ids,view){

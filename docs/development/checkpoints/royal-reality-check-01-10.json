@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "kind": "royal-reality-check-implementation",
+  "date": "2026-12-07 Pacific",
+  "parent": "4181456ab16afb16edb8e57ae33ad8b2f69e09a7",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "ownerApproval": "alright, approved, all green",
+  "goal": "Audit actual editing usability at2K; fix demonstrated bounded blockers rather than optimize benchmarks",
+  "tasks": [
+    {
+      "id": "01",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "02",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "03",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "04",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "05",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "06",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "07",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "08",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "09",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    },
+    {
+      "id": "10",
+      "implementation": "complete",
+      "hostedQualification": "pending"
+    }
+  ],
+  "artifact": {
+    "sha256": "d0588683fea4a1288431ae68a57ffd234d610cbabf7fb80c56d4d6334cf4241e",
+    "bytes": 1171577
+  },
+  "baselineQualification": {
+    "runId": "47903978450",
+    "tests": 907,
+    "files": 94,
+    "status": "success"
+  },
+  "defects": [
+    "2K direct and unified parcel move exhausted existing allowances",
+    "Focus during Review centered accepted rather than displayed proposed geometry"
+  ],
+  "localAcceptance": [
+    "22 actual2K editing trials",
+    "Copied parcel move rotate resize chain;8replays;branch/reopen",
+    "Fresh original-law decode of accepted2K parcel move",
+    "Pose locks preserved in both movement modes",
+    "Focus overlay regression;retired-root fallback",
+    "Existing59-law corpus passed",
+    "Compiled exact candidate former blockers and40-edit/64-replay protocol passed",
+    "All11 focused editor/reality tests passed"
+  ],
+  "hostedEvidence": "New two-browser actual-control and API receipts pending exact-head complete gate",
+  "limitsChanged": false,
+  "rectangleChanged": false,
+  "rollback": "Explicit revert to qualified4181456;pre-F rollback unchanged",
+  "nextAction": "Verify exact-head complete qualification;then owner hands-on usability review",
+  "mergeReleaseDeployment": false,
+  "testInventoryFiles": 95
+}

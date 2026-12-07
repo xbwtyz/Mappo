@@ -83,3 +83,13 @@ test('scrolling command menu reveals End, Home and wrapped arrow targets without
  key('ArrowDown');assert.equal(doc.activeElement.dataset.command,'command0');visible();
  key('Escape');assert(menu.hidden);assert.equal(doc.activeElement,canvas);
 });
+
+test('Focus selection follows reviewed geometry and retains accepted fallback for retired roots',async()=>{
+ const {nwAdminFocus}=await import('../src/native/preview-administration.js');
+ const area=(id,x)=>({id,kind:'parcel',polygons:[{outer:[{x,y:0},{x:x+8,y:0},{x:x+8,y:8},{x,y:8}],holes:[]}]});
+ const accepted={areas:[area('moved',0),area('retired',20)],roads:[],paths:[],junctions:[]},review={...accepted,areas:[area('moved',5000)]},before=JSON.stringify({accepted,review});
+ assert.deepEqual(nwAdminFocus(accepted,['moved'],800,600,review),nwAdminFocus(review,['moved'],800,600));
+ assert.deepEqual(nwAdminFocus(accepted,['retired'],800,600,review),nwAdminFocus(accepted,['retired'],800,600));
+ assert.deepEqual(nwAdminFocus(accepted,['moved','retired'],800,600,review),nwAdminFocus({...review,areas:[review.areas[0],accepted.areas[1]]},['moved','retired'],800,600));
+ assert.equal(nwAdminFocus(accepted,['missing'],800,600,review),null);assert.equal(JSON.stringify({accepted,review}),before);
+});

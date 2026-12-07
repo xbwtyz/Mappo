@@ -73,7 +73,8 @@
         "hidden commands cannot execute and descriptors cannot grant themselves authority",
         "contextual facts show accepted kind-specific information without modifying records",
         "pending review context picking preserves targets and command token when proposed geometry omits them",
-        "scrolling command menu reveals End, Home and wrapped arrow targets without document scrolling"
+        "scrolling command menu reveals End, Home and wrapped arrow targets without document scrolling",
+        "Focus selection follows reviewed geometry and retains accepted fallback for retired roots"
       ],
       "deferred": []
     },

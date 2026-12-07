@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "baseline": "4181456ab16afb16edb8e57ae33ad8b2f69e09a7",
+  "candidateSha256": "d0588683fea4a1288431ae68a57ffd234d610cbabf7fb80c56d4d6334cf4241e",
+  "status": "local-passed-hosted-pending",
+  "buildings": 2048,
+  "trials": 22,
+  "refused": 0,
+  "focus": {
+    "buildings": 2048,
+    "id": "e:00000000000000000000000000000002:71",
+    "accepted": {
+      "x": 12,
+      "y": 11,
+      "zoom": 40.888888888888886
+    },
+    "expected": {
+      "x": 5012,
+      "y": 11,
+      "zoom": 40.888888888888886
+    },
+    "actual": {
+      "x": 5012,
+      "y": 11,
+      "zoom": 40.888888888888886
+    },
+    "reviewAtomic": true,
+    "cancelAtomic": true,
+    "work": {
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 1570111,
+        "remaining": 429889
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 3262074,
+        "remaining": 737926,
+        "scribe": {
+          "calls": 2,
+          "reused": 33277,
+          "bytes": 8791924
+        },
+        "proofReuse": {
+          "captured": 1,
+          "reused": 0,
+          "fallbacks": 1,
+          "immutableWork": 1
+        }
+      },
+      "indexReview": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 2,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 1,
+        "coordinatorCompleted": 1,
+        "obstructionCalls": 0,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0,
+        "proofScopes": 3,
+        "proofCalls": 1,
+        "proofCompleted": 1,
+        "proofFiltered": 0,
+        "proofReused": 0
+      },
+      "indexApply": {
+        "scopes": 4,
+        "calls": 2,
+        "completed": 2,
+        "filtered": 0,
+        "rebuilt": 4,
+        "reused": 0
+      },
+      "sealReview": false,
+      "sealApply": false
+    },
+    "independent": {
+      "limit": 6000000,
+      "spent": 2758838,
+      "remaining": 3241162
+    },
+    "unrelatedPreserved": true,
+    "lockedRefusalAtomic": true
+  },
+  "chain": {
+    "buildings": 2048,
+    "rows": [
+      {
+        "step": "copy",
+        "status": "passed",
+        "ms": 2109.3242759999994,
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1488457,
+            "remaining": 511543
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3561002,
+            "remaining": 438998,
+            "scribe": {
+              "calls": 2,
+              "reused": 33278,
+              "bytes": 8792361
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          }
+        }
+      },
+      {
+        "step": "move",
+        "status": "passed",
+        "ms": 1562.6670830000076,
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1586602,
+            "remaining": 413398
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3160401,
+            "remaining": 839599,
+            "scribe": {
+              "calls": 2,
+              "reused": 33281,
+              "bytes": 8792808
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 0,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          }
+        }
+      },
+      {
+        "step": "rotate",
+        "status": "passed",
+        "ms": 1334.1097950000112,
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1368813,
+            "remaining": 631187,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3743945,
+            "remaining": 256055,
+            "scribe": {
+              "calls": 2,
+              "reused": 33281,
+              "bytes": 8792923
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          }
+        }
+      },
+      {
+        "step": "resize",
+        "status": "passed",
+        "ms": 1108.8104080000048,
+        "work": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1214750,
+            "remaining": 785250,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3589896,
+            "remaining": 410104,
+            "scribe": {
+              "calls": 2,
+              "reused": 33281,
+              "bytes": 8793040
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          }
+        }
+      }
+    ],
+    "retained": 4,
+    "replays": 8,
+    "branch": true,
+    "reopened": true,
+    "archiveBytes": 4396722
+  },
+  "totalLocalMs": 99287.024299,
+  "baselineDefects": [
+    {
+      "operation": "parcel-direct-move",
+      "result": "RESOURCE_EXHAUSTED",
+      "reviewLimit": 2000000,
+      "spent": 2000000
+    },
+    {
+      "operation": "parcel-unified-move",
+      "result": "RESOURCE_EXHAUSTED",
+      "searchLimit": 1400000,
+      "spent": 1400000
+    },
+    {
+      "operation": "focus-reviewed-selection",
+      "acceptedCameraX": 4,
+      "expectedCameraX": 5004,
+      "actualBeforeFixCameraX": 4
+    }
+  ],
+  "limitations": [
+    "Local Chromium launch denied by executor socket restriction; no local real-browser success claimed.",
+    "New Firefox/Chromium actual controls and expanded API trials await exact-head hosted qualification.",
+    "Synthetic connected fixture; no universal freeform 2K editing claim.",
+    "No latency optimization target; timings describe these local trials only."
+  ]
+}
