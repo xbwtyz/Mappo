@@ -86,3 +86,22 @@ export async function nwInstallSnapshotWitness(page){
  };
  return {capture:(label,full=false)=>call('capture',label,full),unchanged:label=>call('unchanged',label),project:(label,allocationLabel=null)=>call('project',label,false,allocationLabel),rows};
 }
+
+// Read live editor workspace through its real Save serialization. Only the
+// download transport is intercepted; hooks are always restored.
+export async function nwReadMountedArchive({beforeSave=null,cameraOnly=false}={}){
+   const browserStart=performance.now();
+   const create=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;
+   let blob=null,filename=null,anchorUrl=null,createdUrl=null;
+   try{
+    URL.createObjectURL=function(value){if(blob)throw Error('multiple camera archive blobs');blob=value;createdUrl=create.call(URL,value);return createdUrl;};
+    HTMLAnchorElement.prototype.click=function(){if(this.href!==createdUrl)throw Error('unexpected camera download anchor');filename=this.download;anchorUrl=this.href;};
+    if(beforeSave)document.getElementById(beforeSave).click();
+    document.getElementById('nw-save').click();
+   }finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}
+   const status=document.getElementById('nw-status').textContent;
+   if(!(blob instanceof Blob)||filename!=='new-world.mappo.json'||anchorUrl!==createdUrl||status!=='Native download prepared')throw Error('Camera archive serialization failed: '+status);
+   const archive=JSON.parse(await blob.text());
+   if(!cameraOnly)return archive;
+   return {workspace:{view:{camera:archive.workspace?.view?.camera}},harness:{browserMs:performance.now()-browserStart,archiveBytes:blob.size}};
+  }

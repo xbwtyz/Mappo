@@ -29,3 +29,19 @@ test('Reality browser chain uses the exact compiled public API through branch an
   }
  }finally{if(prior===undefined)delete globalThis.__realityProtocol;else globalThis.__realityProtocol=prior;}
 });
+
+test('Reality camera probe reads mounted Save workspace and restores transport hooks on every exit',async()=>{
+ const {nwReadMountedArchive,nwCaptureCameraFrame}=await import('../scripts/development/native-browser-helpers.mjs'),saved=new Map(['document','HTMLAnchorElement'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)])),originalCreate=URL.createObjectURL;let mode='ok',live={x:10,y:20,zoom:2},status='',downloads=0,saves=0;
+ class Anchor{click(){downloads++;}}
+ const originalClick=Anchor.prototype.click,create=()=> 'blob:mounted-camera-probe';URL.createObjectURL=create;
+ Object.defineProperty(globalThis,'HTMLAnchorElement',{configurable:true,writable:true,value:Anchor});
+ Object.defineProperty(globalThis,'document',{configurable:true,writable:true,value:{getElementById(id){if(id==='nw-status')return {textContent:status};if(id==='focus')return {click(){live={x:30,y:40,zoom:3};}};assert.equal(id,'nw-save');return {click(){saves++;if(mode==='throw')throw Error('Save failed');if(mode==='missing')return;const blob=new Blob([JSON.stringify({project:{unchanged:true},workspace:{view:{camera:live}}})]),url=URL.createObjectURL(blob),a=new Anchor();a.href=mode==='wrong-anchor'?'blob:wrong':url;a.download=mode==='wrong-name'?'wrong.json':'new-world.mappo.json';a.click();status='Native download prepared';}};}}});
+ const restored=()=>{assert.equal(URL.createObjectURL,create);assert.equal(Anchor.prototype.click,originalClick);};
+ try{
+  const first=await nwReadMountedArchive({cameraOnly:true});assert.deepEqual(first.workspace.view.camera,live);assert(first.harness.archiveBytes>0);restored();
+  const next=await nwReadMountedArchive({beforeSave:'focus'});assert.deepEqual(next.workspace.view.camera,{x:30,y:40,zoom:3});assert.deepEqual(next.project,{unchanged:true});restored();
+  const frame=await nwCaptureCameraFrame(()=>nwReadMountedArchive({cameraOnly:true}),async()=>({x:0,y:0,width:800,height:600}));assert.deepEqual(frame.camera,live);assert.equal(downloads,0);assert.equal(saves,3);
+  for(mode of ['throw','missing','wrong-anchor','wrong-name']){status='';await assert.rejects(()=>nwReadMountedArchive());restored();}
+  mode='ok';live=null;await assert.rejects(()=>nwCaptureCameraFrame(()=>nwReadMountedArchive({cameraOnly:true}),async()=>({x:0,y:0,width:800,height:600})),/Invalid mounted camera frame/);restored();
+ }finally{URL.createObjectURL=originalCreate;for(const [k,d]of saved)if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k];}
+});

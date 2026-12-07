@@ -112,5 +112,14 @@
     "correction": "Portable producer compares every value with sorted object keys, retaining array order except existing explicit entity/relation archive sorting. Add exact compiled API regression plus coordinate and missing-relation corruption rejection.",
     "playableChanged": false,
     "qualification": "pending corrected exact head"
+  },
+  "thirdAttempt": {
+    "source": "4a14c750c8e0c5f98fddad4e1d879f37e918a583",
+    "runId": "47914191049",
+    "status": "failed",
+    "nodeShardsPassed": 16,
+    "cause": "New camera probe used default public export workspace, which does not contain the live mounted editor camera. Both browsers refused Invalid mounted camera frame before mouse selection.",
+    "correction": "Extract and reuse the existing actual Save-button camera serializer; intercept download transport only and restore hooks in finally. Use it for frame, pan, zoom and pending-Review focus observations. Retain invalid-camera rejection.",
+    "validation": "All6 Reality tests plus3 existing Fireproof tests pass locally; playable unchanged. Mounted acceptance still pending."
   }
 }

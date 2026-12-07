@@ -2,7 +2,7 @@ import {qualifyQuickeningBrowser} from './royal-memory-baseline.mjs';
 import {unitedCityFixture,withUnitedAdmissionGrid,assertUnitedRoadNetwork} from './royal-connected-fixture.mjs';
 import {nwAreaHandleLayout,nwAxisScaleGrip,nwLocalScaleLayout} from '../../src/native/preview-handles.js';
 import assert from 'node:assert/strict';
-import {nwExpectedApiInventory,nwExpectedEffectText,nwCaptureCameraFrame,nwFramePoint,nwInstallSnapshotWitness} from './native-browser-helpers.mjs';
+import {nwReadMountedArchive,nwExpectedApiInventory,nwExpectedEffectText,nwCaptureCameraFrame,nwFramePoint,nwInstallSnapshotWitness} from './native-browser-helpers.mjs';
 import {readFile,writeFile} from 'node:fs/promises';
 import {chromium,firefox} from 'playwright';
 import {nwValidateRelationships} from '../../src/native/world-relationships.js';
@@ -74,22 +74,7 @@ for(const engine of engines){
   // during these explicitly read-only probes. Real archive roundtrips below
   // continue to require actual Playwright download events.
   const cameraOverhead=[];
-  const readCameraArchive=async(beforeSave=null,cameraOnly=false)=>{const hostStart=performance.now();const archive=await page.evaluate(async({beforeSave,cameraOnly})=>{
-   const browserStart=performance.now();
-   const create=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;
-   let blob=null,filename=null,anchorUrl=null,createdUrl=null;
-   try{
-    URL.createObjectURL=function(value){if(blob)throw Error('multiple camera archive blobs');blob=value;createdUrl=create.call(URL,value);return createdUrl;};
-    HTMLAnchorElement.prototype.click=function(){if(this.href!==createdUrl)throw Error('unexpected camera download anchor');filename=this.download;anchorUrl=this.href;};
-    if(beforeSave)document.getElementById(beforeSave).click();
-    document.getElementById('nw-save').click();
-   }finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}
-   const status=document.getElementById('nw-status').textContent;
-   if(!(blob instanceof Blob)||filename!=='new-world.mappo.json'||anchorUrl!==createdUrl||status!=='Native download prepared')throw Error('Camera archive serialization failed: '+status);
-   const archive=JSON.parse(await blob.text());
-   if(!cameraOnly)return archive;
-   return {workspace:{view:{camera:archive.workspace?.view?.camera}},harness:{browserMs:performance.now()-browserStart,archiveBytes:blob.size}};
-  },{beforeSave,cameraOnly});if(cameraOnly)cameraOverhead.push({hostMs:performance.now()-hostStart,...archive.harness});return archive;};
+  const readCameraArchive=async(beforeSave=null,cameraOnly=false)=>{const hostStart=performance.now();const archive=await page.evaluate(nwReadMountedArchive,{beforeSave,cameraOnly});if(cameraOnly)cameraOverhead.push({hostMs:performance.now()-hostStart,...archive.harness});return archive;};
   const captureCameraFrame=()=>nwCaptureCameraFrame(()=>readCameraArchive(null,true),()=>get('nw-map').boundingBox());
   if(cohort!=='large'){
   assert(await get('nw-unified').isChecked());await get('nw-unified').uncheck();
