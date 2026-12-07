@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "kind": "bounded-browser-worker-correction",
+  "source": "4e74ca54dced5a6062f39e2371e07574c504de6f",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner asked to split the two long CIs better;preserve every test and all limits,current playable,inactive candidate and rectangle;launch routine CI without waiting.",
+  "status": "submitted-not-qualified",
+  "activeCandidate": false,
+  "startingRun": {
+    "id": 47747981740,
+    "conclusion": "cancelled",
+    "nodeShards": "all16passed",
+    "ordinaryScout": "passed",
+    "sentinel": 47747981727,
+    "nativeChromium": "30+2+2complete",
+    "nativeFirefox": "30+2+2complete",
+    "coronation": "neither receipt completed"
+  },
+  "diagnosis": "Circular top-level-await import in browser library CLI;resolved by separate worker process entry",
+  "completed": [
+    "Separate worker entry and bounded complete-import regression",
+    "Nine source-bound browser workers;all previous native and Coronation cases retained",
+    "Per-layout receipts reconstructed and independently checked as complete per-engine cohorts",
+    "32local tests passed;original tests preserved;both builds byte-identical"
+  ],
+  "pending": [
+    "Exact-head nine-worker completion and strict combined evidence",
+    "Measured worker durations",
+    "Known sparse and step19engine budget blockers remain unresolved;no default activation"
+  ],
+  "localTests": {
+    "cases": 32,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "added": 3,
+    "schedulerTimingRunMs": 14069.639784,
+    "producerProtocolMs": 9206.453393
+  },
+  "nodeShards": 16,
+  "browserWorkers": 9,
+  "maxConcurrentBrowsers": 4,
+  "timeoutsChanged": false,
+  "limitsChanged": false,
+  "engineSourcesChanged": false,
+  "testsRemoved": 0,
+  "evidence": [
+    "docs/development/metrics/coronation-browser-split.json",
+    "docs/plans/0.4x/coronation-browser-split.md"
+  ],
+  "rollback": "Restore worker and aggregate tooling;retain tests,evidence and unchanged engine bytes",
+  "next": "Inspect exact-head worker and combined receipts when owner returns;keep activation on hold"
+}

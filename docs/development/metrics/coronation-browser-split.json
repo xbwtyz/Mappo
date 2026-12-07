@@ -1,0 +1,161 @@
+{
+  "source": "4e74ca54dced5a6062f39e2371e07574c504de6f",
+  "runId": "47747981740",
+  "workers": [
+    {
+      "engine": "chromium",
+      "source": "4e74ca54dced5a6062f39e2371e07574c504de6f",
+      "runId": "47747981740",
+      "artifact": "98940d4d2fe71232c552b66cffa0b04b8c68c383f0704be513e01a2b5ea59ceb",
+      "workflows": 30,
+      "mixed": 2,
+      "controls": 2,
+      "allCompleted": true,
+      "errors": [],
+      "network": [],
+      "coronationReceipt": false
+    },
+    {
+      "engine": "firefox",
+      "source": "4e74ca54dced5a6062f39e2371e07574c504de6f",
+      "runId": "47747981740",
+      "artifact": "98940d4d2fe71232c552b66cffa0b04b8c68c383f0704be513e01a2b5ea59ceb",
+      "workflows": 30,
+      "mixed": 2,
+      "controls": 2,
+      "allCompleted": true,
+      "errors": [],
+      "network": [],
+      "coronationReceipt": false
+    }
+  ],
+  "jobs": [
+    {
+      "id": 146394063249,
+      "name": "Plan exact native qualification",
+      "conclusion": "success",
+      "seconds": 14
+    },
+    {
+      "id": 146394171259,
+      "name": "Successor scout offline browser witnesses (scout)",
+      "conclusion": "success",
+      "seconds": 143
+    },
+    {
+      "id": 146394171289,
+      "name": "Successor scout offline browser witnesses (inactive-firefox)",
+      "conclusion": "cancelled",
+      "seconds": 604
+    },
+    {
+      "id": 146394171344,
+      "name": "Successor scout offline browser witnesses (inactive-chromium)",
+      "conclusion": "cancelled",
+      "seconds": 606
+    },
+    {
+      "id": 146394171638,
+      "name": "Successor scout Node (shard 1)",
+      "conclusion": "success",
+      "seconds": 165
+    },
+    {
+      "id": 146394171649,
+      "name": "Successor scout Node (shard 4)",
+      "conclusion": "success",
+      "seconds": 77
+    },
+    {
+      "id": 146394171663,
+      "name": "Successor scout Node (shard 6)",
+      "conclusion": "success",
+      "seconds": 80
+    },
+    {
+      "id": 146394171669,
+      "name": "Successor scout Node (shard 5)",
+      "conclusion": "success",
+      "seconds": 153
+    },
+    {
+      "id": 146394171674,
+      "name": "Successor scout Node (shard 2)",
+      "conclusion": "success",
+      "seconds": 110
+    },
+    {
+      "id": 146394171683,
+      "name": "Successor scout Node (shard 12)",
+      "conclusion": "success",
+      "seconds": 50
+    },
+    {
+      "id": 146394171703,
+      "name": "Successor scout Node (shard 7)",
+      "conclusion": "success",
+      "seconds": 72
+    },
+    {
+      "id": 146394171706,
+      "name": "Successor scout Node (shard 15)",
+      "conclusion": "success",
+      "seconds": 54
+    },
+    {
+      "id": 146394171720,
+      "name": "Successor scout Node (shard 8)",
+      "conclusion": "success",
+      "seconds": 67
+    },
+    {
+      "id": 146394171722,
+      "name": "Successor scout Node (shard 10)",
+      "conclusion": "success",
+      "seconds": 71
+    },
+    {
+      "id": 146394171742,
+      "name": "Successor scout Node (shard 11)",
+      "conclusion": "success",
+      "seconds": 65
+    },
+    {
+      "id": 146394171748,
+      "name": "Successor scout Node (shard 3)",
+      "conclusion": "success",
+      "seconds": 190
+    },
+    {
+      "id": 146394171756,
+      "name": "Successor scout Node (shard 9)",
+      "conclusion": "success",
+      "seconds": 65
+    },
+    {
+      "id": 146394171757,
+      "name": "Successor scout Node (shard 14)",
+      "conclusion": "success",
+      "seconds": 55
+    },
+    {
+      "id": 146394171765,
+      "name": "Successor scout Node (shard 16)",
+      "conclusion": "success",
+      "seconds": 70
+    },
+    {
+      "id": 146394171840,
+      "name": "Successor scout Node (shard 13)",
+      "conclusion": "success",
+      "seconds": 62
+    },
+    {
+      "id": 146397977426,
+      "name": "Successor scout combined evidence completeness",
+      "conclusion": "failure",
+      "seconds": 5
+    }
+  ],
+  "diagnosis": "Browser library CLI awaited a dynamic Coronation import that statically imports the still-evaluating library; live browser handles kept the unresolved top-level-await cycle pending. Both original native cohorts completed;neither Coronation cohort emitted a receipt."
+}
