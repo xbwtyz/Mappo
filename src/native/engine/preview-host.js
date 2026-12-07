@@ -1,4 +1,4 @@
-import {nwBeginOwnedStructure,nwBeginInfrastructureStructure,nwOwnedRetainAllocation} from './world-structure.js';
+import {nwBeginOwnedStructure,nwBeginInfrastructureStructure,nwOwnedRetainAllocation,nwOwnedStructureKnown} from './world-structure.js';
 import {nwTwoKBeginFrozen,accelerationClock} from './acceleration-clock.js';
 import {nwPackFluentHistoryBytes,nwUnpackHistoryBytes,nwHistoryStorage} from './world-history-bytes.js';
 import {nwLedgerMeasure} from './world-ledger.js';
@@ -37,8 +37,10 @@ import { nwNormalizeRoadEdit,nwReserveRoadEdit,nwBuildRoadEdit,nwVerifyRoadEditD
 function nwHostProofEligible({road,coordinated,group,intent,reservation,allowGroupClearance}){
  return road&&intent.operation==='road-draw'||coordinated&&!intent.allowAccessLoss&&!intent.allowClearance&&!intent.allowReconstruction&&['direct','access'].includes(reservation.strategy)||group&&!intent.allowAccessLoss&&!allowGroupClearance&&['direct','same-provider','alternate-provider'].includes(reservation.strategy);
 }
-function nwHostFreeze(v){
- if(v&&typeof v==='object'){for(const x of Object.values(v))nwHostFreeze(x);Object.freeze(v);}return v;
+function nwHostFreeze(v,known=null){
+ // Only private callsites supply a child already completely frozen in this
+ // invocation, or authenticated by this meter's owned structure traversal.
+ if(v&&typeof v==='object'){if(v===known)return v;for(const x of Object.values(v))nwHostFreeze(x,known);Object.freeze(v);}return v;
 }
 export function nwSecureNamespace(){
  const crypto=globalThis.crypto;
@@ -286,7 +288,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   if(!exact&&!sameBytes(liveBytes,canonical('expected-live',expectedLive),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
   }
   historyLaw('target-law',targetLive);
-  return {document:nwHostFreeze({...base.document,project:targetLive}),plan:nwHostFreeze(nwRenderPlan(targetLive,m))};
+  return {document:nwHostFreeze({...base.document,project:targetLive},nwOwnedStructureKnown(targetLive,m)?targetLive:null),plan:nwHostFreeze(nwRenderPlan(targetLive,m))};
   });
   const staged=Object.freeze({document,plan,session:base.session,revision:revision+1});
   const remaining=from.slice(0,-1),destination=[...to,entry];
@@ -302,9 +304,9 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   if(editorQualifiedProfile&&preparationBudget?.base!==base)preparationBudget={base,m:nwCreateStructureMeter(),fullAttempted:false,ms:0,facts:facts};
   const m=editorQualifiedProfile?preparationBudget.m:nwCreateStructureMeter(),start=performance.now();let success=false;
   const prior=editorQualifiedProfile&&jurisdiction?.base===base?jurisdiction:null;
-  if(editorQualifiedProfile&&!light)preparationBudget.fullAttempted=true;let closeFrozen=()=>{};
+  if(editorQualifiedProfile&&!light)preparationBudget.fullAttempted=true;let closeFrozen=()=>{},closePreparationStructure=()=>{};
   try{
-if(editorQualifiedProfile)closeFrozen=nwTwoKBeginFrozen(m);
+if(editorQualifiedProfile){if(!light)closePreparationStructure=nwBeginInfrastructureStructure(m);closeFrozen=nwTwoKBeginFrozen(m);}
 if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationBudget.facts.registerWorld(base.document.project,m);}
     // Copy consumes immutable serialization fragments, not movement districts.
     // A later movement may add its district using the SAME revision's6M meter.
@@ -319,7 +321,7 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
     const scribe=prior?.scribe??(researchJurisdictionScribe?nwCreateResearchCanonicalScribe(base.document.project,m,editorQualifiedProfile?([...undoStack,...redoStack].find(e=>{m.spend();return e.scribe;})?.scribe??null):null):null);
     jurisdiction={base,district,proof,reviewProof,scribe,inventories:light?0:researchJurisdictionProof&&!researchJurisdictionLifecycle?3:1,setup:m.snapshot(),stats:stats(),proofStats:stats(),reviewStats:stats(),scribeReview:{calls:0,reused:0,bytes:0}};
     success=true;return Object.freeze({...jurisdiction.setup});
-  }finally{closeFrozen();lastPreparationBase=base;const elapsed=performance.now()-start;if(editorQualifiedProfile)preparationBudget.ms+=elapsed;lastPreparationWork=Object.freeze({success,revision:base.revision,...m.snapshot(),ms:editorQualifiedProfile?preparationBudget.ms:elapsed,...(editorQualifiedProfile?{kind:light?'scribe':'district',preparationFacts:preparationBudget.facts.stats()}:{})});}
+  }finally{closeFrozen();closePreparationStructure();lastPreparationBase=base;const elapsed=performance.now()-start;if(editorQualifiedProfile)preparationBudget.ms+=elapsed;lastPreparationWork=Object.freeze({success,revision:base.revision,...m.snapshot(),ms:editorQualifiedProfile?preparationBudget.ms:elapsed,...(editorQualifiedProfile?{kind:light?'scribe':'district',preparationFacts:preparationBudget.facts.stats()}:{})});}
  }
  function prepare(request,kind,allowGroupClearance=false,directOnly=false){
   pending=null;if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');
@@ -392,10 +394,10 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
   const encodeReview=()=>nwRequireIndependentVerification(()=>({plan:nwHostFreeze(nwRenderPlan(proposal.project,m)),bytes:reviewScribe?nwWithResearchCanonicalScribe(m,reviewScribe,jurisdiction.scribeReview,canonicalReview):canonicalReview()}));
   const gridSeal=researchGridSeal&&(transformScopedReview||highwayProof||movementProof||copyProof);
    const sealEligible=(!highwayProof||gridSeal)&&!!indexReview&&proofEligible&&proposal.project.world.entities.length>=64&&(gridSeal||sealMode&&(road||group||coordinated&&reservation.strategy==='access')||researchThousand&&replication&&intent.mode==='copy');
-  const sealed=sealEligible?nwWithCanonicalSeal(nwHostFreeze(proposal.project),m,verifyReview,encodeReview,{researchGrid:gridSeal}):{proof:verifyReview(),encoded:encodeReview(),used:false};
+  const sealed=sealEligible?nwWithCanonicalSeal(nwHostFreeze(proposal.project,nwOwnedStructureKnown(proposal.project,m)?proposal.project:null),m,verifyReview,encodeReview,{researchGrid:gridSeal}):{proof:verifyReview(),encoded:encodeReview(),used:false};
   if(researchThousand)lastSealReview=sealed.used;
   const connectivity=sealed.proof,{plan,bytes}=sealed.encoded;
-  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,connectivity,...(proposal.policyTransfers?{policyTransfers:proposal.policyTransfers}:{}),plan,baseRevision:base.revision,work:m.snapshot().spent,...(rotation?{strategy:reservation.strategy,allowClearance:allowGroupClearance}:{}),...(scale?{strategy:reservation.strategy,scaleReassignments:reservation.reassignments||[]}:{}),...(frontage?{frontageStation:reservation}:{}),...(formation||replication?{strategy:reservation.strategy}:{}),...(vertex?{vertexPlan:reservation}:{}),...(roadLifecycle?{strategy:reservation.strategy||'road-reshape-preservation'}:{}),...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})});
+  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,connectivity,...(proposal.policyTransfers?{policyTransfers:proposal.policyTransfers}:{}),plan,baseRevision:base.revision,work:m.snapshot().spent,...(rotation?{strategy:reservation.strategy,allowClearance:allowGroupClearance}:{}),...(scale?{strategy:reservation.strategy,scaleReassignments:reservation.reassignments||[]}:{}),...(frontage?{frontageStation:reservation}:{}),...(formation||replication?{strategy:reservation.strategy}:{}),...(vertex?{vertexPlan:reservation}:{}),...(roadLifecycle?{strategy:reservation.strategy||'road-reshape-preservation'}:{}),...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})},plan);
   pending={base,review,bytes,infrastructureMove:infrastructureMove,construction,movementProof,copyProof,gridSeal,localityEligible:!!localityBase,indexEligible:!!indexReview,service,vertex,frontage,scale,rotation,formation,replication,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:construction||service||vertex||frontage||scale||rotation||formation||replication||access||coordinated||group||roadLifecycle?nwHostFreeze(reservation):reservation};success=true;return review;
   };
   return reuseReviewLaw?nwWithResearchTransactionLaw(m,construct,completeReview,reviewLawStats):completeReview(construct());
@@ -508,7 +510,7 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
    })));
    const encodeApply=()=>nwRequireIndependentVerification(()=>canonicalApply(next.project));
    const sealEligible=(!highwayProof||p.gridSeal)&&eligible&&next.project.world.entities.length>=64&&(p.gridSeal||sealMode&&(p.road||p.group||p.coordinated&&p.reservation.strategy==='access')||researchThousand&&p.replication&&review.intent.mode==='copy');
-   const sealed=sealEligible?nwWithCanonicalSeal(nwHostFreeze(next.project),m,verifyApply,encodeApply,{researchGrid:p.gridSeal}):{proof:verifyApply(),encoded:encodeApply(),used:false};
+   const sealed=sealEligible?nwWithCanonicalSeal(nwHostFreeze(next.project,nwOwnedStructureKnown(next.project,m)?next.project:null),m,verifyApply,encodeApply,{researchGrid:p.gridSeal}):{proof:verifyApply(),encoded:encodeApply(),used:false};
    if(researchThousand)lastSealApply=sealed.used;
    const bytes=sealed.encoded;
    if(!sameBytes(bytes,p.bytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed geometry differs from independently verified result');
@@ -520,7 +522,7 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
    // The raw representation keeps its original full-buffer retention charge.
    m.spend(packedHistory?1:Math.ceil((bytes.length+beforeBytes.length)/64));
    if(!packedHistory&&beforeBytes.length+bytes.length+historyCacheBytes>HISTORY_BYTES)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','History capacity exceeded');
-   const document=nwHostFreeze({...p.base.document,project:next.project}),plan=nwRequireIndependentVerification(()=>nwHostFreeze(nwRenderPlan(document.project,m)));
+   const document=nwHostFreeze({...p.base.document,project:next.project},nwOwnedStructureKnown(next.project,m)||sealEligible?next.project:null),plan=nwRequireIndependentVerification(()=>nwHostFreeze(nwRenderPlan(document.project,m)));
    const staged=Object.freeze({document,plan,session:p.base.session,revision:revision+1});
    // Private immutable snapshots and exact bytes; discard redo only after
    // successful new commit. Evict oldest undo entries at explicit limits.

@@ -564,7 +564,7 @@ function nwAccelerationOriginalnwCreateResearchLocalRelationships(base,m=nwCreat
  const bg=nwBuildObstructionGrid(buildings,m),rg=nwBuildObstructionGrid(roads,m),pg=nwBuildObstructionGrid(paths,m);
  const district=Object.freeze({
   validate(project,q=nwCreateStructureMeter()){
-   const geometry=guardian.validate(project,q);if(!geometry)return null;
+   let roots=null;const geometry=guardian.validate(project,q,value=>{roots=value;});if(!geometry)return null;
    const id=geometry.buildingId,pathId=geometry.pathId;
    let binding=null,moved=null,path=null,connection=null;
    if(geometry.copy){
@@ -580,8 +580,10 @@ function nwAccelerationOriginalnwCreateResearchLocalRelationships(base,m=nwCreat
    }else{
     const own=bindings.get(id)||[],served=consumers.get(pathId)||[],priorConnections=connections.get(pathId)||[];
     if(own.length!==1||served.length!==1||served[0]!==own[0]||priorConnections.length!==1)return null;binding=own[0];
-    for(const e of project.world.entities){q.spend();if(e.id===id)moved=e;else if(e.id===pathId)path=e;}
-    for(const r of project.world.relations){q.spend();if(r.kind==='connection'&&r.sourceId===pathId){if(connection)return null;connection=r;}}
+    // Roots are carried only from this invocation's complete structural and
+    // geometry traversal, never supplied by a caller or retained as a proof.
+    q.spend(3);moved=roots.building;path=roots.path??es.get(pathId);connection=roots.connection??priorConnections[0];
+    if(moved?.id!==id||path?.id!==pathId||connection?.kind!=='connection'||connection.sourceId!==pathId)return null;
     if(!moved||!path||!connection||connection.id!==priorConnections[0].id)return null;
    }
    const road=es.get(connection.targetId);

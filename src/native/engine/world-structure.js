@@ -33,7 +33,8 @@ function nwWorkMeter(limit){
 }
 function nwRecord(v,keys,label,m){
  m.spend(1+keys.length);
- if(v===null||typeof v!=='object'||Array.isArray(v)||![Object.prototype,null].includes(Object.getPrototypeOf(v)))nwFail(label+' record');
+ if(v===null||typeof v!=='object'||Array.isArray(v))nwFail(label+' record');
+ const prototype=Object.getPrototypeOf(v);if(prototype!==Object.prototype&&prototype!==null)nwFail(label+' record');
  const own=Reflect.ownKeys(v);
  if(own.length!==keys.length)nwFail(label+' keys');
  for(const key of keys){

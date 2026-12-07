@@ -42,8 +42,11 @@
     "preview-host.js",
     "world-access.js",
     "world-archive.js",
+    "world-facts.js",
     "world-geometry.js",
-    "world-history-bytes.js"
+    "world-history-bytes.js",
+    "world-relationships.js",
+    "world-structure.js"
   ],
   "modules": [
     {
@@ -53,8 +56,8 @@
     },
     {
       "name": "preview-host.js",
-      "sha256": "775adcfc710180b68a915cc4d4280e051e4fd65e728c9a4106141b602c366c40",
-      "bytes": 61616
+      "sha256": "d8ae4b620495f1f35c59e913d9267186067520fd37927fe50bf5cfd6391401f8",
+      "bytes": 62209
     },
     {
       "name": "preview-renderer.js",
@@ -148,8 +151,8 @@
     },
     {
       "name": "world-geometry.js",
-      "sha256": "9584ef028866e0854599fc373e393cf9fdfa200f597b1e4bd096dc3dda065ff4",
-      "bytes": 54959
+      "sha256": "ee5473b80320a13fe355ff002efac00f86927344beba6b316495283c3d57effc",
+      "bytes": 55120
     },
     {
       "name": "world-group-delta.js",
@@ -203,8 +206,8 @@
     },
     {
       "name": "world-relationships.js",
-      "sha256": "7a30c31f8be2a9b041f074dcefb522ce17e18a20ebc60308563e96304445e756",
-      "bytes": 47747
+      "sha256": "57b15651c96a8bdb06c1ea9e3d80204523b80c9520a2bca6b5f5992b2777e4f6",
+      "bytes": 47926
     },
     {
       "name": "world-replication.js",
@@ -238,8 +241,8 @@
     },
     {
       "name": "world-structure.js",
-      "sha256": "2d6339851d96148d107819d2f80a5e8d22fed8a8633dbb4f6413d511ba426478",
-      "bytes": 20789
+      "sha256": "7383dd3f7b2367930320fec2eb20991998c9b43fdc566fc8d3ff291ff531df6b",
+      "bytes": 20845
     },
     {
       "name": "world-transaction-delta.js",
@@ -265,5 +268,9 @@
   "fluency": {
     "baseline": "d13381924f0b57954eb674eb939f27d24e2e17d4",
     "baselineSha256": "b0ae4b0dda9a04e82a1984988b5ce067c1cf9ca9f1569d8a3100a4cdbce4472e"
+  },
+  "responsiveness": {
+    "baseline": "4cd83b862d74ea95bb7691782e2572e2b8708e90",
+    "baselineSha256": "b8845eae9fc04ec467f633671d46529b9e2362c94bfc3fc066657b540a3be9d4"
   }
 }

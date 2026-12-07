@@ -704,10 +704,10 @@ function nwAccelerationOriginalnwCreateResearchLocalGeometry(base,m=nwCreateStru
  return Object.freeze({
   // No changes are written to the baseline, index, or accepted world.
   // Null is a deliberate unsupported-scope refusal, not successful proof.
-  validate(project,q=nwCreateStructureMeter()){
+  validate(project,q=nwCreateStructureMeter(),capture=null){
    const n=project.world;
    if(project.schemaVersion!==base.schemaVersion||n.id!==w.id||n.name!==w.name||n.units!==w.units||n.coordinateSystem!==w.coordinateSystem||n.policies!==w.policies)return null;
-   let building=null,path=null,copy=false,copyStructure=null;const bindings=[];
+   let building=null,path=null,changedConnection=null,copy=false,copyStructure=null;const bindings=[];
    if(n.entities.length===w.entities.length+2&&n.relations.length===w.relations.length+3){
     copyStructure=nwValidateStructure(project,q);copy=true;
     for(let i=0;i<w.entities.length;i++){q.spend();if(n.entities[i]!==w.entities[i])return null;}
@@ -728,7 +728,7 @@ function nwAccelerationOriginalnwCreateResearchLocalGeometry(base,m=nwCreateStru
     if(!building)return null;
     for(const r of w.relations){q.spend();if(r.kind==='access-binding'&&r.sourceId===building.id)bindings.push(r);}
     if(bindings.length!==1||es.get(bindings[0].targetId)?.kind!=='accessPath'||path&&path.id!==bindings[0].targetId)return null;
-    for(let i=0;i<w.relations.length;i++){q.spend();const old=w.relations[i],next=n.relations[i];if(old!==next&&(old.id!==next.id||old.kind!=='connection'||next.kind!==old.kind||old.sourceId!==bindings[0].targetId||next.sourceId!==old.sourceId))return null;}
+    for(let i=0;i<w.relations.length;i++){q.spend();const old=w.relations[i],next=n.relations[i];if(old!==next&&(old.id!==next.id||old.kind!=='connection'||next.kind!==old.kind||old.sourceId!==bindings[0].targetId||next.sourceId!==old.sourceId))return null;if(old!==next)changedConnection=next;}
    }
    // Full structural law still runs, including every entity, relation,
    // allocator and policy. Only unchanged GEOMETRY checks are inherited.
@@ -761,6 +761,7 @@ function nwAccelerationOriginalnwCreateResearchLocalGeometry(base,m=nwCreateStru
      q.spend();if(nwGeoRoadHitsPolygon(road,p,q))nwGeoFail('road intersects building footprint','GEOMETRIC_CONFLICT',{affectedRecordIds:[road.id,moved.id]});
     }
    }
+   if(capture!==null){q.spend();capture({building,path,connection:changedConnection});}
    return Object.freeze({stage:'research-local-geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,baselineEntities:baseline.entityCount,copy,buildingId:building.id,pathId:bindings[0].targetId,buildingVisits,roadVisits,fallbacks:Number(bh===null)+Number(rh===null),work:q.snapshot()});
   }
  });

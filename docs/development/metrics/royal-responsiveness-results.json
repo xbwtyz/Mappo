@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "baseline": "4cd83b862d74ea95bb7691782e2572e2b8708e90",
+  "baselineSha256": "b8845eae9fc04ec467f633671d46529b9e2362c94bfc3fc066657b540a3be9d4",
+  "candidateSha256": "abae181ee442b750cff444e5cbefaafa8875094d7d142af32f868e1ef2944ed8",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "scope": "counterbalanced same-process local timing; browser evidence separate",
+  "status": "local-passed-hosted-pending",
+  "observations": [
+    {
+      "operation": "direct-far",
+      "samplesPerProfile": 4,
+      "profiles": {
+        "fluency-F": {
+          "medianMs": {
+            "firstReview": 870.3561339999978,
+            "repeatReview": 237.0679440000015,
+            "apply": 655.7738280000005,
+            "undo": 600.6325720000009,
+            "redo": 600.8074369999958
+          },
+          "reviewWork": 1152116,
+          "applyWork": 3373889
+        },
+        "responsive-F": {
+          "medianMs": {
+            "firstReview": 720.3201754999986,
+            "repeatReview": 225.3139104999982,
+            "apply": 655.7641425000002,
+            "undo": 627.4523384999998,
+            "redo": 577.8173950000028
+          },
+          "reviewWork": 1118846,
+          "applyWork": 3373889
+        }
+      }
+    },
+    {
+      "operation": "copy-functional",
+      "samplesPerProfile": 4,
+      "profiles": {
+        "fluency-F": {
+          "medianMs": {
+            "firstReview": 864.9568805000017,
+            "repeatReview": 224.54370650000055,
+            "apply": 762.9892689999942,
+            "undo": 554.002457999999,
+            "redo": 581.0051144999989
+          },
+          "reviewWork": 936514,
+          "applyWork": 3822474
+        },
+        "responsive-F": {
+          "medianMs": {
+            "firstReview": 687.3361985000001,
+            "repeatReview": 201.9816944999975,
+            "apply": 759.4928865000011,
+            "undo": 621.2340480000021,
+            "redo": 578.7741714999993
+          },
+          "reviewWork": 936516,
+          "applyWork": 3822474
+        }
+      }
+    },
+    {
+      "operation": "road-width",
+      "samplesPerProfile": 4,
+      "profiles": {
+        "fluency-F": {
+          "medianMs": {
+            "firstReview": 741.2070935000047,
+            "repeatReview": 455.7298444999997,
+            "apply": 878.1222565000025,
+            "undo": 598.137364000002,
+            "redo": 535.131248000007
+          },
+          "reviewWork": 1747571,
+          "applyWork": 3852534
+        },
+        "responsive-F": {
+          "medianMs": {
+            "firstReview": 731.9742579999984,
+            "repeatReview": 506.6696234999981,
+            "apply": 853.8873500000009,
+            "undo": 628.9364774999995,
+            "redo": 625.8241675000027
+          },
+          "reviewWork": 1747571,
+          "applyWork": 3852534
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Four local paired samples per operation; no browser or statistical latency guarantee.",
+    "Road-width repeat Review regresses in this sample; do not claim universal improvement.",
+    "Actual trusted-click/canvas/frame opportunity measurements await exact-head Firefox and Chromium CI."
+  ]
+}
