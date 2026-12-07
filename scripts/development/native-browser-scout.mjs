@@ -1,4 +1,4 @@
-import {qualifyQuickeningBrowser,qualifyAccelerationBrowser,accelerationBrowserRequested} from './royal-memory-baseline.mjs';
+import {qualifyQuickeningBrowser,qualifyAccelerationBrowser,accelerationBrowserRequested,qualifyTwoThousandBrowser,twoThousandBrowserRequested} from './royal-memory-baseline.mjs';
 import {unitedCityFixture} from './royal-connected-fixture.mjs';
 // Swift Preview Scout: independent mounted smoke in both offline browsers.
 import assert from 'node:assert/strict';
@@ -42,6 +42,7 @@ const quickeningUiResults=[];
 const accelerationEvent=process.env.GITHUB_EVENT_NAME==='push'&&process.env.GITHUB_EVENT_PATH?JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH,'utf8')):null;
 const accelerationRequested=accelerationBrowserRequested(accelerationEvent,process.env.GITHUB_SHA);
 const accelerationDRequested=accelerationBrowserRequested(accelerationEvent,process.env.GITHUB_SHA,'d');
+const twoThousandRequested=twoThousandBrowserRequested(accelerationEvent,process.env.GITHUB_SHA);
 for(const engine of [chromium,firefox]){
  const browser=await engine.launch({headless:true});
  try{
@@ -1342,6 +1343,7 @@ for(const engine of [chromium,firefox]){
   await page.screenshot({path:new URL(engine.name()+'-scout.png',dir).pathname});
   results.push({engine:engine.name(),offline:true,generation:true,render:true,publicApi:true,review:true,history:true,archive:true,invalidPreserved:true,rotation:true});
   quickeningUiResults.push(...await qualifyQuickeningBrowser(browser,engine.name(),dir));
+  if(twoThousandRequested)await qualifyTwoThousandBrowser(browser,engine.name(),dir);
   if(accelerationDRequested){
    const acceleration=await qualifyAccelerationBrowser(browser,engine.name(),dir,{campaign:'d'});
    assert.equal(acceleration.length,8);assert(acceleration.every(row=>row.exactParity&&row.rectangleOutputParity));

@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "kind": "detached-native-research-evidence",
+  "source": "a479f2dbb43a07b50bd38f31cb738088e064758f",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner approved broader operations/history and real2Kbrowser qualification with all tests/limits and playable unchanged;no CI waiting",
+  "startingQualification": {
+    "scout": 47717063649,
+    "sentinel": 47717063703,
+    "combinedJob": 146296606729,
+    "files": 77,
+    "tests": 804,
+    "browsers": 2
+  },
+  "artifact": {
+    "sha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+    "bytes": 1142592,
+    "changed": false
+  },
+  "status": "submission-pending-not-qualified",
+  "activeCandidate": false,
+  "completed": [
+    "30legal32building fixtures match qualified/private exact products",
+    "8of30broader2Kworkflows complete with fresh original oracles",
+    "22of30broader2KReview refusals remain atomic",
+    "Six consecutive2Kmixed edits;one retained/two replays;five byte-bound evictions",
+    "2KApply/Undo/Redo injected failures and exact retries",
+    "Real2KChromium/Firefox mounted core qualification prepared and requested"
+  ],
+  "pending": [
+    "Read both exact-head real2Kbrowser receipts after CI",
+    "22broader operation Review resource blockers",
+    "Coordinator lock diagnosis budget blocker",
+    "Separate activation review"
+  ],
+  "limits": {
+    "coordinate": 100000,
+    "entities": 9216,
+    "relations": 10240,
+    "namespaces": 256,
+    "vertices": 128,
+    "rings": 16,
+    "polygons": 8,
+    "path": 128,
+    "ports": 64,
+    "rules": 8192,
+    "locks": 8192,
+    "work": 6000000,
+    "archive": {
+      "bytes": 20971520,
+      "depth": 64,
+      "values": 1200000,
+      "token": 4096,
+      "zoomMin": 0.0001,
+      "zoomMax": 10000
+    },
+    "review": 2000000,
+    "applyReplay": 4000000,
+    "preparation": 6000000,
+    "historyEntries": 32,
+    "historyBytes": 16777216,
+    "factEntries": 8192,
+    "factEstimatedBytes": 2097152
+  },
+  "evidence": [
+    "docs/development/metrics/royal-two-thousand-operations.json",
+    "docs/development/metrics/royal-two-thousand-history.json",
+    "CI native-preview/two-thousand-chromium.json",
+    "CI native-preview/two-thousand-firefox.json"
+  ],
+  "localTests": {
+    "cases": 75,
+    "passed": 75,
+    "failed": 0,
+    "skipped": 0,
+    "added": 6
+  },
+  "rollback": "Remove detached pass;retain historical evidence and byte-identical qualified playable engine",
+  "next": "Inspect exact-head routine CI and both2Kbrowser receipts;propose bounded Review work. No activation,merge,release or deeper CI.",
+  "recommendation": "HOLD activation;broader2KReview blockers and pending browser receipts"
+}

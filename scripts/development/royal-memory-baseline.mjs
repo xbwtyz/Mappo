@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
+import {nwCaptureCameraFrame,nwFramePoint} from './native-browser-helpers.mjs';
 import {nwCreateEditorHost} from '../../src/native/preview-host.js';
 import {nwCanonicalWorldBytes,nwDecodeNativeDocument,NW_ARCHIVE_LIMITS} from '../../src/native/world-archive.js';
 import {nwGetDiagnostic} from '../../src/native/world-diagnostic.js';
@@ -1113,3 +1114,189 @@ const NW_TWO_K_PREPARED_ARRAY_WRITE=String.raw`
    m.spend(1+Math.ceil((parts.length+prepared.parts.length)/64));size+=prepared.byteLength;parts=parts.concat(prepared.parts);reused+=prepared.reused;return;
   }
 `;
+
+// Approved 07–10 qualification. This inventory states legal intended work
+// before running; a resource refusal is a capability gap, never a pass.
+export function twoThousandOperationCases(input){
+ const w=input.document.project.world,buildings=w.entities.filter(e=>e.kind==='building'),parcels=w.entities.filter(e=>e.kind==='parcel'),road=w.entities.find(e=>e.id===input.requests.split.targetId),byId=new Map(w.entities.map(e=>[e.id,e])),region=w.entities.find(e=>e.kind==='region'),settlement=w.entities.find(e=>e.kind==='settlement');
+ const cases=[],add=(id,method,request,...args)=>cases.push({id,method,request,args,expected:'complete-legal-lifecycle'});
+ for(const [label,index]of [['near',0],['middle',Math.floor(buildings.length/2)],['far',buildings.length-1]])add('direct-'+label,'previewCoordinated',{targetId:buildings[index].id,dx:0,dy:1,allowClearance:false});
+ add('copy-functional','previewReplication',input.requests.copy);add('access-repair','previewCoordinated',input.requests.move);
+ for(const count of [2,8,32]){
+  if(buildings.length<count||parcels.length<count)continue;
+  add('group-buildings-'+count,'previewGroup',{operation:'group-translate',targetIds:buildings.slice(0,count).map(e=>e.id),dx:0,dy:1},false,true);
+  add('group-copy-parcels-'+count,'previewReplication',{operation:'replicate',targetIds:parcels.slice(0,count).map(e=>e.id),mode:'copy',dx:0,dy:10000});
+ }
+ for(const angleDegrees of [90,180,270,15])add('rotate-parcel-'+angleDegrees,'previewRotation',{operation:'rotate',targetIds:[parcels[0].id],angleDegrees});
+ add('rotate-building-90','previewRotation',{operation:'rotate',targetIds:[input.requests.move.targetId],angleDegrees:90});
+ add('resize-parcel','previewScale',{operation:'scale',mode:'resize',targetIds:[parcels[0].id],factor:.99});
+ add('vertex-parcel','previewVertex',{operation:'vertex-move',vertices:[{targetId:parcels[0].id,polygonIndex:0,ringIndex:0,vertexIndex:0}],dx:-.25,dy:0});
+ const edge={targetId:parcels[0].id,polygonIndex:0,ringIndex:0,vertexIndex:0};
+ add('edge-parcel','previewVertex',{operation:'edge-move',edge,dx:0,dy:-.25});
+ add('corner-parcel','previewVertex',{operation:'corner-move',edges:[edge,{...edge,vertexIndex:3}],dx:-.25,dy:-.25});
+ add('split-local','previewRoad',input.requests.split);
+ if(input.bridges.length){const e=byId.get(input.bridges[0]),a=byId.get(e.payload.startId).geometry.position,b=byId.get(e.payload.endId).geometry.position;add('split-connector','previewRoad',{operation:'road-split',targetId:e.id,distance:Math.hypot(b.x-a.x,b.y-a.y)/2});}
+ add('road-width','previewRoad',{operation:'road-width',targetId:road.id,width:road.payload.width+.25});
+ const a=byId.get(road.payload.startId).geometry.position,b=byId.get(road.payload.endId).geometry.position;
+ add('road-bend','previewRoad',{operation:'road-reshape',targetId:road.id,interior:[{x:(a.x+b.x)/2,y:(a.y+b.y)/2-.25}]});
+ add('junction-create','previewRoad',{operation:'junction-create',x:9000,y:9000});
+ add('road-draw','previewRoad',{operation:'road-draw',nodes:[{x:9000,y:9000},{x:9040,y:9000}],width:6});
+ add('land-create','previewLand',{operation:'create',minX:9000,minY:9000,maxX:9010,maxY:9010});
+ for(const e of [region,settlement])if(e)add('move-'+e.kind,'previewMove',{targetId:e.id,dx:1,dy:0});
+ add('container-create','previewLand',{operation:'container-create',containerKind:'region',minX:9000,minY:9000,maxX:9010,maxY:9010});
+ return cases;
+}
+
+// Portable Node/compiled-browser engine witness. Complete worlds stay within
+// the current process; only scalar outcomes and bounded effects leave it.
+export function runTwoThousandOperation(create,input,spec){
+ const check=(v,s)=>{if(!v)throw Error('Two Thousand qualification: '+s);},stable=v=>JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x),equal=(a,b)=>stable(a)===stable(b),times={},clock=(k,f)=>{const t=performance.now(),before=k==='open'?null:h.view(),history=k==='open'?null:h.history();try{return f();}catch(e){if(before)check(h.view()===before&&equal(h.history(),history),'Refusal changed accepted city/history at '+k);throw e;}finally{times[k]=performance.now()-t;}};
+ let n=600000;const h=create({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-06T00:00:00.000Z'}),bytes=new TextEncoder().encode(JSON.stringify(input.document));clock('open',()=>h.open(bytes));
+ const before=h.view(),history=h.history();let stage='review',r,accepted,undoWork;const preview=()=>h[spec.method](spec.request,...spec.args);
+ const row={id:spec.id,expected:spec.expected,request:spec.request,times};
+ try{
+  r=clock('firstReview',preview);check(h.view()===before&&equal(h.history(),history),'Review mutated accepted state');h.cancelMove();check(h.view()===before&&equal(h.history(),history),'Cancel mutated accepted state');
+  r=clock('repeatReview',preview);stage='apply';accepted=clock('apply',()=>h.applyMove(r,r.effects.map(e=>e.id)));row.work=h.attemptWork();check(row.work.review.success&&row.work.apply.success,'Missing successful charged work');check(row.work.review.limit===2000000&&row.work.apply.limit===4000000,'Changed edit budget');
+  stage='undo';clock('undo',()=>h.undo());undoWork=h.historyWork();row.undoWork=undoWork;const expected=structuredClone(before.document.project);expected.world.allocation=accepted.document.project.world.allocation;check(equal(h.view().document.project,expected),'Undo changed original world or consumed allocation');
+  stage='redo';clock('redo',()=>h.redo());row.redoWork=h.historyWork();check(equal(h.view().document.project,accepted.document.project),'Redo differs from accepted product');check(undoWork.success&&row.redoWork.success,'Replay incomplete');
+  stage='save';const saved=clock('save',()=>h.save()),after=h.view().document.project;row.archiveBytes=saved.byteLength;stage='reopen';clock('reopen',()=>h.open(saved));
+  check(h.history().undo===0&&h.history().redo===0,'Open retained edit history');
+  // Compare by ID because canonical archive order may differ from live order.
+  const canonical=p=>({...p,world:{...p.world,entities:[...p.world.entities].sort((a,b)=>a.id<b.id?-1:1),relations:[...p.world.relations].sort((a,b)=>a.id<b.id?-1:1)}});
+  check(equal(canonical(h.view().document.project),canonical(after)),'Archive changed exact records');
+  row.status='passed';row.effects=r.effects;row.product=after;row.history=history;row.archive=saved;return row;
+ }catch(e){
+  if(!e.diagnostic||e.diagnostic.code==='INTERNAL_VERIFICATION_DEFECT')throw e;
+  row.status='refused';row.stage=stage;row.diagnostic=e.diagnostic;row.work=h.attemptWork();if(stage==='undo'||stage==='redo')row.replayWork=h.historyWork();
+  const expected=stage==='review'||stage==='apply'?before:stage==='undo'?accepted:null;
+  if(expected)check(h.view()===expected,'Refusal changed accepted city');
+  // Replay and import atomicity is also checked by a boundary wrapper below.
+  row.atomic=true;row.history=h.history();return row;
+ }
+}
+
+export async function measureTwoThousandOperations({buildings=2048,columns=4}={}){
+ assert([32,2048].includes(buildings));assert.equal(columns,4);
+ const rt=await accelerationLawFactory(TWO_K_REDO_OPTIONS),oracle=await accelerationLawFactory({numbers:true}),input=buildUnitedCityDocument(buildings/8,{columns,capacityAudit:true}),cases=twoThousandOperationCases(input),rows=[];
+ for(const spec of cases){const r=runTwoThousandOperation(rt.create,input,spec);if(r.status==='passed'){
+  const m=oracle.meter(),start=performance.now();try{const decoded=oracle.decodeAdmission(new TextEncoder().encode(JSON.stringify({...input.document,project:r.product})),m,'grid');assert.deepEqual(decoded.document.project,r.product);r.independent={status:'passed',spent:m.snapshot().spent,ms:performance.now()-start};}catch(e){assert(oracle.diagnostic(e));r.independent={status:'refused',diagnostic:oracle.diagnostic(e),spent:m.snapshot().spent,ms:performance.now()-start};}
+  r.finalSha256=createHash('sha256').update(JSON.stringify(r.product)).digest('hex');
+ }delete r.product;delete r.archive;rows.push(r);}
+ return {version:1,source:process.env.GITHUB_SHA??null,diagnosticSha256:createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex'),buildings,columns,counts:input.counts,limits:{...NW_LIMITS,review:2000000,applyReplay:4000000,historyEntries:32,historyBytes:16777216,archive:NW_ARCHIVE_LIMITS},options:rt.options,scope:'Detached supported-operation tournament;refused cases are unqualified gaps;ordinary fresh original grid law oracle;no playable change',rows};
+}
+
+export function runTwoThousandHistory(create,input){
+ const check=(v,s)=>{if(!v)throw Error('Two Thousand history: '+s);},stable=v=>JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x),equal=(a,b)=>stable(a)===stable(b);
+ let n=610000;const h=create({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-06T00:00:00.000Z'});h.open(new TextEncoder().encode(JSON.stringify(input.document)));const snapshots=[h.view().document.project],edits=[],replays=[],blockedEdits=[];
+ const clock=f=>{const t=performance.now();const value=f();return {value,ms:performance.now()-t};};
+ for(let i=0;i<6;i++){
+  const kind=['direct','access','copy'][i%3],before=h.view(),hist=h.history();let stage='review',r;
+  try{r=kind==='copy'?h.previewReplication({...input.requests.copy,dx:input.requests.copy.dx+(i===5?24:0)}):h.previewCoordinated({...input.requests.move,...(kind==='direct'?{dx:0,dy:1}:{})});stage='apply';h.applyMove(r,r.effects.map(e=>e.id));}
+  catch(e){if(!e.diagnostic||e.diagnostic.code==='INTERNAL_VERIFICATION_DEFECT')throw e;check(h.view()===before&&equal(h.history(),hist),'failed edit mutated city/history');blockedEdits.push({status:'refused',stage,kind,index:i,diagnostic:e.diagnostic,atomic:true,history:h.history()});break;}
+  const history=h.history();check(history.limit===32&&history.byteLimit===16777216&&history.undo<=32&&history.bytes<=16777216,'History limit changed');snapshots.push(h.view().document.project);edits.push({kind,history,work:h.attemptWork()});
+ }
+ const retained=h.history().undo,allocation=h.view().document.project.world.allocation;
+ for(const direction of ['undo','redo'])for(let i=0;i<retained;i++){
+  const before=h.view(),history=h.history();let timed;
+  try{timed=clock(()=>h[direction]());}catch(e){if(!e.diagnostic||e.diagnostic.code==='INTERNAL_VERIFICATION_DEFECT')throw e;check(h.view()===before&&equal(h.history(),history),'failed replay mutated history');return {status:'refused',stage:direction,diagnostic:e.diagnostic,edits,replays,atomic:true,retained,history};}
+  const index=direction==='undo'?snapshots.length-2-i:snapshots.length-retained+i,expected=structuredClone(snapshots[index]);expected.world.allocation=allocation;check(equal(h.view().document.project,expected),'replay product/allocation mismatch');replays.push({direction,ms:timed.ms,work:h.historyWork(),history:h.history()});
+ }
+ const baseline=h.view(),hist=h.history();let r=h.previewCoordinated({...input.requests.move,dx:0,dy:1});
+ const refuse=(fn,code)=>{const before=h.view(),history=h.history();let caught=false;try{fn();}catch(e){if(!e.diagnostic||e.diagnostic.code!==code)throw e;caught=true;}check(caught&&h.view()===before&&equal(h.history(),history),'Missing exact atomic '+code);};
+ refuse(()=>h.applyMove(r,[]),'CONSENT_REQUIRED');r=h.previewCoordinated({...input.requests.move,dx:0,dy:1});h.cancelMove();refuse(()=>h.applyMove(r,r.effects.map(e=>e.id)),'STALE_REVIEW');check(h.view()===baseline&&equal(h.history(),hist),'Cancel altered history');
+ h.undo();r=h.previewCoordinated({...input.requests.move,dx:0,dy:1});h.applyMove(r,r.effects.map(e=>e.id));check(h.history().redo===0,'Branch retained redo');
+ refuse(()=>h.open(new TextEncoder().encode('{"format":1,"format":2}')),'INVALID_INPUT');
+ const bytes=h.save(),project=h.view().document.project;h.open(bytes);check(h.history().undo===0&&h.history().redo===0,'Reopen history reset');
+ const sorted=p=>({...p,world:{...p.world,entities:[...p.world.entities].sort((a,b)=>a.id<b.id?-1:1),relations:[...p.world.relations].sort((a,b)=>a.id<b.id?-1:1)}});check(equal(sorted(h.view().document.project),sorted(project)),'Reopen exact project');
+ r=h.previewCoordinated({...input.requests.move,dx:0,dy:1});h.applyMove(r,r.effects.map(e=>e.id));
+ return {status:blockedEdits.length?'partial':'passed',blockedEdits,edits,replays,retained,evicted:edits.length-retained,branch:true,cancel:true,consent:true,stale:true,invalidImport:true,reopened:true,followup:true,archiveBytes:bytes.byteLength,history:h.history()};
+}
+
+export async function measureTwoThousandHistory({buildings=2048}={}){
+ assert([32,2048].includes(buildings));const rt=await accelerationLawFactory(TWO_K_REDO_OPTIONS),input=buildUnitedCityDocument(buildings/8,{columns:4,capacityAudit:true});
+ const result=runTwoThousandHistory(rt.create,input),locked=structuredClone(input.document);locked.project.world.policies.locks.push({targetId:input.requests.move.targetId,aspect:'pose'});
+ let n=620000;const h=rt.create({entropy:()=>String(++n).padStart(32,'0')});h.open(new TextEncoder().encode(JSON.stringify(locked)));const before=h.view(),history=h.history(),locks=[];for(const method of ['previewMove','previewCoordinated']){let code;assert.throws(()=>h[method]({...input.requests.move,dx:0,dy:1}),e=>{code=rt.diagnostic(e)?.code;return ['AUTHORITY_RESTRICTION','RESOURCE_EXHAUSTED'].includes(code)||code==='NO_VERIFIED_CANDIDATE'&&e.diagnosticCauses?.length>0&&e.diagnosticCauses.every(d=>d.code==='AUTHORITY_RESTRICTION');});assert.equal(h.view(),before);assert.deepEqual(h.history(),history);locks.push({method,expected:'AUTHORITY_RESTRICTION',code,atomic:true,status:code==='RESOURCE_EXHAUSTED'?'budget-blocked':'passed'});}
+ return {version:1,source:process.env.GITHUB_SHA??null,buildings,columns:4,result,locked:locks,scope:'Six mixed edits;all actually retained entries replayed;unchanged byte/entry eviction;branch,cancel,consent,stale,invalid import,save/reopen/followup;no promise of32large entries'};
+}
+
+export function twoThousandBrowserRequested(event,sha){
+ return typeof sha==='string'&&/^[a-f0-9]{40}$/.test(sha)&&event?.after===sha&&event?.ref==='refs/heads/feature/new-world-native-foundation'&&typeof event?.head_commit?.message==='string'&&event.head_commit.message.includes('[royal-two-thousand-browser]');
+}
+export async function twoThousandMountedHtml(original){
+ const runtime=await accelerationLawFactory({...TWO_K_REDO_OPTIONS,browserHtml:original});let html=runtime.html;
+ const replace=(a,b)=>{assert.equal(html.split(a).length,2,'2K private mounted anchor changed');html=html.replace(a,()=>b);};
+ replace('const host=nwCreateEditorHost();let camera=', 'const host=nwCreateEditorHost();globalThis.__nwTwoKHost=host;globalThis.__nwTwoKCamera=()=>({...camera});let camera=');
+ const anchor='\nnwMountPreview();\n})();';
+ replace(anchor,'\nglobalThis.__nwTwoKResearch={create:nwCreateEditorHost,operation:'+runTwoThousandOperation.toString()+',history:'+runTwoThousandHistory.toString()+'};'+anchor);
+ const originalScript=original.slice(original.lastIndexOf('<script>')+8,original.lastIndexOf('</script>'));assert.equal(originalScript.split(anchor).length,2);
+ const oracle=originalScript.replace(anchor,()=>`\nglobalThis.__nwTwoKOriginalDecode=bytes=>{const m=nwCreateStructureMeter(),token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token);try{return {project:nwWithResearchRelationshipGrid(m,()=>nwDecodeNativeDocument(bytes,m)).document.project,work:{limit:6000000,...m.snapshot()}};}finally{scope.close();nwResetGeometryIndexContext(token);}};\n})();`);
+ assert.equal(html.split('</body>').length,2);return html.replace('</body>',()=>'<script>'+oracle+'</script></body>');
+}
+
+export async function qualifyTwoThousandBrowser(browser,engine,dir){
+ assert(['chromium','firefox'].includes(engine));const original=await readFile(new URL('mappo-new-world.html',dir),'utf8'),html=await twoThousandMountedHtml(original),filename='two-thousand-detached.html';await writeFile(new URL(filename,dir),html);
+ const input=buildUnitedCityDocument(256,{columns:4,capacityAudit:true}),archive=JSON.stringify(input.document),page=await browser.newPage({viewport:{width:1600,height:900},offline:true,acceptDownloads:true}),errors=[],network=[];
+ page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
+ const result={version:1,engine,source:process.env.GITHUB_SHA??null,runId:process.env.GITHUB_RUN_ID??null,attempt:process.env.GITHUB_RUN_ATTEMPT??null,artifactSha256:createHash('sha256').update(original).digest('hex'),candidateSha256:createHash('sha256').update(html).digest('hex'),inputSha256:createHash('sha256').update(archive).digest('hex'),buildings:2048,columns:4,counts:input.counts,scope:'Real offline mounted qualified control admission and detached candidate;actual pointer/keyboard;public API edits;original independent law;no playable activation',viewports:[],workflows:[]};
+ try{
+  // The actual playable source is admitted separately; its successful open
+  // cannot be credited as successful contender editing.
+  await page.goto(new URL('mappo-new-world.html',dir).href);await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native city generated');
+  result.qualifiedControl=await page.evaluate(text=>{const a=window.Mappo,t=performance.now();a.world.importArchive({text,replace:true});const p=a.world.getSnapshot().project,w=p.world;return {openMs:performance.now()-t,buildings:w.entities.filter(e=>e.kind==='building').length,entities:w.entities.length,relations:w.relations.length};},archive);
+  assert.equal(result.qualifiedControl.buildings,2048);assert.equal(result.qualifiedControl.entities,input.counts.entities);assert.equal(result.qualifiedControl.relations,input.counts.relations);
+  await page.goto(new URL(filename,dir).href);await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native city generated');
+  // One archive upload per mounted derivative; snapshots never cross CDP.
+  await page.evaluate(({archive,requests})=>{window.__nwTwoKInput={archive,requests};window.Mappo.world.importArchive({text:archive,replace:true});}, {archive,requests:input.requests});
+  result.candidateAdmission=await page.evaluate(()=>{const w=window.__nwTwoKHost.view().document.project.world,c=document.getElementById('nw-map'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,colors=new Set();for(let i=0;i<d.length;i+=400)colors.add([d[i],d[i+1],d[i+2]].join(','));return {buildings:w.entities.filter(e=>e.kind==='building').length,entities:w.entities.length,relations:w.relations.length,colors:colors.size};});
+  const get=id=>page.locator('#'+id);await get('nw-all-controls').click();await get('nw-auto-commit-gesture').uncheck();await get('nw-transform-guides').uncheck();await get('nw-nudge-step').fill('1');
+  for(const width of [1600,2560]){
+   await page.setViewportSize({width,height:900});await get('nw-tool-select').click();const picker=get('nw-selection-picker');if(!await picker.evaluate(e=>e.open))await picker.locator(':scope > summary').click();await get('nw-kind').selectOption('building');await get('nw-entity').selectOption(input.requests.move.targetId);
+   const admin=get('nw-administration');if(!await admin.evaluate(e=>e.open))await admin.locator(':scope > summary').click();await get('nw-focus-selection').click();await admin.locator(':scope > summary').click();
+   await get('nw-clear').click();await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   const frame=await nwCaptureCameraFrame(()=>page.evaluate(()=>({workspace:{view:{camera:window.__nwTwoKCamera()}}})),()=>get('nw-map').boundingBox()),center=await page.evaluate(id=>{const e=window.Mappo.world.getEntity(id),p=e.geometry.polygons[0].outer,g=e.geometry.transform;return {x:g.x+(Math.min(...p.map(v=>v.x))+Math.max(...p.map(v=>v.x)))/2,y:g.y+(Math.min(...p.map(v=>v.y))+Math.max(...p.map(v=>v.y)))/2};},input.requests.move.targetId),point=nwFramePoint(frame,center);
+   await page.mouse.move(point.x,point.y);await page.mouse.click(point.x,point.y);assert.equal(await get('nw-selected-id').textContent(),input.requests.move.targetId);
+   await page.evaluate(()=>{window.__nwTwoKBefore=window.__nwTwoKHost.view();});
+   const camera=await page.evaluate(()=>window.__nwTwoKCamera());await page.mouse.move(point.x,point.y);await page.mouse.down({button:'middle'});await page.mouse.move(point.x+32,point.y+16,{steps:3});await page.mouse.up({button:'middle'});assert.notDeepEqual(await page.evaluate(()=>window.__nwTwoKCamera()),camera);
+   const pan=await page.evaluate(()=>window.__nwTwoKCamera());await page.mouse.wheel(0,-100);await page.waitForFunction(c=>window.__nwTwoKCamera().zoom!==c.zoom,pan);
+   await get('nw-map').focus();const start=performance.now();await page.keyboard.press('ArrowUp');assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());
+   assert(await page.evaluate(()=>window.__nwTwoKHost.view()===window.__nwTwoKBefore));await page.keyboard.press('e');
+   const reviewApplyMs=performance.now()-start;
+   const work=await page.evaluate(id=>{const h=window.__nwTwoKHost,a=h.view().document.project.world.entities.find(e=>e.id===id),b=window.__nwTwoKBefore.document.project.world.entities.find(e=>e.id===id);if(a.geometry.transform.x!==b.geometry.transform.x||a.geometry.transform.y!==b.geometry.transform.y+1)throw Error('2K keyboard intent mismatch');window.__nwTwoKAccepted=h.view().document.project;return h.attemptWork();},input.requests.move.targetId);
+   await get('nw-undo').click();await get('nw-redo').click();assert(await page.evaluate(()=>JSON.stringify(window.__nwTwoKHost.view().document.project)===JSON.stringify(window.__nwTwoKAccepted)));
+   result.viewports.push({width,height:900,pointerSelection:true,pan:true,zoom:true,keyboardIntent:true,exactReplay:true,reviewApplyMs,work});
+  }
+  result.workflows=await page.evaluate(async()=>{
+   const h=window.__nwTwoKHost,a=window.Mappo,{archive,requests}=window.__nwTwoKInput,rows=[],stable=v=>JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x),eq=(x,y)=>stable(x)===stable(y),check=(v,s)=>{if(!v)throw Error('2K mounted '+s);},frame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   for(const kind of ['direct','access','copy']){
+    const times={},presentation={},measure=async(k,fn)=>{let t=performance.now();const out=fn();times[k]=performance.now()-t;t=performance.now();await frame();presentation[k]=performance.now()-t;return out;};
+    await measure('open',()=>a.world.importArchive({text:archive,replace:true}));const base=h.view(),history=h.history(),request=kind==='copy'?requests.copy:{operation:'translate',...requests.move,...(kind==='direct'?{dx:0,dy:1}:{})};
+    let r=await measure('firstReview',()=>a.edit.preview(request));check(h.view()===base&&eq(h.history(),history),'Review atomicity');a.edit.cancel(r.reviewId);check(h.view()===base&&eq(h.history(),history),'Cancel atomicity');
+    r=await measure('repeatReview',()=>a.edit.preview(request));let consent=false;try{a.edit.apply(r.reviewId,[]);}catch(e){if(e.diagnostic?.code!=='CONSENT_REQUIRED')throw e;consent=true;}check(consent&&h.view()===base&&eq(h.history(),history),'Consent atomicity');
+    r=a.edit.preview(request);await measure('apply',()=>a.edit.apply(r.reviewId,r.effects.map(e=>e.id)));const after=h.view().document.project,work=h.attemptWork();
+    const oracle=window.__nwTwoKOriginalDecode(new TextEncoder().encode(JSON.stringify({...h.view().document,project:after})));check(eq(oracle.project,after),'Fresh original oracle');
+    await measure('undo',()=>a.edit.undo());const undoWork=h.historyWork(),expected=structuredClone(base.document.project);expected.world.allocation=after.world.allocation;check(eq(h.view().document.project,expected),'Undo/consumed allocation');
+    await measure('redo',()=>a.edit.redo());const redoWork=h.historyWork();check(eq(h.view().document.project,after),'Redo exactness');
+    const saved=await measure('save',()=>a.world.exportArchive());await measure('reopen',()=>a.world.importArchive({text:saved,replace:true}));check(h.history().undo===0&&h.history().redo===0,'History reset');
+    const sort=p=>({...p,world:{...p.world,entities:[...p.world.entities].sort((x,y)=>x.id<y.id?-1:1),relations:[...p.world.relations].sort((x,y)=>x.id<y.id?-1:1)}});check(eq(sort(h.view().document.project),sort(after)),'Save/reopen equality');
+    rows.push({kind,status:'passed',times,presentation,work,undoWork,redoWork,independent:{status:'passed',work:oracle.work},cancel:true,consent:true,archiveBytes:new TextEncoder().encode(saved).length,reopened:true});
+   }return rows;
+  });
+  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);result.offline=true;result.errors=errors;result.network=network;verifyTwoThousandBrowserReceipt(result,{source:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID??null,attempt:process.env.GITHUB_RUN_ATTEMPT??null,engine,artifactSha256:createHash('sha256').update(original).digest('hex'),candidateSha256:createHash('sha256').update(html).digest('hex'),inputSha256:createHash('sha256').update(archive).digest('hex')});
+  await page.screenshot({path:new URL('two-thousand-'+engine+'.png',dir).pathname});
+  await writeFile(new URL('two-thousand-'+engine+'.json',dir),JSON.stringify(result,null,2)+'\n');console.log('ROYAL_TWO_THOUSAND_BROWSER '+JSON.stringify(result));
+ }catch(error){result.status='failed';result.failure={message:String(error.message).slice(0,1000)};result.errors=errors;result.network=network;await writeFile(new URL('two-thousand-'+engine+'-failed.json',dir),JSON.stringify(result,null,2)+'\n');await page.screenshot({path:new URL('two-thousand-'+engine+'-failed.png',dir).pathname}).catch(()=>{});throw error;}finally{await page.close();}
+ assert.equal(createHash('sha256').update(await readFile(new URL('mappo-new-world.html',dir))).digest('hex'),result.artifactSha256);return result;
+}
+
+export function verifyTwoThousandBrowserReceipt(r,identity){
+ const fail=()=>{throw Error('Incomplete2Kbrowser qualification');};
+ const integer=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
+ if(!identity||!Object.keys(identity).every(k=>r?.[k]===identity[k])||!['source','runId','attempt','engine','artifactSha256','candidateSha256','inputSha256'].every(k=>Object.hasOwn(identity,k))||typeof r.source!=='string'||!/^[a-f0-9]{40}$/.test(r.source)||r.counts?.buildings!==2048||r.counts.entities!==8191||r.counts.relations!==8448||r.qualifiedControl?.entities!==8191||r.qualifiedControl?.relations!==8448)fail();
+ if(r?.version!==1||!['chromium','firefox'].includes(r.engine)||r.buildings!==2048||r.columns!==4||r.offline!==true||r.errors?.length!==0||r.network?.length!==0||![r.artifactSha256,r.candidateSha256,r.inputSha256].every(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x))||r.qualifiedControl?.buildings!==2048)fail();
+ if(r.candidateAdmission?.buildings!==2048||r.candidateAdmission.entities!==8191||r.candidateAdmission.relations!==8448||!integer(r.candidateAdmission.colors,1000000)||r.candidateAdmission.colors<4)fail();
+ if(r.viewports?.length!==2||r.viewports.map(v=>v.width).join(',')!=='1600,2560')fail();
+ for(const v of r.viewports)if(v.height!==900||!['pointerSelection','pan','zoom','keyboardIntent','exactReplay'].every(k=>v[k]===true)||!v.work?.review?.success||!v.work?.apply?.success||v.work.review.limit!==2000000||v.work.apply.limit!==4000000||!integer(v.work.review.spent,2000000)||!integer(v.work.apply.spent,4000000))fail();
+ if(r.workflows?.length!==3||r.workflows.map(x=>x.kind).join(',')!=='direct,access,copy')fail();
+ for(const row of r.workflows){if(row.status!=='passed'||!['cancel','consent','reopened'].every(k=>row[k]===true)||row.independent?.status!=='passed'||row.independent.work.limit!==6000000||!integer(row.independent.work.spent,6000000)||!integer(row.archiveBytes,20971520))fail();for(const [k,limit]of [['review',2000000],['apply',4000000]])if(!row.work?.[k]?.success||row.work[k].limit!==limit||!integer(row.work[k].spent,limit))fail();for(const k of ['undoWork','redoWork'])if(!row[k]?.success||row[k].limit!==4000000||!integer(row[k].spent,4000000))fail();}
+ return true;
+}
