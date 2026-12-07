@@ -366,3 +366,7 @@ test('Royal Integration IV: 1024-building baseline setup fits the original cap w
   assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
  }
 });
+
+test('Inactive native2K actual2048matrix and15mixed edits preserve every original budget and law',async()=>{
+ const {measureInactiveTwoK}=await import('../scripts/development/native-inactive-two-k.mjs'),r=await measureInactiveTwoK();assert.equal(r.rows.length,30);for(const x of r.rows){assert.equal(x.status,'passed');assert.equal(x.independent.status,'passed');assert.equal(x.work.review.limit,2000000);assert.equal(x.work.apply.limit,4000000);for(const k of ['undoWork','redoWork']){assert.equal(x[k].limit,4000000);assert(x[k].success);}}assert.equal(r.mixed.status,'passed');assert.equal(r.mixed.rows.length,15);assert.equal(r.mixed.rows.at(-1).request.targetId,'e:00000000000000000000000000000002:16713');assert.equal(r.mixed.retained,1);assert.equal(r.mixed.evicted,14);assert.equal(r.mixed.independent.status,'passed');for(const x of r.mixed.replays){assert(x.work.success);assert.equal(x.work.limit,4000000);}assert.equal(r.active,false);assert.equal(r.rectangles,false);console.log('INACTIVE_NATIVE_TWO_K_NODE '+JSON.stringify(r));
+});

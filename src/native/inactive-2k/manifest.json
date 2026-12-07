@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "profile": "royal-breakthrough-e-inactive",
+  "active": false,
+  "source": "fe99e11fcb3336b7ab85da3a10c6a606192fdbd5",
+  "rectangles": false,
+  "options": {
+    "numbers": true,
+    "preparationFacts": true,
+    "movementApplyFacts": true,
+    "stableGeometryFacts": true,
+    "batchedWriter": true,
+    "sharedFrozenPreparation": true,
+    "warmAcceptedFacts": true,
+    "descriptorSeal": true,
+    "replayFacts": true,
+    "localCopy": true,
+    "entranceFacts": true,
+    "combinedShapeFacts": true,
+    "ownedStructureSeal": true,
+    "proofRouteBounds": true,
+    "adjacentSegments": true,
+    "ownedReplay": true,
+    "recordStructureAliases": true,
+    "orderedScribe": true,
+    "splitStructure": true,
+    "splitScribe": true,
+    "transformScopes": true,
+    "transformLaw": true,
+    "transformEquality": true,
+    "rotationPreflight": true,
+    "infrastructureScopes": true,
+    "structuralShapes": true,
+    "routeProofInventory": true
+  },
+  "modules": [
+    {
+      "name": "acceleration-clock.js",
+      "sha256": "312e598f8433bfaeb910e0b4f264a5e9355d0cb08ac1eb89c565f5e461dbd622",
+      "kind": "private-scopes"
+    },
+    {
+      "name": "preview-host.js",
+      "sha256": "97f064f32a30439e13dd71a208045b475e258a54130b1e4b29329aadf1960f9b",
+      "kind": "candidate"
+    },
+    {
+      "name": "preview-renderer.js",
+      "sha256": "96806b3980c871ee092b88488f92f4795840b3e67535db8304a02ce08eca39a1",
+      "kind": "shared"
+    },
+    {
+      "name": "town-generator.js",
+      "sha256": "ed5b2b17790e64c209132ebf9e3303ee8f261a7cf385329a3a887ee7d4a152d4",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-access-inventory.js",
+      "sha256": "50c94b284d79801cf19cb112c304a7a9d1a7a88e09aecc81e1079c9ea9607f1d",
+      "kind": "shared"
+    },
+    {
+      "name": "world-access-policy.js",
+      "sha256": "9d8cfe3add44b933401341400b11b7b78b284e5bff9ae4aab0374cef683d5720",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-access-recovery.js",
+      "sha256": "7620559e75269043d7514ff688d50a90fd43099677d58bfd79b9e7cc4619a750",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-access-service.js",
+      "sha256": "bef5bfd1d0e4b6ad2ca4fd9db3220ded96d7b6298168144e87e9801d67053768",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-access-treasury.js",
+      "sha256": "c2153cb258141a7f3eb2ac72505aaabee1010668751737ae867b09c17ac89447",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-access.js",
+      "sha256": "13ef4f2be9a4e800355b883757f1da9b00b9b92777baa5dd7b7913c62cfbb2d2",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-archive.js",
+      "sha256": "1d6abdeb21adaff4890400e9adf9f48962c9aaa88a0aa1ab9bdd5e594a4b49ad",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-authority.js",
+      "sha256": "dea4cec2cd45614fda336c93503483d8b5aeae037e37544891437c797fdc1f9a",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-clearance.js",
+      "sha256": "83581491e2383e5746c4c8857c6c7e48ad2b88c96113ee984078dc08a79330b2",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-connectivity-policy.js",
+      "sha256": "b3a62dd9ccaed6753f58f70658e6e1b2145d6c9b3082975966c36e82c051a523",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-coordinator.js",
+      "sha256": "cbe62cb9bad66c641909022891ac2c54f6a85d80bced0f1908fd3545b1fdb320",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-crossroads.js",
+      "sha256": "f9cd94e77d12355d488670090f99dbb5ac4d74dcb890e6333a4bbde1941bb19f",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-diagnostic.js",
+      "kind": "unchanged-boundary-leaf",
+      "sha256": "57d1408105b45b8575a5b01d799f51f47b7caa146995277d72096c125bfee87d"
+    },
+    {
+      "name": "world-facts.js",
+      "sha256": "5b0f614cab1a7f6c39ae4d7d463a056462a8ac03d1b2427920354631dc2a4d36",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-formation.js",
+      "sha256": "61eab2059ddd627895749838a8104ced17f5f46473f083502b84473f5a834b55",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-frontage.js",
+      "sha256": "056b16200beb713dd8d34cd9db5bd63015c629ecf10d5e92775f1222d473844b",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-geometry.js",
+      "sha256": "c749ef47444876f0a71c5759b9629d666a30e46115856db949eb760f601256a9",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-group-delta.js",
+      "sha256": "11743b37569e2abd05817eb07bfe4f162f2557dec4c3c4912755f9c6ae75862d",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-group-intent.js",
+      "sha256": "a5a42f84032f711062e5f36f09aed246ad2b185c270e11a80a84920d58b93dc2",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-group-translation.js",
+      "sha256": "678ec92da55949c012640f912f460e67e270ed069ad3811d89372df3811b324c",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-history-bytes.js",
+      "sha256": "745414d4799dedfc2d180915a292e260ea5e77f2a47486c05cf69b8f9ac92807",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-land.js",
+      "sha256": "c1392323b6938a6fdaa12c94d5a46f73d21c9f7527c8c8f39e284ad877351ae0",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-ledger.js",
+      "sha256": "dbf4a842011fa9307d76148ee7ceda770ef3e456f9e3851c79e92dd44113746b",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-path-vertices.js",
+      "sha256": "296b950003d6422ec556f358f87c916d5e07dd4bb8d185aec4b9a3d908db945e",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-pose.js",
+      "kind": "unchanged-boundary-leaf",
+      "sha256": "34e8e4d84f372b3de8318b954cca4aea78204a2c0827bca31bc3fbd8cd2c0ab5"
+    },
+    {
+      "name": "world-primitives.js",
+      "kind": "unchanged-boundary-leaf",
+      "sha256": "544f63eeb145182d1a3104a0de86e7ac109c39e846d6b7c8e5b2282cb065ac88"
+    },
+    {
+      "name": "world-reconstruction.js",
+      "sha256": "36a711e54ee13080adb2fc5a4d66583cb7d33307251c8b3cb2e1158f6a144ff3",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-relationships.js",
+      "sha256": "7a30c31f8be2a9b041f074dcefb522ce17e18a20ebc60308563e96304445e756",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-replication.js",
+      "sha256": "8c84345c48da36e5d26c3c98675682216de77ad858b16361b60114b94c71c0d6",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-road-edit.js",
+      "sha256": "7f68bedee7caedd102cf37a099d34bc97435237fb9008ad51347d450dd35c9f3",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-rotation-edit.js",
+      "sha256": "35264faa314a0846cc198348e75e1059598eb8569c5c5f548f12401917897b51",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-rotation.js",
+      "sha256": "45c87c2538db8909a981b7ebf3591c8b2f3448072e4fe76382e30c685827a6b9",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-scale-edit.js",
+      "sha256": "aa14629c5427a41b2853b98f52359ebdfe94e3c207dd56530814e2508ef006d4",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-scale.js",
+      "sha256": "f850f0ba0d94c76a3096416c39c774a1952e72551d189f5242ad8eedb575a046",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-structure.js",
+      "sha256": "2d6339851d96148d107819d2f80a5e8d22fed8a8633dbb4f6413d511ba426478",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-transaction-delta.js",
+      "sha256": "ee9e51b34b677630037f53f7636a48fb0d97a980c3ed2321a5868915e568e84c",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-transformation.js",
+      "sha256": "901d56aa077eb2d9f9ac499b8784f5ed5df17c9c62e5d45ff7e737be67a1fc59",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-vertex-edit.js",
+      "sha256": "3a971f65cdcefd718f9c428f21cbb32fa92d7d38b6777de9c9c49ca6aa7d4c57",
+      "kind": "candidate"
+    },
+    {
+      "name": "world-vertices.js",
+      "sha256": "0ae12974b6bfb4aa156e889e3b28b3343488e73aba2a70c76109207bd5183654",
+      "kind": "candidate"
+    }
+  ],
+  "shared": [],
+  "boundaryNote": "Three unchanged dependency leaves retained inside isolated graph to preserve original ./-only build boundary and per-graph diagnostic/meter identity."
+}

@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "kind": "inactive-native-integration-evidence",
+  "source": "fe99e11fcb3336b7ab85da3a10c6a606192fdbd5",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner explicitly approved inactive native integration,unchanged historical-reference tests,exact-build qualification;all tests and limits unchanged;playable and rectangle untouched;launch CI without waiting.",
+  "startingQualification": {
+    "scout": 47736589002,
+    "sentinel": 47736589024,
+    "combinedJob": 146360946383,
+    "mixedBrowserJob": 146358028637,
+    "files": 77,
+    "tests": 842,
+    "browsers": 2
+  },
+  "artifact": {
+    "sha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+    "bytes": 1142592,
+    "changed": false
+  },
+  "status": "submitted-not-qualified",
+  "activeCandidate": false,
+  "completed": [
+    "43module static native E graph plus explicit inactive entry and source inventory",
+    "Separate deterministic exact candidate build;byte-identical playable and original native modules",
+    "Original numeric-only reference test unchanged and passing;all old test bytes retained",
+    "Native30of30matrix and15of15mixed;fresh original law and exact retained replay",
+    "Small30exact products/effects/archives/work/history parity;compiled30engine and public30API lifecycles",
+    "Native fault and authority boundaries;deterministic substituted-artifact rejection;strict receipt negatives"
+  ],
+  "pending": [
+    "Submitted-head routine Node Scout and Sentinel",
+    "Exact unmodified native candidate HTML in Chromium and Firefox:30API,2mixed API and2actual controls per engine",
+    "Separate activation review and explicit approval"
+  ],
+  "limits": {
+    "coordinate": 100000,
+    "entities": 9216,
+    "relations": 10240,
+    "namespaces": 256,
+    "vertices": 128,
+    "rings": 16,
+    "polygons": 8,
+    "path": 128,
+    "ports": 64,
+    "rules": 8192,
+    "locks": 8192,
+    "work": 6000000,
+    "archive": {
+      "bytes": 20971520,
+      "depth": 64,
+      "values": 1200000,
+      "token": 4096,
+      "zoomMin": 0.0001,
+      "zoomMax": 10000
+    },
+    "review": 2000000,
+    "applyReplay": 4000000,
+    "preparation": 6000000,
+    "historyEntries": 32,
+    "historyBytes": 16777216,
+    "factEntries": 8192,
+    "factEstimatedBytes": 2097152
+  },
+  "evidence": [
+    "docs/development/metrics/royal-two-k-native-integration.json",
+    "src/native/inactive-2k/manifest.json",
+    "docs/plans/0.4x/royal-two-k-native-integration.md"
+  ],
+  "localTests": {
+    "cases": 60,
+    "passed": 60,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "added": 8,
+    "targetedDistinct": 9,
+    "existingPreview": 51,
+    "mainTargetedRunMs": 190674.035945,
+    "existingPreviewRunMs": 21073.033016
+  },
+  "rollback": "Remove isolated inactive graph and explicit qualifier;retain history evidence and byte-identical playable",
+  "next": "Inspect submitted-head native and exact-build browser receipts when owner returns;no activation",
+  "recommendation": "HOLD playable activation;inactive native integration submitted for exact-head qualification",
+  "candidateArtifact": {
+    "sha256": "98940d4d2fe71232c552b66cffa0b04b8c68c383f0704be513e01a2b5ea59ceb",
+    "bytes": 1167136,
+    "active": false
+  }
+}

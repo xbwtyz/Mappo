@@ -1,0 +1,101 @@
+import {nwLedgerMeasure} from './world-ledger.js';
+// Native first mounted renderer. One read-only derived render view.
+import { nwCreateStructureMeter,NW_LIMITS } from './world-structure.js';
+import { nwGeometryWorldPolygons,nwRoadCentreline } from './world-geometry.js';
+export function nwRenderPlan(project,m=nwCreateStructureMeter()){
+ return nwLedgerMeasure(m,'render-plan',()=>{
+ const entities=new Map(),areas=[],roads=[],paths=[],junctions=[],bound=new Set();
+ for(const r of project.world.relations){m.spend();if(r.kind==='access-binding')bound.add(r.sourceId);}
+ for(const e of project.world.entities){m.spend();entities.set(e.id,e);}
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ const add=p=>{m.spend();minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);};
+ for(const e of entities.values()){
+  m.spend();const g=e.geometry;
+  if(g.kind==='area'||g.kind==='localArea'){
+   const polygons=nwGeometryWorldPolygons(e,m);
+   for(const p of polygons){for(const v of p.outer)add(v);for(const h of p.holes)for(const v of h)add(v);}
+   areas.push({id:e.id,kind:e.kind,polygons,...(e.kind==='building'&&e.payload.functionalClass==='access-required'&&!bound.has(e.id)?{disconnected:true}:{})});
+  }else if(g.kind==='point'){add(g.position);junctions.push({id:e.id,position:g.position});}
+  else{
+   const points=g.kind==='path'?nwRoadCentreline(e,entities):g.points;
+   for(const p of points){const r=e.payload.width/2;add({x:p.x-r,y:p.y-r});add({x:p.x+r,y:p.y+r});}
+   (e.kind==='road'?roads:paths).push({id:e.id,points,width:e.payload.width});
+  }
+ }
+ const bounds=Number.isFinite(minX)?{minX,minY,maxX,maxY}:{minX:-10,minY:-10,maxX:10,maxY:10};
+ return {areas,roads,paths,junctions,bounds};
+ });
+}
+export function nwFitCamera(bounds,width,height){
+ const spanX=Math.max(1,bounds.maxX-bounds.minX),spanY=Math.max(1,bounds.maxY-bounds.minY);
+ return {x:(bounds.minX+bounds.maxX)/2,y:(bounds.minY+bounds.maxY)/2,zoom:Math.max(.0001,Math.min(10000,Math.min(Math.max(1,width-64)/spanX,Math.max(1,height-64)/spanY)))};
+}
+export function nwWorldToScreen(point,camera,width,height){
+ return {x:width/2+(point.x-camera.x)*camera.zoom,y:height/2-(point.y-camera.y)*camera.zoom};
+}
+export function nwScreenToWorld(point,camera,width,height){
+ return {x:camera.x+(point.x-width/2)/camera.zoom,y:camera.y-(point.y-height/2)/camera.zoom};
+}
+export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null){
+ const xy=p=>nwWorldToScreen(p,camera,width,height);
+ function ring(points){const p=xy(points[0]);ctx.moveTo(p.x,p.y);for(let i=1;i<points.length;i++){const q=xy(points[i]);ctx.lineTo(q.x,q.y);}ctx.closePath();}
+ function area(a,fill,stroke){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.fillStyle=fill;ctx.fill('evenodd');ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
+ function line(a,stroke){ctx.beginPath();const p=xy(a.points[0]);ctx.moveTo(p.x,p.y);for(const v of a.points.slice(1)){const q=xy(v);ctx.lineTo(q.x,q.y);}ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(.5,a.width*camera.zoom);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
+ ctx.fillStyle='#e6e5d8';ctx.fillRect(0,0,width,height);
+ for(const kind of ['settlement','region','parcel'])for(const a of plan.areas)if(a.kind===kind){
+  if(kind==='settlement')area(a,'#d1d7bf','#7e9078');
+  if(kind==='region')area(a,'#c4ccb2','#a2ad92');
+  if(kind==='parcel')area(a,'#dbe0ca','#9ca88d');
+ }
+ for(const r of plan.roads)line(r,'#f8f4e9');
+ for(const r of plan.paths)line(r,'#a89a80');
+ for(const a of plan.areas)if(a.kind==='building')area(a,a.disconnected?'#e5af68':'#ad8b65',a.disconnected?'#b85a21':'#765e45');
+ for(const j of plan.junctions){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(4.5,Math.min(6,camera.zoom*.4)),0,2*Math.PI);ctx.fillStyle='#818e79';ctx.fill();ctx.strokeStyle='#46574a';ctx.lineWidth=1;ctx.stroke();}
+ function outline(ids,color,inner,weight){
+  for(const a of plan.areas)if(ids.has(a.id)){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();}
+  for(const records of [plan.roads,plan.paths])for(const l of records)if(ids.has(l.id)){line({...l,width:l.width+2*(weight-1)/camera.zoom},color);line(l,inner);}
+  for(const j of plan.junctions)if(ids.has(j.id)){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,8,0,2*Math.PI);ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();}
+ }
+ const selected=new Set(Array.isArray(selectedId)?selectedId:selectedId?[selectedId]:[]);
+ // One scan for the entire group; no per-selection full-scene search.
+ if(!live&&hoverId&&!selected.has(hoverId))outline(new Set([hoverId]),'#c46b10','#f6e1af',2);
+ if(selected.size)outline(selected,'#087b83','#cce9df',3);
+ // Use a screen-space warning glyph as well as color; never infer loss
+ // from unvalidated live geometry. The renderer's plan carries the facts.
+ for(const a of plan.areas)if(a.kind==='building'&&a.disconnected){
+  const ring=a.polygons[0]?.outer;if(!ring?.length)continue;
+  let x=0,y=0;for(const p of ring){x+=p.x;y+=p.y;}
+  const p=xy({x:x/ring.length,y:y/ring.length});
+  if(p.x<-10||p.y<-10||p.x>width+10||p.y>height+10)continue;
+  ctx.save();ctx.beginPath();ctx.arc(p.x,p.y,9,0,2*Math.PI);ctx.fillStyle='#9d4019';ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',p.x,p.y);ctx.restore();
+ }
+ if(marquee){
+  const x=Math.min(marquee.start.x,marquee.end.x),y=Math.min(marquee.start.y,marquee.end.y),w=Math.abs(marquee.end.x-marquee.start.x),h=Math.abs(marquee.end.y-marquee.start.y);
+  ctx.save();ctx.fillStyle='rgba(8,123,131,.12)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#087b83';ctx.lineWidth=1.5;ctx.setLineDash([5,3]);ctx.strokeRect(x,y,w,h);ctx.restore();
+ }
+ // Draw only the intended, unvalidated motion over the accepted city.
+ // Amber/blue is deliberately not a validity or authority verdict.
+ if(live){
+  ctx.save();ctx.globalAlpha=.8;
+  const warn=!!live.feedback?.possible;
+  for(const a of live.areas)area(a,warn?'#e9ba72':'#68bad3',warn?'#96510d':'#075c87');
+  for(const r of live.roads){line({...r,width:r.width+3/camera.zoom},warn?'#96510d':'#075c87');line(r,warn?'#e9ba72':'#86d4eb');}
+  for(const r of live.paths)line({...r,width:Math.max(r.width,2/camera.zoom)},'#d58a21');
+  for(const g of live.guides||[])line(g,'#075c87');
+  for(const p0 of live.handles||[]){const p=xy(p0);ctx.beginPath();ctx.arc(p.x,p.y,5,0,2*Math.PI);ctx.fillStyle='#86d4eb';ctx.fill();ctx.strokeStyle='#075c87';ctx.lineWidth=2;ctx.stroke();}
+  for(const j of live.junctions){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,7,0,2*Math.PI);ctx.fillStyle=warn?'#e9ba72':'#86d4eb';ctx.fill();ctx.strokeStyle=warn?'#96510d':'#075c87';ctx.lineWidth=2;ctx.stroke();}
+  if(live.motionGuide){
+   const {start,dx,dy,axis}=live.motionGuide,x=start.x+dx,y=start.y+dy;
+   ctx.globalAlpha=1;ctx.lineWidth=1.5;ctx.strokeStyle='#3b5367';ctx.setLineDash([5,4]);
+   ctx.beginPath();ctx.moveTo(start.x,start.y);ctx.lineTo(x,start.y);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
+   if(axis!=='free'){ctx.strokeStyle='#527b97';ctx.globalAlpha=.55;ctx.beginPath();if(axis==='x'){ctx.moveTo(0,start.y);ctx.lineTo(width,start.y);}else{ctx.moveTo(start.x,0);ctx.lineTo(start.x,height);}ctx.stroke();ctx.globalAlpha=1;}
+  }
+  if(live.feedback){
+   const f=live.feedback;ctx.globalAlpha=1;ctx.font='12px system-ui,sans-serif';ctx.textBaseline='top';
+   ctx.fillStyle='#faf9f3';ctx.fillRect(8,8,Math.min(width-16,Math.max(ctx.measureText(f.measurement).width,ctx.measureText(f.hint).width)+16),40);
+   ctx.fillStyle='#303b32';ctx.fillText(f.measurement,16,14);ctx.fillStyle=warn?'#96510d':'#455b66';ctx.fillText(f.hint+' · unvalidated',16,30);
+  }
+  ctx.restore();
+ }
+}
