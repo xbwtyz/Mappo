@@ -1314,8 +1314,8 @@ export async function measureTwoThousandHistory({buildings=2048}={}){
 export function twoThousandBrowserRequested(event,sha){
  return typeof sha==='string'&&/^[a-f0-9]{40}$/.test(sha)&&event?.after===sha&&event?.ref==='refs/heads/feature/new-world-native-foundation'&&typeof event?.head_commit?.message==='string'&&event.head_commit.message.includes('[royal-two-thousand-browser]');
 }
-export async function twoThousandMountedHtml(original){
- const runtime=await accelerationLawFactory({...TWO_K_REDO_OPTIONS,browserHtml:original});let html=runtime.html;
+export async function twoThousandMountedHtml(original,{candidateOptions=TWO_K_REDO_OPTIONS}={}){
+ const runtime=await accelerationLawFactory({...candidateOptions,browserHtml:original});let html=runtime.html;
  const replace=(a,b)=>{assert.equal(html.split(a).length,2,'2K private mounted anchor changed');html=html.replace(a,()=>b);};
  replace('const host=nwCreateEditorHost();let camera=', 'const host=nwCreateEditorHost();globalThis.__nwTwoKHost=host;globalThis.__nwTwoKCamera=()=>({...camera});let camera=');
  const anchor='\nnwMountPreview();\n})();';
@@ -1325,8 +1325,8 @@ export async function twoThousandMountedHtml(original){
  assert.equal(html.split('</body>').length,2);return html.replace('</body>',()=>'<script>'+oracle+'</script></body>');
 }
 
-export async function qualifyTwoThousandBrowser(browser,engine,dir){
- assert(['chromium','firefox'].includes(engine));const original=await readFile(new URL('mappo-new-world.html',dir),'utf8'),html=await twoThousandMountedHtml(original),filename='two-thousand-detached.html';await writeFile(new URL(filename,dir),html);
+export async function qualifyTwoThousandBrowser(browser,engine,dir,{breakthrough=false}={}){
+ assert(['chromium','firefox'].includes(engine));const original=await readFile(new URL('mappo-new-world.html',dir),'utf8'),html=await twoThousandMountedHtml(original,{candidateOptions:breakthrough?BREAKTHROUGH_C_OPTIONS:TWO_K_REDO_OPTIONS}),filename=breakthrough?'breakthrough-detached.html':'two-thousand-detached.html';await writeFile(new URL(filename,dir),html);
  const input=buildUnitedCityDocument(256,{columns:4,capacityAudit:true}),archive=JSON.stringify(input.document),page=await browser.newPage({viewport:{width:1600,height:900},offline:true,acceptDownloads:true}),errors=[],network=[];
  page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
  const result={version:1,engine,source:process.env.GITHUB_SHA??null,runId:process.env.GITHUB_RUN_ID??null,attempt:process.env.GITHUB_RUN_ATTEMPT??null,artifactSha256:createHash('sha256').update(original).digest('hex'),candidateSha256:createHash('sha256').update(html).digest('hex'),inputSha256:createHash('sha256').update(archive).digest('hex'),buildings:2048,columns:4,counts:input.counts,scope:'Real offline mounted qualified control admission and detached candidate;actual pointer/keyboard;public API edits;original independent law;no playable activation',viewports:[],workflows:[]};
@@ -1373,10 +1373,13 @@ export async function qualifyTwoThousandBrowser(browser,engine,dir){
     rows.push({kind,status:'passed',times,presentation,work,undoWork,redoWork,independent:{status:'passed',work:oracle.work},cancel:true,consent:true,archiveBytes:new TextEncoder().encode(saved).length,reopened:true});
    }return rows;
   });
+  if(breakthrough)result.breakthrough=await qualifyBreakthroughMounted(page,input);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);result.offline=true;result.errors=errors;result.network=network;verifyTwoThousandBrowserReceipt(result,{source:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID??null,attempt:process.env.GITHUB_RUN_ATTEMPT??null,engine,artifactSha256:createHash('sha256').update(original).digest('hex'),candidateSha256:createHash('sha256').update(html).digest('hex'),inputSha256:createHash('sha256').update(archive).digest('hex')});
-  await page.screenshot({path:new URL('two-thousand-'+engine+'.png',dir).pathname});
-  await writeFile(new URL('two-thousand-'+engine+'.json',dir),JSON.stringify(result,null,2)+'\n');console.log('ROYAL_TWO_THOUSAND_BROWSER '+JSON.stringify(result));
- }catch(error){result.status='failed';result.failure={message:String(error.message).slice(0,1000)};result.errors=errors;result.network=network;await writeFile(new URL('two-thousand-'+engine+'-failed.json',dir),JSON.stringify(result,null,2)+'\n');await page.screenshot({path:new URL('two-thousand-'+engine+'-failed.png',dir).pathname}).catch(()=>{});throw error;}finally{await page.close();}
+  if(breakthrough)verifyBreakthroughBrowserReceipt(result,{source:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID??null,attempt:process.env.GITHUB_RUN_ATTEMPT??null,engine,artifactSha256:createHash('sha256').update(original).digest('hex'),candidateSha256:createHash('sha256').update(html).digest('hex'),inputSha256:createHash('sha256').update(archive).digest('hex')});
+  const prefix=breakthrough?'breakthrough-':'two-thousand-';
+  await page.screenshot({path:new URL(prefix+engine+'.png',dir).pathname});
+  await writeFile(new URL(prefix+engine+'.json',dir),JSON.stringify(result,null,2)+'\n');console.log((breakthrough?'ROYAL_BREAKTHROUGH_BROWSER ':'ROYAL_TWO_THOUSAND_BROWSER ')+JSON.stringify(result));
+ }catch(error){result.status='failed';result.failure={message:String(error.message).slice(0,1000)};result.errors=errors;result.network=network;await writeFile(new URL((breakthrough?'breakthrough-':'two-thousand-')+engine+'-failed.json',dir),JSON.stringify(result,null,2)+'\n');await page.screenshot({path:new URL((breakthrough?'breakthrough-':'two-thousand-')+engine+'-failed.png',dir).pathname}).catch(()=>{});throw error;}finally{await page.close();}
  assert.equal(createHash('sha256').update(await readFile(new URL('mappo-new-world.html',dir))).digest('hex'),result.artifactSha256);return result;
 }
 
@@ -1470,3 +1473,105 @@ function nwRelation(r,allocation,m){
  nwOwnedOriginalRelation(r,allocation,m);if(s.active&&Object.isFrozen(r))s.relationShapes.add(r);
 }
 `;
+
+export function breakthroughPublicRequest(spec){
+ const q={...spec.request};
+ if(spec.method==='previewCoordinated')q.operation='translate';
+ if(spec.method==='previewMove')q.operation='translate-direct';
+ if(spec.method==='previewGroup'){q.allowClearance=spec.args[0]===true;q.directOnly=spec.args[1]===true;}
+ if(spec.method==='previewLand'&&q.operation==='create')q.operation='land-create';
+ return q;
+}
+
+export async function measureBreakthroughDHistory({buildings=2048,captureFailure=false}={}){
+ assert([32,2048].includes(buildings));const rt=await accelerationLawFactory({...BREAKTHROUGH_C_OPTIONS,operationCensus:captureFailure}),oracle=await accelerationLawFactory({numbers:true}),input=buildUnitedCityDocument(buildings/8,{columns:4,capacityAudit:true});let n=740000;const h=rt.create({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-06T00:00:00.000Z'}),bytes=new TextEncoder().encode(JSON.stringify(input.document));h.open(bytes);
+ const ids=['group-buildings-8','rotate-parcel-15','resize-parcel','vertex-parcel','split-local','road-width','road-bend','junction-create','road-draw','land-create','move-region','move-settlement','container-create','copy-functional','direct-far'],snapshots=[h.view().document.project],rows=[],replays=[],blocked=[];
+ const clock=run=>{const t=performance.now(),value=run();return {value,ms:performance.now()-t};};
+ for(const [index,id]of ids.entries()){
+  const c=twoThousandOperationCases({...input,document:{...input.document,project:h.view().document.project}}).find(c=>c.id===id),q=c.request,offset=10000+index*1000;
+  if(['land-create','container-create'].includes(id))Object.assign(q,{minX:offset,minY:offset,maxX:offset+10,maxY:offset+10});
+  if(id==='junction-create')Object.assign(q,{x:offset,y:offset});
+  if(id==='road-draw')q.nodes=[{x:offset,y:offset},{x:offset+40,y:offset}];
+  const previewOp=()=>{try{return captureFailure?rt.observe(()=>h[c.method](q,...c.args)).value:h[c.method](q,...c.args);}catch(e){e.message=id+': '+e.message;if(captureFailure){e.researchArchive=h.save();e.researchRows=rows;e.researchTrace={preparation:h.preparationWork(),work:h.attemptWork(),observation:rt.observations()};}throw e;}};const before=h.view(),history=h.history();let preview;try{preview=clock(previewOp);}catch(e){if(rt.diagnostic(e)?.code!=='RESOURCE_EXHAUSTED')throw e;assert.equal(h.view(),before);assert.deepEqual(h.history(),history);const m=oracle.meter();assert.deepEqual(oracle.decodeAdmission(new TextEncoder().encode(JSON.stringify(before.document)),m,'grid').document.project,before.document.project);blocked.push({id,request:q,status:'refused',diagnostic:rt.diagnostic(e),work:h.attemptWork(),preparation:h.preparationWork(),atomic:true,independentAccepted:{status:'passed',limit:6000000,...m.snapshot()}});break;}assert.equal(h.view(),before);assert.deepEqual(h.history(),history);h.cancelMove();assert.equal(h.view(),before);
+  const repeat=clock(previewOp),apply=clock(()=>h.applyMove(repeat.value,repeat.value.effects.map(e=>e.id)));snapshots.push(h.view().document.project);
+  assert.equal(h.history().limit,32);assert.equal(h.history().byteLimit,16777216);assert(h.history().bytes<=16777216);rows.push({id,request:q,times:{firstReview:preview.ms,repeatReview:repeat.ms,apply:apply.ms},work:h.attemptWork(),history:h.history()});
+ }
+ const retained=h.history().undo,allocation=h.view().document.project.world.allocation;
+ for(const direction of ['undo','redo'])for(let i=0;i<retained;i++){const timed=clock(()=>h[direction]()),index=direction==='undo'?snapshots.length-2-i:snapshots.length-retained+i,expected=structuredClone(snapshots[index]);expected.world.allocation=allocation;assert.deepEqual(h.view().document.project,expected);assert(h.historyWork().success);replays.push({direction,ms:timed.ms,work:h.historyWork(),history:h.history()});}
+ const refusal=(run,code)=>{const before=h.view(),history=h.history();assert.throws(run,e=>rt.diagnostic(e)?.code===code);assert.equal(h.view(),before);assert.deepEqual(h.history(),history);};
+ let q=twoThousandOperationCases(input).find(c=>c.id==='direct-far').request,r=h.previewCoordinated(q);refusal(()=>h.applyMove(r,[]),'CONSENT_REQUIRED');r=h.previewCoordinated(q);h.cancelMove();refusal(()=>h.applyMove(r,r.effects.map(e=>e.id)),'STALE_REVIEW');
+ h.undo();r=h.previewCoordinated(q);h.applyMove(r,r.effects.map(e=>e.id));assert.equal(h.history().redo,0);assert.deepEqual(h.view().document.project.world.allocation,allocation);
+ refusal(()=>h.open(new TextEncoder().encode('{"format":1,"format":2}')),'INVALID_INPUT');const accepted=h.view().document.project,saved=h.save();h.open(saved);assert.equal(h.history().undo,0);assert.equal(h.history().redo,0);
+ const sorted=p=>({...p,world:{...p.world,entities:[...p.world.entities].sort((a,b)=>a.id<b.id?-1:1),relations:[...p.world.relations].sort((a,b)=>a.id<b.id?-1:1)}});assert.deepEqual(sorted(h.view().document.project),sorted(accepted));
+ const m=oracle.meter(),fresh=oracle.decodeAdmission(new TextEncoder().encode(JSON.stringify(h.view().document)),m,'grid');assert.deepEqual(fresh.document.project,h.view().document.project);
+ return {version:1,status:blocked.length?'partial':'passed',source:process.env.GITHUB_SHA??null,buildings,counts:input.counts,options:rt.options,planned:ids.length,attempted:rows.length+blocked.length,rows,blocked,retained,evicted:rows.length-retained,replays,branch:true,consent:true,stale:true,invalidImport:true,reopened:true,archiveBytes:saved.length,independent:{status:'passed',limit:6000000,...m.snapshot()},scope:'15requested mixed-family edits;refusals are unqualified gaps;real byte eviction;all retained exact replay;consumed allocation;branch/stale/consent/import;fresh original law;no activation'};
+}
+
+export function breakthroughBrowserRequested(event,sha){
+ return typeof sha==='string'&&/^[a-f0-9]{40}$/.test(sha)&&event?.after===sha&&event?.ref==='refs/heads/feature/new-world-native-foundation'&&typeof event.head_commit?.message==='string'&&event.head_commit.message.includes('[royal-breakthrough-browser]');
+}
+export async function qualifyBreakthroughBrowser(browser,engine,dir){return qualifyTwoThousandBrowser(browser,engine,dir,{breakthrough:true});}
+
+// Runs through the actual mounted public API. All complete worlds stay in
+// that browser; only scalar receipts leave it. Geometry is never duplicated.
+export async function runBreakthroughMountedOperation(a,h,spec,decode){
+ const stable=v=>JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x),eq=(x,y)=>stable(x)===stable(y),check=(v,s)=>{if(!v)throw Error('Breakthrough '+spec.id+': '+s);},times={},presentation={},frame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))),measure=async(k,run)=>{let t=performance.now();const value=run();times[k]=performance.now()-t;t=performance.now();await frame();presentation[k]=performance.now()-t;return value;};
+ const before=h.view(),history=h.history(),preview=()=>a.edit.preview(spec.publicRequest,spec.method==='previewVertex'?a.edit.vertexReference():undefined),refusal=(run,code)=>{let caught=false;try{run();}catch(e){if(e.diagnostic?.code!==code)throw e;caught=true;}check(caught&&h.view()===before&&eq(h.history(),history),code+' atomicity');};
+ let r=await measure('firstReview',preview);check(h.view()===before&&eq(h.history(),history),'Review atomicity');a.edit.cancel(r.reviewId);check(h.view()===before&&eq(h.history(),history),'Cancel atomicity');refusal(()=>a.edit.apply(r.reviewId,r.effects.map(e=>e.id)),'STALE_REVIEW');
+ r=await measure('repeatReview',preview);refusal(()=>a.edit.apply(r.reviewId,[]),'CONSENT_REQUIRED');r=preview();await measure('apply',()=>a.edit.apply(r.reviewId,r.effects.map(e=>e.id)));
+ const after=h.view().document.project,work=h.attemptWork(),fresh=decode(new TextEncoder().encode(JSON.stringify(h.view().document)));check(eq(fresh.project,after),'fresh original law');
+ await measure('undo',()=>a.edit.undo());const undoWork=h.historyWork(),expected=structuredClone(before.document.project);expected.world.allocation=after.world.allocation;check(eq(h.view().document.project,expected),'Undo/consumed allocation');
+ await measure('redo',()=>a.edit.redo());const redoWork=h.historyWork();check(eq(h.view().document.project,after),'Redo exactness');
+ const saved=await measure('save',()=>a.world.exportArchive());await measure('reopen',()=>a.world.importArchive({text:saved,replace:true}));const canonical=p=>({...p,world:{...p.world,entities:[...p.world.entities].sort((x,y)=>x.id<y.id?-1:1),relations:[...p.world.relations].sort((x,y)=>x.id<y.id?-1:1)}});check(eq(canonical(h.view().document.project),canonical(after)),'Save/reopen equality');check(h.history().undo===0&&h.history().redo===0,'reopen history');
+ return {id:spec.id,status:'passed',times,presentation,cancel:true,consent:true,stale:true,reopened:true,archiveBytes:new TextEncoder().encode(saved).length,effects:r.effects.length,work,undoWork,redoWork,independent:{status:'passed',work:fresh.work}};
+}
+
+export async function qualifyBreakthroughMounted(page,input){
+ await page.setViewportSize({width:1600,height:900});
+ const cases=twoThousandOperationCases(input).map(spec=>({...spec,publicRequest:breakthroughPublicRequest(spec)})),workflows=[];
+ for(const spec of cases){await page.evaluate(()=>window.Mappo.world.importArchive({text:window.__nwTwoKInput.archive,replace:true}));const row=await page.evaluate(async({spec,code})=>{const run=(0,eval)('('+code+')');return run(window.Mappo,window.__nwTwoKHost,spec,window.__nwTwoKOriginalDecode);},{spec,code:runBreakthroughMountedOperation.toString()});workflows.push(row);}
+ const controls=await qualifyBreakthroughControls(page,input,cases);
+ return {version:1,profile:'royal-breakthrough-c',rectangles:false,apiViewport:{width:1600,height:900},workflows,controls};
+}
+
+export function verifyBreakthroughBrowserReceipt(r,identity){
+ const fail=()=>{throw Error('Incomplete breakthrough browser qualification');},integer=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max,b=r?.breakthrough;
+ // Preserve the complete original mounted core contract as a prerequisite.
+ try{verifyTwoThousandBrowserReceipt(r,identity);}catch{fail();}
+ const ids=['direct-near','direct-middle','direct-far','copy-functional','access-repair','group-buildings-2','group-copy-parcels-2','group-buildings-8','group-copy-parcels-8','group-buildings-32','group-copy-parcels-32','rotate-parcel-90','rotate-parcel-180','rotate-parcel-270','rotate-parcel-15','rotate-building-90','resize-parcel','vertex-parcel','edge-parcel','corner-parcel','split-local','split-connector','road-width','road-bend','junction-create','road-draw','land-create','move-region','move-settlement','container-create'];
+ if(b?.version!==1||b.profile!=='royal-breakthrough-c'||b.rectangles!==false||b.apiViewport?.width!==1600||b.apiViewport?.height!==900||b.workflows?.length!==ids.length||b.workflows.some((x,i)=>x.id!==ids[i]))fail();
+ for(const x of b.workflows){if(x.status!=='passed'||!['cancel','consent','stale','reopened'].every(k=>x[k]===true)||!integer(x.effects,19456)||x.effects<1||!integer(x.archiveBytes,20971520)||x.independent?.status!=='passed'||x.independent.work?.limit!==6000000||!integer(x.independent.work?.spent,6000000))fail();for(const [k,limit]of [['review',2000000],['apply',4000000]])if(x.work?.[k]?.success!==true||x.work[k].limit!==limit||!integer(x.work[k].spent,limit))fail();for(const k of ['undoWork','redoWork'])if(x[k]?.success!==true||x[k].limit!==4000000||!integer(x[k].spent,4000000))fail();for(const k of ['firstReview','repeatReview','apply','undo','redo','save','reopen'])if(!Number.isFinite(x.times?.[k])||x.times[k]<0||!Number.isFinite(x.presentation?.[k])||x.presentation[k]<0)fail();}
+ const expected=['group-buildings-8','rotate-parcel-15','resize-parcel','vertex-parcel','split-local','road-width','road-bend','land-create','move-region'];
+ if(b.controls?.length!==expected.length||b.controls.some((x,i)=>x.id!==expected[i]||x.width!==2560||x.height!==900||x.actualControls!==true||x.apply!==true||x.cancel!==true||x.exactReplay!==true||x.independent?.status!=='passed'||x.independent.work?.limit!==6000000||!integer(x.independent.work?.spent,6000000)))fail();
+ for(const x of b.controls){if(!Number.isFinite(x.reviewApplyMs)||x.reviewApplyMs<0)fail();for(const k of ['undoWork','redoWork'])if(x[k]?.success!==true||x[k].limit!==4000000||!integer(x[k].spent,4000000))fail();}
+ for(const x of b.controls)for(const [k,limit]of [['review',2000000],['apply',4000000]])if(x.work?.[k]?.success!==true||x.work[k].limit!==limit||!integer(x.work[k].spent,limit))fail();
+ return true;
+}
+
+export async function qualifyBreakthroughControls(page,input,cases){
+ const get=id=>page.locator('#'+id),ids=['group-buildings-8','rotate-parcel-15','resize-parcel','vertex-parcel','split-local','road-width','road-bend','land-create','move-region'],rows=[];
+ await page.setViewportSize({width:2560,height:900});
+ const reveal=async id=>{const target=get(id),parents=target.locator('xpath=ancestor::details');for(let i=0;i<await parents.count();i++){const parent=parents.nth(i);if(!await parent.evaluate(e=>e.open))await parent.locator(':scope > summary').click();}assert(await target.isVisible(),'Control hidden: '+id);return target;};
+ for(const id of ids){
+  const spec=cases.find(c=>c.id===id);
+  await page.evaluate(spec=>{const a=window.Mappo,h=window.__nwTwoKHost;a.world.importArchive({text:window.__nwTwoKInput.archive,replace:true});const r=a.edit.preview(spec.publicRequest,spec.method==='previewVertex'?a.edit.vertexReference():undefined);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));window.__nwDExpected=h.view().document.project;a.world.importArchive({text:window.__nwTwoKInput.archive,replace:true});const prime=a.edit.preview(spec.publicRequest,spec.method==='previewVertex'?a.edit.vertexReference():undefined);a.edit.cancel(prime.reviewId);window.__nwDControlBase=h.view();},spec);
+  await get('nw-tool-select').click();if(await get('nw-all-controls').getAttribute('aria-expanded')!=='true')await get('nw-all-controls').click();
+  const prepare=async()=>{
+   const q=spec.request;
+   if(id.startsWith('group-')||id==='move-region'){await (await reveal('nw-dx')).fill(String(q.dx));await (await reveal('nw-dy')).fill(String(q.dy));return 'nw-preview';}
+   if(id==='rotate-parcel-15'){await (await reveal('nw-angle')).fill(String(q.angleDegrees));return 'nw-rotate';}
+   if(id==='resize-parcel'){await (await reveal('nw-scale-factor')).fill(String(q.factor));return 'nw-resize';}
+   if(id==='vertex-parcel'){await get('nw-tool-vertices').click();await (await reveal('nw-vertex-mode')).selectOption('points');await (await reveal('nw-vertex-index')).selectOption('p:0:0:0');await (await reveal('nw-vertex-dx')).fill(String(q.dx));await (await reveal('nw-vertex-dy')).fill(String(q.dy));return 'nw-vertex-move';}
+   if(id==='split-local'){await get('nw-tool-road-topology').click();await (await reveal('nw-road-split-distance')).fill(String(q.distance));return 'nw-road-split';}
+   if(id==='road-width'){await get('nw-tool-road-shape').click();await (await reveal('nw-road-edit-width')).fill(String(q.width));return 'nw-road-width-preview';}
+   if(id==='road-bend'){await get('nw-tool-road-shape').click();await (await reveal('nw-road-interior')).fill(q.interior.map(p=>p.x+','+p.y).join('\n'));return 'nw-road-reshape';}
+   await get('nw-tool-land').click();await (await reveal('nw-land-operation')).selectOption('create');for(const [field,value]of [['minx',q.minX],['miny',q.minY],['maxx',q.maxX],['maxy',q.maxY]])await (await reveal('nw-land-'+field)).fill(String(value));return 'nw-land-preview';
+  };
+  let button=await prepare();await (await reveal(button)).click();assert(await get('nw-apply').isEnabled(),id+': '+await get('nw-status').textContent());assert(await page.evaluate(()=>window.__nwTwoKHost.view()===window.__nwDControlBase));await get('nw-cancel').click();assert(await page.evaluate(()=>window.__nwTwoKHost.view()===window.__nwDControlBase));
+  button=await prepare();const start=performance.now();await (await reveal(button)).click();assert(await get('nw-apply').isEnabled(),id+': '+await get('nw-status').textContent());await get('nw-apply').click();const reviewApplyMs=performance.now()-start;
+  const beforeReplay=await page.evaluate(()=>{const h=window.__nwTwoKHost,stable=v=>JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x),after=h.view().document.project;if(stable(after)!==stable(window.__nwDExpected))throw Error('Control differs from exact public intent');window.__nwDAfter=after;const fresh=window.__nwTwoKOriginalDecode(new TextEncoder().encode(JSON.stringify(h.view().document)));if(stable(fresh.project)!==stable(after))throw Error('Control original law differs');return {work:h.attemptWork(),independent:{status:'passed',work:fresh.work}};});
+  await get('nw-undo').click();const undoWork=await page.evaluate(()=>{const h=window.__nwTwoKHost,expected=structuredClone(window.__nwDControlBase.document.project);expected.world.allocation=window.__nwDAfter.world.allocation;if(JSON.stringify(h.view().document.project)!==JSON.stringify(expected))throw Error('Control Undo differs');return h.historyWork();});await get('nw-redo').click();const redoWork=await page.evaluate(()=>{const h=window.__nwTwoKHost;if(JSON.stringify(h.view().document.project)!==JSON.stringify(window.__nwDAfter))throw Error('Control Redo differs');return h.historyWork();});
+  rows.push({id,width:2560,height:900,actualControls:true,apply:true,cancel:true,exactReplay:true,reviewApplyMs,undoWork,redoWork,...beforeReplay});
+ }
+ return rows;
+}
