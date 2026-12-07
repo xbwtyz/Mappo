@@ -140,7 +140,12 @@ jobs:
         env:
           HOME: /root
           MAPPO_PREVIEW_MODE: scout
-        run: node scripts/development/native-browser-scout.mjs
+        run: |
+          case "$MAPPO_BROWSER_LANE" in
+            scout) MAPPO_INACTIVE_TWO_K_OFFLOAD=1 node scripts/development/native-browser-scout.mjs ;;
+            inactive-chromium|inactive-firefox) node scripts/development/native-inactive-two-k.mjs --browser "$MAPPO_BROWSER_LANE" ;;
+            *) exit 1 ;;
+          esac
       - name: Execute full same-run native browser harness
         if: needs.plan.outputs.tier == 'grand'
         env:

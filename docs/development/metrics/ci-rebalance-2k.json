@@ -1,0 +1,2004 @@
+{
+  "version": 1,
+  "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+  "runId": "47739805103",
+  "attempt": "1",
+  "status": "new-schedule-not-yet-hosted",
+  "priorJobs": [
+    {
+      "name": "Plan exact native qualification",
+      "id": 146368159415,
+      "conclusion": "success",
+      "seconds": 10
+    },
+    {
+      "name": "Successor scout offline browser witnesses (scout)",
+      "id": 146368234653,
+      "conclusion": "cancelled",
+      "seconds": 605
+    },
+    {
+      "name": "Successor scout Node (shard 7)",
+      "id": 146368234880,
+      "conclusion": "success",
+      "seconds": 52
+    },
+    {
+      "name": "Successor scout Node (shard 6)",
+      "id": 146368234908,
+      "conclusion": "success",
+      "seconds": 200
+    },
+    {
+      "name": "Successor scout Node (shard 4)",
+      "id": 146368234911,
+      "conclusion": "success",
+      "seconds": 63
+    },
+    {
+      "name": "Successor scout Node (shard 9)",
+      "id": 146368234917,
+      "conclusion": "success",
+      "seconds": 410
+    },
+    {
+      "name": "Successor scout Node (shard 1)",
+      "id": 146368234922,
+      "conclusion": "success",
+      "seconds": 120
+    },
+    {
+      "name": "Successor scout Node (shard 3)",
+      "id": 146368234928,
+      "conclusion": "success",
+      "seconds": 68
+    },
+    {
+      "name": "Successor scout Node (shard 10)",
+      "id": 146368234929,
+      "conclusion": "success",
+      "seconds": 32
+    },
+    {
+      "name": "Successor scout Node (shard 2)",
+      "id": 146368234934,
+      "conclusion": "success",
+      "seconds": 104
+    },
+    {
+      "name": "Successor scout Node (shard 11)",
+      "id": 146368234935,
+      "conclusion": "success",
+      "seconds": 14
+    },
+    {
+      "name": "Successor scout Node (shard 5)",
+      "id": 146368234942,
+      "conclusion": "success",
+      "seconds": 60
+    },
+    {
+      "name": "Successor scout Node (shard 14)",
+      "id": 146368234947,
+      "conclusion": "success",
+      "seconds": 27
+    },
+    {
+      "name": "Successor scout Node (shard 12)",
+      "id": 146368234958,
+      "conclusion": "success",
+      "seconds": 25
+    },
+    {
+      "name": "Successor scout Node (shard 13)",
+      "id": 146368234963,
+      "conclusion": "success",
+      "seconds": 30
+    },
+    {
+      "name": "Successor scout Node (shard 15)",
+      "id": 146368234981,
+      "conclusion": "success",
+      "seconds": 21
+    },
+    {
+      "name": "Successor scout Node (shard 16)",
+      "id": 146368234992,
+      "conclusion": "success",
+      "seconds": 14
+    },
+    {
+      "name": "Successor scout Node (shard 8)",
+      "id": 146368235028,
+      "conclusion": "success",
+      "seconds": 49
+    },
+    {
+      "name": "Successor scout combined evidence completeness",
+      "id": 146371969136,
+      "conclusion": "failure",
+      "seconds": 4
+    }
+  ],
+  "priorReports": [
+    {
+      "job": 146368234880,
+      "report": {
+        "version": 1,
+        "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+        "runId": "47739805103",
+        "attempt": "1",
+        "shard": 7,
+        "shards": 16,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64",
+        "parallelism": 4,
+        "exitCode": 0,
+        "files": [
+          {
+            "file": "tests/native-public-api-apply.test.js",
+            "duration_ms": 40055.846754,
+            "counts": {
+              "tests": 4,
+              "failed": 0,
+              "passed": 4,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 4,
+              "suites": 0
+            },
+            "success": true
+          }
+        ],
+        "total": {
+          "file": null,
+          "duration_ms": 40164.696399,
+          "counts": {
+            "tests": 4,
+            "failed": 0,
+            "passed": 4,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "topLevel": 4,
+            "suites": 0
+          },
+          "success": true
+        }
+      }
+    },
+    {
+      "job": 146368234908,
+      "report": {
+        "version": 1,
+        "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+        "runId": "47739805103",
+        "attempt": "1",
+        "shard": 6,
+        "shards": 16,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64",
+        "parallelism": 4,
+        "exitCode": 0,
+        "files": [
+          {
+            "file": "tests/native-public-api-integration.test.js",
+            "duration_ms": 179728.264118,
+            "counts": {
+              "tests": 15,
+              "failed": 0,
+              "passed": 15,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 15,
+              "suites": 0
+            },
+            "success": true
+          }
+        ],
+        "total": {
+          "file": null,
+          "duration_ms": 179875.769532,
+          "counts": {
+            "tests": 15,
+            "failed": 0,
+            "passed": 15,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "topLevel": 15,
+            "suites": 0
+          },
+          "success": true
+        }
+      }
+    },
+    {
+      "job": 146368234911,
+      "report": {
+        "version": 1,
+        "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+        "runId": "47739805103",
+        "attempt": "1",
+        "shard": 4,
+        "shards": 16,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64",
+        "parallelism": 4,
+        "exitCode": 0,
+        "files": [
+          {
+            "file": "tests/native-world-cartography.test.js",
+            "duration_ms": 45071.469298,
+            "counts": {
+              "tests": 35,
+              "failed": 0,
+              "passed": 35,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 35,
+              "suites": 0
+            },
+            "success": true
+          }
+        ],
+        "total": {
+          "file": null,
+          "duration_ms": 45186.986438,
+          "counts": {
+            "tests": 35,
+            "failed": 0,
+            "passed": 35,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "topLevel": 35,
+            "suites": 0
+          },
+          "success": true
+        }
+      }
+    },
+    {
+      "job": 146368234917,
+      "report": {
+        "version": 1,
+        "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+        "runId": "47739805103",
+        "attempt": "1",
+        "shard": 9,
+        "shards": 16,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64",
+        "parallelism": 4,
+        "exitCode": 0,
+        "files": [
+          {
+            "file": "tests/native-public-api-performance.test.js",
+            "duration_ms": 400282.016194,
+            "counts": {
+              "tests": 96,
+              "failed": 0,
+              "passed": 96,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 96,
+              "suites": 0
+            },
+            "success": true
+          }
+        ],
+        "total": {
+          "file": null,
+          "duration_ms": 400497.324362,
+          "counts": {
+            "tests": 96,
+            "failed": 0,
+            "passed": 96,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "topLevel": 96,
+            "suites": 0
+          },
+          "success": true
+        }
+      }
+    },
+    {
+      "job": 146368234922,
+      "report": {
+        "version": 1,
+        "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+        "runId": "47739805103",
+        "attempt": "1",
+        "shard": 1,
+        "shards": 16,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64",
+        "parallelism": 4,
+        "exitCode": 0,
+        "files": [
+          {
+            "file": "tests/native-public-api-history-capacity.test.js",
+            "duration_ms": 109940.954546,
+            "counts": {
+              "tests": 1,
+              "failed": 0,
+              "passed": 1,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 1,
+              "suites": 0
+            },
+            "success": true
+          }
+        ],
+        "total": {
+          "file": null,
+          "duration_ms": 110077.997659,
+          "counts": {
+            "tests": 1,
+            "failed": 0,
+            "passed": 1,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "topLevel": 1,
+            "suites": 0
+          },
+          "success": true
+        }
+      }
+    },
+    {
+      "job": 146368234928,
+      "report": {
+        "version": 1,
+        "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+        "runId": "47739805103",
+        "attempt": "1",
+        "shard": 3,
+        "shards": 16,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64",
+        "parallelism": 4,
+        "exitCode": 0,
+        "files": [
+          {
+            "file": "tests/native-public-api-editor-profile.test.js",
+            "duration_ms": 58185.493222,
+            "counts": {
+              "tests": 4,
+              "failed": 0,
+              "passed": 4,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 4,
+              "suites": 0
+            },
+            "success": true
+          }
+        ],
+        "total": {
+          "file": null,
+          "duration_ms": 58325.95356,
+          "counts": {
+            "tests": 4,
+            "failed": 0,
+            "passed": 4,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "topLevel": 4,
+            "suites": 0
+          },
+          "success": true
+        }
+      }
+    },
+    {
+      "job": 146368234929,
+      "report": {
+        "version": 1,
+        "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+        "runId": "47739805103",
+        "attempt": "1",
+        "shard": 10,
+        "shards": 16,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64",
+        "parallelism": 4,
+        "exitCode": 0,
+        "files": [
+          {
+            "file": "tests/native-preview.test.js",
+            "duration_ms": 17876.861261,
+            "counts": {
+              "tests": 51,
+              "failed": 0,
+              "passed": 51,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 51,
+              "suites": 0
+            },
+            "success": true
+          }
+        ],
+        "total": {
+          "file": null,
+          "duration_ms": 17991.029793,
+          "counts": {
+            "tests": 51,
+            "failed": 0,
+            "passed": 51,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "topLevel": 51,
+            "suites": 0
+          },
+          "success": true
+        }
+      }
+    },
+    {
+      "job": 146368234934,
+      "report": {
+        "version": 1,
+        "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+        "runId": "47739805103",
+        "attempt": "1",
+        "shard": 2,
+        "shards": 16,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64",
+        "parallelism": 4,
+        "exitCode": 0,
+        "files": [
+          {
+            "file": "tests/native-public-api-history.test.js",
+            "duration_ms": 86160.360185,
+            "counts": {
+              "tests": 10,
+              "failed": 0,
+              "passed": 10,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 10,
+              "suites": 0
+            },
+            "success": true
+          }
+        ],
+        "total": {
+          "file": null,
+          "duration_ms": 86301.187948,
+          "counts": {
+            "tests": 10,
+            "failed": 0,
+            "passed": 10,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "topLevel": 10,
+            "suites": 0
+          },
+          "success": true
+        }
+      }
+    },
+    {
+      "job": 146368234935,
+      "report": {
+        "version": 1,
+        "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+        "runId": "47739805103",
+        "attempt": "1",
+        "shard": 11,
+        "shards": 16,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64",
+        "parallelism": 4,
+        "exitCode": 0,
+        "files": [
+          {
+            "file": "tests/native-preview-diagnostics.test.js",
+            "duration_ms": 97.435293,
+            "counts": {
+              "tests": 5,
+              "failed": 0,
+              "passed": 5,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 5,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-displacement-medium-2026.test.js",
+            "duration_ms": 10.993513,
+            "counts": {
+              "tests": 2,
+              "failed": 0,
+              "passed": 2,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 2,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-relationships.test.js",
+            "duration_ms": 43.207972,
+            "counts": {
+              "tests": 7,
+              "failed": 0,
+              "passed": 7,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 7,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-road-edit.test.js",
+            "duration_ms": 6027.426635,
+            "counts": {
+              "tests": 33,
+              "failed": 0,
+              "passed": 33,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 33,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-rotated-entrance.test.js",
+            "duration_ms": 113.657739,
+            "counts": {
+              "tests": 3,
+              "failed": 0,
+              "passed": 3,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 3,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-rotation.test.js",
+            "duration_ms": 41.856916,
+            "counts": {
+              "tests": 6,
+              "failed": 0,
+              "passed": 6,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 6,
+              "suites": 0
+            },
+            "success": true
+          }
+        ],
+        "total": {
+          "file": null,
+          "duration_ms": 6207.668803,
+          "counts": {
+            "tests": 56,
+            "failed": 0,
+            "passed": 56,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "topLevel": 56,
+            "suites": 0
+          },
+          "success": true
+        }
+      }
+    },
+    {
+      "job": 146368234942,
+      "report": {
+        "version": 1,
+        "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+        "runId": "47739805103",
+        "attempt": "1",
+        "shard": 5,
+        "shards": 16,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64",
+        "parallelism": 4,
+        "exitCode": 0,
+        "files": [
+          {
+            "file": "tests/native-public-api-copy.test.js",
+            "duration_ms": 40337.709216,
+            "counts": {
+              "tests": 10,
+              "failed": 0,
+              "passed": 10,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 10,
+              "suites": 0
+            },
+            "success": true
+          }
+        ],
+        "total": {
+          "file": null,
+          "duration_ms": 40458.220159,
+          "counts": {
+            "tests": 10,
+            "failed": 0,
+            "passed": 10,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "topLevel": 10,
+            "suites": 0
+          },
+          "success": true
+        }
+      }
+    },
+    {
+      "job": 146368234947,
+      "report": {
+        "version": 1,
+        "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+        "runId": "47739805103",
+        "attempt": "1",
+        "shard": 14,
+        "shards": 16,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64",
+        "parallelism": 4,
+        "exitCode": 0,
+        "files": [
+          {
+            "file": "tests/native-public-api-roads.test.js",
+            "duration_ms": 6327.319909,
+            "counts": {
+              "tests": 40,
+              "failed": 0,
+              "passed": 40,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 40,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-public-api-territory.test.js",
+            "duration_ms": 3418.327646,
+            "counts": {
+              "tests": 21,
+              "failed": 0,
+              "passed": 21,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 21,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-access-policy.test.js",
+            "duration_ms": 98.230894,
+            "counts": {
+              "tests": 6,
+              "failed": 0,
+              "passed": 6,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 6,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-coordinator.test.js",
+            "duration_ms": 3550.52337,
+            "counts": {
+              "tests": 15,
+              "failed": 0,
+              "passed": 15,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 15,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-displacement-small-2026.test.js",
+            "duration_ms": 10.413476,
+            "counts": {
+              "tests": 2,
+              "failed": 0,
+              "passed": 2,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 2,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-frontage.test.js",
+            "duration_ms": 375.215973,
+            "counts": {
+              "tests": 10,
+              "failed": 0,
+              "passed": 10,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 10,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-group-intent.test.js",
+            "duration_ms": 154.919677,
+            "counts": {
+              "tests": 7,
+              "failed": 0,
+              "passed": 7,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 7,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-land.test.js",
+            "duration_ms": 641.655369,
+            "counts": {
+              "tests": 6,
+              "failed": 0,
+              "passed": 6,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 6,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-network-lifecycle.test.js",
+            "duration_ms": 1346.114669,
+            "counts": {
+              "tests": 4,
+              "failed": 0,
+              "passed": 4,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 4,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-rotation-edit.test.js",
+            "duration_ms": 339.571961,
+            "counts": {
+              "tests": 4,
+              "failed": 0,
+              "passed": 4,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 4,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-structure.test.js",
+            "duration_ms": 372.659225,
+            "counts": {
+              "tests": 9,
+              "failed": 0,
+              "passed": 9,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 9,
+              "suites": 0
+            },
+            "success": true
+          }
+        ],
+        "total": {
+          "file": null,
+          "duration_ms": 6506.697308,
+          "counts": {
+            "tests": 124,
+            "failed": 0,
+            "passed": 124,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "topLevel": 124,
+            "suites": 0
+          },
+          "success": true
+        }
+      }
+    },
+    {
+      "job": 146368234958,
+      "report": {
+        "version": 1,
+        "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+        "runId": "47739805103",
+        "attempt": "1",
+        "shard": 12,
+        "shards": 16,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64",
+        "parallelism": 4,
+        "exitCode": 0,
+        "files": [
+          {
+            "file": "tests/ci-node-timing.test.js",
+            "duration_ms": 428.665885,
+            "counts": {
+              "tests": 7,
+              "failed": 0,
+              "passed": 7,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 7,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-editor-commands.test.js",
+            "duration_ms": 37.220967,
+            "counts": {
+              "tests": 6,
+              "failed": 0,
+              "passed": 6,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 6,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-public-api-memory.test.js",
+            "duration_ms": 11959.478456,
+            "counts": {
+              "tests": 4,
+              "failed": 0,
+              "passed": 4,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 4,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-security.test.js",
+            "duration_ms": 39.467519,
+            "counts": {
+              "tests": 7,
+              "failed": 0,
+              "passed": 7,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 7,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-access-route-simplicity.test.js",
+            "duration_ms": 1875.959446,
+            "counts": {
+              "tests": 2,
+              "failed": 0,
+              "passed": 2,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 2,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-access.test.js",
+            "duration_ms": 1211.504472,
+            "counts": {
+              "tests": 13,
+              "failed": 0,
+              "passed": 13,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 13,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-connectivity-policy.test.js",
+            "duration_ms": 225.611748,
+            "counts": {
+              "tests": 4,
+              "failed": 0,
+              "passed": 4,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 4,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-rotation-alternate.test.js",
+            "duration_ms": 268.798768,
+            "counts": {
+              "tests": 3,
+              "failed": 0,
+              "passed": 3,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 3,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-scale.test.js",
+            "duration_ms": 162.786088,
+            "counts": {
+              "tests": 11,
+              "failed": 0,
+              "passed": 11,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 11,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-transform-lifecycle.test.js",
+            "duration_ms": 1345.785491,
+            "counts": {
+              "tests": 4,
+              "failed": 0,
+              "passed": 4,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 4,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-vertices.test.js",
+            "duration_ms": 698.690022,
+            "counts": {
+              "tests": 23,
+              "failed": 0,
+              "passed": 23,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 23,
+              "suites": 0
+            },
+            "success": true
+          }
+        ],
+        "total": {
+          "file": null,
+          "duration_ms": 12131.138142,
+          "counts": {
+            "tests": 84,
+            "failed": 0,
+            "passed": 84,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "topLevel": 84,
+            "suites": 0
+          },
+          "success": true
+        }
+      }
+    },
+    {
+      "job": 146368234963,
+      "report": {
+        "version": 1,
+        "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+        "runId": "47739805103",
+        "attempt": "1",
+        "shard": 13,
+        "shards": 16,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64",
+        "parallelism": 4,
+        "exitCode": 0,
+        "files": [
+          {
+            "file": "tests/native-public-api-locality.test.js",
+            "duration_ms": 6614.203267,
+            "counts": {
+              "tests": 17,
+              "failed": 0,
+              "passed": 17,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 17,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-successor-regression.test.js",
+            "duration_ms": 553.12474,
+            "counts": {
+              "tests": 11,
+              "failed": 0,
+              "passed": 11,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 11,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-town-generator.test.js",
+            "duration_ms": 225.519651,
+            "counts": {
+              "tests": 6,
+              "failed": 0,
+              "passed": 6,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 6,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-access-recovery-collection.test.js",
+            "duration_ms": 444.97938,
+            "counts": {
+              "tests": 4,
+              "failed": 0,
+              "passed": 4,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 4,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-archive.test.js",
+            "duration_ms": 783.12826,
+            "counts": {
+              "tests": 13,
+              "failed": 0,
+              "passed": 13,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 13,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-displacement-large-2026.test.js",
+            "duration_ms": 10.799004,
+            "counts": {
+              "tests": 2,
+              "failed": 0,
+              "passed": 2,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 2,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-displacement-large-42.test.js",
+            "duration_ms": 10.332846,
+            "counts": {
+              "tests": 2,
+              "failed": 0,
+              "passed": 2,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 2,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-frontage-lifecycle.test.js",
+            "duration_ms": 1219.98519,
+            "counts": {
+              "tests": 11,
+              "failed": 0,
+              "passed": 11,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 11,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-group-host.test.js",
+            "duration_ms": 2256.244666,
+            "counts": {
+              "tests": 10,
+              "failed": 0,
+              "passed": 10,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 10,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-group-rotation.test.js",
+            "duration_ms": 195.077985,
+            "counts": {
+              "tests": 4,
+              "failed": 0,
+              "passed": 4,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 4,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-group-translation.test.js",
+            "duration_ms": 168.851645,
+            "counts": {
+              "tests": 9,
+              "failed": 0,
+              "passed": 9,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 9,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-rotation-recovery.test.js",
+            "duration_ms": 1862.585129,
+            "counts": {
+              "tests": 4,
+              "failed": 0,
+              "passed": 4,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 4,
+              "suites": 0
+            },
+            "success": true
+          }
+        ],
+        "total": {
+          "file": null,
+          "duration_ms": 6779.93662,
+          "counts": {
+            "tests": 93,
+            "failed": 0,
+            "passed": 93,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "topLevel": 93,
+            "suites": 0
+          },
+          "success": true
+        }
+      }
+    },
+    {
+      "job": 146368234981,
+      "report": {
+        "version": 1,
+        "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+        "runId": "47739805103",
+        "attempt": "1",
+        "shard": 15,
+        "shards": 16,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64",
+        "parallelism": 4,
+        "exitCode": 0,
+        "files": [
+          {
+            "file": "tests/native-browser-tiers.test.js",
+            "duration_ms": 46.704347,
+            "counts": {
+              "tests": 6,
+              "failed": 0,
+              "passed": 6,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 6,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-authority.test.js",
+            "duration_ms": 1141.178747,
+            "counts": {
+              "tests": 5,
+              "failed": 0,
+              "passed": 5,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 5,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-clearance.test.js",
+            "duration_ms": 620.160973,
+            "counts": {
+              "tests": 6,
+              "failed": 0,
+              "passed": 6,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 6,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-diagnostic.test.js",
+            "duration_ms": 28.808729,
+            "counts": {
+              "tests": 9,
+              "failed": 0,
+              "passed": 9,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 9,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-displacement-support.test.js",
+            "duration_ms": 1910.064006,
+            "counts": {
+              "tests": 5,
+              "failed": 0,
+              "passed": 5,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 5,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-geometry.test.js",
+            "duration_ms": 56.681007,
+            "counts": {
+              "tests": 14,
+              "failed": 0,
+              "passed": 14,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 14,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-group-clearance.test.js",
+            "duration_ms": 339.205767,
+            "counts": {
+              "tests": 7,
+              "failed": 0,
+              "passed": 7,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 7,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-group-delta.test.js",
+            "duration_ms": 350.380896,
+            "counts": {
+              "tests": 6,
+              "failed": 0,
+              "passed": 6,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 6,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-group-recovery.test.js",
+            "duration_ms": 5313.168338,
+            "counts": {
+              "tests": 15,
+              "failed": 0,
+              "passed": 15,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 15,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-qualification-tiers.test.js",
+            "duration_ms": 11.885918,
+            "counts": {
+              "tests": 1,
+              "failed": 0,
+              "passed": 1,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 1,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-road-rotation.test.js",
+            "duration_ms": 200.650617,
+            "counts": {
+              "tests": 3,
+              "failed": 0,
+              "passed": 3,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 3,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-rotation-full-circle.test.js",
+            "duration_ms": 5729.298119,
+            "counts": {
+              "tests": 3,
+              "failed": 0,
+              "passed": 3,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 3,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-scale-recovery.test.js",
+            "duration_ms": 2825.173122,
+            "counts": {
+              "tests": 17,
+              "failed": 0,
+              "passed": 17,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 17,
+              "suites": 0
+            },
+            "success": true
+          }
+        ],
+        "total": {
+          "file": null,
+          "duration_ms": 7946.423735,
+          "counts": {
+            "tests": 97,
+            "failed": 0,
+            "passed": 97,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "topLevel": 97,
+            "suites": 0
+          },
+          "success": true
+        }
+      }
+    },
+    {
+      "job": 146368234992,
+      "report": {
+        "version": 1,
+        "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+        "runId": "47739805103",
+        "attempt": "1",
+        "shard": 16,
+        "shards": 16,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64",
+        "parallelism": 4,
+        "exitCode": 0,
+        "files": [
+          {
+            "file": "tests/native-fireproof.test.js",
+            "duration_ms": 15.365861,
+            "counts": {
+              "tests": 3,
+              "failed": 0,
+              "passed": 3,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 3,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-preview-handles.test.js",
+            "duration_ms": 126.216194,
+            "counts": {
+              "tests": 29,
+              "failed": 0,
+              "passed": 29,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 29,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-public-api.test.js",
+            "duration_ms": 4937.850107,
+            "counts": {
+              "tests": 60,
+              "failed": 0,
+              "passed": 60,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 55,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-successor-inventory.test.js",
+            "duration_ms": 91.66329,
+            "counts": {
+              "tests": 4,
+              "failed": 0,
+              "passed": 4,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 4,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-workbench.test.js",
+            "duration_ms": 15.985536,
+            "counts": {
+              "tests": 4,
+              "failed": 0,
+              "passed": 4,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 4,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-access-service.test.js",
+            "duration_ms": 713.505136,
+            "counts": {
+              "tests": 7,
+              "failed": 0,
+              "passed": 7,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 7,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-access-treasury.test.js",
+            "duration_ms": 360.017119,
+            "counts": {
+              "tests": 6,
+              "failed": 0,
+              "passed": 6,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 6,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-crossroads.test.js",
+            "duration_ms": 444.383293,
+            "counts": {
+              "tests": 26,
+              "failed": 0,
+              "passed": 26,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 26,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-displacement-medium-42.test.js",
+            "duration_ms": 8.389058,
+            "counts": {
+              "tests": 2,
+              "failed": 0,
+              "passed": 2,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 2,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-facts.test.js",
+            "duration_ms": 2947.839022,
+            "counts": {
+              "tests": 3,
+              "failed": 0,
+              "passed": 3,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 3,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-grand-qualification.test.js",
+            "duration_ms": 1082.928325,
+            "counts": {
+              "tests": 2,
+              "failed": 0,
+              "passed": 2,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 2,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-rotation-clearance.test.js",
+            "duration_ms": 204.405777,
+            "counts": {
+              "tests": 3,
+              "failed": 0,
+              "passed": 3,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 3,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-rotation-movement.test.js",
+            "duration_ms": 1276.732256,
+            "counts": {
+              "tests": 4,
+              "failed": 0,
+              "passed": 4,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 4,
+              "suites": 0
+            },
+            "success": true
+          },
+          {
+            "file": "tests/native-world-transformation.test.js",
+            "duration_ms": 1070.114929,
+            "counts": {
+              "tests": 12,
+              "failed": 0,
+              "passed": 12,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 12,
+              "suites": 0
+            },
+            "success": true
+          }
+        ],
+        "total": {
+          "file": null,
+          "duration_ms": 5312.838047,
+          "counts": {
+            "tests": 165,
+            "failed": 0,
+            "passed": 165,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "topLevel": 160,
+            "suites": 0
+          },
+          "success": true
+        }
+      }
+    },
+    {
+      "job": 146368235028,
+      "report": {
+        "version": 1,
+        "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+        "runId": "47739805103",
+        "attempt": "1",
+        "shard": 8,
+        "shards": 16,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64",
+        "parallelism": 4,
+        "exitCode": 0,
+        "files": [
+          {
+            "file": "tests/native-public-api-discovery.test.js",
+            "duration_ms": 38601.870378,
+            "counts": {
+              "tests": 5,
+              "failed": 0,
+              "passed": 5,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0,
+              "topLevel": 5,
+              "suites": 0
+            },
+            "success": true
+          }
+        ],
+        "total": {
+          "file": null,
+          "duration_ms": 38746.437841,
+          "counts": {
+            "tests": 5,
+            "failed": 0,
+            "passed": 5,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "topLevel": 5,
+            "suites": 0
+          },
+          "success": true
+        }
+      }
+    }
+  ],
+  "selected": {
+    "nodeShards": 16,
+    "browserWorkers": [
+      "scout",
+      "inactive-chromium",
+      "inactive-firefox"
+    ],
+    "groups": [
+      {
+        "shard": 1,
+        "ms": 144224.540598,
+        "files": [
+          "tests/native-public-api-native-two-k.test.js"
+        ]
+      },
+      {
+        "shard": 2,
+        "ms": 109940.954546,
+        "files": [
+          "tests/native-public-api-history-capacity.test.js"
+        ]
+      },
+      {
+        "shard": 3,
+        "ms": 105324.77136645207,
+        "files": [
+          "tests/native-public-api-performance-01.test.js"
+        ]
+      },
+      {
+        "shard": 4,
+        "ms": 86160.360185,
+        "files": [
+          "tests/native-public-api-history.test.js"
+        ]
+      },
+      {
+        "shard": 5,
+        "ms": 76889.22527827515,
+        "files": [
+          "tests/native-public-api-performance-02.test.js"
+        ]
+      },
+      {
+        "shard": 6,
+        "ms": 58185.493222,
+        "files": [
+          "tests/native-public-api-editor-profile.test.js"
+        ]
+      },
+      {
+        "shard": 7,
+        "ms": 52295.571205000015,
+        "files": [
+          "tests/ci-node-timing.test.js",
+          "tests/native-fireproof.test.js",
+          "tests/native-world-cartography.test.js",
+          "tests/native-world-connectivity-policy.test.js",
+          "tests/native-world-displacement-medium-42.test.js",
+          "tests/native-world-group-recovery.test.js",
+          "tests/native-world-scale.test.js",
+          "tests/native-world-transformation.test.js"
+        ]
+      },
+      {
+        "shard": 8,
+        "ms": 52287.68744760105,
+        "files": [
+          "tests/native-public-api-performance-03.test.js",
+          "tests/native-successor-inventory.test.js",
+          "tests/native-world-access-route-simplicity.test.js",
+          "tests/native-world-crossroads.test.js",
+          "tests/native-world-displacement-large-2026.test.js",
+          "tests/native-world-grand-qualification.test.js",
+          "tests/native-world-group-delta.test.js",
+          "tests/native-world-rotation-full-circle.test.js"
+        ]
+      },
+      {
+        "shard": 9,
+        "ms": 52303.80644000001,
+        "files": [
+          "tests/native-public-api-copy.test.js",
+          "tests/native-security.test.js",
+          "tests/native-world-coordinator.test.js",
+          "tests/native-world-group-translation.test.js",
+          "tests/native-world-road-edit.test.js",
+          "tests/native-world-rotation-clearance.test.js",
+          "tests/native-world-rotation-movement.test.js",
+          "tests/native-world-vertices.test.js"
+        ]
+      },
+      {
+        "shard": 10,
+        "ms": 52298.894819999994,
+        "files": [
+          "tests/native-public-api-apply.test.js",
+          "tests/native-public-api-roads.test.js",
+          "tests/native-public-api-territory.test.js",
+          "tests/native-world-access-service.test.js",
+          "tests/native-world-geometry.test.js",
+          "tests/native-world-rotation-edit.test.js",
+          "tests/native-world-rotation.test.js",
+          "tests/native-world-transform-lifecycle.test.js"
+        ]
+      },
+      {
+        "shard": 11,
+        "ms": 52297.464345999986,
+        "files": [
+          "tests/native-public-api-discovery.test.js",
+          "tests/native-public-api-locality.test.js",
+          "tests/native-public-api.test.js",
+          "tests/native-world-access-policy.test.js",
+          "tests/native-world-access-recovery-collection.test.js",
+          "tests/native-world-access-treasury.test.js",
+          "tests/native-world-access.test.js",
+          "tests/native-world-diagnostic.test.js"
+        ]
+      },
+      {
+        "shard": 12,
+        "ms": 52293.928431,
+        "files": [
+          "tests/native-preview-handles.test.js",
+          "tests/native-public-api-integration.test.js",
+          "tests/native-public-api-memory.test.js",
+          "tests/native-world-displacement-medium-2026.test.js",
+          "tests/native-world-displacement-small-2026.test.js",
+          "tests/native-world-displacement-support.test.js",
+          "tests/native-world-land.test.js",
+          "tests/native-world-rotation-alternate.test.js",
+          "tests/native-world-rotation-recovery.test.js"
+        ]
+      },
+      {
+        "shard": 13,
+        "ms": 52294.282542467525,
+        "files": [
+          "tests/native-preview.test.js",
+          "tests/native-public-api-performance-04.test.js",
+          "tests/native-world-displacement-large-42.test.js",
+          "tests/native-world-frontage.test.js",
+          "tests/native-world-qualification-tiers.test.js",
+          "tests/native-world-road-rotation.test.js",
+          "tests/native-world-rotated-entrance.test.js"
+        ]
+      },
+      {
+        "shard": 14,
+        "ms": 52287.18771898718,
+        "files": [
+          "tests/native-preview-diagnostics.test.js",
+          "tests/native-public-api-performance-07.test.js",
+          "tests/native-public-api-performance-08.test.js",
+          "tests/native-workbench.test.js",
+          "tests/native-world-archive.test.js",
+          "tests/native-world-group-host.test.js",
+          "tests/native-world-group-rotation.test.js",
+          "tests/native-world-network-lifecycle.test.js",
+          "tests/native-world-structure.test.js"
+        ]
+      },
+      {
+        "shard": 15,
+        "ms": 52302.81498261768,
+        "files": [
+          "tests/native-editor-commands.test.js",
+          "tests/native-public-api-performance-05.test.js",
+          "tests/native-public-api-performance-09.test.js",
+          "tests/native-town-generator.test.js",
+          "tests/native-world-clearance.test.js",
+          "tests/native-world-frontage-lifecycle.test.js",
+          "tests/native-world-group-intent.test.js",
+          "tests/native-world-scale-recovery.test.js"
+        ]
+      },
+      {
+        "shard": 16,
+        "ms": 52290.949393599396,
+        "files": [
+          "tests/native-browser-tiers.test.js",
+          "tests/native-public-api-performance-06.test.js",
+          "tests/native-public-api-performance.test.js",
+          "tests/native-successor-regression.test.js",
+          "tests/native-world-authority.test.js",
+          "tests/native-world-facts.test.js",
+          "tests/native-world-group-clearance.test.js",
+          "tests/native-world-relationships.test.js"
+        ]
+      }
+    ],
+    "estimatedLongestMs": 144224.540598,
+    "files": 87
+  },
+  "scope": "Actual prior measurements;new partition and scheduling projections are estimates,not measured speedups. Every previous test retained;no activation or timeout increase."
+}

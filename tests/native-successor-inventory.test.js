@@ -41,3 +41,11 @@ test('public API split retains every original registration once and support regi
  const support=readFileSync(new URL('../'+manifest.sharedSupport,import.meta.url),'utf8');assert.doesNotMatch(support,/^test\(/m);
 
 });
+
+test('CI rebalance retains each original performance registration byte-for-byte exactly once',async()=>{
+ const {createHash}=await import('node:crypto'),manifest=JSON.parse(readFileSync(new URL('../docs/development/metrics/native-performance-rebalance-manifest.json',import.meta.url),'utf8')),found=new Map();assert.equal(manifest.registrations,96);assert.equal(manifest.calls.length,96);assert.equal(Object.keys(manifest.files).length,10);
+ for(const file of Object.keys(manifest.files)){assert(SUCCESSOR_NATIVE.includes(file));const s=readFileSync(new URL('../'+file,import.meta.url),'utf8'),starts=[...s.matchAll(/^test\('((?:\\.|[^'])*)'/gm)];assert.equal(starts.length,manifest.files[file].tests);for(const [i,m]of starts.entries()){const title=m[1].replaceAll("\\'","'"),call=s.slice(m.index,i+1<starts.length?starts[i+1].index:s.length).trimEnd();assert(!found.has(title));found.set(title,{file,sha256:createHash('sha256').update(call).digest('hex')});}}
+ for(const row of manifest.calls)assert.deepEqual(found.get(row.title),{file:row.file,sha256:row.sha256},row.title);assert.equal(found.size,96);
+ for(const row of manifest.additionalRelocations){assert(SUCCESSOR_NATIVE.includes(row.file));const s=readFileSync(new URL('../'+row.file,import.meta.url),'utf8'),call=s.slice(s.indexOf("test('")).trimEnd();assert.equal(createHash('sha256').update(call).digest('hex'),row.sha256);assert(!readFileSync(new URL('../'+row.from,import.meta.url),'utf8').includes(row.title));}
+ const weights=JSON.parse(readFileSync(new URL('../scripts/development/native-node-weights-20261207.json',import.meta.url),'utf8'));assert.equal(weights.source,manifest.source);assert.equal(weights.runId,'47739805103');assert.equal(weights.shards,16);assert.equal(weights.files.length,SUCCESSOR_NATIVE.length+SUCCESSOR_SHARED.length);for(const row of weights.files)assert(row.ms>0&&row.tests>0);
+});

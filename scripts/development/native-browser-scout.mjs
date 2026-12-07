@@ -1350,7 +1350,7 @@ for(const engine of [chromium,firefox]){
   if(twoThousandRequested)await qualifyTwoThousandBrowser(browser,engine.name(),dir);
   if(breakthroughRequested)await qualifyBreakthroughBrowser(browser,engine.name(),dir);
   if(mixedCopyRequested)await qualifyMixedCopyBrowser(browser,engine.name(),dir);
-  if(inactiveTwoKRequested)await qualifyInactiveTwoKBrowser(browser,engine.name(),dir);
+  if(inactiveTwoKRequested&&process.env.MAPPO_INACTIVE_TWO_K_OFFLOAD!=='1')await qualifyInactiveTwoKBrowser(browser,engine.name(),dir);
   if(accelerationDRequested){
    const acceleration=await qualifyAccelerationBrowser(browser,engine.name(),dir,{campaign:'d'});
    assert.equal(acceleration.length,8);assert(acceleration.every(row=>row.exactParity&&row.rectangleOutputParity));

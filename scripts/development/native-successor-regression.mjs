@@ -1,3 +1,4 @@
+import {scoutExecutionLanes,combineScoutWorkers} from './native-scout-balance.mjs';
 // HK-04C2: independent successor Node regression contract. No workflow trigger.
 import {readFileSync,writeFileSync,rmSync,readdirSync,appendFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -216,8 +217,8 @@ export function verifySuccessorFull(plan,envelopes,browser,manifest,inventory,we
  const ratificationLayouts=verifyRatificationPayload(browser.ratification);
  return {version:1,kind:'native-successor-full-candidate',source:identity.source,runId:identity.runId,attempt:identity.attempt,tier:'grand',manifest:{...manifest},node,browser:{engines:browser.results.map(r=>r.engine),witnesses:[...FULL_BROWSER_WITNESSES],rotationTrials,ratificationLayouts,momentum:{layouts:ratificationLayouts,copies:browser.ratification.reduce((n,r)=>n+r.momentum.copyRows.length,0),replays:browser.ratification.reduce((n,r)=>n+r.momentum.replayRows.length,0)}},fullBrowserCoverage:true,fullExperimentalCorpus:true,legacyGateCredit:false};
 }
-export function successorBrowserLanes(tier){
- if(tier==='scout')return ['scout'];
+export function successorBrowserLanes(tier,{inactiveTwoK=false}={}){
+ if(tier==='scout')return scoutExecutionLanes(inactiveTwoK);
  if(tier==='grand')return ['chromium-core','firefox-core','chromium-large','firefox-large'];
  throw Error('Invalid browser execution tier');
 }
@@ -278,24 +279,34 @@ function context(env){
  const message=execFileSync('git',['show','-s','--format=%B',identity.source],{encoding:'utf8'});
  if(successorRequestedTier(message)!==identity.tier)throw Error('Successor tier differs from exact request');
  const inventory=inspectSuccessorInventory(process.cwd(),identity.source);
- const weights=json('scripts/development/native-node-weights.json');
- return {identity,inventory,weights};
+ const historicalWeights=json('scripts/development/native-node-weights.json');
+ const weights=json('scripts/development/native-node-weights-20261207.json');
+ if(weights.previousWeightSource!==historicalWeights.source)throw Error('Scheduling baseline differs from retained historical weights');
+ return {identity,inventory,weights,inactiveTwoK:message.includes('[native-inactive-two-k]')};
 }
 async function cli(mode,args,env=process.env){
  if(mode==='full-browser'&&args.length===0)return fullBrowser(env);
- const {identity,inventory,weights}=context(env);
+ const {identity,inventory,weights,inactiveTwoK}=context(env);
  if(mode==='browser-combine'&&args.length===1){
-  const manifest=await verifyNativePreview(undefined,identity.source),expected=successorBrowserLanes(identity.tier).map(lane=>'successor-browser-'+identity.runId+'-'+identity.attempt+'-'+lane).sort();
+  const manifest=await verifyNativePreview(undefined,identity.source),expected=successorBrowserLanes(identity.tier,{inactiveTwoK}).map(lane=>'successor-browser-'+identity.runId+'-'+identity.attempt+'-'+lane).sort();
   if(!same(readdirSync(args[0]).sort(),expected))throw Error('Missing,extra or duplicate browser artifacts');
   const payloads=[];
-  for(const name of expected){const dir=resolve(args[0],name);if(!same(await verifyNativePreview(dir,identity.source),manifest))throw Error('Worker artifact differs');const p=json(resolve(dir,identity.tier==='grand'?'browser-lane.json':'browser-scout-evidence.json'));if(identity.tier==='grand'&&name!=='successor-browser-'+identity.runId+'-'+identity.attempt+'-'+p.lane)throw Error('Misnamed browser worker artifact');payloads.push(p);}
-  const browser=identity.tier==='grand'?combineFullBrowserLanes(payloads,manifest,identity):payloads[0];
+  for(const name of expected){const dir=resolve(args[0],name);if(!same(await verifyNativePreview(dir,identity.source),manifest))throw Error('Worker artifact differs');const p=json(resolve(dir,identity.tier==='grand'?'browser-lane.json':name.endsWith('-scout')?'browser-scout-evidence.json':'inactive-two-k-'+(name.endsWith('-chromium')?'chromium':'firefox')+'.json'));if(identity.tier==='grand'&&name!=='successor-browser-'+identity.runId+'-'+identity.attempt+'-'+p.lane)throw Error('Misnamed browser worker artifact');payloads.push(p);}
+  let nativeIdentity=null;
+  if(identity.tier==='scout'&&inactiveTwoK){
+   const {verifyInactiveTwoKPreview,inactiveTwoKReceiptInputs}=await import('./native-inactive-two-k.mjs');
+   const hashes=[];for(const lane of ['inactive-chromium','inactive-firefox'])hashes.push(await verifyInactiveTwoKPreview(resolve(args[0],'successor-browser-'+identity.runId+'-'+identity.attempt+'-'+lane),identity.source));
+   if(!same(hashes[0],hashes[1]))throw Error('Inactive browser workers built different candidates');
+   nativeIdentity={...hashes[0],...await inactiveTwoKReceiptInputs()};
+  }
+  const browser=identity.tier==='grand'?combineFullBrowserLanes(payloads,manifest,identity):combineScoutWorkers(payloads.map((payload,i)=>({lane:expected[i].slice(('successor-browser-'+identity.runId+'-'+identity.attempt+'-').length),payload})),manifest,identity,{inactiveTwoK,nativeIdentity});
+  if(nativeIdentity)console.log('NATIVE_INACTIVE_COMBINED '+JSON.stringify({...identity,artifactSha256:nativeIdentity.sha256,playableSha256:nativeIdentity.playableSha256,inventorySha256:nativeIdentity.inventorySha256,active:false,workers:payloads.filter(p=>p.profile==='royal-breakthrough-e-inactive').map(p=>({engine:p.engine,workflows:p.workflows.length,mixed:p.mixed.length,controls:p.controls.length}))}));
   writeFileSync(resolve('artifacts/native-preview',identity.tier==='grand'?'browser-full-evidence.json':'browser-scout-evidence.json'),JSON.stringify(browser,null,2)+'\n');return;
  }
  if(mode==='plan'&&args.length===1){
   const plan=deriveSuccessorPlan(inventory,weights,identity);
   writeFileSync(args[0],JSON.stringify(plan,null,2)+'\n');
-  if(env.GITHUB_OUTPUT)appendFileSync(env.GITHUB_OUTPUT,'matrix='+JSON.stringify(plan.execution.groups.map(g=>g.shard))+'\n'+'tier='+identity.tier+'\n'+'browser_matrix='+JSON.stringify(successorBrowserLanes(identity.tier))+'\n');
+  if(env.GITHUB_OUTPUT)appendFileSync(env.GITHUB_OUTPUT,'matrix='+JSON.stringify(plan.execution.groups.map(g=>g.shard))+'\n'+'tier='+identity.tier+'\n'+'browser_matrix='+JSON.stringify(successorBrowserLanes(identity.tier,{inactiveTwoK}))+'\n');
   console.log('NATIVE_SUCCESSOR_PLAN '+JSON.stringify({source:plan.source,tier:plan.tier,files:plan.tests.length,shards:plan.execution.shards}));
   return;
  }

@@ -1,0 +1,637 @@
+{
+  "version": 1,
+  "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+  "originalFile": "tests/native-public-api-performance.test.js",
+  "originalSha256": "b403f0c390d0aef3849a12542ddba89a71d3a4589ecefcca5bc36872b1bc5c08",
+  "registrations": 96,
+  "registrationHash": "sha256 of original test registration including associated comments, trailing whitespace excluded",
+  "files": {
+    "tests/native-public-api-performance.test.js": {
+      "tests": 17,
+      "estimatedMs": 23606.199386999997
+    },
+    "tests/native-public-api-performance-01.test.js": {
+      "tests": 1,
+      "estimatedMs": 105321.884515
+    },
+    "tests/native-public-api-performance-02.test.js": {
+      "tests": 1,
+      "estimatedMs": 76887.117818
+    },
+    "tests/native-public-api-performance-03.test.js": {
+      "tests": 1,
+      "estimatedMs": 42701.104646
+    },
+    "tests/native-public-api-performance-04.test.js": {
+      "tests": 1,
+      "estimatedMs": 33704.754348
+    },
+    "tests/native-public-api-performance-05.test.js": {
+      "tests": 13,
+      "estimatedMs": 23605.857968
+    },
+    "tests/native-public-api-performance-06.test.js": {
+      "tests": 15,
+      "estimatedMs": 23612.195164999994
+    },
+    "tests/native-public-api-performance-07.test.js": {
+      "tests": 15,
+      "estimatedMs": 23613.789303
+    },
+    "tests/native-public-api-performance-08.test.js": {
+      "tests": 17,
+      "estimatedMs": 23605.458511999994
+    },
+    "tests/native-public-api-performance-09.test.js": {
+      "tests": 15,
+      "estimatedMs": 23612.683183999998
+    }
+  },
+  "calls": [
+    {
+      "title": "Royal Memory and Momentum batch1: diagnostic clocks preserve exact editor work and expose retained storage duplication",
+      "sha256": "14be41df5f884f792edcc81de44d3106425fca92997c74cf0f190d7b66cae899",
+      "ms": 10032.121848,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Royal Memory and Momentum batch3: matched control preserves exact copies and history while reducing Apply and later preparation work",
+      "sha256": "f8aecdb87994fc2aa1382bbdd50b76c9e95a96e85ddc2d6b5f865abe62a56389",
+      "ms": 7191.895182,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Royal Quickening batch1: four matched cold/warm workloads preserve exact engine work and expose bounded phase costs",
+      "sha256": "768c5026de4f81121db4d41eaf4a91227668e5f614ac620485483310ddcbb819",
+      "ms": 195.714711,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Royal Quickening batch2: matched detached contenders preserve exact cold and repeated copy work,history and replay",
+      "sha256": "4afa51602daf070f8a0224399d55732eb5d8dd709126afe452dacbce84f4a94c",
+      "ms": 258.597621,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Royal Acceleration BatchC paired rectangle lifecycle reduces executed work with exact outputs and fixed limits",
+      "sha256": "d079f94e9d9d3ce9344f41af1487361876542fa83540540d709fc6efc72f85ae",
+      "ms": 383.660399,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Royal Acceleration BatchD browser protocol preserves three compiled outputs and reduced work without transferring snapshots (Node witness)",
+      "sha256": "444ce2daaeb8d31ea7a5606a40a3e4f3ecd7c232520f90e81ff304608ccb0bfe",
+      "ms": 603.150197,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Royal Acceleration numeric activation preserves uncached copy and access lifecycle outputs and every charged work unit",
+      "sha256": "0e2cefb2cd144ab79fd905d3007431e75a438f2c7e7e6e82111ac871138a8236",
+      "ms": 175.088426,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Royal Two Thousand approved headroom admits the complete2048-city and preserves budgets and accepted state during Review",
+      "sha256": "6aa77a2482342186e449cf3a10a945c889286aabc339accf48d59d238e0948d7",
+      "ms": 933.090565,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Royal Two Thousand B descriptor traversal preserves complete deep authentication including hostile children",
+      "sha256": "4b2fe5df393e504d2800372790adaaa926b34591cb963c23debe624fb2dd5f4e",
+      "ms": 62.932068,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Royal Two Thousand B06 private compiled copy preserves holes and oblique shapes without rectangle activation",
+      "sha256": "853e7b6192bedb91a85bcf7ed0f18947f5f3406cfdce0bed3e5db8b9cabac5c1",
+      "ms": 216.23572,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Royal Two Thousand B06 fresh replay facts do not survive a failed replay or grant authority",
+      "sha256": "ce89cf4fe9a6a06085619f6d8b1156519caf9f927748d6accd68f27ad4861ba0",
+      "ms": 97.920296,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Royal Two Thousand broader browser marker and receipt reject stale partial or wrong-budget evidence",
+      "sha256": "83622204f694860df5301bc2d8a45186400ed265d82c3f522cab25ed16ff5d26",
+      "ms": 1.000835,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Royal Breakthrough B public transaction boundaries retain consent stale locks and invalid topology",
+      "sha256": "cc90276b1fcfa50163d210e0462f564546c084b262354be092787eec3ef0787f",
+      "ms": 127.760454,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Royal Breakthrough D every new family discards injected late Review Apply and replay failures",
+      "sha256": "e236bded19e647a533b38058b4686e0454104c0dc784f70ea450edc0fba011ba",
+      "ms": 1028.584656,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Inactive native2K source graph exactly retains detached E algorithms and default reference boundary",
+      "sha256": "519a2e000b130fd465a5422b07004d1d2c2e62a19a99a110f53492ec0d517085",
+      "ms": 112.031441,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Inactive native2K bounded marker and exact-build receipts reject forged coverage and identities",
+      "sha256": "6369943e89c3a5b05733c3e606fcc82647a61b45afca4c638a2ab80740e45763",
+      "ms": 2.832037,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Inactive native2K public-only exact-build witness exercises all30 API lifecycles without host hooks",
+      "sha256": "17361ad8363cf6e91d7ea0d0d4f2eb05a7001a16212d5d0d4f6e57b217ecbb06",
+      "ms": 2183.582931,
+      "file": "tests/native-public-api-performance.test.js"
+    },
+    {
+      "title": "Royal Breakthrough C all30complete2Klifecycles pass fresh original law within unchanged budgets",
+      "sha256": "fa07305cdc71db71e85862e4447f07260d8555234488b4a3c97a462017561287",
+      "ms": 105321.884515,
+      "file": "tests/native-public-api-performance-01.test.js"
+    },
+    {
+      "title": "Royal Breakthrough B complete2Kgroups parcel rotation and reshaping match fresh original law",
+      "sha256": "4667f3873ff1ca57f328eb6b30fe08c5911053f7418816928bfd5f484e588b7a",
+      "ms": 76887.117818,
+      "file": "tests/native-public-api-performance-02.test.js"
+    },
+    {
+      "title": "Royal Two Thousand broader2048operations retain complete proof or exact atomic budget refusal",
+      "sha256": "f37f8165e161d5e125ac0b8e5448adaba110a4ae149eb2b8350d928088c08e36",
+      "ms": 42701.104646,
+      "file": "tests/native-public-api-performance-03.test.js"
+    },
+    {
+      "title": "Royal Breakthrough E exact mixed copy movement completes15of15 with original budgets and independent law",
+      "sha256": "c532311e1d8539c0b875ae4d165187f163f811f771e55ccec571bec9d7d2d3d5",
+      "ms": 33704.754348,
+      "file": "tests/native-public-api-performance-04.test.js"
+    },
+    {
+      "title": "Royal Acceleration independent numeric confirmation conserves qualified results and budgets",
+      "sha256": "8b914d9403e835c14ce6bd60a9c3054ad3530bda91dbfc78870a8c1c268a5352",
+      "ms": 169.596632,
+      "file": "tests/native-public-api-performance-05.test.js"
+    },
+    {
+      "title": "Royal Acceleration BatchC capacity census exposes structural ceiling without admitting oversized cities",
+      "sha256": "d228c8b3f584c8dc0aa06d1b1ab4b7d018a1c5391235d0b55a9901519a738625",
+      "ms": 1382.156089,
+      "file": "tests/native-public-api-performance-05.test.js"
+    },
+    {
+      "title": "Royal Two Thousand B writer batches syntax with exact bytes and unchanged token/depth/value/byte refusals",
+      "sha256": "81b10eacfb5c32d24da61847a7dd988816f645a44fd0a4cdc9ecc717ac6f6cf8",
+      "ms": 532.998445,
+      "file": "tests/native-public-api-performance-05.test.js"
+    },
+    {
+      "title": "Royal Two Thousand B preparation scope closes after injected failure and retains exact control work when disabled",
+      "sha256": "491aad018f4b773d2b825d272d9ba2ca2e6c42c68e586d4990fddac1430a28f5",
+      "ms": 122.282917,
+      "file": "tests/native-public-api-performance-05.test.js"
+    },
+    {
+      "title": "Royal Two Thousand B06 local copy independently checks every added collision and service against full law",
+      "sha256": "c9d2bdf0aab9842c482cd16e3ca2697e78c42c0ea0f40288d1713151b367d051",
+      "ms": 119.641067,
+      "file": "tests/native-public-api-performance-05.test.js"
+    },
+    {
+      "title": "Royal Two Thousand snapshots complete small lifecycle and compiled holes preserve qualified outputs",
+      "sha256": "9f5ce4d724ee0d0be1f5c2050794967d7b51ac16a38a5e62a3219a116f623372",
+      "ms": 377.257115,
+      "file": "tests/native-public-api-performance-05.test.js"
+    },
+    {
+      "title": "Royal Two Thousand snapshots failed Review Apply and replay discard structural scopes and preserve exact retry",
+      "sha256": "ef37965f9c11604567fb1c37f67a85553088f898d5fce4cfc3a002440900b763",
+      "ms": 94.828072,
+      "file": "tests/native-public-api-performance-05.test.js"
+    },
+    {
+      "title": "Royal Breakthrough A broadened owned scopes close after candidate and Apply faults in every added family",
+      "sha256": "e537124419bef817a90d6c4a5519f70dbef48bd074dbafd1a163a0301da911ac",
+      "ms": 836.162138,
+      "file": "tests/native-public-api-performance-05.test.js"
+    },
+    {
+      "title": "Royal Breakthrough C structural shapes retain allocation kind descriptor and dangling checks",
+      "sha256": "3d5b622149db871b01f7d745ceec77721ae96b6e44c9912926c7db46274a0207",
+      "ms": 66.449382,
+      "file": "tests/native-public-api-performance-05.test.js"
+    },
+    {
+      "title": "Royal Breakthrough C road and container authority consent stale and topology refusals remain atomic",
+      "sha256": "632d6d668c47b92e24d94758bd1311e8599605b3c7d4aa2f7fc97706ac823b9e",
+      "ms": 232.451906,
+      "file": "tests/native-public-api-performance-05.test.js"
+    },
+    {
+      "title": "Royal Breakthrough D mounted public requests match the manifest and complete all30real API control lifecycles",
+      "sha256": "7a979fdb38905bc21a7b05b73e76c1bc9af608e7b0e8a75af65aef0eccf62ddf",
+      "ms": 2027.252295,
+      "file": "tests/native-public-api-performance-05.test.js"
+    },
+    {
+      "title": "Royal Breakthrough D combined history reports actual2Kbudget gaps without granting completion credit",
+      "sha256": "07bfab4851a533f771810c6346f6b236f475f0f00eb16bc247b41ceadc5e804a",
+      "ms": 17444.458394,
+      "file": "tests/native-public-api-performance-05.test.js"
+    },
+    {
+      "title": "Royal Breakthrough E fresh route proof grids discard Review and Apply faults with exact retry work",
+      "sha256": "40467a793c5d32de116e3fefdc601fa881673571a99e03e849bc6b8f62998134",
+      "ms": 200.323516,
+      "file": "tests/native-public-api-performance-05.test.js"
+    },
+    {
+      "title": "Royal Quickening batch3: detached Apply contenders preserve exact effects,history and replay at fixed limits",
+      "sha256": "53ad3b769d53dea1f49aea8e9d303354ecb4df84b4aea51bf49712968c37fe8c",
+      "ms": 89.917666,
+      "file": "tests/native-public-api-performance-06.test.js"
+    },
+    {
+      "title": "Royal Acceleration private observation restores nested scope after an observer failure and preserves accepted state",
+      "sha256": "3a17916e7675304d20ad3a85e34a93f6a43a6f9e5d2b9d6547dc5f0fe5bf5a39",
+      "ms": 24.756693,
+      "file": "tests/native-public-api-performance-06.test.js"
+    },
+    {
+      "title": "Royal Acceleration BatchC rectangle proof matches original exact ring law and falls back on malformed or general rings",
+      "sha256": "ac850f97e8e5a31ffd1680dba8ce1f3a6c0916c2295098e944cb2bd0b6bd2d53",
+      "ms": 120.563887,
+      "file": "tests/native-public-api-performance-06.test.js"
+    },
+    {
+      "title": "Royal Acceleration BatchC browser probe is explicit current-head only and compiled private host retains exact native work",
+      "sha256": "f9856d84ec73904ee7ced901cefcd5671d5dd944c8f6c24c17c290ef5e5d8e69",
+      "ms": 167.959002,
+      "file": "tests/native-public-api-performance-06.test.js"
+    },
+    {
+      "title": "Royal Acceleration BatchD combined candidate preserves history floor,branch disposal,refusals,archives and subsequent editing",
+      "sha256": "dfa559d8186df1bd46a41bdcda315ea67a7d0c91cb324f22f4fbcf429281d068",
+      "ms": 920.061566,
+      "file": "tests/native-public-api-performance-06.test.js"
+    },
+    {
+      "title": "Royal Acceleration BatchD combined scope restores after structure,polygon and full-law failures during Apply,Undo and Redo",
+      "sha256": "a98c27c22b91636700418478372ca949ef6d0836edba9422d215e959105b34ec",
+      "ms": 323.765697,
+      "file": "tests/native-public-api-performance-06.test.js"
+    },
+    {
+      "title": "Royal Two Thousand B06 general copies retain full fallback and exact outputs while replay gets fresh facts",
+      "sha256": "f06575ce46ef9cf0d0c4b9e7caefd56e57521757a26e0576d689ddd651894b24",
+      "ms": 109.37933,
+      "file": "tests/native-public-api-performance-06.test.js"
+    },
+    {
+      "title": "Royal Two Thousand snapshots structural evidence is complete immutable exact-identity and invocation-scoped",
+      "sha256": "90e01806c5f52b5abacf40f775526750e6b365f4da84ffb7b017fb24fb330f46",
+      "ms": 47.287871,
+      "file": "tests/native-public-api-performance-06.test.js"
+    },
+    {
+      "title": "Royal Two Thousand snapshots consent stale review authority and history branches remain exact",
+      "sha256": "8e2398b3a8e431a3efa2a663dc6b3d5f6115f63e194bf2b3102204638ab155ec",
+      "ms": 180.273822,
+      "file": "tests/native-public-api-performance-06.test.js"
+    },
+    {
+      "title": "Royal Two Thousand broader mixed history obeys eviction and exact retained replay at32and2048",
+      "sha256": "c301c521fd81cbce8b8251b6759c2422296a72d87da93d75d98ff2f983393e19",
+      "ms": 11229.675263,
+      "file": "tests/native-public-api-performance-06.test.js"
+    },
+    {
+      "title": "Royal Breakthrough A selected2Ksplit clears Review with lighter preparation but preserves atomic Apply refusal",
+      "sha256": "90ba06d30d8193fd96b0446a9a68f4fc7cae2cd4f2a430322b6c03fdcadc6b6a",
+      "ms": 1620.633645,
+      "file": "tests/native-public-api-performance-06.test.js"
+    },
+    {
+      "title": "Royal Breakthrough B added family scopes discard failed Review and Apply without changing exact retries",
+      "sha256": "13fa1cac5700d0d3dc934420ea1ac9ed2ec0bb88f754e7d465564894b97f7233",
+      "ms": 390.063807,
+      "file": "tests/native-public-api-performance-06.test.js"
+    },
+    {
+      "title": "Royal Breakthrough C all30small workflows retain original products effects and archive bytes",
+      "sha256": "05f223b38dad9647b4fc52899f63f5d95f4db6db4fbe8d4f87f9fbccac04b352",
+      "ms": 4422.057456,
+      "file": "tests/native-public-api-performance-06.test.js"
+    },
+    {
+      "title": "Royal Breakthrough D expanded mounted C derivative keeps original standalone and independent oracle separate",
+      "sha256": "956abdecf8bf3623ebac09befcb5e469056f48ac2f51da9eba90fe9e8a29e5b4",
+      "ms": 604.430169,
+      "file": "tests/native-public-api-performance-06.test.js"
+    },
+    {
+      "title": "Inactive native2K all30small workflows preserve E exact products effects archives and work",
+      "sha256": "9b17aebde33cedb0433ee2f3028d3c3e28c96fe6953bd516e326f5f0f5aca7c0",
+      "ms": 3361.369291,
+      "file": "tests/native-public-api-performance-06.test.js"
+    },
+    {
+      "title": "Royal Acceleration private reconstruction clocks preserve geometric and authority refusal diagnostics and atomicity",
+      "sha256": "89c6261d1177a0e018c2e7740feb3e263f296464d1f0cf241ca5f3e04f24bb5e",
+      "ms": 31.741242,
+      "file": "tests/native-public-api-performance-07.test.js"
+    },
+    {
+      "title": "Royal Acceleration exact-number memo matches binary64 reference and discards scope after overflow,nesting and exceptions",
+      "sha256": "425cb041c2b0138830cdf102210d32490986c5679205fe2be47ff388eb287b63",
+      "ms": 106.348032,
+      "file": "tests/native-public-api-performance-07.test.js"
+    },
+    {
+      "title": "Royal Acceleration numeric scopes preserve city,IDs,redo and recovery under real Apply and replay budget or exception failures",
+      "sha256": "f75d16d7383e0a23ed5c5d2d922d2670994b4c329351856bffecedb357bb0356",
+      "ms": 985.90357,
+      "file": "tests/native-public-api-performance-07.test.js"
+    },
+    {
+      "title": "Royal Acceleration arithmetic contenders preserve exact archives,reopening and subsequent edits",
+      "sha256": "f72c16680150090d25ea6fa7d6a91ab61b02e7f34b368f88a44f5f18a8da9c1d",
+      "ms": 149.7592,
+      "file": "tests/native-public-api-performance-07.test.js"
+    },
+    {
+      "title": "Royal Two Thousand BatchA retains current gates,measures real edit cardinality and never credits blocked 2K interactions",
+      "sha256": "bc5f908ba8f703ee320c735b5109f71e919b0c90371b6f1c71a44c23e8c6a5e2",
+      "ms": 329.980453,
+      "file": "tests/native-public-api-performance-07.test.js"
+    },
+    {
+      "title": "Royal Two Thousand B warmed geometry facts do not authorize stale or unconsented edits across revisions",
+      "sha256": "88015e5a2ccf33ecd2893091866ee9379b3d367a51091c4cd4a707361fd46707",
+      "ms": 179.525731,
+      "file": "tests/native-public-api-performance-07.test.js"
+    },
+    {
+      "title": "Royal Two Thousand copy Redo canonical failures discard prepared data and leave exact retry work",
+      "sha256": "46ced3688c349699feae61b7fb70ccdebe358801f145a85709270e8d5b235897",
+      "ms": 113.259907,
+      "file": "tests/native-public-api-performance-07.test.js"
+    },
+    {
+      "title": "Royal Two Thousand copy Redo 2048-copy lifecycle has headroom and matches full canonical and admission oracles",
+      "sha256": "7f2a9699ca3e153f3d4f13743c6ec43a5959befd02452cf5fce1a39949f264da",
+      "ms": 3505.247272,
+      "file": "tests/native-public-api-performance-07.test.js"
+    },
+    {
+      "title": "Royal Breakthrough A shared structural and Scribe contenders preserve all30legal control products",
+      "sha256": "53ab72305129b8d9d43d75dd154b230ca7083d11dd86263568f7d696d529e067",
+      "ms": 10150.513683,
+      "file": "tests/native-public-api-performance-07.test.js"
+    },
+    {
+      "title": "Royal Breakthrough B all30small operation products match qualified original law and bytes",
+      "sha256": "b79702ef1068e489d5348351b8fc22327ccdd86f6406393e49bbb4bb44fc3b70",
+      "ms": 4793.068851,
+      "file": "tests/native-public-api-performance-07.test.js"
+    },
+    {
+      "title": "Royal Breakthrough B native JSON equality preserves ordering zero unsafe fallback and changed records",
+      "sha256": "b22cdba8f37a6b14996c33d57b4534ea26902c2069f866060a8b055471e4b170",
+      "ms": 35.378752,
+      "file": "tests/native-public-api-performance-07.test.js"
+    },
+    {
+      "title": "Royal Breakthrough C road and land failures close scopes and preserve exact retry work",
+      "sha256": "413759bf31458d6879d884776cab7675498b6f20bdf9a507bd087148d86994c4",
+      "ms": 778.639745,
+      "file": "tests/native-public-api-performance-07.test.js"
+    },
+    {
+      "title": "Royal Breakthrough C nontrivial road paths and invalid geometry retain original full-law decisions",
+      "sha256": "ec0c6460e912b25769e0d85ff0a74300c018c7d06bf711fa81f042f78d5bb2f3",
+      "ms": 406.1657,
+      "file": "tests/native-public-api-performance-07.test.js"
+    },
+    {
+      "title": "Inactive native2K exact static compiled graph executes all30 engine lifecycles against original law",
+      "sha256": "379271b447c8dffd1c706e9fa810acabab5350a3401d0904bbbf262465583bdd",
+      "ms": 1923.518639,
+      "file": "tests/native-public-api-performance-07.test.js"
+    },
+    {
+      "title": "Inactive native2K native scopes discard injected Review Apply faults and preserve authority refusals",
+      "sha256": "aed617a4b8094b2866da556999a31c23e878d5c791a802013c24eaeb25daa6d6",
+      "ms": 124.738526,
+      "file": "tests/native-public-api-performance-07.test.js"
+    },
+    {
+      "title": "Royal Acceleration BatchA observes independent reconstruction with exact parity and exclusive cost conservation",
+      "sha256": "7e21224d4b2de860a44bee25b44ed28b3c8fc714dcb52532bd2a102692572066",
+      "ms": 56.147104,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Acceleration BatchB five-way tournament preserves all work and complete lifecycle across copy,access,direct and mixed edits",
+      "sha256": "20a003d8718c6e35954c7c1034bf5bcd0b071e5164c851a61546107848dd656e",
+      "ms": 889.355297,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Acceleration BatchC private browser derivative compiles both modes and preserves standalone identity",
+      "sha256": "27b3b6ea60c1a90bdc733cc9f33d2741fe91f35b6d9d4ef57c2e2a8a4ff4fb30",
+      "ms": 117.159143,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Acceleration BatchC browser harness compares both private engines locally and transfers no result snapshots (Node protocol witness)",
+      "sha256": "34e8965680814b8ea3a7e36c4e81bdfa64792193c6032c912f74b234af37707a",
+      "ms": 386.899583,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Two Thousand B private compiled graph preserves exact small-city behavior and qualified artifact",
+      "sha256": "4e56849415b8bbd957140976117298d3a53bbaf8ee304b55a5d0ccff8062615d",
+      "ms": 174.549913,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Two Thousand B06 2048 copy Review matches fresh full reference and 1536 direct replay completes unchanged limits",
+      "sha256": "e86f6be311974d4d3262f722b61172169a733ea63878947776439be9e7ca8bf9",
+      "ms": 3911.25094,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Two Thousand snapshots generic adjacent-edge law matches original rings without rectangle activation",
+      "sha256": "80e40adf0ddae262a4687a333c2c791b6393b2899b64eec75c76a674805e07c8",
+      "ms": 120.598659,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Two Thousand snapshots geometry facts never reuse changed shape payload locator or radius",
+      "sha256": "6d34af161042fe0494bc724537b84a9126d277e6b77aee1fc285cf84932b36a9",
+      "ms": 95.63351,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Two Thousand snapshots actual2KApply matches fresh full law for copy direct and repaired access",
+      "sha256": "a1c1a7350139159fb87d43d4bb1fd2971489e31cccccc766c724e2dcf83ac667",
+      "ms": 7546.930396,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Two Thousand broader2048injected canonical failures remain atomic and exact on retry",
+      "sha256": "369f2f9b45b91d746a12e875f567a89fe0cad78ba2bac2e69a4f92da922ff14c",
+      "ms": 5122.342431,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Breakthrough A writer preparation remains charged bounded revision-scoped and disposable on failure",
+      "sha256": "041e10392b139f45c4aa21790a81a9cf7cf22b5dbecc502c53e8c0efc4b3d581",
+      "ms": 201.730716,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Breakthrough A private compiled structural and writer paths retain original canonical authority",
+      "sha256": "0271730e55cad1e4d80b7bee291b00babe84f1e8e98e69a5184b3cdba23fd5b6",
+      "ms": 2392.161435,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Breakthrough A authority and serialization clocks preserve exact charged outcomes with explicit overhead",
+      "sha256": "13a5f31ac144d526846dd60ae92cbe24ee351b6fa41e32bf2cf3640920b22a5f",
+      "ms": 280.898231,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Breakthrough C private compiled road and land lifecycles preserve original bytes",
+      "sha256": "798c0a6f2ef547988052fa7b83d622826dcf2ef52f3e15373ca5477ddf4ca75a",
+      "ms": 1669.970962,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Breakthrough D expanded browser marker and receipts reject foreign incomplete and forged evidence",
+      "sha256": "d545c338abc9b4402e9bdccd476a0c150fe4dec51b67c13ccb95e74f92b18d84",
+      "ms": 8.518626,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Breakthrough E compiled bent-road copy movement matches original geometry and archive authority",
+      "sha256": "e2547096e9576c6c2edd59e266b6fed4d346f109e35903a35fbd78d8ceca12c2",
+      "ms": 629.953299,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Breakthrough E exact browser receipts reject wrong copied identity budgets viewport and missing control",
+      "sha256": "592d94ba36ecab8de050afb8a9432aaadd35eb3145740ec20a575537f9bdb309",
+      "ms": 1.358267,
+      "file": "tests/native-public-api-performance-08.test.js"
+    },
+    {
+      "title": "Royal Acceleration arithmetic contenders reject frozen invalid worlds with identical diagnostics and no proof reuse",
+      "sha256": "22eef30ec32dd5d5e30726072afd05283ba61a1339543bede132df47048d58ba",
+      "ms": 184.342676,
+      "file": "tests/native-public-api-performance-09.test.js"
+    },
+    {
+      "title": "Royal Acceleration BatchD rectangle world law preserves holes,general shapes,rotation and invalid topology refusals",
+      "sha256": "3cee6e8499f9f0842e6b8721101f7344d1eca58bbcb07b8f17b9cbc40bf79a18",
+      "ms": 82.921615,
+      "file": "tests/native-public-api-performance-09.test.js"
+    },
+    {
+      "title": "Royal Two Thousand B detached lifecycle keeps exact projects effects archives and history",
+      "sha256": "850efa4a7212849707f92fe6a33610f924d16e8e1ad2df2f6197940c43dad8f3",
+      "ms": 350.51608,
+      "file": "tests/native-public-api-performance-09.test.js"
+    },
+    {
+      "title": "Royal Two Thousand B 1536 direct Apply fits unchanged budgets and fresh independent admission confirms result",
+      "sha256": "6bcd37b286f831d84d998118d1459f6911f31b0393b0a40a5024659fd310bd3b",
+      "ms": 1702.752695,
+      "file": "tests/native-public-api-performance-09.test.js"
+    },
+    {
+      "title": "Royal Two Thousand copy Redo structural aliases require every closed boundary and exact immutable child",
+      "sha256": "58b2a83d0cb084ea30c2f84514af62d202fd7454d257fa803cbd2662dc752038",
+      "ms": 73.415003,
+      "file": "tests/native-public-api-performance-09.test.js"
+    },
+    {
+      "title": "Royal Two Thousand copy Redo prepared fragments preserve exact canonical bytes and retained storage",
+      "sha256": "42d63188cb757f2429533d0ca093bf12171677e3f70fec3c737f39f8437006c6",
+      "ms": 106.759568,
+      "file": "tests/native-public-api-performance-09.test.js"
+    },
+    {
+      "title": "Royal Two Thousand copy Redo compiled candidate retains qualified archives and immutable storage",
+      "sha256": "e88a4af899ae22e15d64ecffcaca19ed70e541c2bbe2a0bd58a1fc07cff70826",
+      "ms": 258.009824,
+      "file": "tests/native-public-api-performance-09.test.js"
+    },
+    {
+      "title": "Royal Two Thousand broader legal operation fixtures match qualified control at32buildings",
+      "sha256": "7eb2566dc8d64973566aca9c9eb70936f319c86324b4d2021f53ea052c8f1a13",
+      "ms": 5420.591311,
+      "file": "tests/native-public-api-performance-09.test.js"
+    },
+    {
+      "title": "Royal Two Thousand broader private mounted graph and independent original oracle compile unchanged",
+      "sha256": "07a94f9d1fd41682b9170fb15cc15d42ab146803665a91d038910c61c8398d06",
+      "ms": 774.139905,
+      "file": "tests/native-public-api-performance-09.test.js"
+    },
+    {
+      "title": "Royal Breakthrough B private compiled family lifecycles match qualified products with no playable change",
+      "sha256": "98f49bc03fa9a4e8b5e440b70e2c13b371e486a7ea75227cea81eb6a53dbbf43",
+      "ms": 984.483214,
+      "file": "tests/native-public-api-performance-09.test.js"
+    },
+    {
+      "title": "Royal Breakthrough B six mixed2Kfamily edits obey byte eviction and exact consumed allocation replay",
+      "sha256": "17bd673398886c34e667277c27449fc64a7d338c9ce6a0801c92d5b0bcc91512",
+      "ms": 6363.799811,
+      "file": "tests/native-public-api-performance-09.test.js"
+    },
+    {
+      "title": "Royal Breakthrough B early route rejection preserves original accepted rotations for holes angles and groups",
+      "sha256": "cd73293bd3c02eaba6987fd8d78d5cd980cbba93daa23e7bbdd6836583352112",
+      "ms": 2704.820352,
+      "file": "tests/native-public-api-performance-09.test.js"
+    },
+    {
+      "title": "Royal Breakthrough E all30small workflows preserve original products effects and archives",
+      "sha256": "1a13f4dedba26517169829b545113c456265728f926622989f485c2204a2c288",
+      "ms": 4280.5802,
+      "file": "tests/native-public-api-performance-09.test.js"
+    },
+    {
+      "title": "Royal Breakthrough E movement still respects pose and service locks with exact atomic refusal",
+      "sha256": "1f1f214c877357868775d191192d562b07769f2f9e489b2384a4bc2780c186a8",
+      "ms": 177.595832,
+      "file": "tests/native-public-api-performance-09.test.js"
+    },
+    {
+      "title": "Inactive native2K deterministic artifact verification rejects substituted bytes source and escaped graph",
+      "sha256": "5bd0ab2575abacc7b1e4915c0f423fc5a707aa658f42dd005b15c8a08b04878b",
+      "ms": 147.955098,
+      "file": "tests/native-public-api-performance-09.test.js"
+    }
+  ],
+  "additionalRelocations": [
+    {
+      "title": "Inactive native2K actual2048matrix and15mixed edits preserve every original budget and law",
+      "from": "tests/native-public-api-integration.test.js",
+      "file": "tests/native-public-api-native-two-k.test.js",
+      "sha256": "4aeeb93021fd7d5675ef1f21b93499335affb956ecd2c876f9c603716bb19628",
+      "ms": 144224.540598
+    }
+  ]
+}

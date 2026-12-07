@@ -30,7 +30,7 @@ export async function verifyInactiveTwoKPreview(directory=resolve(root,'artifact
  const m=JSON.parse(await readFile(resolve(directory,'inactive-two-k-manifest.json'),'utf8')),html=await readFile(resolve(directory,'inactive-two-k.html'));
  assert(source===null||/^[a-f0-9]{40}$/.test(source));assert.equal(m.version,1);assert.equal(m.source,source);assert.equal(m.profile,NW_INACTIVE_TWO_K_PROFILE);assert.equal(m.active,false);assert.equal(m.rectangles,false);assert.equal(m.sha256,hash(html));assert.equal(m.bytes,html.length);assert.equal(html.toString(),await buildInactiveTwoKPreview());assert.equal(m.playableSha256,hash(await buildNativePreview()));assert.equal(m.inventorySha256,hash(JSON.stringify(await inactiveTwoKInventory())));return m;
 }
-if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){const args=process.argv.slice(2);if(!args.length)console.log('INACTIVE_TWO_K_BUILD '+JSON.stringify(await writeInactiveTwoKPreview()));else if(args.length===1&&args[0]==='--verify')console.log('INACTIVE_TWO_K_VERIFIED '+JSON.stringify(await verifyInactiveTwoKPreview()));else throw Error('Unsupported inactive native arguments');}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){const args=process.argv.slice(2);if(!args.length)console.log('INACTIVE_TWO_K_BUILD '+JSON.stringify(await writeInactiveTwoKPreview()));else if(args.length===1&&args[0]==='--verify')console.log('INACTIVE_TWO_K_VERIFIED '+JSON.stringify(await verifyInactiveTwoKPreview()));else if(args.length===2&&args[0]==='--browser')await runInactiveTwoKWorker(args[1]);else throw Error('Unsupported inactive native arguments');}
 
 export async function measureInactiveTwoK(){
  const {twoThousandOperationCases,runTwoThousandOperation,accelerationLawFactory,measureBreakthroughDHistory,BREAKTHROUGH_E_OPTIONS}=await import('./royal-memory-baseline.mjs'),{buildUnitedCityDocument}=await import('./royal-connected-fixture.mjs');
@@ -75,4 +75,14 @@ export function verifyInactiveTwoKBrowserReceipt(r,m){
  for(const x of [...r.workflows,...r.mixed]){if(x.status!=='passed'||!['cancel','consent','stale','exactReplay','reopened'].every(k=>x[k]===true)||!within(x.archiveBytes,20971520)||x.independent?.status!=='passed'||x.independent.work?.limit!==6000000||!within(x.independent.work.spent,6000000))fail();for(const [k,limit]of [['review',2000000],['apply',4000000]])if(x.work?.[k]?.success!==true||x.work[k].limit!==limit||!within(x.work[k].spent,limit))fail();for(const k of ['firstReview','repeatReview','apply','undo','redo','save','reopen'])if(!Number.isFinite(x.times?.[k])||x.times[k]<0)fail();}
  for(const [i,x]of r.mixed.entries())if(x.id!=='mixed-copy-move'||x.width!==[1600,2560][i]||x.height!==900)fail();
  for(const [i,x]of r.controls.entries()){if(x.width!==[1600,2560][i]||x.height!==900||x.actualControls!==true||x.cancel!==true||x.exactReplay!==true||!Number.isFinite(x.elapsedMs)||x.elapsedMs<0||x.work?.success!==true||x.work.limit!==4000000||!within(x.work.spent,4000000)||x.independent?.status!=='passed'||x.independent.work?.limit!==6000000||!within(x.independent.work.spent,6000000))fail();}return true;
+}
+
+export async function inactiveTwoKReceiptInputs(){
+ const {mixedCopyBrowserFixture}=await import('./royal-memory-baseline.mjs'),{buildUnitedCityDocument}=await import('./royal-connected-fixture.mjs'),base=buildUnitedCityDocument(256,{columns:4,capacityAudit:true}),mixed=await mixedCopyBrowserFixture();
+ return {baseInputSha256:hash(JSON.stringify(base.document)),mixedInputSha256:hash(mixed.archive),targetId:mixed.spec.request.targetId};
+}
+async function runInactiveTwoKWorker(lane){
+ assert(['inactive-chromium','inactive-firefox'].includes(lane));assert.equal(process.env.MAPPO_BROWSER_LANE,lane);assert.equal(process.env.GITHUB_EVENT_NAME,'push');assert.equal(process.env.GITHUB_REF_NAME,'feature/new-world-native-foundation');assert(/^[1-9][0-9]*$/.test(process.env.GITHUB_RUN_ID));assert(/^[1-9][0-9]*$/.test(process.env.GITHUB_RUN_ATTEMPT));
+ const event=JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH,'utf8'));assert(inactiveTwoKBrowserRequested(event,process.env.GITHUB_SHA));
+ const {verifyNativePreview}=await import('./native-standalone.mjs'),{chromium,firefox}=await import('playwright'),engine=lane.slice('inactive-'.length),dir=new URL('../../artifacts/native-preview/',import.meta.url);await verifyNativePreview();const browser=await ({chromium,firefox})[engine].launch({headless:true});try{await qualifyInactiveTwoKBrowser(browser,engine,dir);}finally{await browser.close();}
 }

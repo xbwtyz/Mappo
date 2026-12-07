@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "kind": "bounded-ci-rebalance",
+  "source": "5c8516fb8e58431a7a7b76d796b777d1616897e2",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner requested rebalancing two long CI jobs;offered40shards if helpful;preserve all tests,limits,playable,rectangle and inactive candidate;launch without waiting.",
+  "status": "submitted-not-qualified",
+  "activeCandidate": false,
+  "startingRun": {
+    "id": 47739805103,
+    "conclusion": "cancelled",
+    "nodeShards": 16,
+    "nodeFiles": 77,
+    "nodeTests": 850,
+    "sentinel": 47739805118,
+    "chromiumInactive": "complete30+2+2",
+    "firefoxInactive": "interrupted-not-qualified"
+  },
+  "completed": [
+    "96performance registrations partitioned unchanged into10files;native matrix registration relocated unchanged",
+    "All77previous file timings refreshed;new87-file weights versioned separately;historical manifests untouched",
+    "Three required same-run browser workers;complete existing cohorts;fresh candidate and input identity reconstruction",
+    "27local contract/reference tests passed;both builds byte-identical"
+  ],
+  "pending": [
+    "Exact-head87-file Node and strict aggregate evidence",
+    "Both inactive native engine receipts under new parallel layout",
+    "Measured new durations;activation remains separate"
+  ],
+  "nodeShards": 16,
+  "browserWorkers": [
+    "scout",
+    "inactive-chromium",
+    "inactive-firefox"
+  ],
+  "timeoutsChanged": false,
+  "testsRemoved": 0,
+  "limitsChanged": false,
+  "engineSourcesChanged": false,
+  "evidence": [
+    "docs/development/metrics/ci-rebalance-2k.json",
+    "docs/development/metrics/native-performance-rebalance-manifest.json",
+    "scripts/development/native-node-weights-20261207.json",
+    "docs/plans/0.4x/ci-rebalance-2k.md"
+  ],
+  "rollback": "Restore previous scheduling and test locations;preserve all evidence and engine sources",
+  "next": "Inspect exact-head worker,aggregate and timing receipts when owner returns;do not activate"
+}
