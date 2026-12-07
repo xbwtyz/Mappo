@@ -1,8 +1,8 @@
 import {nwChooseTransformAccessLifecycle,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection} from './world-access-recovery.js';
 import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFailure } from './world-diagnostic.js';
 import { NW_LIMITS,nwParseAddress } from './world-structure.js';
-import { nwPoseBasis } from './world-pose.js';
-import { nwGeometryWorldPolygons,nwEntranceFacePosition } from './world-geometry.js';
+import { nwPosePoint,nwPoseBasis } from './world-pose.js';
+import { NW_GEOMETRY_LIMITS,nwRoadCentreline,nwGeometryWorldPolygons,nwEntranceFacePosition } from './world-geometry.js';
 import { NW_DEFAULT_RECONNECT_WIDTH } from './world-access-service.js';
 import { nwAccessFrontageProvider,nwAccessRouteScore,nwCompareAccessScores } from './world-access.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
@@ -203,14 +203,33 @@ export function nwChooseFrontage(base,request,m){
  if(nwFrontIsDisconnected(base,intent,m))return {proposal:nwDisconnectedFrontBuild(base,intent,m),plan:Object.freeze({strategy:'disconnected-frontage'})};
  return intent.allowAccessLoss?nwChooseFrontLifecycle(base,intent,null,m):nwChooseFrontContext(nwFrontContext(base,intent,m),m);
 }
+// A provider outside this deliberately loose envelope cannot improve an
+// already verified length-first winner. This is an incumbent score bound,
+// not a fixed search radius. Twice the winner plus the existing 1cm edge
+// floor stays conservative under the bounded native coordinates/path size;
+// exact/tied/nearby candidates retain the original search and comparator.
+export function nwFrontageProviderMayImprove(entry,road,entities,length,m){
+ if(!Number.isFinite(length)||length<0)return true;
+ const points=nwRoadCentreline(road,entities),pad=2*length+road.payload.width/2+NW_GEOMETRY_LIMITS.edge;
+ if(!Number.isFinite(pad)||!Number.isFinite(entry.x)||!Number.isFinite(entry.y))return true;
+ m.spend(1+points.length);
+ for(let i=1;i<points.length;i++){
+  m.spend(4);const a=points[i-1],b=points[i];
+  if(![a.x,a.y,b.x,b.y].every(Number.isFinite))return true;
+  if(entry.x>=Math.min(a.x,b.x)-pad&&entry.x<=Math.max(a.x,b.x)+pad&&entry.y>=Math.min(a.y,b.y)-pad&&entry.y<=Math.max(a.y,b.y)+pad)return true;
+ }
+ return false;
+}
 function nwChooseFrontContext(c,m){
  const causes=[];
+ const entry=nwPosePoint(c.nextBuilding.payload.ports[0].point,c.nextBuilding.geometry.transform);
  let best=null;
- // One deterministic, metered provider pass. Each road gets one bounded
- // bounded shortest-route search; rank by actual route length first,
+ // One deterministic, metered provider pass. Every competitive road gets
+ // the original bounded route search; rank by actual route length first,
  // fewer bends and existing provider only on equal length.
  for(const road of c.es.values()){
   m.spend();if(road.kind!=='road')continue;
+  if(best&&!nwFrontageProviderMayImprove(entry,road,c.es,best.length,m))continue;
   let chosen;
   try{chosen=nwFrontRoute(c,road,m);}
   catch(error){if(!nwIsEngineRefusal(error,'access','geometry','relationships','authority','frontage'))throw error;if(causes.length<16)causes.push(nwGetDiagnostic(error));continue;}

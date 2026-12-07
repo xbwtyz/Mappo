@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "baseline": {
+    "source": "7cfbed53d493a655af1598655b1c797726250843",
+    "sha256": "d0588683fea4a1288431ae68a57ffd234d610cbabf7fb80c56d4d6334cf4241e"
+  },
+  "candidate": {
+    "sha256": "e5199ab7f154aa193eae5b4b2584a5fed66468275d1e0f8369b1de670ac5389e",
+    "bytes": 1172841
+  },
+  "status": "local-targeted-passed-hosted-pending",
+  "limitsChanged": false
+}

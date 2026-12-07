@@ -1,3 +1,4 @@
+import {qualifyHandsOnBrowser} from './royal-hands-on-browser.mjs';
 import {unitedCityFixture} from './royal-connected-fixture.mjs';
 // Swift Preview Scout: independent mounted smoke in both offline browsers.
 import assert from 'node:assert/strict';
@@ -1336,6 +1337,8 @@ for(const engine of [chromium,firefox]){
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   await page.screenshot({path:new URL(engine.name()+'-scout.png',dir).pathname});
   results.push({engine:engine.name(),offline:true,generation:true,render:true,publicApi:true,review:true,history:true,archive:true,invalidPreserved:true,rotation:true});
+  // Completed current batches only; ordinary fast smoke stays bounded.
+  if(mode==='scout'&&process.env.MAPPO_BROWSER_LANE==='scout')await qualifyHandsOnBrowser(browser,engine.name(),new URL('.',dir).pathname,{part:'direct'});
  }finally{await browser.close();}
 }
 verifyScoutWitnesses(results);

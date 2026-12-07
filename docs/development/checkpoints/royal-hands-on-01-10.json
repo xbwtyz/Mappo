@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "kind": "royal-hands-on-in-progress",
+  "parent": "7cfbed53d493a655af1598655b1c797726250843",
+  "baselineRun": "47916781801",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "ownerApproval": "ignore that last message and continue with Royal Hands-On 01\u201310",
+  "tasks": {
+    "01": "complete: three admitted2048-building scenes and pass criteria",
+    "02": "complete locally in both browsers: near/far and pending Q-drag refinement",
+    "03": "complete locally in both browsers: group,region,settlement dragging",
+    "04": "complete locally in both browsers: actual sampled quadrant angles and pending refinement",
+    "05": "complete locally in both browsers: rotated and courtyard side/corner resize",
+    "06": "complete locally in both browsers: point geometry attraction, edge dragging and object switching",
+    "07": "complete locally in both browsers: junction,bend,context split,weld",
+    "08": "complete locally in both browsers: actual click paste, new identity, move, rotate and recovery",
+    "09": "complete: three runtime defects fixed;7new tests and retained focused coverage passed",
+    "10": "local23/23 per browser and exact build passed; complete hosted qualification pending"
+  },
+  "localBrowser": "Official Playwright1.56.1 Chromium headless shell1194 works; regular Chrome singleton failed earlier. Use normal headless-shell launch; no sandbox escalation.",
+  "runtimeChanged": true,
+  "limitsChanged": false,
+  "rectangleChanged": false,
+  "qualification": "local-targeted-passed; full hosted pending",
+  "nextAction": "Push the completed [native-batch] exact tree, verify its CI launch, then stop without waiting. Later independently verify that exact head and same-run aggregate before certification. No merge or publishing.",
+  "artifact": {
+    "sha256": "e5199ab7f154aa193eae5b4b2584a5fed66468275d1e0f8369b1de670ac5389e",
+    "bytes": 1172841
+  },
+  "evidence": "docs/development/metrics/royal-hands-on-local.json",
+  "coverageReview": "docs/development/checkpoints/royal-hands-on-review.md",
+  "browserAssignment": {
+    "scout": "both-browser movement,group,rotation",
+    "current-api-chromium": "every retained API,Responsiveness,Reality witness unchanged",
+    "current-api-firefox": "every retained API,Responsiveness,Reality witness unchanged",
+    "current-blockers-chromium": "retained blockers and40/64 session plus remaining Chromium gestures",
+    "current-blockers-firefox": "retained blockers and40/64 session plus remaining Firefox gestures"
+  },
+  "unchanged": [
+    "all existing tests retained",
+    "all runtime and CI limits",
+    "16Node shards",
+    "five browser workers",
+    "browser max-parallel4",
+    "ten-minute browser timeout",
+    "rectangle contender",
+    "historical reference seals"
+  ]
+}
