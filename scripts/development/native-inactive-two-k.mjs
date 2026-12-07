@@ -1,3 +1,4 @@
+import {archivedEInventory,loadArchivedE,historySource} from './native-history-reference.mjs';
 import {currentProfilesRequested} from './native-push-routing.mjs';
 // Builds and qualifies the inactive native profile without rewriting runtime source.
 import assert from 'node:assert/strict';
@@ -6,21 +7,15 @@ import {resolve,basename,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {buildNativePreview,buildNativePreviewGraph} from './native-standalone.mjs';
-import {nwCreateInactiveTwoKHost,NW_INACTIVE_TWO_K_PROFILE} from '../../src/native/inactive-2k/profile.js';
-import {nwGetDiagnostic as nwInactiveDiagnostic} from '../../src/native/inactive-2k/world-diagnostic.js';
+const {nwCreateEditorHost:nwCreateInactiveTwoKHost}=await loadArchivedE();const NW_INACTIVE_TWO_K_PROFILE='royal-breakthrough-e-inactive';
+import {nwGetDiagnostic as nwInactiveDiagnostic} from '../../src/native/world-diagnostic.js';
 const root=fileURLToPath(new URL('../../',import.meta.url)),native=resolve(root,'src/native'),overlay=resolve(native,'inactive-2k');
 const hash=s=>createHash('sha256').update(s).digest('hex');
 export {nwCreateInactiveTwoKHost};
-export async function inactiveTwoKInventory(){
- const manifest=JSON.parse(await readFile(resolve(overlay,'manifest.json'),'utf8'));
- assert.equal(manifest.profile,NW_INACTIVE_TWO_K_PROFILE);assert.equal(manifest.active,false);assert.equal(manifest.rectangles,false);
- const names=new Set(manifest.modules.map(x=>x.name));assert.equal(names.size,manifest.modules.length);
- for(const row of manifest.modules){assert(/^[a-z0-9-]+\.js$/.test(row.name));assert.equal(hash(await readFile(resolve(overlay,row.name))),row.sha256,'Inactive native source differs: '+row.name);}
- return manifest;
-}
+export async function inactiveTwoKInventory(){return archivedEInventory();}
 export async function buildInactiveTwoKPreview(){
  const manifest=await inactiveTwoKInventory(),names=new Set(manifest.modules.map(x=>x.name));
- return buildNativePreviewGraph(file=>dirname(file)===native&&names.has(basename(file))?resolve(overlay,basename(file)):file);
+ return buildNativePreviewGraph(file=>dirname(file)===native&&names.has(basename(file))?resolve(overlay,basename(file)):file,file=>dirname(file)===overlay?historySource('src/native/inactive-2k/'+basename(file)):readFile(file,'utf8'));
 }
 export async function writeInactiveTwoKPreview(directory=resolve(root,'artifacts/native-preview'),source=process.env.GITHUB_SHA??null){
  assert(source===null||/^[a-f0-9]{40}$/.test(source));const playable=await buildNativePreview(),html=await buildInactiveTwoKPreview(),inventory=await inactiveTwoKInventory();

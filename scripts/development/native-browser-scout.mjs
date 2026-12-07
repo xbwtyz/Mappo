@@ -1,5 +1,3 @@
-import {inactiveTwoKBrowserRequested,qualifyInactiveTwoKBrowser} from './native-inactive-two-k.mjs';
-import {qualifyQuickeningBrowser,qualifyAccelerationBrowser,accelerationBrowserRequested,qualifyTwoThousandBrowser,twoThousandBrowserRequested,qualifyBreakthroughBrowser,breakthroughBrowserRequested,qualifyMixedCopyBrowser,mixedCopyBrowserRequested} from './royal-memory-baseline.mjs';
 import {unitedCityFixture} from './royal-connected-fixture.mjs';
 // Swift Preview Scout: independent mounted smoke in both offline browsers.
 import assert from 'node:assert/strict';
@@ -11,9 +9,9 @@ import {nwAreaHandleLayout,nwBoundaryHandleLayout} from '../../src/native/previe
 import {nwVertexGuide,nwPhysicalBoundarySide,nwExteriorGripLayout,nwBoundaryDisplacement} from '../../src/native/preview-vertices.js';
 import {verifyScoutWitnesses} from './native-browser-tiers.mjs';
 import {qualifyRotationApi,verifyRotationWitnesses} from './native-browser-rotation.mjs';
-import {verifyNativePreview} from './native-standalone.mjs';
+import {verifyNativePreview} from './native-playable.mjs';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
-import {nwCreateEditorHost} from '../../src/native/preview-host.js';
+import {nwCreateEditorHost} from '../../src/native/engine/preview-host.js';
 import {RC_COHORT,rcFixture} from './native-cartography-cohort.mjs';
 const dir=new URL('../../artifacts/native-preview/',import.meta.url);
 const manifest=await verifyNativePreview();
@@ -39,14 +37,6 @@ const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.43.0/manif
 const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
-const quickeningUiResults=[];
-const accelerationEvent=process.env.GITHUB_EVENT_NAME==='push'&&process.env.GITHUB_EVENT_PATH?JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH,'utf8')):null;
-const accelerationRequested=accelerationBrowserRequested(accelerationEvent,process.env.GITHUB_SHA);
-const accelerationDRequested=accelerationBrowserRequested(accelerationEvent,process.env.GITHUB_SHA,'d');
-const twoThousandRequested=twoThousandBrowserRequested(accelerationEvent,process.env.GITHUB_SHA);
-const breakthroughRequested=breakthroughBrowserRequested(accelerationEvent,process.env.GITHUB_SHA);
-const mixedCopyRequested=mixedCopyBrowserRequested(accelerationEvent,process.env.GITHUB_SHA);
-const inactiveTwoKRequested=inactiveTwoKBrowserRequested(accelerationEvent,process.env.GITHUB_SHA);
 for(const engine of [chromium,firefox]){
  const browser=await engine.launch({headless:true});
  try{
@@ -1346,25 +1336,8 @@ for(const engine of [chromium,firefox]){
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   await page.screenshot({path:new URL(engine.name()+'-scout.png',dir).pathname});
   results.push({engine:engine.name(),offline:true,generation:true,render:true,publicApi:true,review:true,history:true,archive:true,invalidPreserved:true,rotation:true});
-  quickeningUiResults.push(...await qualifyQuickeningBrowser(browser,engine.name(),dir));
-  if(twoThousandRequested)await qualifyTwoThousandBrowser(browser,engine.name(),dir);
-  if(breakthroughRequested)await qualifyBreakthroughBrowser(browser,engine.name(),dir);
-  if(mixedCopyRequested)await qualifyMixedCopyBrowser(browser,engine.name(),dir);
-  if(inactiveTwoKRequested&&process.env.MAPPO_INACTIVE_TWO_K_OFFLOAD!=='1')await qualifyInactiveTwoKBrowser(browser,engine.name(),dir);
-  if(accelerationDRequested){
-   const acceleration=await qualifyAccelerationBrowser(browser,engine.name(),dir,{campaign:'d'});
-   assert.equal(acceleration.length,8);assert(acceleration.every(row=>row.exactParity&&row.rectangleOutputParity));
-   console.log('ROYAL_ACCELERATION_D_BROWSER '+JSON.stringify({engine:engine.name(),pairs:acceleration.length,rectangleOutputParity:true}));
-  }
-  if(accelerationRequested){
-   const acceleration=await qualifyAccelerationBrowser(browser,engine.name(),dir);
-   assert.equal(acceleration.length,8);assert(acceleration.every(row=>row.exactParity));
-   console.log('ROYAL_ACCELERATION_BROWSER '+JSON.stringify({engine:engine.name(),pairs:acceleration.length,exactParity:true}));
-  }
  }finally{await browser.close();}
 }
-assert.equal(quickeningUiResults.length,4);
-await writeFile(new URL('quickening-ui-baseline.json',dir),JSON.stringify({version:1,source:manifest.source,manifest,scope:'private observed and option-rebuild controls versus candidate artifact;copy Review/Apply/replay;timing probe is not product telemetry or presentation FPS',results:quickeningUiResults},null,2)+'\n');
 verifyScoutWitnesses(results);
 verifyRotationWitnesses(representative,'scout');
 if(mode==='vanguard-rotation'){

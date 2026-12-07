@@ -1,3 +1,4 @@
+import {currentBrowserLanes,combineCurrentWorkflow} from './native-current-evidence.mjs';
 import {inspectPushRoute} from './native-push-routing.mjs';
 import {scoutExecutionLanes,combineScoutWorkers} from './native-scout-balance.mjs';
 // HK-04C2: independent successor Node regression contract. No workflow trigger.
@@ -8,7 +9,7 @@ import {pathToFileURL} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {inspectSuccessorInventory,LEGACY_ANCHOR,LEGACY_TREE,SUCCESSOR_NATIVE,SUCCESSOR_SHARED} from './native-successor-inventory.mjs';
 import {verifyTimingReports,runTimedSelection,measuredAssignments} from '../ci-node-timing.mjs';
-import {verifyNativePreview} from './native-standalone.mjs';
+import {verifyNativePreview} from './native-playable.mjs';
 import {verifyScoutWitnesses,SCOUT_WITNESSES} from './native-browser-tiers.mjs';
 import {verifyRotationWitnesses} from './native-browser-rotation.mjs';
 
@@ -297,8 +298,9 @@ function context(env){
 async function cli(mode,args,env=process.env){
  if(mode==='full-browser'&&args.length===0)return fullBrowser(env);
  const {identity,inventory,weights,inactiveTwoK,coronation,budgetF,inactiveF}=context(env);
+ if(mode==='browser-combine'&&args.length===1&&identity.tier==='scout'){await combineCurrentWorkflow(args[0],identity);return;}
  if(mode==='browser-combine'&&args.length===1){
-  const manifest=await verifyNativePreview(undefined,identity.source),expected=successorBrowserLanes(identity.tier,{inactiveTwoK,coronation,inactiveF}).map(lane=>'successor-browser-'+identity.runId+'-'+identity.attempt+'-'+lane).sort();
+  const manifest=await verifyNativePreview(undefined,identity.source),expected=currentBrowserLanes(identity.tier).map(lane=>'successor-browser-'+identity.runId+'-'+identity.attempt+'-'+lane).sort();
   if(!same(readdirSync(args[0]).sort(),expected))throw Error('Missing,extra or duplicate browser artifacts');
   const payloads=[];
   for(const name of expected){const dir=resolve(args[0],name);if(!same(await verifyNativePreview(dir,identity.source),manifest))throw Error('Worker artifact differs');const p=json(resolve(dir,identity.tier==='grand'?'browser-lane.json':name.endsWith('-scout')?'browser-scout-evidence.json':name.includes('-native-f-')?name.slice(('successor-browser-'+identity.runId+'-'+identity.attempt+'-').length).replace(/^native-f-(chromium|firefox)$/,'inactive-f-$1')+'.json':name.includes('-coronation-')?name.slice(('successor-browser-'+identity.runId+'-'+identity.attempt+'-').length)+'.json':'inactive-two-k-'+(name.endsWith('-chromium')?'chromium':'firefox')+'.json'));if(identity.tier==='grand'&&name!=='successor-browser-'+identity.runId+'-'+identity.attempt+'-'+p.lane)throw Error('Misnamed browser worker artifact');payloads.push(p);}
@@ -333,7 +335,7 @@ async function cli(mode,args,env=process.env){
  if(mode==='plan'&&args.length===1){
   const plan=deriveSuccessorPlan(inventory,weights,identity);
   writeFileSync(args[0],JSON.stringify(plan,null,2)+'\n');
-  if(env.GITHUB_OUTPUT)appendFileSync(env.GITHUB_OUTPUT,'matrix='+JSON.stringify(plan.execution.groups.map(g=>g.shard))+'\n'+'tier='+identity.tier+'\n'+'browser_matrix='+JSON.stringify(successorBrowserLanes(identity.tier,{inactiveTwoK,coronation,inactiveF}))+'\n');
+  if(env.GITHUB_OUTPUT)appendFileSync(env.GITHUB_OUTPUT,'matrix='+JSON.stringify(plan.execution.groups.map(g=>g.shard))+'\n'+'tier='+identity.tier+'\n'+'browser_matrix='+JSON.stringify(currentBrowserLanes(identity.tier))+'\n');
   console.log('NATIVE_SUCCESSOR_PLAN '+JSON.stringify({source:plan.source,tier:plan.tier,files:plan.tests.length,shards:plan.execution.shards}));
   return;
  }

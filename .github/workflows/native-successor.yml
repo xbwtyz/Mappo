@@ -122,6 +122,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (reviewed immutable commit)
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (reviewed immutable commit)
         with:
@@ -152,6 +153,7 @@ jobs:
           case "$MAPPO_BROWSER_LANE" in
             scout) MAPPO_INACTIVE_TWO_K_OFFLOAD=1 node scripts/development/native-browser-scout.mjs ;;
             inactive-chromium|inactive-firefox) node scripts/development/native-inactive-browser-worker.mjs "$MAPPO_BROWSER_LANE" ;;
+            current-*) node scripts/development/native-current-worker.mjs "$MAPPO_BROWSER_LANE" ;;
             native-f-*) node scripts/development/native-inactive-browser-worker.mjs "$MAPPO_BROWSER_LANE" ;;
             coronation-chromium-*|coronation-firefox-*) node scripts/development/native-inactive-browser-worker.mjs "$MAPPO_BROWSER_LANE" ;;
             *) exit 1 ;;

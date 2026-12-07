@@ -6,7 +6,7 @@ import {nwCreateInactiveTwoKHost,buildInactiveTwoKPreview,verifyInactiveTwoKPrev
 import {buildNativePreview} from './native-standalone.mjs';
 import {buildUnitedCityDocument,assertUnitedRoadNetwork} from './royal-connected-fixture.mjs';
 import {twoThousandOperationCases,runTwoThousandOperation,accelerationLawFactory,breakthroughPublicRequest} from './royal-memory-baseline.mjs';
-import {nwGetDiagnostic} from '../../src/native/inactive-2k/world-diagnostic.js';
+import {nwGetDiagnostic} from '../../src/native/world-diagnostic.js';
 const hash=s=>createHash('sha256').update(s).digest('hex'),bytes=d=>new TextEncoder().encode(JSON.stringify(d));
 export const CORONATION_LAYOUTS=Object.freeze(['compact','stretched','sparse','complex']);
 export const CORONATION_CASES=Object.freeze(['direct-far','copy-functional','access-repair','rotate-parcel-15','road-bend','move-region']);

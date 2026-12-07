@@ -1,5 +1,5 @@
 import {currentProfilesRequested} from './native-push-routing.mjs';
-// Explicit inactive F compiler and qualification. The normal playable never imports F.
+// Frozen inactive-F evidence adapter. Current builds use native-playable and engine/.
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,dirname,basename} from 'node:path';
@@ -7,11 +7,11 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {buildNativePreview,buildNativePreviewGraph} from './native-standalone.mjs';
 import {buildInactiveTwoKPreview,inactiveTwoKInventory,qualifyInactiveTwoKBrowser,verifyInactiveTwoKBrowserReceipt,inactiveTwoKReceiptInputs,runInactivePublicOperation} from './native-inactive-two-k.mjs';
-import {nwCreateInactiveFHost,NW_INACTIVE_F_PROFILE} from '../../src/native/inactive-f/profile.js';
-import {nwGetDiagnostic} from '../../src/native/inactive-f/world-diagnostic.js';
+import {nwCreateInactiveFHost,NW_INACTIVE_F_PROFILE} from '../../src/native/engine/profile.js';
+import {nwGetDiagnostic} from '../../src/native/engine/world-diagnostic.js';
 import {budgetFInput,budgetFInputIdentity,verifyBudgetFBrowserReceipt} from './royal-budget-f.mjs';
 import {breakthroughPublicRequest} from './royal-memory-baseline.mjs';
-const root=fileURLToPath(new URL('../../',import.meta.url)),native=resolve(root,'src/native'),overlay=resolve(native,'inactive-f'),hash=s=>createHash('sha256').update(s).digest('hex');
+const root=fileURLToPath(new URL('../../',import.meta.url)),native=resolve(root,'src/native'),overlay=resolve(native,'engine'),hash=s=>createHash('sha256').update(s).digest('hex');
 export {nwCreateInactiveFHost,NW_INACTIVE_F_PROFILE};
 export const inactiveFRuntime=Object.freeze({create:nwCreateInactiveFHost,diagnostic:nwGetDiagnostic});
 export async function inactiveFInventory(){
@@ -41,7 +41,7 @@ export function verifyInactiveFWorkers(workers,m,inputs,baseInputs){
 export async function qualifyInactiveFBrowser(browser,engine,dir){return qualifyInactiveTwoKBrowser(browser,engine,dir,{filename:'inactive-f',profile:NW_INACTIVE_F_PROFILE,write:writeInactiveFPreview,verify:verifyInactiveFPreview,verifyReceipt:verifyInactiveFBrowserReceipt});}
 function originalOracle(html){const anchor='\nnwMountPreview();\n})();',script=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));assert.equal(script.split(anchor).length,2);return script.replace(anchor,()=>`\nglobalThis.__nwInactiveFOracle=bytes=>{const m=nwCreateStructureMeter(),token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token);try{return {project:nwWithResearchRelationshipGrid(m,()=>nwDecodeNativeDocument(bytes,m)).document.project,work:{limit:6000000,...m.snapshot()}};}finally{scope.close();nwResetGeometryIndexContext(token);}};\n})();`);}
 export async function qualifyInactiveFBlockers(browser,engine,dir){
- const m=await writeInactiveFPreview(fileURLToPath(dir)),oracle=originalOracle(await readFile(new URL('mappo-new-world.html',dir),'utf8')),page=await browser.newPage({viewport:{width:2560,height:900},offline:true}),errors=[],network=[],inputs=[],r={version:1,source:m.source,runId:process.env.GITHUB_RUN_ID??null,attempt:process.env.GITHUB_RUN_ATTEMPT??null,engine,profile:NW_INACTIVE_F_PROFILE,active:false,rectangles:false,artifactSha256:m.sha256,playableSha256:m.playableSha256,referenceSha256:m.referenceSha256,inventorySha256:m.inventorySha256,qualifiedDetachedSha256:m.qualifiedDetachedSha256,rows:[]};page.on('pageerror',e=>errors.push(e.message));page.on('request',q=>{if(/^https?:/.test(q.url()))network.push(q.url());});
+ const m=await writeInactiveFPreview(fileURLToPath(dir)),oracle=originalOracle(await readFile(new URL('../../rollback/MappoStudio-before-F.html',import.meta.url),'utf8')),page=await browser.newPage({viewport:{width:2560,height:900},offline:true}),errors=[],network=[],inputs=[],r={version:1,source:m.source,runId:process.env.GITHUB_RUN_ID??null,attempt:process.env.GITHUB_RUN_ATTEMPT??null,engine,profile:NW_INACTIVE_F_PROFILE,active:false,rectangles:false,artifactSha256:m.sha256,playableSha256:m.playableSha256,referenceSha256:m.referenceSha256,inventorySha256:m.inventorySha256,qualifiedDetachedSha256:m.qualifiedDetachedSha256,rows:[]};page.on('pageerror',e=>errors.push(e.message));page.on('request',q=>{if(/^https?:/.test(q.url()))network.push(q.url());});
  try{await page.goto(new URL('inactive-f.html',dir).href);await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native city generated');assert(await page.evaluate(()=>!window.__nwTwoKHost&&!window.__nwTwoKResearch));await page.addScriptTag({content:oracle});for(const kind of ['sparse','mixed-road']){const input=await budgetFInput(kind),meta=budgetFInputIdentity(input,kind);inputs.push(meta);await page.evaluate(text=>window.Mappo.world.importArchive({text,replace:true}),JSON.stringify(input.document));const counts=await page.evaluate(()=>{const es=window.Mappo.world.getSnapshot().project.world.entities;return {buildings:es.filter(e=>e.kind==='building').length,entities:es.length};});assert.deepEqual(counts,meta.counts);const row=await page.evaluate(async({spec,code})=>(0,eval)('('+code+')')(window.Mappo,spec,window.__nwInactiveFOracle),{spec:{...input.spec,publicRequest:breakthroughPublicRequest(input.spec)},code:runInactivePublicOperation.toString()});r.rows.push({...row,...meta,buildings:counts.buildings});}Object.assign(r,{status:'passed',offline:true,errors,network});verifyInactiveFBlockerReceipt(r,{...m,engine,runId:r.runId,attempt:r.attempt},inputs);await writeFile(new URL('native-f-blockers-'+engine+'.json',dir),JSON.stringify(r,null,2)+'\n');console.log('NATIVE_F_BLOCKERS_BROWSER '+JSON.stringify(r));}catch(e){await writeFile(new URL('native-f-blockers-'+engine+'-failed.json',dir),JSON.stringify({...r,failure:String(e.message),errors,network},null,2)+'\n');throw e;}finally{await page.close();}await verifyInactiveFPreview(fileURLToPath(dir));return r;
 }
 export async function runInactiveFWorker(lane){

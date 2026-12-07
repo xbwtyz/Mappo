@@ -7,7 +7,7 @@ import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {inspectPushRoute} from './native-push-routing.mjs';
-import {verifyNativePreview,writeNativePreview} from './native-standalone.mjs';
+import {verifyNativePreview,writeNativePreview} from './native-playable.mjs';
 import {verifyScoutWitnesses} from './native-browser-tiers.mjs';
 import {verifyRotationWitnesses} from './native-browser-rotation.mjs';
 const json=p=>JSON.parse(readFileSync(p,'utf8')),same=(a,b)=>isDeepStrictEqual(a,b),quote=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');

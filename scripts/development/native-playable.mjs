@@ -1,0 +1,17 @@
+// The normal development build selects the single maintained F graph.
+// The old standalone compiler remains a frozen regression/rollback reference.
+import assert from 'node:assert/strict';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {resolve,dirname,basename} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {buildNativePreviewGraph} from './native-standalone.mjs';
+const root=fileURLToPath(new URL('../../',import.meta.url)),native=resolve(root,'src/native'),engine=resolve(native,'engine'),out=resolve(root,'artifacts/native-preview');
+const hash=s=>createHash('sha256').update(s).digest('hex');
+export const CURRENT_ENGINE='royal-f';
+export const ROLLBACK_SHA256='84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3';
+export async function currentEngineInventory(){const m=JSON.parse(await readFile(resolve(engine,'manifest.json'),'utf8'));assert.equal(m.modules.length,43);assert.equal(new Set(m.modules.map(x=>x.name)).size,43);for(const row of m.modules){assert(/^[a-z0-9-]+\.js$/.test(row.name));assert.equal(hash(await readFile(resolve(engine,row.name))),row.sha256);}assert.equal(hash(await readFile(resolve(root,'rollback/MappoStudio-before-F.html'))),ROLLBACK_SHA256);return m;}
+export async function buildPlayable(){const m=await currentEngineInventory(),names=new Set(m.modules.map(x=>x.name));return buildNativePreviewGraph(file=>dirname(file)===native&&names.has(basename(file))?resolve(engine,basename(file)):file);}
+export async function writeNativePreview(directory=out,source=process.env.GITHUB_SHA??null){assert(source===null||/^[a-f0-9]{40}$/.test(source));const html=await buildPlayable(),manifest={source,sha256:hash(html),bytes:Buffer.byteLength(html),stage:'NW-09 development preview'};await mkdir(directory,{recursive:true});await writeFile(resolve(directory,'mappo-new-world.html'),html);await writeFile(resolve(directory,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');await writeFile(resolve(directory,'current-engine.json'),JSON.stringify({version:1,engine:CURRENT_ENGINE,active:true,source,sha256:manifest.sha256,rollbackSha256:ROLLBACK_SHA256,inventorySha256:hash(JSON.stringify(await currentEngineInventory()))},null,2)+'\n');return manifest;}
+export async function verifyNativePreview(directory=out,source=process.env.GITHUB_SHA??null){const m=JSON.parse(await readFile(resolve(directory,'manifest.json'),'utf8')),receipt=JSON.parse(await readFile(resolve(directory,'current-engine.json'),'utf8')),html=await readFile(resolve(directory,'mappo-new-world.html'),'utf8');assert.deepEqual(Object.keys(m).sort(),['source','sha256','bytes','stage'].sort());assert.equal(m.source,source);assert.equal(m.stage,'NW-09 development preview');assert.equal(m.sha256,hash(html));assert.equal(m.bytes,Buffer.byteLength(html));assert.equal(html,await buildPlayable());assert.deepEqual(receipt,{version:1,engine:CURRENT_ENGINE,active:true,source,sha256:m.sha256,rollbackSha256:ROLLBACK_SHA256,inventorySha256:hash(JSON.stringify(await currentEngineInventory()))});return m;}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){const args=process.argv.slice(2);if(args.length===0)console.log('CURRENT_PLAYABLE_BUILD '+JSON.stringify(await writeNativePreview()));else if(args.length===1&&args[0]==='--verify')console.log('CURRENT_PLAYABLE_VERIFIED '+JSON.stringify(await verifyNativePreview()));else throw Error('Unknown playable build command');}
