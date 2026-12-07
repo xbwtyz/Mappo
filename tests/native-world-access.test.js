@@ -202,3 +202,7 @@ test('Royal Access B2c: shared transform comparison admits only verified improve
  assert.equal(nwImproveTransformAccess(base,original,low,100,()=>{throw Error('unexpected inventory');},()=>better,()=>{},()=>false),original);
  assert.throws(()=>nwImproveTransformAccess(base,original,nwCreateStructureMeter(2000000),100,()=>paths,()=>better,c=>{if(c===better)throw Error('verification witness');},()=>false),e=>nwGetDiagnostic(e)?.code==='INTERNAL_VERIFICATION_DEFECT');
 });
+
+test('Inactive native F exact2048operation matrix retains complete lifecycle and original independent law',async()=>{
+ const {measureInactiveFOperations}=await import('../scripts/development/native-inactive-f.mjs'),r=await measureInactiveFOperations();assert.equal(r.rows.length,30);assert.equal(r.active,false);assert.equal(r.rectangles,false);for(const x of r.rows){assert.equal(x.status,'passed',x.id);assert.equal(x.independent.status,'passed');assert.equal(x.independent.limit,6000000);assert.equal(x.work.review.limit,2000000);assert.equal(x.work.apply.limit,4000000);for(const k of ['undoWork','redoWork']){assert.equal(x[k].limit,4000000);assert(x[k].success);}}console.log('NATIVE_F_OPERATIONS '+JSON.stringify(r));
+});

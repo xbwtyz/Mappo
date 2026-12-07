@@ -11,6 +11,7 @@ export async function checkBrowserWorkerImports(){
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
  const args=process.argv.slice(2);
  if(args.length===1&&args[0]==='--check-modules'){await checkBrowserWorkerImports();console.log('NATIVE_BROWSER_WORKER_IMPORT_READY');}
+ else if(args.length===1&&args[0].startsWith('native-f-')){const {runInactiveFWorker}=await import('./native-inactive-f.mjs');await runInactiveFWorker(args[0]);}
  else if(args.length===1){
   await runInactiveTwoKWorker(args[0]);
   const {readFile}=await import('node:fs/promises'),event=JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH,'utf8'));

@@ -204,3 +204,7 @@ test('Royal Curvature B2 finds a verified bent-road approach when the entrance r
   assert.throws(()=>nwAccessFrontageProvider(path,binding,connection,shaped,es,direction,bounds,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
  }
 });
+
+test('Inactive native F stretched actual2Klayout preserves all six lifecycles and original independent law',async()=>{
+ const {inactiveFRuntime}=await import('../scripts/development/native-inactive-f.mjs'),{measureCoronationLayout}=await import('../scripts/development/royal-coronation.mjs'),r=await measureCoronationLayout('stretched',{runtime:inactiveFRuntime});assert.equal(r.status,'passed');assert.equal(r.rows.length,6);for(const x of r.rows){assert.equal(x.status,'passed',x.id);assert.equal(x.independent.status,'passed');assert.equal(x.work.review.limit,2000000);assert.equal(x.work.apply.limit,4000000);for(const k of ['undoWork','redoWork']){assert(x[k].success);assert.equal(x[k].limit,4000000);}}console.log('NATIVE_F_LAYOUT '+JSON.stringify(r));
+});

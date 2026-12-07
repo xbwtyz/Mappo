@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "kind": "separate-inactive-native-F-integration",
+  "parent": "8c7fa777b017de9b4f87db4bd9693cf03a72a4a7",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner explicitly approved separate inactive F graph and qualification of exact build;preserve E,every test and limit,playable and rectangle;launch routine CI without waiting.",
+  "status": "implemented-local-passed-hosted-pending",
+  "active": false,
+  "rectangles": false,
+  "startingQualification": {
+    "native": 47755600974,
+    "sentinel": 47755600975,
+    "combinedJob": 146420267591,
+    "files": 87,
+    "tests": 870,
+    "detachedFBlockerReceipts": 4
+  },
+  "graph": {
+    "path": "src/native/inactive-f",
+    "modules": 43,
+    "changedAgainstE": [
+      "world-access.js",
+      "world-geometry.js"
+    ],
+    "unchangedAgainstE": 41,
+    "clock": "Exactly frozen E;three consistent private-name normalizations against detached F"
+  },
+  "build": {
+    "version": 1,
+    "profile": "royal-budget-f-inactive",
+    "source": null,
+    "active": false,
+    "rectangles": false,
+    "sha256": "b0ae4b0dda9a04e82a1984988b5ce067c1cf9ca9f1569d8a3100a4cdbce4472e",
+    "bytes": 1167489,
+    "playableSha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+    "referenceSha256": "98940d4d2fe71232c552b66cffa0b04b8c68c383f0704be513e01a2b5ea59ceb",
+    "inventorySha256": "5d539bbdc5fa4b1e120c82e263d11d0d66c83942bc16b2de5718361a7911f65a",
+    "qualifiedDetachedSha256": "cf823958b32d6b37a35a51c564cc9ab42dc12d13d2318d7837029437cbba3673"
+  },
+  "localResults": {
+    "native2KOperations": 30,
+    "layoutLifecycles": 24,
+    "mixedEdits": 40,
+    "smallExactDetachedNativeCompiledParity": 30,
+    "faultAuthority": "passed",
+    "targetedTests": 52,
+    "addedTests": 11,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "compatibleRegressionRunMs": 119771.756168,
+    "native2KRunMs": 172321.237847,
+    "distributedLayoutRunMs": 41652.244278,
+    "scope": "Node engine/compiled/protocol evidence;actual browsers pending hosted CI",
+    "committedInventory": {
+      "passed": 5,
+      "frozenHistoricalRegistrations": "passed unchanged",
+      "addedNativeTestsPlacement": "Unfrozen discovery suite;historical native2K relocation restored byte-identically"
+    }
+  },
+  "CI": {
+    "nodeShards": 16,
+    "browserWorkers": 13,
+    "browserMaxParallel": 4,
+    "newNativeFWorkers": 4,
+    "nativeFApiPerEngine": 30,
+    "nativeFMixedViewportsPerEngine": 2,
+    "nativeFActualControlsPerEngine": 2,
+    "nativeFBlockersPerEngine": 2,
+    "previousWitnesses": "All retained;all4detached F blocker receipts still required",
+    "timeouts": "unchanged",
+    "fullGrand": "not launched"
+  },
+  "preserved": [
+    "All E graph files",
+    "Every historical test byte and frozen registration",
+    "Playable SHA256 84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+    "E SHA256 98940d4d2fe71232c552b66cffa0b04b8c68c383f0704be513e01a2b5ea59ceb",
+    "Detached F experiment and rectangle contender",
+    "Every numerical/entity/relationship/Review/Apply/replay/search/proof/preparation/archive/fact/history limit",
+    "main/archive/release/full gates"
+  ],
+  "limits": "Review2M,Apply/replay4M,preparation6M,search1.4M+600kproof;entities9216,relations10240;history32/16MiB;archive20MiB/depth64/1.2Mvalues/4096token;facts8192/2MiB;numeric2048;all unchanged",
+  "coverageReview": "Only explicit static integration of already qualified F algorithms. Native/compiled parity and producer/consumer negatives supplement bounded2KNode and exact build browsers. No universal-city or full acceptance claim. Implementing-agent review is not independent protected approval.",
+  "evidence": [
+    "docs/development/metrics/royal-native-f-integration.json",
+    "docs/plans/0.4x/royal-native-f-integration.md"
+  ],
+  "next": "Inspect exact submitted-head routine CI and all four native F worker receipts when owner returns. Keep all profiles inactive;activation/merge/release require separate approval.",
+  "rollback": "Remove inactive F graph and explicit F qualification additions;retain all E/native root/playable/rectangle/reference files and historical evidence."
+}

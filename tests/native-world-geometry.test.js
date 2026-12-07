@@ -206,3 +206,7 @@ test('junction-local dead-end cap requires actual incidence, straight geometry a
  end.geometry.position=xyz(30,3);b.geometry.interior=[xyz(0,2),xyz(0,20),xyz(30,20)];
  assert.throws(()=>check(a,b),/non-shared vertex|outside permitted shared junction/);
 });
+
+test('Inactive native F compact actual2Klayout preserves all six lifecycles and original independent law',async()=>{
+ const {inactiveFRuntime}=await import('../scripts/development/native-inactive-f.mjs'),{measureCoronationLayout}=await import('../scripts/development/royal-coronation.mjs'),r=await measureCoronationLayout('compact',{runtime:inactiveFRuntime});assert.equal(r.status,'passed');assert.equal(r.rows.length,6);for(const x of r.rows){assert.equal(x.status,'passed',x.id);assert.equal(x.independent.status,'passed');assert.equal(x.work.review.limit,2000000);assert.equal(x.work.apply.limit,4000000);for(const k of ['undoWork','redoWork']){assert(x[k].success);assert.equal(x[k].limit,4000000);}}console.log('NATIVE_F_LAYOUT '+JSON.stringify(r));
+});

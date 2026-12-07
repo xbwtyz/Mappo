@@ -144,6 +144,7 @@ jobs:
           case "$MAPPO_BROWSER_LANE" in
             scout) MAPPO_INACTIVE_TWO_K_OFFLOAD=1 node scripts/development/native-browser-scout.mjs ;;
             inactive-chromium|inactive-firefox) node scripts/development/native-inactive-browser-worker.mjs "$MAPPO_BROWSER_LANE" ;;
+            native-f-*) node scripts/development/native-inactive-browser-worker.mjs "$MAPPO_BROWSER_LANE" ;;
             coronation-chromium-*|coronation-firefox-*) node scripts/development/native-inactive-browser-worker.mjs "$MAPPO_BROWSER_LANE" ;;
             *) exit 1 ;;
           esac

@@ -69,9 +69,10 @@
     },
     {
       "file": "tests/native-public-api-discovery.test.js",
-      "ms": 38601.870378,
-      "tests": 5,
-      "basis": "same-run measured file duration"
+      "ms": 48601.870378,
+      "tests": 7,
+      "basis": "same-run measured file duration;plus bounded inactive F local qualification estimate (not hosted file timing)",
+      "inactiveFEstimateMs": 10000
     },
     {
       "file": "tests/native-public-api-editor-profile.test.js",
@@ -213,12 +214,13 @@
     },
     {
       "file": "tests/native-successor-regression.test.js",
-      "ms": 70553.12474,
-      "tests": 16,
-      "basis": "same-run measured file duration;plus bounded detached F local estimate (not hosted timing);plus conservative exact2Kmixed-prefix producer regression estimate",
+      "ms": 120553.12474,
+      "tests": 19,
+      "basis": "same-run measured file duration;plus bounded detached F local estimate (not hosted timing);plus conservative exact2Kmixed-prefix producer regression estimate;plus bounded inactive F local qualification estimate (not hosted file timing)",
       "coronationEstimateMs": 8000,
       "budgetFEstimateMs": 2000,
-      "budgetFCountProtocolEstimateMs": 60000
+      "budgetFCountProtocolEstimateMs": 60000,
+      "inactiveFEstimateMs": 50000
     },
     {
       "file": "tests/native-town-generator.test.js",
@@ -264,9 +266,10 @@
     },
     {
       "file": "tests/native-world-access.test.js",
-      "ms": 1211.504472,
-      "tests": 13,
-      "basis": "same-run measured file duration"
+      "ms": 81211.504472,
+      "tests": 14,
+      "basis": "same-run measured file duration;plus bounded inactive F local qualification estimate (not hosted file timing)",
+      "inactiveFEstimateMs": 80000
     },
     {
       "file": "tests/native-world-archive.test.js",
@@ -282,9 +285,10 @@
     },
     {
       "file": "tests/native-world-cartography.test.js",
-      "ms": 45071.469298,
-      "tests": 35,
-      "basis": "same-run measured file duration"
+      "ms": 90071.46929800001,
+      "tests": 36,
+      "basis": "same-run measured file duration;plus bounded inactive F local qualification estimate (not hosted file timing)",
+      "inactiveFEstimateMs": 45000
     },
     {
       "file": "tests/native-world-clearance.test.js",
@@ -366,15 +370,17 @@
     },
     {
       "file": "tests/native-world-frontage.test.js",
-      "ms": 375.215973,
-      "tests": 10,
-      "basis": "same-run measured file duration"
+      "ms": 40375.215973,
+      "tests": 11,
+      "basis": "same-run measured file duration;plus bounded inactive F local qualification estimate (not hosted file timing)",
+      "inactiveFEstimateMs": 40000
     },
     {
       "file": "tests/native-world-geometry.test.js",
-      "ms": 56.681007,
-      "tests": 14,
-      "basis": "same-run measured file duration"
+      "ms": 40056.681007,
+      "tests": 15,
+      "basis": "same-run measured file duration;plus bounded inactive F local qualification estimate (not hosted file timing)",
+      "inactiveFEstimateMs": 40000
     },
     {
       "file": "tests/native-world-grand-qualification.test.js",
@@ -444,15 +450,17 @@
     },
     {
       "file": "tests/native-world-relationships.test.js",
-      "ms": 43.207972,
-      "tests": 7,
-      "basis": "same-run measured file duration"
+      "ms": 75043.207972,
+      "tests": 8,
+      "basis": "same-run measured file duration;plus bounded inactive F local qualification estimate (not hosted file timing)",
+      "inactiveFEstimateMs": 75000
     },
     {
       "file": "tests/native-world-road-edit.test.js",
-      "ms": 6027.426635,
-      "tests": 33,
-      "basis": "same-run measured file duration"
+      "ms": 56027.426634999996,
+      "tests": 34,
+      "basis": "same-run measured file duration;plus bounded inactive F local qualification estimate (not hosted file timing)",
+      "inactiveFEstimateMs": 50000
     },
     {
       "file": "tests/native-world-road-rotation.test.js",
@@ -548,105 +556,106 @@
   "proposal": [
     {
       "shard": 1,
-      "ms": 707630.5450212915,
+      "ms": 902630.4460447169,
       "files": [
-        "tests/ci-node-timing.test.js",
-        "tests/native-browser-tiers.test.js",
+        "tests/native-editor-commands.test.js",
         "tests/native-preview-handles.test.js",
         "tests/native-public-api-apply.test.js",
+        "tests/native-public-api-discovery.test.js",
         "tests/native-public-api-editor-profile.test.js",
-        "tests/native-public-api-locality.test.js",
+        "tests/native-public-api-history-capacity.test.js",
         "tests/native-public-api-memory.test.js",
         "tests/native-public-api-native-two-k.test.js",
         "tests/native-public-api-performance-01.test.js",
-        "tests/native-public-api-performance-02.test.js",
-        "tests/native-public-api-performance-03.test.js",
-        "tests/native-public-api-performance-07.test.js",
+        "tests/native-public-api-performance-04.test.js",
         "tests/native-public-api-performance-08.test.js",
         "tests/native-public-api-performance-09.test.js",
         "tests/native-public-api-performance.test.js",
-        "tests/native-public-api-territory.test.js",
-        "tests/native-security.test.js",
+        "tests/native-public-api.test.js",
         "tests/native-successor-inventory.test.js",
         "tests/native-world-access-policy.test.js",
+        "tests/native-world-access-recovery-collection.test.js",
         "tests/native-world-access-route-simplicity.test.js",
+        "tests/native-world-access-service.test.js",
         "tests/native-world-access.test.js",
-        "tests/native-world-archive.test.js",
-        "tests/native-world-clearance.test.js",
+        "tests/native-world-authority.test.js",
         "tests/native-world-connectivity-policy.test.js",
-        "tests/native-world-coordinator.test.js",
+        "tests/native-world-crossroads.test.js",
         "tests/native-world-diagnostic.test.js",
         "tests/native-world-displacement-large-2026.test.js",
         "tests/native-world-displacement-large-42.test.js",
-        "tests/native-world-displacement-support.test.js",
-        "tests/native-world-grand-qualification.test.js",
+        "tests/native-world-facts.test.js",
+        "tests/native-world-frontage.test.js",
         "tests/native-world-group-clearance.test.js",
         "tests/native-world-group-delta.test.js",
-        "tests/native-world-group-recovery.test.js",
+        "tests/native-world-group-host.test.js",
         "tests/native-world-group-rotation.test.js",
         "tests/native-world-network-lifecycle.test.js",
         "tests/native-world-qualification-tiers.test.js",
         "tests/native-world-relationships.test.js",
+        "tests/native-world-road-edit.test.js",
         "tests/native-world-rotation-clearance.test.js",
+        "tests/native-world-rotation-full-circle.test.js",
         "tests/native-world-rotation-movement.test.js",
-        "tests/native-world-scale-recovery.test.js",
         "tests/native-world-scale.test.js",
         "tests/native-world-structure.test.js",
+        "tests/native-world-transformation.test.js",
         "tests/native-world-vertices.test.js"
       ]
     },
     {
       "shard": 2,
-      "ms": 707630.5031537091,
+      "ms": 902630.6021302837,
       "files": [
-        "tests/native-editor-commands.test.js",
+        "tests/ci-node-timing.test.js",
+        "tests/native-browser-tiers.test.js",
         "tests/native-fireproof.test.js",
         "tests/native-preview-diagnostics.test.js",
         "tests/native-preview.test.js",
         "tests/native-public-api-copy.test.js",
-        "tests/native-public-api-discovery.test.js",
-        "tests/native-public-api-history-capacity.test.js",
         "tests/native-public-api-history.test.js",
         "tests/native-public-api-integration.test.js",
-        "tests/native-public-api-performance-04.test.js",
+        "tests/native-public-api-locality.test.js",
+        "tests/native-public-api-performance-02.test.js",
+        "tests/native-public-api-performance-03.test.js",
         "tests/native-public-api-performance-05.test.js",
         "tests/native-public-api-performance-06.test.js",
+        "tests/native-public-api-performance-07.test.js",
         "tests/native-public-api-roads.test.js",
-        "tests/native-public-api.test.js",
+        "tests/native-public-api-territory.test.js",
+        "tests/native-security.test.js",
         "tests/native-successor-regression.test.js",
         "tests/native-town-generator.test.js",
         "tests/native-workbench.test.js",
-        "tests/native-world-access-recovery-collection.test.js",
-        "tests/native-world-access-service.test.js",
         "tests/native-world-access-treasury.test.js",
-        "tests/native-world-authority.test.js",
+        "tests/native-world-archive.test.js",
         "tests/native-world-cartography.test.js",
-        "tests/native-world-crossroads.test.js",
+        "tests/native-world-clearance.test.js",
+        "tests/native-world-coordinator.test.js",
         "tests/native-world-displacement-medium-2026.test.js",
         "tests/native-world-displacement-medium-42.test.js",
         "tests/native-world-displacement-small-2026.test.js",
-        "tests/native-world-facts.test.js",
+        "tests/native-world-displacement-support.test.js",
         "tests/native-world-frontage-lifecycle.test.js",
-        "tests/native-world-frontage.test.js",
         "tests/native-world-geometry.test.js",
-        "tests/native-world-group-host.test.js",
+        "tests/native-world-grand-qualification.test.js",
         "tests/native-world-group-intent.test.js",
+        "tests/native-world-group-recovery.test.js",
         "tests/native-world-group-translation.test.js",
         "tests/native-world-land.test.js",
-        "tests/native-world-road-edit.test.js",
         "tests/native-world-road-rotation.test.js",
         "tests/native-world-rotated-entrance.test.js",
         "tests/native-world-rotation-alternate.test.js",
         "tests/native-world-rotation-edit.test.js",
-        "tests/native-world-rotation-full-circle.test.js",
         "tests/native-world-rotation-recovery.test.js",
         "tests/native-world-rotation.test.js",
-        "tests/native-world-transform-lifecycle.test.js",
-        "tests/native-world-transformation.test.js"
+        "tests/native-world-scale-recovery.test.js",
+        "tests/native-world-transform-lifecycle.test.js"
       ]
     }
   ],
   "previousWeightSource": "1c7adb270af97ddeb03b90500f4a6df8173a3d34",
   "coronationEstimateSource": "249aa422689ce4b0d330321b487c2dfdb14945be",
-  "budgetFEstimateSource": "5338979486b1ae0bf4b91d52221a869547ce30ba"
+  "budgetFEstimateSource": "5338979486b1ae0bf4b91d52221a869547ce30ba",
+  "inactiveFEstimateSource": "8c7fa777b017de9b4f87db4bd9693cf03a72a4a7"
 }

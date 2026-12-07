@@ -1221,3 +1221,7 @@ test('March of Thousands: exact structural and archive capacity boundaries',asyn
   console.log('ROYAL_THOUSANDS_WITNESS '+JSON.stringify(row));
  }
 });
+
+test('Inactive native F sparse actual2Klayout preserves all six lifecycles and original independent law',async()=>{
+ const {inactiveFRuntime}=await import('../scripts/development/native-inactive-f.mjs'),{measureCoronationLayout}=await import('../scripts/development/royal-coronation.mjs'),r=await measureCoronationLayout('sparse',{runtime:inactiveFRuntime});assert.equal(r.status,'passed');assert.equal(r.rows.length,6);for(const x of r.rows){assert.equal(x.status,'passed',x.id);assert.equal(x.independent.status,'passed');assert.equal(x.work.review.limit,2000000);assert.equal(x.work.apply.limit,4000000);for(const k of ['undoWork','redoWork']){assert(x[k].success);assert.equal(x[k].limit,4000000);}}console.log('NATIVE_F_LAYOUT '+JSON.stringify(r));
+});

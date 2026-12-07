@@ -221,8 +221,9 @@ export function coronationWorkerReceiptFile(engine,layout=null){
  if(!['chromium','firefox'].includes(engine)||layout!==null&&!['stretched','sparse','complex'].includes(layout))throw Error('Invalid Coronation receipt lane');
  return layout?'coronation-'+engine+'-'+layout+'.json':'coronation-'+engine+'.json';
 }
-export function successorBrowserLanes(tier,{inactiveTwoK=false,coronation=false}={}){
- if(tier==='scout')return scoutExecutionLanes(inactiveTwoK,{coronation});
+export function successorBrowserLanes(tier,{inactiveTwoK=false,coronation=false,inactiveF=false}={}){
+ if(typeof inactiveF!=='boolean'||inactiveF&&(!inactiveTwoK||!coronation||tier!=='scout'))throw Error('Inactive F requires Coronation Scout');
+ if(tier==='scout')return [...scoutExecutionLanes(inactiveTwoK,{coronation}),...(inactiveF?['native-f-chromium','native-f-firefox','native-f-blockers-chromium','native-f-blockers-firefox']:[])];
  if(tier==='grand')return ['chromium-core','firefox-core','chromium-large','firefox-large'];
  throw Error('Invalid browser execution tier');
 }
@@ -288,16 +289,17 @@ function context(env){
  if(weights.previousWeightSource!==historicalWeights.source)throw Error('Scheduling baseline differs from retained historical weights');
  const inactiveTwoK=message.includes('[native-inactive-two-k]'),coronation=message.includes('[royal-coronation]');if(coronation&&(!inactiveTwoK||identity.tier!=='scout'))throw Error('Coronation requires explicit inactive native Scout');
  const budgetF=message.includes('[royal-budget-f]');if(budgetF&&(!coronation||identity.tier!=='scout'))throw Error('Budget F requires explicit Coronation Scout');
- return {identity,inventory,weights,inactiveTwoK,coronation,budgetF};
+ const inactiveF=message.includes('[native-inactive-f]');if(inactiveF&&!budgetF)throw Error('Inactive F requires detached F reference qualification');
+ return {identity,inventory,weights,inactiveTwoK,coronation,budgetF,inactiveF};
 }
 async function cli(mode,args,env=process.env){
  if(mode==='full-browser'&&args.length===0)return fullBrowser(env);
- const {identity,inventory,weights,inactiveTwoK,coronation,budgetF}=context(env);
+ const {identity,inventory,weights,inactiveTwoK,coronation,budgetF,inactiveF}=context(env);
  if(mode==='browser-combine'&&args.length===1){
-  const manifest=await verifyNativePreview(undefined,identity.source),expected=successorBrowserLanes(identity.tier,{inactiveTwoK,coronation}).map(lane=>'successor-browser-'+identity.runId+'-'+identity.attempt+'-'+lane).sort();
+  const manifest=await verifyNativePreview(undefined,identity.source),expected=successorBrowserLanes(identity.tier,{inactiveTwoK,coronation,inactiveF}).map(lane=>'successor-browser-'+identity.runId+'-'+identity.attempt+'-'+lane).sort();
   if(!same(readdirSync(args[0]).sort(),expected))throw Error('Missing,extra or duplicate browser artifacts');
   const payloads=[];
-  for(const name of expected){const dir=resolve(args[0],name);if(!same(await verifyNativePreview(dir,identity.source),manifest))throw Error('Worker artifact differs');const p=json(resolve(dir,identity.tier==='grand'?'browser-lane.json':name.endsWith('-scout')?'browser-scout-evidence.json':name.includes('-coronation-')?name.slice(('successor-browser-'+identity.runId+'-'+identity.attempt+'-').length)+'.json':'inactive-two-k-'+(name.endsWith('-chromium')?'chromium':'firefox')+'.json'));if(identity.tier==='grand'&&name!=='successor-browser-'+identity.runId+'-'+identity.attempt+'-'+p.lane)throw Error('Misnamed browser worker artifact');payloads.push(p);}
+  for(const name of expected){const dir=resolve(args[0],name);if(!same(await verifyNativePreview(dir,identity.source),manifest))throw Error('Worker artifact differs');const p=json(resolve(dir,identity.tier==='grand'?'browser-lane.json':name.endsWith('-scout')?'browser-scout-evidence.json':name.includes('-native-f-')?name.slice(('successor-browser-'+identity.runId+'-'+identity.attempt+'-').length).replace(/^native-f-(chromium|firefox)$/,'inactive-f-$1')+'.json':name.includes('-coronation-')?name.slice(('successor-browser-'+identity.runId+'-'+identity.attempt+'-').length)+'.json':'inactive-two-k-'+(name.endsWith('-chromium')?'chromium':'firefox')+'.json'));if(identity.tier==='grand'&&name!=='successor-browser-'+identity.runId+'-'+identity.attempt+'-'+p.lane)throw Error('Misnamed browser worker artifact');payloads.push(p);}
   let nativeIdentity=null;
   if(identity.tier==='scout'&&inactiveTwoK){
    const {verifyInactiveTwoKPreview,inactiveTwoKReceiptInputs}=await import('./native-inactive-two-k.mjs');
@@ -317,14 +319,19 @@ async function cli(mode,args,env=process.env){
    for(const engine of ['chromium','firefox'])for(const input of inputs){const lane='coronation-'+engine+'-'+(input.kind==='sparse'?'sparse':'complex'),receipt=json(resolve(args[0],'successor-browser-'+identity.runId+'-'+identity.attempt+'-'+lane,'budget-f-'+engine+'-'+input.kind+'.json'));verifyBudgetFBrowserReceipt(receipt,{...build,...identity,engine},input);}
    console.log('ROYAL_BUDGET_F_COMBINED '+JSON.stringify({...identity,...build,engines:['chromium','firefox'],kinds:inputs.map(x=>x.kind),active:false,receipts:4}));
   }
-  const browser=identity.tier==='grand'?combineFullBrowserLanes(payloads,manifest,identity):combineScoutWorkers(payloads.map((payload,i)=>({lane:expected[i].slice(('successor-browser-'+identity.runId+'-'+identity.attempt+'-').length),payload})),manifest,identity,{inactiveTwoK,nativeIdentity,coronation,coronationInputs});
+  if(inactiveF){
+   const {verifyInactiveFPreview,inactiveFBlockerInputs,verifyInactiveFWorkers}=await import('./native-inactive-f.mjs'),{inactiveTwoKReceiptInputs}=await import('./native-inactive-two-k.mjs'),workers=[];let build=null;
+   for(const [i,name]of expected.entries())if(name.includes('-native-f-')){const current=await verifyInactiveFPreview(resolve(args[0],name),identity.source);if(build&&!same(build,current))throw Error('Inactive F browser builds differ');build=current;workers.push({lane:name.slice(('successor-browser-'+identity.runId+'-'+identity.attempt+'-').length),payload:payloads[i]});}
+   verifyInactiveFWorkers(workers,{...build,...identity},await inactiveFBlockerInputs(),await inactiveTwoKReceiptInputs());console.log('NATIVE_F_COMBINED '+JSON.stringify({...identity,...build,engines:['chromium','firefox'],workers:4,apiPerEngine:30,mixedPerEngine:2,controlsPerEngine:2,blockersPerEngine:2,active:false}));
+  }
+  const browser=identity.tier==='grand'?combineFullBrowserLanes(payloads,manifest,identity):combineScoutWorkers(payloads.map((payload,i)=>({lane:expected[i].slice(('successor-browser-'+identity.runId+'-'+identity.attempt+'-').length),payload})).filter(w=>!w.lane.startsWith('native-f-')),manifest,identity,{inactiveTwoK,nativeIdentity,coronation,coronationInputs});
   if(nativeIdentity)console.log('NATIVE_INACTIVE_COMBINED '+JSON.stringify({...identity,artifactSha256:nativeIdentity.sha256,playableSha256:nativeIdentity.playableSha256,inventorySha256:nativeIdentity.inventorySha256,active:false,workers:payloads.filter(p=>p.profile==='royal-breakthrough-e-inactive').map(p=>({engine:p.engine,workflows:p.workflows.length,mixed:p.mixed.length,controls:p.controls.length}))}));
   writeFileSync(resolve('artifacts/native-preview',identity.tier==='grand'?'browser-full-evidence.json':'browser-scout-evidence.json'),JSON.stringify(browser,null,2)+'\n');return;
  }
  if(mode==='plan'&&args.length===1){
   const plan=deriveSuccessorPlan(inventory,weights,identity);
   writeFileSync(args[0],JSON.stringify(plan,null,2)+'\n');
-  if(env.GITHUB_OUTPUT)appendFileSync(env.GITHUB_OUTPUT,'matrix='+JSON.stringify(plan.execution.groups.map(g=>g.shard))+'\n'+'tier='+identity.tier+'\n'+'browser_matrix='+JSON.stringify(successorBrowserLanes(identity.tier,{inactiveTwoK,coronation}))+'\n');
+  if(env.GITHUB_OUTPUT)appendFileSync(env.GITHUB_OUTPUT,'matrix='+JSON.stringify(plan.execution.groups.map(g=>g.shard))+'\n'+'tier='+identity.tier+'\n'+'browser_matrix='+JSON.stringify(successorBrowserLanes(identity.tier,{inactiveTwoK,coronation,inactiveF}))+'\n');
   console.log('NATIVE_SUCCESSOR_PLAN '+JSON.stringify({source:plan.source,tier:plan.tier,files:plan.tests.length,shards:plan.execution.shards}));
   return;
  }

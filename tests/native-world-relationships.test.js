@@ -91,3 +91,7 @@ test('AE-D04 explicit unmet requirement is valid editor state, but strict admiss
  assert.throws(()=>nwValidateRelationships(f,nwCreateStructureMeter(),{strictConnectivity:true}),/missing required/);
  w.entities.find(e=>e.id===id(5)).payload.ports=[];assert.throws(()=>nwValidateRelationships(f),/missing required entrance/);
 });
+
+test('Inactive native F completes the original forty mixed edits and exact nineteenth road-width witness',async()=>{
+ const {inactiveFRuntime}=await import('../scripts/development/native-inactive-f.mjs'),{measureCoronationSession}=await import('../scripts/development/royal-coronation.mjs'),r=await measureCoronationSession({runtime:inactiveFRuntime});assert.equal(r.rows.length,40);assert.equal(r.status,'passed');assert.deepEqual(r.blocked,[]);assert.equal(r.rows[18].id,'road-width');assert.equal(r.rows[18].request.width,6.5);assert.equal(r.rows[18].request.targetId,'e:00000000000000000000000000000002:70');assert.equal(r.replays.length,2*r.retained);for(const x of r.replays){assert(x.work.success);assert.equal(x.work.limit,4000000);}for(const k of ['consent','stale','branch','invalidImport','reopened','consumedAllocation'])assert.equal(r[k],true);assert.equal(r.independent.status,'passed');console.log('NATIVE_F_SESSION '+JSON.stringify(r));
+});
