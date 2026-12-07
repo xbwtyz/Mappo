@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "kind": "royal-playability-incremental",
+  "parent": "f39b692c17f6f4b1c48241d0b4ad027530125f67",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "ownerApproval": "you are approved for royal playability 0-5 with the assumption that the rest will be approved directly after",
+  "tasks": {
+    "00": "exact Hands-On qualification and draft PR verified",
+    "01": "session design complete; connected and sparse producer scaffold written; irregular session pending",
+    "02": "incremental canvas selection, canceled/committed near/far movement and group movement producer written; not executed",
+    "03": "not implemented",
+    "04": "not implemented",
+    "05": "incremental repeated parcel paste and reviewed deletion producer written; not executed",
+    "06-10": "not authorized"
+  },
+  "evidence": {
+    "qualifiedBaseline": "ba173ca9367adc40ea7d26d5e6d0a473f4ae83d6",
+    "run": "47929353261",
+    "documentationHead": "f39b692c17f6f4b1c48241d0b4ad027530125f67",
+    "documentationRuns": [
+      47933166327,
+      47933166321,
+      47933166311
+    ],
+    "producer": "scripts/development/royal-playability-browser.mjs",
+    "localBrowser": "not run; checkout absent and GitHub DNS unavailable in chat container",
+    "qualification": false
+  },
+  "nextAction": "Restore full checkout and official Playwright; npm run build; run node scripts/development/royal-playability-browser.mjs chromium connected (then firefox connected and both sparse); reproduce and correct failures before extending transforms, roads and actual insertion. Keep qualification wiring unchanged until producer is measured; no claim of RP-02 or RP-05 completion.",
+  "unchanged": [
+    "runtime engine F",
+    "historical and rectangle controls",
+    "all prior tests, limits, worker counts and CI routing",
+    "schema, policies, deployment and release"
+  ]
+}
