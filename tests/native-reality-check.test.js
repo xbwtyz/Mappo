@@ -12,3 +12,20 @@ test('Reality browser evidence cannot omit actual controls or substitute source,
 });
 
 test('Reality copy move rotate resize chain replays every edit and branches safely',()=>{const r=auditRealityChain();assert.equal(r.rows.length,4);assert.equal(r.replays,8);assert(r.branch&&r.reopened);});
+
+test('Reality browser chain uses the exact compiled public API through branch and archive reopen',async()=>{
+ const {buildPlayable}=await import('../scripts/development/native-playable.mjs'),{runRealityPublicChain}=await import('../scripts/development/royal-reality-browser.mjs'),{Script}=await import('node:vm'),html=await buildPlayable(),script=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>')),prior=globalThis.__realityProtocol;
+ try{
+  new Script(script.replace('\nnwMountPreview();\n})();','\nglobalThis.__realityProtocol={create:nwCreateEditorHost,api:nwCreatePublicApi};\n})();')).runInThisContext();let n=140000;const h=globalThis.__realityProtocol.create({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-07T00:00:00.000Z'}),input=buildUnitedCityDocument(4,{columns:4,capacityAudit:true});h.open(new TextEncoder().encode(JSON.stringify(input.document)));
+  const requestReview=q=>{if(!q.operation)return h.previewCoordinated(q);if(q.operation==='replicate')return h.previewReplication(q);if(q.operation==='rotate'){const {allowClearance,...intent}=q;return h.previewRotation(intent,allowClearance);}if(q.operation==='scale')return h.previewScale(q);throw Error('Unexpected chain request');};
+  const a=globalThis.__realityProtocol.api({view:()=>h.view(),isReviewCurrent:r=>h.isReviewCurrent(r),requestReview,requestApply:(r,ids)=>h.applyMove(r,ids),requestCancel:()=>h.cancelMove(),requestHistory:d=>h[d](),getHistory:()=>h.history(),getWork:()=>({review:h.attemptWork().review,apply:h.attemptWork().apply}),requestOpen:b=>h.open(b),requestSave:w=>h.save(w)}).api,source=input.document.project.world.entities.find(e=>e.kind==='parcel').id;
+  let observedReopen=false;const sorted=p=>({...p,world:{...p.world,entities:[...p.world.entities].sort((a,b)=>a.id.localeCompare(b.id)),relations:[...p.world.relations].sort((a,b)=>a.id.localeCompare(b.id))}});
+  const observed={...a,world:{...a.world,importArchive:q=>{const before=a.world.getSnapshot().project,result=a.world.importArchive(q);assert.deepEqual(sorted(a.world.getSnapshot().project),sorted(before),'Every city value must survive reopen exactly');observedReopen=true;return result;}}};
+  const r=runRealityPublicChain(observed,source);assert(observedReopen);assert.equal(r.chainEdits,4);assert.equal(r.chainReplays,8);assert(r.chainBranch&&r.chainReopened);
+  for(const mutate of [p=>p.world.entities.find(e=>e.kind==='parcel').geometry.polygons[0].outer[0].x+=1,p=>p.world.relations.pop()]){
+   a.world.importArchive({text:JSON.stringify(input.document),replace:true});let reopened=false;
+   const corrupt={...a,world:{...a.world,importArchive:q=>{const result=a.world.importArchive(q);reopened=true;return result;},getSnapshot:()=>{const value=a.world.getSnapshot();if(!reopened)return value;const changed=structuredClone(value);mutate(changed.project);return changed;}}};
+   assert.throws(()=>runRealityPublicChain(corrupt,source),/Chain reopen differs/,'Actual city changes must still fail');
+  }
+ }finally{if(prior===undefined)delete globalThis.__realityProtocol;else globalThis.__realityProtocol=prior;}
+});
