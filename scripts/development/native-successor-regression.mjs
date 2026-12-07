@@ -1,3 +1,4 @@
+import {inspectPushRoute} from './native-push-routing.mjs';
 import {scoutExecutionLanes,combineScoutWorkers} from './native-scout-balance.mjs';
 // HK-04C2: independent successor Node regression contract. No workflow trigger.
 import {readFileSync,writeFileSync,rmSync,readdirSync,appendFileSync,mkdirSync,copyFileSync} from 'node:fs';
@@ -287,9 +288,10 @@ function context(env){
  const historicalWeights=json('scripts/development/native-node-weights.json');
  const weights=json('scripts/development/native-node-weights-20261207.json');
  if(weights.previousWeightSource!==historicalWeights.source)throw Error('Scheduling baseline differs from retained historical weights');
- const inactiveTwoK=message.includes('[native-inactive-two-k]'),coronation=message.includes('[royal-coronation]');if(coronation&&(!inactiveTwoK||identity.tier!=='scout'))throw Error('Coronation requires explicit inactive native Scout');
- const budgetF=message.includes('[royal-budget-f]');if(budgetF&&(!coronation||identity.tier!=='scout'))throw Error('Budget F requires explicit Coronation Scout');
- const inactiveF=message.includes('[native-inactive-f]');if(inactiveF&&!budgetF)throw Error('Inactive F requires detached F reference qualification');
+ const pushRoute=inspectPushRoute(env);if(pushRoute.mode!=='complete')throw Error('Fast checks cannot enter full qualification');const broad=pushRoute.currentProfiles;
+ const inactiveTwoK=broad||message.includes('[native-inactive-two-k]'),coronation=broad||message.includes('[royal-coronation]');if(coronation&&(!inactiveTwoK||identity.tier!=='scout'))throw Error('Coronation requires explicit inactive native Scout');
+ const budgetF=broad||message.includes('[royal-budget-f]');if(budgetF&&(!coronation||identity.tier!=='scout'))throw Error('Budget F requires explicit Coronation Scout');
+ const inactiveF=broad||message.includes('[native-inactive-f]');if(inactiveF&&!budgetF)throw Error('Inactive F requires detached F reference qualification');
  return {identity,inventory,weights,inactiveTwoK,coronation,budgetF,inactiveF};
 }
 async function cli(mode,args,env=process.env){

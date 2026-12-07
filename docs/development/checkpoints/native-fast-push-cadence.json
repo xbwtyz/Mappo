@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "kind": "native-fast-push-cadence",
+  "parent": "69fe3b7689998d833383b9f6a534a596ccf42576",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner explicitly requested ordinary pushes run only fast change-relevant checks while retaining complete qualification for completed batches and activation/release.",
+  "status": "implemented-local-verified-hosted-pending",
+  "ordinary": "Positive catalog plus baseline,exact build,and both-browser Scout only for runtime changes;Sentinel unchanged",
+  "milestones": {
+    "markers": [
+      "[native-batch]",
+      "[native-activation]",
+      "[native-release]"
+    ],
+    "nodeShards": 16,
+    "browserWorkers": 13,
+    "allCurrentProfiles": true,
+    "strictCombinedGate": "unchanged",
+    "grand": "explicit separate opt-in only"
+  },
+  "fallback": "Unknown/sensitive paths,unknown test registrations,missing/non-ancestral comparison or unsupported dependencies escalate to complete qualification;invalid identity fails closed",
+  "fastEvidence": {
+    "kind": "native-fast-change-checks",
+    "qualification": false,
+    "fullExperimentalCorpus": false,
+    "legacyGateCredit": false,
+    "sourceRunAttemptAndBuildBound": true
+  },
+  "catalog": {
+    "suites": 51,
+    "availableFastCases": 423,
+    "explicitDeferredRegistrations": 5,
+    "examples": {
+      "documentation": {
+        "files": 4,
+        "cases": 27,
+        "browser": false
+      },
+      "handleUI": {
+        "files": 8,
+        "cases": 71,
+        "browser": true
+      },
+      "geometry": {
+        "files": 48,
+        "cases": 398,
+        "browser": true
+      }
+    }
+  },
+  "localValidation": {
+    "routingSecurityAndFireproof": 22,
+    "existingQualificationContracts": 23,
+    "addedTests": 6,
+    "isolatedGitProducerConsumer": "passed;deferred failing qualification case was not executed;tampered plan refused",
+    "workflowYaml": "parsed",
+    "nodeInventory": {
+      "passed": 5,
+      "unchangedFrozenRegistrations": true
+    },
+    "timingContracts": 7,
+    "distinctTargetedTests": 57,
+    "realGeometryFastRun": {
+      "mode": "fast",
+      "files": 48,
+      "passed": 398,
+      "elapsedMs": 34749.07558,
+      "browserRequired": true,
+      "browserExecuted": false,
+      "qualification": false,
+      "scope": "Actual geometry-relevant Node cohorts and build on isolated exact Git push;not a hosted or browser qualification"
+    },
+    "ordinaryFastRuntimeBrowser": "Required by route;actual browser verification remains hosted,not claimed from local Node run"
+  },
+  "engineChanges": false,
+  "preserved": [
+    "Every previous test",
+    "All engine/search/proof/archive/history/work limits",
+    "Playable/E/F/rectangle bytes",
+    "Complete16Node/13browser suite and joins",
+    "Pinned toolchain/actions/images and all existing timeouts",
+    "Main/archive/review-ready/native-release/deployment restrictions",
+    "Repository protection limitations"
+  ],
+  "evidence": [
+    "docs/plans/0.4x/native-fast-push-cadence.md"
+  ],
+  "next": "Submit this finished CI-policy batch through complete qualification once;inspect exact-head routing/full receipts when owner returns. Subsequent ordinary pushes take fast scope automatically. No activation/merge/release."
+}

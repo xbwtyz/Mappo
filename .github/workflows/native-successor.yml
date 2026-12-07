@@ -18,6 +18,7 @@ jobs:
     env:
       MAPPO_SUCCESSOR_TIER: ${{ contains(github.event.head_commit.message, '[native-successor-full]') && 'grand' || 'scout' }}
     outputs:
+      qualification: ${{ steps.pushroute.outputs.mode }}
       matrix: ${{ steps.plan.outputs.matrix }}
       tier: ${{ steps.plan.outputs.tier }}
       browser_matrix: ${{ steps.plan.outputs.browser_matrix }}
@@ -41,16 +42,22 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           gh api repos/xbwtyz/Mappo/pulls/165 --jq '[.state,.draft,.head.ref,.head.sha] | @tsv' > candidate.tsv
           test "$(cat candidate.tsv)" = "$(printf 'open\ttrue\tfeature/new-world-native-foundation\t%s' "$GITHUB_SHA")"
+      - name: Route exact push scope
+        id: pushroute
+        run: node scripts/development/native-fast.mjs plan native-push-route.json
       - name: Derive exact successor plan
+        if: steps.pushroute.outputs.mode == 'complete'
         id: plan
         run: node scripts/development/native-successor-regression.mjs plan successor-plan.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (reviewed immutable commit)
+        if: steps.pushroute.outputs.mode == 'complete'
         with:
           name: successor-plan-${{ github.run_id }}-${{ github.run_attempt }}
           path: successor-plan.json
           if-no-files-found: error
           retention-days: 14
   node:
+    if: needs.plan.outputs.qualification == 'complete'
     needs: plan
     name: Successor ${{ needs.plan.outputs.tier }} Node (shard ${{ matrix.shard }})
     env:
@@ -95,6 +102,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   browser:
+    if: needs.plan.outputs.qualification == 'complete'
     name: Successor ${{ needs.plan.outputs.tier }} offline browser witnesses (${{ matrix.lane }})
     needs: plan
     env:
@@ -169,7 +177,7 @@ jobs:
     needs: [plan, node, browser]
     env:
       MAPPO_SUCCESSOR_TIER: ${{ needs.plan.outputs.tier }}
-    if: always() && needs.plan.result != 'skipped'
+    if: always() && needs.plan.result != 'skipped' && needs.plan.outputs.qualification == 'complete'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

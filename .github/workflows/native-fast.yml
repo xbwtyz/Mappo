@@ -1,0 +1,182 @@
+name: Mappo Fast Change Checks
+# Draft-only evidence; never activation, release or full qualification credit.
+on:
+  push:
+    branches: ['feature/new-world-native-foundation']
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: native-fast-change-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  route:
+    name: Route exact draft push
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.route.outputs.mode }}
+      browser: ${{ steps.route.outputs.browser }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.23.5'
+      - name: Verify qualified Node and npm toolchain
+        run: |
+          test "$(node --version)" = v22.23.5
+          test "$(npm --version)" = 10.9.9
+      - name: Require exact open draft candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          gh api repos/xbwtyz/Mappo/pulls/165 --jq '[.state,.draft,.head.ref,.head.sha] | @tsv' > candidate.tsv
+          test "$(cat candidate.tsv)" = "$(printf 'open\ttrue\tfeature/new-world-native-foundation\t%s' "$GITHUB_SHA")"
+      - name: Reconstruct exact push scope
+        id: route
+        run: node scripts/development/native-fast.mjs plan native-fast-plan.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: fast-route-${{ github.run_id }}-${{ github.run_attempt }}
+          path: native-fast-plan.json
+          if-no-files-found: error
+          retention-days: 14
+  checks:
+    name: Build and change-relevant unit checks
+    needs: route
+    if: needs.route.outputs.mode == 'fast'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.23.5'
+      - name: Verify qualified Node and npm toolchain
+        run: |
+          test "$(node --version)" = v22.23.5
+          test "$(npm --version)" = 10.9.9
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: fast-route-${{ github.run_id }}-${{ github.run_attempt }}
+          path: fast-route
+      - name: Run reconstructed fast cohorts
+        run: node scripts/development/native-fast.mjs run fast-route/native-fast-plan.json native-fast-node.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: fast-node-${{ github.run_id }}-${{ github.run_attempt }}
+          path: native-fast-node.json
+          if-no-files-found: error
+          retention-days: 14
+  browser:
+    name: Relevant runtime offline browser smoke
+    needs: route
+    if: needs.route.outputs.mode == 'fast' && needs.route.outputs.browser == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.23.5'
+      - name: Verify qualified Node and npm toolchain
+        run: |
+          test "$(node --version)" = v22.23.5
+          test "$(npm --version)" = 10.9.9
+      - name: Compile exact playable for smoke checks
+        run: |
+          node scripts/development/native-standalone.mjs
+          node scripts/development/native-standalone.mjs --verify
+      - name: Install matching test-only browser package
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm ci --prefix scripts/development/native-browser-deps --include=dev --omit=optional --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
+          ln -s native-browser-deps/node_modules scripts/development/node_modules
+          git -c safe.directory="$GITHUB_WORKSPACE" diff --exit-code HEAD -- scripts/development/native-browser-deps/package.json scripts/development/native-browser-deps/package-lock.json
+      - name: Run original bounded smoke in both browsers
+        env:
+          HOME: /root
+          MAPPO_PREVIEW_MODE: scout
+          MAPPO_INACTIVE_TWO_K_OFFLOAD: '1'
+        run: node scripts/development/native-browser-scout.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: fast-browser-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/native-preview/
+          if-no-files-found: error
+          retention-days: 14
+  complete:
+    name: Fast change checks complete (not qualification)
+    needs: [route, checks, browser]
+    if: always() && needs.route.outputs.mode == 'fast'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every selected fast check
+        env:
+          ROUTE_RESULT: ${{ needs.route.result }}
+          NODE_RESULT: ${{ needs.checks.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+          NEED_BROWSER: ${{ needs.route.outputs.browser }}
+        run: |
+          test "$ROUTE_RESULT" = success
+          test "$NODE_RESULT" = success
+          if test "$NEED_BROWSER" = true; then test "$BROWSER_RESULT" = success; else test "$BROWSER_RESULT" = skipped; fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.23.5'
+      - name: Verify qualified Node and npm toolchain
+        run: |
+          test "$(node --version)" = v22.23.5
+          test "$(npm --version)" = 10.9.9
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: fast-route-${{ github.run_id }}-${{ github.run_attempt }}
+          path: fast-route
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: fast-node-${{ github.run_id }}-${{ github.run_attempt }}
+          path: fast-node
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: needs.route.outputs.browser == 'true'
+        with:
+          name: fast-browser-${{ github.run_id }}-${{ github.run_attempt }}
+          path: fast-browser
+      - name: Independently verify fast evidence and scope
+        env:
+          NEED_BROWSER: ${{ needs.route.outputs.browser }}
+        run: |
+          node scripts/development/native-standalone.mjs
+          node scripts/development/native-standalone.mjs --verify
+          browser=none
+          if test "$NEED_BROWSER" = true; then browser=fast-browser/browser-scout-evidence.json; fi
+          node scripts/development/native-fast.mjs verify fast-route/native-fast-plan.json fast-node/native-fast-node.json "$browser" native-fast-evidence.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: fast-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: native-fast-evidence.json
+          if-no-files-found: error
+          retention-days: 14

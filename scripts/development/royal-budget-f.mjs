@@ -1,3 +1,4 @@
+import {currentProfilesRequested} from './native-push-routing.mjs';
 // Detached F budget qualification. No native module, playable artifact or limit changes.
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
@@ -38,6 +39,6 @@ export async function qualifyBudgetFBrowser(browser,engine,dir,kind){
  return receipt;
 }
 export async function runBudgetFWorker(lane){
- assert(/^coronation-(chromium|firefox)-(sparse|complex)$/.test(lane));assert.equal(process.env.MAPPO_BROWSER_LANE,lane);assert.equal(process.env.GITHUB_EVENT_NAME,'push');assert.equal(process.env.GITHUB_REF_NAME,'feature/new-world-native-foundation');const event=JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH,'utf8'));assert.equal(event.after,process.env.GITHUB_SHA);assert.equal(event.ref,'refs/heads/feature/new-world-native-foundation');for(const marker of ['[native-inactive-two-k]','[royal-coronation]','[royal-budget-f]'])assert(event.head_commit.message.includes(marker));
+ assert(/^coronation-(chromium|firefox)-(sparse|complex)$/.test(lane));assert.equal(process.env.MAPPO_BROWSER_LANE,lane);assert.equal(process.env.GITHUB_EVENT_NAME,'push');assert.equal(process.env.GITHUB_REF_NAME,'feature/new-world-native-foundation');const event=JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH,'utf8'));assert.equal(event.after,process.env.GITHUB_SHA);assert.equal(event.ref,'refs/heads/feature/new-world-native-foundation');for(const marker of ['[native-inactive-two-k]','[royal-coronation]','[royal-budget-f]'])assert(event.head_commit.message.includes(marker)||currentProfilesRequested());
  const {chromium,firefox}=await import('playwright'),engine=lane.split('-')[1],browser=await({chromium,firefox})[engine].launch({headless:true});try{return await qualifyBudgetFBrowser(browser,engine,new URL('../../artifacts/native-preview/',import.meta.url),lane.endsWith('-sparse')?'sparse':'mixed-road');}finally{await browser.close();}
 }

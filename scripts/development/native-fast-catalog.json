@@ -1,0 +1,777 @@
+{
+  "version": 1,
+  "uiModules": [
+    "src/native/preview-administration.js",
+    "src/native/preview-api-playground.js",
+    "src/native/preview-app.js",
+    "src/native/preview-contextual-inspector.js",
+    "src/native/preview-diagnostics.js",
+    "src/native/preview-editor-commands.js",
+    "src/native/preview-failure.js",
+    "src/native/preview-frontage.js",
+    "src/native/preview-group-controls.js",
+    "src/native/preview-handles.js",
+    "src/native/preview-host.js",
+    "src/native/preview-inspection.js",
+    "src/native/preview-intelligence.js",
+    "src/native/preview-live.js",
+    "src/native/preview-preferences.js",
+    "src/native/preview-renderer.js",
+    "src/native/preview-road-controls.js",
+    "src/native/preview-snap.js",
+    "src/native/preview-survey.js",
+    "src/native/preview-tools.js",
+    "src/native/preview-transform-controls.js",
+    "src/native/preview-vertices.js",
+    "src/native/preview-workbench.js",
+    "src/native/preview-workspace-controls.js"
+  ],
+  "basis": "Explicit positive cohorts from short measured unit suites;qualification-only native F registrations remain deferred to complete suite. New/unaccounted registrations fall back to complete qualification.",
+  "baseline": [
+    "tests/native-browser-tiers.test.js",
+    "tests/native-fireproof.test.js",
+    "tests/native-security.test.js",
+    "tests/native-successor-inventory.test.js"
+  ],
+  "suites": [
+    {
+      "file": "tests/ci-node-timing.test.js",
+      "fast": [
+        "timing parser binds native summaries to unique actual inventory and one aggregate",
+        "aggregate requires every exact inventory file, shard, successful result and same attempt",
+        "timing-based assignment is deterministic, complete and balances measured weights",
+        "native reporter preserves TAP and records real per-file summaries under Node 22+",
+        "reviewed measured assignment includes each current Node test exactly once",
+        "sixteen-runner diagnostic reuses validated measured inventory and preserves historical two-runner assignment",
+        "current scheduling automatically includes new and renamed files without weakening historical evidence"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-browser-tiers.test.js",
+      "fast": [
+        "Swift Preview defaults to Scout; explicit tiers are distinct and invalid markers fail closed",
+        "Scout evidence requires both actual browser identities and every explicit witness",
+        "Preview trigger distinguishes runtime and browser inputs from generic Node tests",
+        "Vanguard rotation is explicit and never silently substitutes for full browser coverage",
+        "Scout rotation is exactly the previously mandatory accepted building witness, not a tournament",
+        "Royal Guard test-only Playwright graph is locked, scriptless and separated from runtime",
+        "Push routing reads complete Git rename and deletion ranges and rejects malformed paths",
+        "Ordinary push routing selects reviewed relevant cohorts and reserves browsers for runtime changes",
+        "Completed batches activation release and unclassified pushes retain complete qualification",
+        "Fast evidence requires every selected case and cannot claim complete qualification",
+        "Fast workflow is separate and pinned while complete suites remain explicitly gated and unchanged",
+        "Exact isolated push protocol produces and independently verifies fast evidence while deferring qualification cases"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-editor-commands.test.js",
+      "fast": [
+        "all command surfaces recheck availability and reject stale selection/revision tokens",
+        "pending reviews allow navigation and same-tool no-op while blocking different edits",
+        "hidden commands cannot execute and descriptors cannot grant themselves authority",
+        "contextual facts show accepted kind-specific information without modifying records",
+        "pending review context picking preserves targets and command token when proposed geometry omits them",
+        "scrolling command menu reveals End, Home and wrapped arrow targets without document scrolling"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-fireproof.test.js",
+      "fast": [
+        "Fireproof manifest inventory is exact, immutable, and rejects duplicates",
+        "Fireproof effect text preserves order, identity, action, kind and optional actor",
+        "Fireproof current camera capture resamples after layout and maps screen positions"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-preview-diagnostics.test.js",
+      "fast": [
+        "terminal evidence keeps genuine strategy causes and resolves accepted records without guessing",
+        "unlocated diagnostics and proposed retirements are distinct read-only evidence",
+        "terminal overlay cannot expand beyond the bounded aggregate evidence",
+        "Royal Clarity identifies actual records and their cause codes, with honest absence of evidence",
+        "shape and relationship checks preserve the genuine failure code and identify their actual inputs"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-preview-handles.test.js",
+      "fast": [
+        "area instruments are immutable CSS-pixel guides with a world pivot",
+        "empty, unknown, duplicate and unsupported selections do not advertise area controls",
+        "RL-A1 single territory handles match parcel controls without changing the render plan",
+        "generated selection guides share the authoritative accepted scaling pivot",
+        "frozen handle sampling returns world CCW angles and uniform positive ratios",
+        "custom handle pivot matches explicit world coordinates, including a bounds corner",
+        "RE-13A snap ranks actual nearby geometry, respects axis lock, zoom and excluded moving records",
+        "snap inventory is bounded, omits offscreen geometry and disables rather than truncates dense targets",
+        "point capture zone prevents nearby edge projection from starving vertices or midpoints",
+        "world-space snap radius stays fixed across zoom and optional screen cap never expands it",
+        "Royal Compass angular increments and parallel/perpendicular directions are bounded and deterministic",
+        "active transform only picks its visible handle; legacy combined mode remains available",
+        "Royal Dexterity D1: four resize corners and a single top-right rotation target share one pivot",
+        "Royal Instruments II: mixed, road and junction gizmos use the native rotation pivot and never offer road scaling",
+        "four edge grips and free corner resize freeze opposing world anchors and prevent inversion",
+        "Transformer pivot drag keeps pointer offset, frozen camera scale and coordinate limits",
+        "local frame rotates edge grips and samples projected displacement without changing world pivot",
+        "dense area selection retains a single bounded deterministic handle inventory at desktop and ultrawide sizes",
+        "junction drag weld attraction is identity-bound, bounded, axis-respecting and unambiguous",
+        "Royal Dexterity D1: removed rotation targets do not intercept pointer hits",
+        "Royal Dexterity D2: expanded pivot capture retains nearest handle priority",
+        "Royal Boundary B1: only the selected supporting edge moves, not intermediate features or holes",
+        "Royal Diagonals: adjacent supporting sides move independently, holes and opposite corner stay fixed",
+        "Royal Instruments IV: rotated building automatically exposes eight physical boundary grips and distinct world controls",
+        "Royal Instruments IV P2C: split support chains wrap ring origin but disjoint extrema are withheld",
+        "Royal Sculptor II: edge insertion follows the projected click, not the midpoint",
+        "vertex insertion hit zone is forgiving in screen pixels, excludes endpoints and ambiguous edges",
+        "Royal Chisel: selected edges share one deduplicated movement endpoint inventory",
+        "Royal Angles: physical grips cover skew edges, track exact identity and project perpendicular motion"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-security.test.js",
+      "fast": [
+        "Royal Guard active draft workflow external actions and browser containers are immutable",
+        "Royal Guard every active CI setup-node step pins and verifies the exact toolchain",
+        "Royal Guard Sentinel recognizes credential patterns without emitting token values",
+        "Royal Guard Sentinel checks active workflows and fails closed on malformed audit responses",
+        "Royal Inquisition remains owner-dispatched and fail closed before checkout",
+        "Royal Inquisition exact deterministic independent lane plans",
+        "Royal Heresy mutation manifest is unique and anchored to current production source"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-successor-inventory.test.js",
+      "fast": [
+        "native cutover retains every active test and archives legacy inventory",
+        "active inventory rejects missing, unknown, duplicate and nonblob tests",
+        "exact checkout accounts for all native tests and archived history",
+        "public API split retains every original registration once and support registers no tests",
+        "CI rebalance retains each original performance registration byte-for-byte exactly once"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-town-generator.test.js",
+      "fast": [
+        "native generator emits a qualified inhabited world in each preset",
+        "seeded geometry, relationships and allocation are deterministic with injected identities",
+        "native road graph is connected and land can overlap a street without losing identity",
+        "native generation refuses unknown input, unsafe seed and budget exhaustion",
+        "seed extremes and several deterministic variations remain independently valid",
+        "Royal Playground: every preset is connected, deterministic, editable native road geometry"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-workbench.test.js",
+      "fast": [
+        "workbench preserves active tool while a proposal or gesture is busy",
+        "workbench fit centers geometry in unobscured screen space without changing bounds",
+        "workbench camera offset remains within archive coordinate limits",
+        "unified editor has no separate transformation modes"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-access-policy.test.js",
+      "fast": [
+        "AE-1 automatic path origins share the existing route eligibility predicate, no mutation or grant",
+        "AE-1 manual reshape permission is not retirement or reconstruction permission",
+        "AE-1 explicit denial and hard locks override automatic default, including dependency and inherited guards",
+        "AE-1 separate actions do not manufacture broader protection or permission",
+        "AE-1 incomplete/shared/referenced closures stay ineligible; exhaustion and invalid roots propagate",
+        "U-05 authorized lifecycle depends on action permissions, not provenance"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-access-recovery-collection.test.js",
+      "fast": [
+        "The Many: two staged group roots, cumulative new IDs, deterministic fixed replay",
+        "The Many: original authority prevents partial retirement, even when another consumer is eligible",
+        "The Many: inventory detects provider endpoint motion and unrelated corridor obstruction",
+        "The Many: mixed regeneration and authorized disconnection, strict refusal and exact loss inventory"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-access-route-simplicity.test.js",
+      "fast": [
+        "slightly angled road uses one access bend and straight alignment restores a straight route",
+        "turning an entrance away preserves the original two-bend fallback and admits only a better verified replacement"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-access-service.test.js",
+      "fast": [
+        "Liberation explicit disconnect, exact consent, reconnect, new IDs and history/archives",
+        "Liberation exact regeneration and independent verifier reject unreviewed mutation",
+        "Liberation manual and protected service cannot be silently retired, exhaustion propagates",
+        "Liberation already-disconnected building can move without gaining fictitious access",
+        "U-05 authorized manual regeneration transfers all direct rules exactly, never relabels original",
+        "U-05 explicit transfer does not override missing permission, locks, creation denial or unsupported requests",
+        "U-05 host exposes immutable rule transfer review and commits/undoes it atomically"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-access-treasury.test.js",
+      "fast": [
+        "Treasury central bounds and nonrenewable lease preserve verification reserve",
+        "Treasury service search telemetry, fixed replay and exact effect verification",
+        "Treasury compares connectivity and route quality by consumer, not replacement IDs",
+        "Treasury strategy keeps an equally good preserved route and reports collection work",
+        "U-06B optional comparison cap is local, nonrenewable and leaves required work available",
+        "U-06B actual preserved detour loses to independently verified shorter regeneration"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-access.test.js",
+      "fast": [
+        "lateral move repairs exact entrance and road station without demolition",
+        "repair selects alternate service road while preserving all record identities",
+        "hard protections, explicit route policy, no provider and bounded exhaustion refuse",
+        "review is cancelable, stale and requires exact consent; verifier rejects altered geometry and omitted effects",
+        "building access recovery remains repeatable after its provider is slanted by a junction edit",
+        "movement recovery orders eligible providers by moved entrance distance, not old identity",
+        "coordinated move rebinds to nearer eligible road, preserving path and binding IDs",
+        "Royal Access A: metered physical route score, true bends, continuity and deterministic ties",
+        "Royal Access A: public provider discovery is order independent and excludes private roads",
+        "Royal Access B1: direct comparison uses physical path geometry rather than the plan length field",
+        "Royal Access B2a: opt-in nearer provider beats eligible original and cold replay is exact",
+        "Royal Access B2a: denied optional provider retains original; worse and equal replay refused",
+        "Royal Access B2c: shared transform comparison admits only verified improvement and respects reserve"
+      ],
+      "deferred": [
+        "Inactive native F exact2048operation matrix retains complete lifecycle and original independent law"
+      ]
+    },
+    {
+      "file": "tests/native-world-archive.test.js",
+      "fast": [
+        "native portable save/load/save preserves exact canonical world and workspace in all presets",
+        "canonical logical bytes ignore order of unordered collections but preserve ordered geometry",
+        "document identity and save metadata are separate from canonical logical world",
+        "strict parser rejects duplicate escaped keys, dangerous keys, malformed JSON and noncanonical numeric values",
+        "unsupported archive, workspace and invalid physical world refuse without repair",
+        "exact metering and input immutability on refused encode and decode",
+        "encoder rejects accessors without evaluation and invalid Unicode before publication",
+        "compact history bytes reconstruct edits exactly,share owned chunks,and reject forged descriptors",
+        "compact history bytes preserve empty,replaced,removed and dispersed content without hash authority",
+        "compact history bytes never treat a real same-length FNV collision as equality",
+        "Momentum Scribe: immutable record identity reuse preserves exact encoding and charges fresh preparation",
+        "Quickening history packing matches pinned storage and exact bytes across shifted boundaries,tails and failed probes",
+        "Quickening packing failures across anchor and fallback work preserve retained bytes and exact retry storage"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-authority.test.js",
+      "fast": [
+        "nearest explicit scope wins, direct overrides ordinary deny but never inherited hard lock",
+        "incomparable membership scopes deny on tie, independent of rule or relation order",
+        "owner policy edit is reviewed, reversible, persisted and cannot change geometry",
+        "inherited deny blocks actual geometry, direct override and actor separation are enforced",
+        "policy verifier rejects unrelated facts and false inventory"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-clearance.test.js",
+      "fast": [
+        "manual parcel retirement leaves buildings, access and permanent allocation untouched",
+        "adaptive building movement retires only exact generated obstruction and its exclusive path",
+        "clear direct move never retires anything",
+        "authored blockers, hard locks and explicit policy-bearing retirement refuse",
+        "independent retirement verifier rejects missing effects, unexpected retirement and altered intent",
+        "manual building retirement includes the generated exclusive route and all incident relations"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-connectivity-policy.test.js",
+      "fast": [
+        "Common Law: strict default, exact explicit/permissive authorization, canonical loss set",
+        "Common Law: prior disconnection is not new loss; retiring the consumer is not disconnecting it",
+        "RP-1 ratified draft validity differs from strict functional completeness, not structural integrity",
+        "disconnected replication admission separates new creation from existing loss"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-crossroads.test.js",
+      "fast": [
+        "Crossroads identifies X, T, endpoint identity, overlap and near-miss without weakening admission",
+        "Crossroads refuses to invent a representable junction for a non-dyadic crossing",
+        "Crossroads detects ambiguous interior bend touches and retains segment evidence",
+        "Crossroads canonical order, selected-road scan, explicit protection and bounded meter",
+        "Crossroads does not connect near misses outside chosen radius or admit unsupported elevation",
+        "Crossroads Revisited A1 weld retains explicit target, rewires both incident roads, preserves bend and allocation",
+        "Crossroads Revisited A1 refuses self-loops, protected topology, unsupported dependencies and exhaustion",
+        "Crossroads Revisited A1 rejects unresolved overlap after rewiring without mutating original",
+        "DC-1 derives changed road scope from staged endpoint closure and inventories each new crossing once",
+        "DC-1 collects multiple exact X sites on one bent staged road and ignores near misses",
+        "DC-1 coalesces T contacts with both branches of an existing junction into one exact site",
+        "DC-2 exact bent X splits preserve start identities, bends, width, properties and deterministic allocation",
+        "DC-2 exact T reuses existing junction, does not split its terminating road or spend a junction ID",
+        "DC-2 refuses hard locks, policy-bearing splits, unsupported short junction approaches, unrelated staged mutation and exhausted work",
+        "DC-3A multiple exact sites split each original road in directed order with unique identities",
+        "DC-3A strict road reshape uses reviewed topology reservation, manual root and automated companions",
+        "DC-4B moved served road forges crossing and repairs only original access and station identities",
+        "DC corrective: ordinary fractional pointer translation constructs one bounded perpendicular crossing",
+        "DC corrective: non-dyadic slanted intersection uses existing bounded construction, not a global tolerance",
+        "DC corrective: overlapping roads remain refused with actionable blocker evidence",
+        "DC corrective: short cap crossing after fractional road drag preserves terminal identity and history-ready effects",
+        "owner two-crossing bent playground drag preserves the near-junction interior vertex",
+        "RB-2 draws across a served road, retains access and verifies all crossing effects",
+        "RB-2 supports exact T termination, multi-site construction and refuses overlap",
+        "II-C4 composed road drawing recovers a blocked stationary provider via final crossroads fragments",
+        "Royal Passage U2: explicit exact crossing repairs blocked unrelated provider with reviewed station"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-diagnostic.test.js",
+      "fast": [
+        "diagnostic v1 freezes the explicit vocabulary and derives classification from code",
+        "evidence is detached, bounded, frozen, and never inferred from prose",
+        "malformed or unverified-shape evidence is rejected instead of fabricated or coerced",
+        "untyped, forged, internal and resource failures cannot enter ordinary candidate refusal handling",
+        "producer-aware routing distinguishes real refusals, scope and cap exhaustion without prose",
+        "independent verification preserves resource and internal errors but never converts defects to refusals",
+        "precise producer references require bounded typed indices and actual affected IDs",
+        "U-07 nested lifecycle accepts only authentic recoverable preservation aggregates",
+        "Treasury diagnostic admits only the fixed research exhaustion allowance above the ordinary ceiling"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-facts.test.js",
+      "fast": [
+        "matched cold/demand/warm native sequences preserve exact outcomes and reduce metered review work",
+        "changed geometry, hard locks, cancellation, undo and redo do not reuse approval",
+        "cache uses only registered deep immutable keys, refuses mutable geometry and caps retained entries"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-frontage-lifecycle.test.js",
+      "fast": [
+        "U-08B blocked selected face can be reviewed disconnected without altering footprint or port key",
+        "U-08B fixed blocked frontage lifecycle refuses forged roots, loss without permission and protected path",
+        "U-08B vertex frontage derives exact lineage and selected replacement face through lifecycle replay",
+        "U-08B valid frontage preservation still qualifies and invalid flag refuses",
+        "U-08D2: already disconnected frontage changes only the named port and supports exact host history",
+        "U-08D2: disconnected frontage retains authority, no-op, exact face and exhaustion checks",
+        "U-08D3: disconnected ordinary polygon edits preserve the port and do not invent access",
+        "U-08D3: disconnected combined vertex frontage has exact shape, named port, history and no new loss",
+        "Royal Boundary B2: grip on functional frontage preserves its edge, named entrance and access through reviewed Apply",
+        "Royal Diagonals: functional building corner contraction retains frontage and exact undo/redo",
+        "Royal Instruments IV P2C: contiguous split side of a parcel reviews and commits through existing multi-vertex operation"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-frontage.test.js",
+      "fast": [
+        "frontage selection is canonical and rejects invalid fields without reading accessors",
+        "choosing a side moves the named entrance and reconnects the same access path without changing footprint",
+        "frontage cannot bypass functional locks, route protection, invalid faces or the shared meter",
+        "frontage host reviews immutable selected face and exact station, commits only with exact consent",
+        "invalid and canceled frontage previews preserve accepted geometry and redo history",
+        "frontage host refuses protected entrance atomically",
+        "frontage length takes precedence over bends and old provider",
+        "frontage selects the shortest eligible provider route and exact replay retains it",
+        "Royal Curvature B1 admits a direct frontage ray to a later bent-road segment, without mutating records",
+        "Royal Curvature B2 finds a verified bent-road approach when the entrance ray is not perpendicular to any reachable segment"
+      ],
+      "deferred": [
+        "Inactive native F stretched actual2Klayout preserves all six lifecycles and original independent law"
+      ]
+    },
+    {
+      "file": "tests/native-world-geometry.test.js",
+      "fast": [
+        "filtered orientation handles exact sign, near collinearity and underflow",
+        "native predicate preserves calibrated intersection classifications across scales and permutations",
+        "native geometry permits independent land, conceptual overlap, dead ends and compatible junctions",
+        "native rings accept concavity, holes, multipart and distant local geometry",
+        "native rings refuse winding, repeated vertices, crossing, holes and multipart conflicts",
+        "road crossings, overlap, false shared endpoints and self-crossing paths refuse",
+        "road occupancy checks physical width, not just centerline; near misses remain valid",
+        "building overlap/contact rejects but a building inside a courtyard hole is independent",
+        "geometry uses the shared structure meter and fails before budget overflow without mutation",
+        "CW-1 unequal width straight, bent, T, Y and X junction contact is local and direction independent",
+        "CW-1 acute or short junction approaches require witnessed separation before the next vertex",
+        "CW-1 rejects recontact, unrelated touch, crossing, overlap and physical near misses inside corridor",
+        "CW-1 consumes the caller treasury deterministically and never mutates records",
+        "junction-local dead-end cap requires actual incidence, straight geometry and open rays"
+      ],
+      "deferred": [
+        "Inactive native F compact actual2Klayout preserves all six lifecycles and original independent law"
+      ]
+    },
+    {
+      "file": "tests/native-world-group-clearance.test.js",
+      "fast": [
+        "group road clearance retires exact unselected occupied obstruction, repairing surviving access atomically",
+        "group building clearance uses simultaneous destination rather than old occupied positions",
+        "authored obstruction, hard lock, denied retirement and protected access cannot be cleared",
+        "clearance opt-in does not permit selected building retirement or speculative deletion",
+        "independent clearance verifier derives exact retirement and surviving movement",
+        "independent clearance rejects fabricated plan, lost selected objects, unrelated deletion and changed effects",
+        "clearance verifier checks selected access companions and independently admits building obstruction recovery"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-group-delta.test.js",
+      "fast": [
+        "independent verifier accepts exact direct and recovered deltas without replay",
+        "independent verifier rejects missing duplicate forged or misclassified effects",
+        "independent verifier rejects wrong displacement, metadata, unrelated writes and lifecycle even if effects unchanged",
+        "recovered route geometry and alternate plan are independently constrained",
+        "independent authority and shared budget fail closed",
+        "RL-A2 verifier rejects tampered region and settlement displacement independently"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-group-host.test.js",
+      "fast": [
+        "host group direct and recovery commit once, preserve exact bytes, undo redo and save load",
+        "clearance requires explicit permission, retires only reviewed obstructions and undo restores all",
+        "stale, forged, canceled and incomplete consent refuse atomically with unchanged history",
+        "cold alternate replay binds exact rows, rejects altered plans and exhausted meter",
+        "failed group review preserves redo; successful group commit clears redo once",
+        "U-06 group permissive movement commits exact pocket disconnection with unchanged root geometry contract",
+        "U-06 valid preservation remains preferred for opt-in group; root locks still refuse",
+        "U-06B repeated 250 metre group movement uses accepted positions and preserves exact history",
+        "U-06B repeated 250 metre single movement retains truthful connectivity and fixed root displacement",
+        "DC-3B network-only group translation forges multiple intersections with direct-only refusal and exact replay"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-group-intent.test.js",
+      "fast": [
+        "canonical immutable group intent refuses malformed roots and displacement",
+        "connected roads and selected shared endpoint have one canonical closure and explicit actor wins",
+        "building and its serving road produce one path with both original terminal constraints",
+        "independent parcels do not implicitly move buildings or roads",
+        "classification preserves original authority rather than promoting implicit endpoints",
+        "one supplied meter bounds the whole operation and refusal cannot mutate inputs",
+        "canonical sort meters equal work for all selection orders and exact-budget boundaries"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-group-rotation.test.js",
+      "fast": [
+        "connected roads rotate about one pivot with a deduplicated explicitly selected junction",
+        "explicit selected endpoint retains manual authority while a shared implicit endpoint remains automated",
+        "multiple independent parcels rotate together and a forged companion transform is refused",
+        "multiple buildings keep local footprints and rotate their positions about a common pivot"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-group-translation.test.js",
+      "fast": [
+        "independent parcels translate together and preserve all unrelated records",
+        "whole street and served buildings move in one candidate even through former occupied positions",
+        "connected roads and explicitly selected shared junction move only once; stationary access remaps",
+        "selected buildings with stationary providers alter only entrance endpoints",
+        "final collision and disconnected terminal refuse the complete candidate without writes",
+        "hard locks and automated companion denial still refuse, even with explicit selected roots",
+        "one meter covers closure, construction, authority and final validation",
+        "inventory entrance descriptor is detached from base and immutable",
+        "equivalent group orders have identical direct candidate admission at the exact work limit"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-land.test.js",
+      "fast": [
+        "creation is detached, consent-bound, persisted and never reuses an undone identity",
+        "subdivision preserves low-side identity and explicit owner; other world facts unchanged",
+        "mixed translation, reshape and creation history retains high water through every replay",
+        "independent land delta rejects unrelated changes, wrong reservation and omitted effects",
+        "invalid cuts, protected parcels and unresolved scoped policies refuse atomically",
+        "RL-1 independent container boundary and retirement proofs, no cascading changes"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-network-lifecycle.test.js",
+      "fast": [
+        "U-08A network group lifecycle fixed replay independently proves all endpoints and consumer effects",
+        "U-08A single road and junction opt-in uses existing exact geometry and review consent",
+        "U-08A network group 250 metre movement has exact connected or disconnected outcomes",
+        "U-08A mixed network rotation keeps co-moving roots and routes when valid"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-qualification-tiers.test.js",
+      "fast": [
+        "native displacement tiers have fixed nested complete denominators"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-relationships.test.js",
+      "fast": [
+        "native independent land and real pedestrian corridor validate without mutation",
+        "ownership cycles and duplicate logical relationships refuse but membership cycles do not imply ownership",
+        "required access cannot be satisfied with a dangling, closed, duplicate or geometrically false binding",
+        "physical access clearance checks unrelated building obstacles",
+        "direct-target eligibility observes explicit deny, hard lock and disabled destructive automation",
+        "integrated relationship validation shares one bounded meter and refuses incomplete scans",
+        "AE-D04 explicit unmet requirement is valid editor state, but strict admission refuses it"
+      ],
+      "deferred": [
+        "Inactive native F completes the original forty mixed edits and exact nineteenth road-width witness"
+      ]
+    },
+    {
+      "file": "tests/native-world-road-edit.test.js",
+      "fast": [
+        "Road Dominion creates and retires one road with no dependent mutations or identity reuse",
+        "road lifecycle refuses occupied providers, duplicate roads and protected endpoints",
+        "independent road verifier rejects wrong effects, allocation and unrelated mutations",
+        "junction lifecycle creates a new road endpoint and retires only isolated junctions",
+        "RD-3 splits a served road atomically, preserving access geometry, IDs and history",
+        "RD-3 refuses ambiguous stations and protections; verifier rejects forged effects and records",
+        "RD-4B1 creates an exact X junction atomically, retains old road and verifies unrelated delta",
+        "RD-4B1 reuses existing T junction; refuses protected old road and noncrossing input",
+        "RD-4B2 crosses a served street and remaps stations without moving a building or path",
+        "RD-4B2 rejects another crossing, overlap and near miss without changing world/history",
+        "Royal Unification merges a split served road, retaining authored identity and physical access",
+        "Royal Unification rejects branching, bent and incompatible chains",
+        "Royal Unification accepts reverse-oriented compatible straight chains",
+        "Royal Unification B preserves served-road terminals for reversed segment orientations",
+        "Royal Curvature A1 edits detached road interior, preserving exact endpoint and relation identity",
+        "Royal Curvature refuses invalid bends and malformed input even on served roads",
+        "Royal Curvature A2: shared centreline preserves authoritative terminals and ordered interiors",
+        "Royal Curvature A2b: cumulative segments, both station sides, bend and cap refusal, bounded scan",
+        "Royal Curvature A2b: station arithmetic matches the pre-extraction implementation exactly",
+        "Royal Highways A1: width-only exact independent delta, narrowing, history, archive and refusal",
+        "bounded split construction at arbitrary angles and large coordinates retains exact orientation",
+        "angled one-metre road split is an atomic reviewed edit with stable endpoints, bounded geometry and reversible merge",
+        "U-08C road reshaping uses exact staged provider inventory and fixed lifecycle replay",
+        "U-08C host road reshape preserves exact roots and truthful access outcomes",
+        "U-08C invalid root geometry, protected root and invalid opt-in never become recovery successes",
+        "CW-2 connected unequal-width bend, T, Y and X edits preserve every other record and exact history",
+        "CW-2 refuses connected corridor recontact and insufficient local separation atomically",
+        "DC-3A host review atomically applies multiple exact crossings and preserves allocation through undo",
+        "DC-4A dynamic crossroads retains stationary served-road paths and remaps downstream stations",
+        "junction weld of a reopened native archive preserves allocation and verifies exact consent",
+        "Royal Roadbuilder creates detached chain and standalone junction with exact effects, consent and history",
+        "RR-B05 road draw and road-create recover obstructed access without retiring identities",
+        "Royal Cut II partitions a polyline exactly, promotes vertices and rejects forged deltas"
+      ],
+      "deferred": [
+        "Inactive native F complex actual2Klayout preserves all six lifecycles and original independent law"
+      ]
+    },
+    {
+      "file": "tests/native-world-road-rotation.test.js",
+      "fast": [
+        "road rotation changes real shared junctions and inventories neighboring road effects once",
+        "implicit endpoint rotate rules and adjacent road locks reject the entire transaction",
+        "existing required access must remain valid before a road turn can be reviewed"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-rotated-entrance.test.js",
+      "fast": [
+        "quarter-turn building entrance projects exactly and preserves its original road",
+        "direction-aware access construction supports a noncardinal departure without changing legacy admission",
+        "pose projection preserves exact quarter turns and leaves arbitrary-angle projection explicit"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-rotation-alternate.test.js",
+      "fast": [
+        "road rotation can preserve a consumer through an explicitly reviewed alternate provider",
+        "alternate provider replay is fixed and rejects forged, duplicated or unused reviewed rows",
+        "new provider protection and denied connection rebinding leave the accepted city unchanged"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-rotation-clearance.test.js",
+      "fast": [
+        "rotation clearance requires explicit opt-in and exact retirement consent, with one reversible commit",
+        "authored blockers, hard locks and explicit policies cannot be cleared",
+        "reviewed clearance cannot change retirement roots, conceal effects or run without its permission"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-rotation-edit.test.js",
+      "fast": [
+        "parcel rotation commits one independently verified transaction and restores exact history",
+        "building retains its local footprint while its world pose rotates",
+        "rotation policies, hard locks and access conflicts refuse without changing the accepted world",
+        "independent delta verification refuses unrelated writes, incorrect geometry and concealed effects"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-rotation-movement.test.js",
+      "fast": [
+        "road rotation leaves four-point access routes movable by repeated single-building translations",
+        "roads and junctions remain movable after their rotation created two-bend access",
+        "group movement uses the same expanded route contract after road and building rotations",
+        "expanded route geometry locks still refuse later movement atomically"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-rotation-recovery.test.js",
+      "fast": [
+        "same-provider rotation repair restores access at the exact road angle with atomic history",
+        "reviewed preservation strategy replays deterministically and independent admission catches forged stations",
+        "route permission denial aborts recovery without accepted changes",
+        "fresh-city quarter-turn buildings retain a verified perpendicular fallback or strictly improve it"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-rotation.test.js",
+      "fast": [
+        "rotation intent retains one canonical angle and immutable root order",
+        "positive turns are counterclockwise in world coordinates and quarters preserve exact basis vectors",
+        "arbitrary angles preserve rigid geometry to binary64 precision and refuse world overflow",
+        "accepted geometry defines building, road and group pivots without introducing companion effects",
+        "normalization, pivot and all rotation arithmetic spend from one supplied meter",
+        "explicit rotation pivot is immutable and validated without bypassing root eligibility"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-scale-recovery.test.js",
+      "fast": [
+        "resizing a functional building preserves its provider and straight access, without publishing",
+        "rotated entrance is repaired against the staged resized footprint",
+        "spacing can reassign to a neighbouring road, with stable identity and fixed reviewed replay",
+        "pose, geometry, functional and route protections fail closed; exhaustion is not a refusal",
+        "independent scaling verification rejects forged geometry, effects and metadata",
+        "fixed alternate review verifies and refuses a changed station",
+        "scale uses atomic host consent, stale review and shared history",
+        "rotation, resize and subsequent building movement preserve named access and one reversible history",
+        "independent building resize repairs access, verifies replay and history and respects protection",
+        "local-axis building resize uses existing reviewed recovery and atomic history",
+        "owner oblique lateral expansion recomputes the staged entrance normal and preserves the access provider",
+        "owner near-quarter-turn left edge resize repairs the actual saved entrance and preserves reviewed replay",
+        "owner two-bend access survives representative proportional expansions through validated station recovery",
+        "RR-B07b: oblique derivative of the owner archive retains strict reviewed proportional scaling",
+        "RR-B08: isolated near-quarter rotations of the owner two-bend approach use verified access admission",
+        "RR-B09: saved enlarged rotated building admits bounded far-face turnaround without losing access",
+        "Royal Passage P1: shared staged transform admission preserves qualified family boundaries"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-scale.test.js",
+      "fast": [
+        "scaling intent is canonical, immutable and strict about modes, factors and root counts",
+        "uniform scaling and spacing preserve height coordinates and accepted pivot",
+        "scale pivot depends only on accepted supported roots, not ordering or recovery companions",
+        "intent, pivot and arithmetic draw from one metered allowance",
+        "rotated building resizes footprint and named port about the accepted world pivot",
+        "spacing preserves local shape and ports while group scaling changes dimensions",
+        "parcel outer and interior rings scale together; sub-floor shapes refuse",
+        "custom scale pivot moves an independent footprint around an explicit world point",
+        "independent world-axis scale preserves quarter-turned building pose and named ports",
+        "local-axis independent scale uses the accepted building pose, preserves ports and rejects unsupported roots",
+        "owner near-quarter-turn horizontal resize retains the same oblique entrance face without relaxing exact topology"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-structure.test.js",
+      "fast": [
+        "native empty world uses a separate identity and starts with an empty allocation",
+        "native records share one address space; independent land and degree-one roads are structural facts",
+        "native structural validator rejects unsupported data, bad references and duplicate IDs without repair",
+        "structural stage rejects accessors and unsupported object prototypes without evaluating a getter",
+        "allocation plan stable across request order, no mutation, shared IDs and retired-only high water",
+        "canonical addresses refuse unsafe counters, leading zeros and unsupported namespaces",
+        "bounded structure stage charges before work and refuses without changing input",
+        "Ratification: approved4608 entity boundary leaves all other native limits unchanged",
+        "Royal Two Thousand: approved9216 entity and10240 relation boundaries preserve all other native limits"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-transform-lifecycle.test.js",
+      "fast": [
+        "U-07 exact blocked pocket resize: permissive fallback preserves requested affine roots and history",
+        "U-07 fixed scale collection plan refuses unapproved loss and unrelated mutation",
+        "U-07 arbitrary rotation and oblique world/local resize maintain exact stage geometry",
+        "U-07 group scale/rotation opt-in keeps fixed root geometry and exact replay"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-transformation.test.js",
+      "fast": [
+        "independent parcel translation writes exactly one record and preserves all road/building identities",
+        "occupied building translation explicitly reshapes its existing path while preserving independent land",
+        "straight road slides longitudinally with explicit junction, incident road and station effects",
+        "protection, incident relationship permission and unsupported station changes refuse",
+        "host exact review consent, cancel, stale token and accepted-only save",
+        "independent effect inventory detects omitted effects, unrelated changes and false no-op",
+        "native history replays exact logical worlds, monotone revisions and stale review invalidation",
+        "bounded history retains newest 32 entries and never saves replay authority",
+        "RR-B04 fractional translation constructs recovered entrance from authoritative staged pose",
+        "RR-B02 saved oblique road admits direct longitudinal single and group moves",
+        "RR-B02 parallel doorway survives road translation with fixed provider and entrance",
+        "Royal Passage U1: saved parallel entrance retains provider near a shared junction during single road move"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-world-vertices.test.js",
+      "fast": [
+        "vertex addresses distinguish world parcel and local building geometry, with immutable detached adjacency",
+        "vertex selection is canonical, rejects duplicates and stale/out-of-range addresses and meters work",
+        "frontage witness derives the chosen exterior face and fraction from the actual entrance and bound route",
+        "single and multi exterior vertex displacement preserve exact unrelated records and verify independently",
+        "vertex move refuses protected geometry, degenerate shapes, frontage endpoints and exhausted work",
+        "split and remove an exterior vertex, including wraparound, with exact transient edge ancestry",
+        "edge adjustment moves exactly both endpoints and preserves ordered edge identity",
+        "topology edits preserve actual functional frontage or refuse, never select unrelated face",
+        "frontage recovery reshapes the selected face and reroutes the same entrance atomically",
+        "splitting at the entrance requires explicit replacement; selected child is not silently changed",
+        "complex vertex displacement edits multiple rings and components in one intent with world-axis building motion",
+        "complex hole split and delete preserve winding, ring ordering and other components",
+        "editing a courtyard in an occupied building retains its actual entrance and route",
+        "road point insertion and deletion retain junctions, station and exact path identities",
+        "road control-point movement updates distance along the road without moving the served terminal",
+        "access path control points admit exact bends and preserve both fixed endpoints",
+        "vertex screen guides distinguish editable path points, endpoints and polygon rings without mutating render plan",
+        "frontage endpoint displacement keeps the same oblique face and repairs the actual named entrance",
+        "oblique face witness admits binary64 interpolation roundoff but not geometric displacement",
+        "ordinary fractional insertion works on non-dyadic slanted polygon edges without relaxing topology",
+        "slanted exterior insertion and bent path insertion use represented geometry and preserve endpoints",
+        "U-08D1: unrelated corridor obstruction uses shared recovery and exact polygon lineage",
+        "U-08D3: disconnected frontage root can obstruct another corridor without reconnecting itself"
+      ],
+      "deferred": []
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {currentProfilesRequested} from './native-push-routing.mjs';
 // Separate process entry: native library finishes evaluation before browser work.
 // Keeping the CLI outside its library prevents circular top-level-await imports.
 import {resolve} from 'node:path';
@@ -15,7 +16,7 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
  else if(args.length===1){
   await runInactiveTwoKWorker(args[0]);
   const {readFile}=await import('node:fs/promises'),event=JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH,'utf8'));
-  if(event.head_commit.message.includes('[royal-budget-f]')&&/^coronation-(chromium|firefox)-(sparse|complex)$/.test(args[0])){const {runBudgetFWorker}=await import('./royal-budget-f.mjs');await runBudgetFWorker(args[0]);}
+  if((event.head_commit.message.includes('[royal-budget-f]')||currentProfilesRequested())&&/^coronation-(chromium|firefox)-(sparse|complex)$/.test(args[0])){const {runBudgetFWorker}=await import('./royal-budget-f.mjs');await runBudgetFWorker(args[0]);}
  }
  else throw Error('Require one browser worker lane');
 }
