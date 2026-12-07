@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "kind": "detached-F-budget-recovery",
+  "parent": "5338979486b1ae0bf4b91d52221a869547ce30ba",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner approved bounded sparse2K and step19 road-width optimization;every existing test and limit unchanged;current playable/inactive E/rectangle preserved;launch routine CI without waiting.",
+  "status": "implemented-local-passed-hosted-pending",
+  "active": false,
+  "rectangles": false,
+  "startingQualification": {
+    "native": 47750441043,
+    "sentinel": 47750441016,
+    "files": 87,
+    "tests": 862
+  },
+  "changes": [
+    "Tiered conservative grid with original storage/query bounds, exact predicates and scan fallback",
+    "Fresh immutable road-repair obstacle inventory per construction/proof call with exception cleanup",
+    "Four strict exact-build F browser lifecycles added to existing nine workers;no worker,timeout or parallelism changes",
+    "Seven tests appended;all previous test bytes and frozen performance registrations retained",
+    "Scheduling estimates refreshed for new tests;historical manifests untouched"
+  ],
+  "results": {
+    "layouts": {
+      "before": 18,
+      "after": 24,
+      "total": 24
+    },
+    "sparse": {
+      "before": 0,
+      "after": 6,
+      "total": 6
+    },
+    "mixed": {
+      "before": 18,
+      "after": 40,
+      "total": 40
+    },
+    "operations2K": {
+      "passed": 30,
+      "total": 30
+    },
+    "smallWorldParity": {
+      "passed": 30,
+      "total": 30,
+      "comparison": "exact products/effects/archive vs inactive E"
+    },
+    "step19": {
+      "request": {
+        "operation": "road-width",
+        "targetId": "e:00000000000000000000000000000002:70",
+        "width": 6.5
+      },
+      "reviewWork": 1913733,
+      "applyWork": 3628647
+    },
+    "localTests": {
+      "distinct": 67,
+      "passed": 67,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "added": 7,
+      "durationMs": 144631.635291,
+      "scope": [
+        "native-public-api-integration",
+        "native-public-api-locality",
+        "native-successor-regression",
+        "native-fireproof",
+        "ci-node-timing"
+      ]
+    }
+  },
+  "build": {
+    "profile": "royal-budget-f-detached",
+    "sha256": "cf823958b32d6b37a35a51c564cc9ab42dc12d13d2318d7837029437cbba3673",
+    "bytes": 2287363,
+    "playableSha256": "84e50b8eaa7383a0816fd8419ec86daa6c26a320015f0850dde45e68fd84d2d3",
+    "referenceSha256": "98940d4d2fe71232c552b66cffa0b04b8c68c383f0704be513e01a2b5ea59ceb",
+    "inventorySha256": "1e1f869b2b6af386c78d874e834993c6cca2f8c46e1c17c5ec5bafd39c329bcc"
+  },
+  "unchanged": [
+    "src/native graph including inactive-2k",
+    "current playable",
+    "qualified inactive E trial",
+    "rectangle contender",
+    "every test and limit",
+    "main/archive/release/Pages/full gates"
+  ],
+  "limits": "Review2M,Apply/replay4M,preparation6M,search1.4M+600k proof reserve;entities9216,relations10240;history32/16MiB;archive20MiB/depth64/1.2Mvalues/4096token;facts8192/2MiB;numeric2048;all unchanged",
+  "coverage": "Bounded candidate,not broad full geometry acceptance or universal city certification. Actual browser F receipts pending hosted CI;old E sparse refusals remain historical reference gaps.",
+  "evidence": [
+    "docs/development/metrics/royal-budget-f.json",
+    "docs/plans/0.4x/royal-budget-f.md"
+  ],
+  "next": "Inspect exact submitted-head routine CI and four new F browser receipts when owner returns. HOLD activation;owner manual QA and broader acceptance remain separate.",
+  "rollback": "Remove detached F tooling and its appended tests while preserving all qualified reference graphs and evidence."
+}

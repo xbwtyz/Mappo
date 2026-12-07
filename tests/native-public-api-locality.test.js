@@ -382,3 +382,19 @@ test('Royal Coronation stretched2K lifecycle evidence retains original budgets a
  assert.equal(r.status,'passed');for(const x of r.rows){assert.equal(x.status,'passed');assert.equal(x.independent.status,'passed');assert.equal(x.work.review.limit,2000000);assert.equal(x.work.apply.limit,4000000);assert(x.undoWork.success&&x.redoWork.success);assert.equal(x.undoWork.limit,4000000);assert.equal(x.redoWork.limit,4000000);}
  console.log('ROYAL_CORONATION_NODE '+JSON.stringify(r));
 });
+
+test('Detached F tiered grid conservatively covers long roads, boundaries, retained layer changes and capped fallback',async()=>{
+ const {accelerationLawFactory,BREAKTHROUGH_F_OPTIONS}=await import('../scripts/development/royal-memory-baseline.mjs'),r=await accelerationLawFactory(BREAKTHROUGH_F_OPTIONS),m=r.meter(),box=(x,y,w=2,h=2)=>({minX:x,minY:y,maxX:x+w,maxY:y+h}),rows=Array.from({length:128},(_,i)=>({id:String(i),box:box((i%16)*600-4800,Math.floor(i/16)*128-512)}));
+ rows.push({id:'long-negative',box:box(-99999,-1,199998,2)},{id:'vertical',box:box(15.99999999,-99999,2,199998)},{id:'boundary',box:box(16,16,0,0)});
+ const check=(index,current)=>{for(const [q,pad]of [[box(-4800,-512),0],[box(15.99999999,16,0,0),0],[box(0,0),2],[box(-100000,-1),1],[box(99998,-1),1],[box(-640,0),0]]){const hits=r.grid.query(index,q,pad,m);assert(hits);assert.deepEqual(hits,[...new Set(hits)].sort((a,b)=>a-b));for(const [i,{box:b}]of current.entries())if(q.maxX+pad+1e-7>=b.minX&&b.maxX+pad+1e-7>=q.minX&&q.maxY+pad+1e-7>=b.minY&&b.maxY+pad+1e-7>=q.minY)assert(hits.includes(i),'missing F obstruction '+i);}};
+ const built=r.grid.retain(rows,m,null,true);assert.equal(built.mode,'rebuilt');check(built.index,rows);assert(built.index.layerSizes.length>1);assert.equal(r.grid.retain(rows,m,built.index,true).mode,'reused');
+ const changed=rows.map((v,i)=>i===128?{...v,box:box(16,16)}:i===0?{...v,box:box(-99999,-1,199998,2)}:v),updated=r.grid.retain(changed,m,built.index,true);assert.equal(updated.mode,'updated');assert.equal(updated.index,built.index);check(updated.index,changed);
+ const reordered=[...changed].reverse(),rebuilt=r.grid.retain(reordered,m,updated.index,true);assert.equal(rebuilt.mode,'rebuilt');check(rebuilt.index,reordered);
+ assert.equal(r.grid.query(rebuilt.index,box(-99999,-99999,199998,199998),0,m),null);assert.equal(r.grid.build(rows.slice(0,2),m),null);assert.equal(r.grid.build(rows.map((v,i)=>i===0?{...v,box:box(NaN,0)}:v),m),null);
+ assert.equal(r.grid.build(Array.from({length:4096},(_,i)=>({id:String(i),box:box(i*32,0,63,63)})),m),null);
+ const exhausted=r.meter(1);assert.throws(()=>r.grid.build(rows,exhausted),e=>r.diagnostic(e)?.code==='RESOURCE_EXHAUSTED');check(r.grid.build(rows,m),rows);
+});
+
+test('Detached F completes all six sparse 2K lifecycles within unchanged budgets and original independent law',async()=>{
+ const {accelerationLawFactory,BREAKTHROUGH_F_OPTIONS}=await import('../scripts/development/royal-memory-baseline.mjs'),{measureCoronationLayout}=await import('../scripts/development/royal-coronation.mjs'),runtime=await accelerationLawFactory(BREAKTHROUGH_F_OPTIONS),r=await measureCoronationLayout('sparse',{runtime});assert.equal(r.status,'passed');assert.equal(r.rows.length,6);for(const x of r.rows){assert.equal(x.status,'passed');assert.equal(x.work.review.limit,2000000);assert.equal(x.work.apply.limit,4000000);assert(x.work.review.spent<=2000000&&x.work.apply.spent<=4000000);assert.equal(x.independent.status,'passed');assert.equal(x.independent.limit,6000000);for(const k of ['undoWork','redoWork']){assert.equal(x[k].success,true);assert.equal(x[k].limit,4000000);assert(x[k].spent<=4000000);}assert.equal(x.history.limit,32);assert.equal(x.history.byteLimit,16777216);}
+});

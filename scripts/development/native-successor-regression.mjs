@@ -287,11 +287,12 @@ function context(env){
  const weights=json('scripts/development/native-node-weights-20261207.json');
  if(weights.previousWeightSource!==historicalWeights.source)throw Error('Scheduling baseline differs from retained historical weights');
  const inactiveTwoK=message.includes('[native-inactive-two-k]'),coronation=message.includes('[royal-coronation]');if(coronation&&(!inactiveTwoK||identity.tier!=='scout'))throw Error('Coronation requires explicit inactive native Scout');
- return {identity,inventory,weights,inactiveTwoK,coronation};
+ const budgetF=message.includes('[royal-budget-f]');if(budgetF&&(!coronation||identity.tier!=='scout'))throw Error('Budget F requires explicit Coronation Scout');
+ return {identity,inventory,weights,inactiveTwoK,coronation,budgetF};
 }
 async function cli(mode,args,env=process.env){
  if(mode==='full-browser'&&args.length===0)return fullBrowser(env);
- const {identity,inventory,weights,inactiveTwoK,coronation}=context(env);
+ const {identity,inventory,weights,inactiveTwoK,coronation,budgetF}=context(env);
  if(mode==='browser-combine'&&args.length===1){
   const manifest=await verifyNativePreview(undefined,identity.source),expected=successorBrowserLanes(identity.tier,{inactiveTwoK,coronation}).map(lane=>'successor-browser-'+identity.runId+'-'+identity.attempt+'-'+lane).sort();
   if(!same(readdirSync(args[0]).sort(),expected))throw Error('Missing,extra or duplicate browser artifacts');
@@ -309,6 +310,12 @@ async function cli(mode,args,env=process.env){
    const {coronationReceiptInputs,verifyCoronationBrowserReceipt}=await import('./royal-coronation.mjs');coronationInputs=await coronationReceiptInputs();const workers=[];
    for(const engine of ['chromium','firefox'])for(const input of coronationInputs){const lane='coronation-'+engine+'-'+input.layout,dir=resolve(args[0],'successor-browser-'+identity.runId+'-'+identity.attempt+'-'+lane),{verifyInactiveTwoKPreview}=await import('./native-inactive-two-k.mjs'),m=await verifyInactiveTwoKPreview(dir,identity.source);for(const k of ['sha256','playableSha256','inventorySha256'])if(m[k]!==nativeIdentity[k])throw Error('Coronation build differs from native workers');const receipt=json(resolve(dir,coronationWorkerReceiptFile(engine,input.layout)));verifyCoronationBrowserReceipt(receipt,{...nativeIdentity,...identity,engine},[input],{layouts:[input.layout]});workers.push({engine,layout:input.layout,status:receipt.status,passed:receipt.rows.filter(x=>x.status==='passed').length,blocked:receipt.rows.filter(x=>x.status==='refused').length});}
    console.log('ROYAL_CORONATION_COMBINED '+JSON.stringify({...identity,engines:['chromium','firefox'],layouts:coronationInputs.map(x=>x.layout),workers,artifactSha256:nativeIdentity.sha256,active:false}));
+  }
+  if(budgetF){
+   const {budgetFBuild,budgetFInput,budgetFInputIdentity,verifyBudgetFBrowserReceipt}=await import('./royal-budget-f.mjs'),{identity:build}=await budgetFBuild(),inputs=[];
+   for(const kind of ['sparse','mixed-road'])inputs.push(budgetFInputIdentity(await budgetFInput(kind),kind));
+   for(const engine of ['chromium','firefox'])for(const input of inputs){const lane='coronation-'+engine+'-'+(input.kind==='sparse'?'sparse':'complex'),receipt=json(resolve(args[0],'successor-browser-'+identity.runId+'-'+identity.attempt+'-'+lane,'budget-f-'+engine+'-'+input.kind+'.json'));verifyBudgetFBrowserReceipt(receipt,{...build,...identity,engine},input);}
+   console.log('ROYAL_BUDGET_F_COMBINED '+JSON.stringify({...identity,...build,engines:['chromium','firefox'],kinds:inputs.map(x=>x.kind),active:false,receipts:4}));
   }
   const browser=identity.tier==='grand'?combineFullBrowserLanes(payloads,manifest,identity):combineScoutWorkers(payloads.map((payload,i)=>({lane:expected[i].slice(('successor-browser-'+identity.runId+'-'+identity.attempt+'-').length),payload})),manifest,identity,{inactiveTwoK,nativeIdentity,coronation,coronationInputs});
   if(nativeIdentity)console.log('NATIVE_INACTIVE_COMBINED '+JSON.stringify({...identity,artifactSha256:nativeIdentity.sha256,playableSha256:nativeIdentity.playableSha256,inventorySha256:nativeIdentity.inventorySha256,active:false,workers:payloads.filter(p=>p.profile==='royal-breakthrough-e-inactive').map(p=>({engine:p.engine,workflows:p.workflows.length,mixed:p.mixed.length,controls:p.controls.length}))}));

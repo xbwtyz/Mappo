@@ -442,14 +442,81 @@ export async function measureAcceleration({samples=3,tiles=128}={}){
 
 // BatchB contenders live in a disposable,complete module graph so private
 // meter,fact,index and seal identities never mix with another implementation.
-export async function accelerationLawFactory({numbers=false,constants=false,capacity=2048,rectangles=false,browserHtml=null,historicalCapacity=false,preparationFacts=false,movementApplyFacts=false,stableGeometryFacts=false,batchedWriter=false,sharedFrozenPreparation=false,preparationGeometryOnly=false,warmAcceptedFacts=false,descriptorSeal=false,replayFacts=false,localCopy=false,entranceFacts=false,localSealReference=false,expensiveFacts=false,combinedShapeFacts=false,ownedStructureSeal=false,proofRouteBounds=false,adjacentSegments=false,ownedReplay=false,recordStructureAliases=false,orderedScribe=false,broadStructure=false,broadScribe=false,splitStructure=false,splitScribe=false,transformScopes=false,transformLaw=false,transformEquality=false,rotationPreflight=false,infrastructureScopes=false,structuralShapes=false,routeProofInventory=false,operationCensus=false}={}, {captureSource=null}={}){
+// Detached F: adapt cell size per record while retaining the existing total
+// entry budget, query cap, exact predicates and deterministic original order.
+const NW_BREAKTHROUGH_TIERED_GRID=String.raw`
+function nwGeoGridBuild(rows,m,prior=null,retain=false){
+ if(rows.length<NW_GEO_GRID_MIN_ROWS)return {index:null,mode:'scan'};
+ const size=NW_RESEARCH_GRID_SIZES.get(m)??NW_GEO_GRID_SIZE;
+ let entries=0,compatible=!!prior&&prior.size===size&&prior.ids?.length===rows.length&&!!prior.levels;
+ const ranges=[],levels=[],changed=[],layers=new Set();
+ for(let i=0;i<rows.length;i++){
+  m.spend();const row=rows[i],box=row.box;
+  if(![box.minX,box.maxX,box.minY,box.maxY].every(Number.isFinite)||box.minX>box.maxX||box.minY>box.maxY)return {index:null,mode:'scan'};
+  let level=size,r=nwGeoGridRange(box,0,level),n=nwGeoGridCells(r);
+  while(n>16){
+   m.spend();level*=2;
+   if(!Number.isSafeInteger(level))return {index:null,mode:'scan'};
+   r=nwGeoGridRange(box,0,level);n=nwGeoGridCells(r);
+  }
+  if(!r.every(Number.isSafeInteger)||!Number.isSafeInteger(n)||n<1)return {index:null,mode:'scan'};
+  entries+=n;if(entries>Math.min(NW_GEO_GRID_ENTRY_CAP,rows.length*16))return {index:null,mode:'scan'};
+  ranges.push(r);levels.push(level);layers.add(level);
+  if(compatible){
+   m.spend();if(prior.ids[i]!==row.id)compatible=false;
+   else if(level!==prior.levels[i]||r.some((v,j)=>v!==prior.ranges[i][j]))changed.push(i);
+   if(changed.length>8)compatible=false;
+  }
+ }
+ const layerSizes=[...layers].sort((a,b)=>{m.spend();return a-b;});
+ function add(index,i,r,level){
+  m.spend();nwGeoGridEach(r,key=>{m.spend();key=level+'|'+key;let bucket=index.buckets.get(key);if(!bucket){bucket=[];index.buckets.set(key,bucket);}bucket.push(i);});
+ }
+ function removeAt(bucket,i){
+  const j=bucket.findIndex(v=>{m.spend();return v===i;});
+  if(j<0)nwGeoFail('internal index membership mismatch','INTERNAL_VERIFICATION_DEFECT');
+  m.spend(bucket.length-j);bucket.splice(j,1);
+ }
+ if(compatible){
+  for(const i of changed){
+   m.spend();const old=prior.ranges[i],level=prior.levels[i];
+   nwGeoGridEach(old,key=>{m.spend();key=level+'|'+key;const bucket=prior.buckets.get(key);
+    if(!bucket)nwGeoFail('internal index bucket missing','INTERNAL_VERIFICATION_DEFECT');
+    removeAt(bucket,i);if(!bucket.length)prior.buckets.delete(key);
+   });
+  }
+  for(const i of changed)add(prior,i,ranges[i],levels[i]);
+  prior.ranges=ranges;prior.levels=levels;prior.layerSizes=layerSizes;
+  return {index:prior,mode:changed.length?'updated':'reused'};
+ }
+ const index={size,buckets:new Map(),ranges,levels,layerSizes};
+ for(let i=0;i<rows.length;i++)add(index,i,ranges[i],levels[i]);
+ if(retain)index.ids=rows.map(row=>{m.spend();return row.id;});
+ return {index,mode:'rebuilt'};
+}
+function nwGeoGridQuery(index,b,pad,min,m){
+ if(!index)return null;
+ const queries=[];let cells=0;
+ for(const level of index.layerSizes){
+  m.spend();const r=nwGeoGridRange(b,pad+1e-8+1e-7,level),n=nwGeoGridCells(r);
+  if(!r.every(Number.isSafeInteger)||!Number.isSafeInteger(n)||n<1||(cells+=n)>NW_GEO_GRID_QUERY_CAP)return null;
+  queries.push([level,r]);
+ }
+ const out=new Set(),visit=i=>{m.spend();if(i>=min)out.add(i);};
+ for(const [level,r]of queries)nwGeoGridEach(r,key=>{m.spend();for(const i of index.buckets.get(level+'|'+key)||[])visit(i);});
+ const ordered=[];for(const i of out){m.spend();ordered.push(i);}
+ return ordered.sort((a,b)=>{m.spend();return a-b;});
+}
+`;
+
+export async function accelerationLawFactory({numbers=false,constants=false,capacity=2048,rectangles=false,browserHtml=null,historicalCapacity=false,preparationFacts=false,movementApplyFacts=false,stableGeometryFacts=false,batchedWriter=false,sharedFrozenPreparation=false,preparationGeometryOnly=false,warmAcceptedFacts=false,descriptorSeal=false,replayFacts=false,localCopy=false,entranceFacts=false,localSealReference=false,expensiveFacts=false,combinedShapeFacts=false,ownedStructureSeal=false,proofRouteBounds=false,adjacentSegments=false,ownedReplay=false,recordStructureAliases=false,orderedScribe=false,broadStructure=false,broadScribe=false,splitStructure=false,splitScribe=false,transformScopes=false,transformLaw=false,transformEquality=false,rotationPreflight=false,infrastructureScopes=false,structuralShapes=false,routeProofInventory=false,tieredGrid=false,roadRepairInventory=false,operationCensus=false}={}, {captureSource=null}={}){
  assert(captureSource===null||typeof captureSource==='function');
  if(recordStructureAliases)assert(ownedStructureSeal);
  if(transformLaw)assert(transformScopes);
  if(infrastructureScopes)assert(transformScopes&&transformLaw);
  if(structuralShapes)assert(infrastructureScopes&&recordStructureAliases);
  if(routeProofInventory)assert(structuralShapes);
- assert([numbers,constants,rectangles,historicalCapacity,preparationFacts,movementApplyFacts,stableGeometryFacts,batchedWriter,sharedFrozenPreparation,preparationGeometryOnly,warmAcceptedFacts,descriptorSeal,replayFacts,localCopy,entranceFacts,localSealReference,expensiveFacts,combinedShapeFacts,ownedStructureSeal,proofRouteBounds,adjacentSegments,ownedReplay,recordStructureAliases,orderedScribe,broadStructure,broadScribe,splitStructure,splitScribe,transformScopes,transformLaw,transformEquality,rotationPreflight,infrastructureScopes,structuralShapes,routeProofInventory,operationCensus].every(v=>typeof v==='boolean'));assert(browserHtml===null||typeof browserHtml==='string');assert(Number.isInteger(capacity)&&capacity>=0&&capacity<=2048);
+ assert([numbers,constants,rectangles,historicalCapacity,preparationFacts,movementApplyFacts,stableGeometryFacts,batchedWriter,sharedFrozenPreparation,preparationGeometryOnly,warmAcceptedFacts,descriptorSeal,replayFacts,localCopy,entranceFacts,localSealReference,expensiveFacts,combinedShapeFacts,ownedStructureSeal,proofRouteBounds,adjacentSegments,ownedReplay,recordStructureAliases,orderedScribe,broadStructure,broadScribe,splitStructure,splitScribe,transformScopes,transformLaw,transformEquality,rotationPreflight,infrastructureScopes,structuralShapes,routeProofInventory,tieredGrid,roadRepairInventory,operationCensus].every(v=>typeof v==='boolean'));assert(browserHtml===null||typeof browserHtml==='string');assert(Number.isInteger(capacity)&&capacity>=0&&capacity<=2048);
  const root=new URL('../../src/native/',import.meta.url),directory=await mkdtemp(join(tmpdir(),'mappo-acceleration-'));
  try{
   await writeFile(join(directory,'package.json'),'{"type":"module","private":true}');
@@ -486,6 +553,10 @@ export async function accelerationLawFactory({numbers=false,constants=false,capa
     }
    }
    if(name==='world-geometry.js'){
+    if(tieredGrid){
+     const a=source.indexOf('function nwGeoGridBuild('),b=source.indexOf('// Cartography II:',a);
+     assert(a>=0&&b>a);source=source.slice(0,a)+NW_BREAKTHROUGH_TIERED_GRID+'\n'+source.slice(b);source+='\nexport function nwAccelerationGridBuild(rows,m,prior=null,retain=false){return nwGeoGridBuild(rows,m,prior,retain); }\n';
+    }
     if(localCopy){const start=source.indexOf('   const n=project.world;',source.indexOf('export function nwCreateResearchLocalGeometry(')),end=source.indexOf('   // Full structural law still runs',start);assert(start>=0&&end>start);source=source.slice(0,start)+NW_TWO_K_COPY_GEOMETRY_HEAD+'\n'+source.slice(end);for(const [a,b]of [['const structure=nwValidateStructure(project,q);','const structure=copyStructure??nwValidateStructure(project,q);'],['ordinal=ordinals.get(building.id);','ordinal=copy?buildings.length:ordinals.get(building.id);'],['baselineEntities:baseline.entityCount,buildingId:building.id,pathId:bindings[0].targetId,','baselineEntities:baseline.entityCount,copy,buildingId:building.id,pathId:bindings[0].targetId,']]){assert.equal(source.split(a).length,2);source=source.replace(a,b);}}
     source="import {accelerationClock} from './acceleration-clock.js';\n"+source;
     for(const [fn,meter,kind,exported]of [['nwValidateGeometry',1,'full-geometry',true],['nwGeoCheckPolygons',1,'polygon-check',false],['nwGeoTransformPolygons',2,'world-transform',false],['nwGeoCheckPath',1,'path-check',false],['nwGeoGridBuild',1,'grid-build',false],['nwGeoRoadsMeet',2,'road-pair',false],['nwGeoRoadHitsPolygon',2,'road-building-pair',false],['nwGeoPolygonsMeet',2,'building-pair',false]])source=wrap(source,fn,meter,kind,exported);
@@ -596,6 +667,12 @@ export function nwAccelerationNumberStats(reset=false){const result={rows:accele
    if(name==='world-access.js'&&routeProofInventory){
     const a='station=nwSingleMovementStation(c,c.es.get(plan.roadId),m,clearance);';assert.equal(source.split(a).length,3);source=source.replace(a,"station=clearance?nwSingleMovementStation(c,c.es.get(plan.roadId),m,clearance):nwWithResearchRouteInventory(m,c.es,'grid',()=>nwSingleMovementStation(c,c.es.get(plan.roadId),m,clearance));");
     const b='const road=c.es.get(plan.roadId),station=nwSingleMovementStation(c,road,m,clearance);';assert.equal(source.split(b).length,2);source=source.replace(b,"const road=c.es.get(plan.roadId),station=clearance?nwSingleMovementStation(c,road,m,clearance):nwWithResearchRouteInventory(m,c.es,'grid',()=>nwSingleMovementStation(c,road,m,clearance));");
+   }
+   if(name==='world-access.js'&&roadRepairInventory){
+    const a=" const authority=nwCreateAuthority(w,m),entityChanges=new Map(),relationChanges=new Map(),effects=[];";
+    assert.equal(source.split(a).length,2);source=source.replace(a," return nwWithResearchRouteInventory(m,es,'grid',()=>{\n"+a);
+    const b=" return {entityChanges,relationChanges,effects:nwRepairSort(effects)};\n}";
+    assert.equal(source.split(b).length,2);source=source.replace(b," return {entityChanges,relationChanges,effects:nwRepairSort(effects)};\n });\n}");
    }
    if(name==='world-authority.js'&&operationCensus){source="import {accelerationClock} from './acceleration-clock.js';\n"+source;source=wrap(source,'nwAuthIndex',1,'authority-index');}
    if(name==='world-archive.js'){source+='\nexport function nwTwoKWriter(value,m,cache=null,details=false){return nwArchiveWrite(value,m,cache,details); }\n';if(batchedWriter){const start=source.indexOf('function nwArchiveWrite('),end=source.indexOf('// Detached Royal Scribe experiment:',start);assert(start>=0&&end>start);source=source.slice(0,start)+NW_TWO_K_BATCHED_WRITER+'\n'+source.slice(end);}
@@ -719,7 +796,7 @@ export function observeAcceleration(run,{fault=null}={}){if(active)throw Error('
   const transformEqual=transformEquality?(await import(pathToFileURL(join(directory,'world-rotation-edit.js')).href)).nwResearchTransformEqual:null;
   const at=name=>import(pathToFileURL(join(directory,name)).href),[host,geometry,structure,diagnostic,relationships,clock,archive,replication,view,factModule]=await Promise.all([at('preview-host.js'),at('world-geometry.js'),at('world-structure.js'),at('world-diagnostic.js'),at('world-relationships.js'),at('acceleration-clock.js'),at('world-archive.js'),at('world-replication.js'),at('preview-renderer.js'),at('world-facts.js')]);
   const admission=(m,mode,run)=>{assert(['scan','grid'].includes(mode));if(mode==='scan')return run();const token=geometry.nwCreateGeometryIndexContext(),scope=geometry.nwOpenGeometryReview(m,token);try{return relationships.nwWithResearchRelationshipGrid(m,run);}finally{scope.close();geometry.nwResetGeometryIndexContext(token);}};
-  return {transformEqual,create:host.nwCreateEditorHost,meter:structure.nwCreateStructureMeter,diagnostic:diagnostic.nwGetDiagnostic,geometry:geometry.nwValidateGeometry,relationships:relationships.nwValidateRelationships,dyadic:geometry.nwAccelerationExactNumber,ring:geometry.nwAccelerationRing,withNumbers:geometry.nwAccelerationNumbers,numberStats:geometry.nwAccelerationNumberStats,observe:clock.observeAcceleration,observations:clock.readAccelerationObservation,frozenActive:clock.nwPreparationFrozenActive,beginFrozen:clock.nwTwoKBeginFrozen,createScribe:archive.nwCreateResearchCanonicalScribe,withScribe:archive.nwWithResearchCanonicalScribe,canonicalAdmission:(project,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>archive.nwCanonicalWorldBytes(project,m)),createFacts:factModule.nwCreateFactCache,attachFacts:factModule.nwAttachFacts,owned:ownedStructureSeal?{begin:structure.nwBeginOwnedStructure,known:structure.nwOwnedStructureKnown,seal:structure.nwOwnedStructureSeal,active:structure.nwOwnedStructureActive,lease:structure.nwOwnedStructureLease,retain:structure.nwOwnedRetainAllocation,...(structuralShapes?{beginInfrastructure:structure.nwBeginInfrastructureStructure}: {})}:null,createDistrict:relationships.nwCreateResearchLocalRelationships,chooseReplica:(base,request,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>relationships.nwWithResearchRouteBounds(m,()=>replication.nwChooseReplication(base,request,m,null,'grid'))),validateAdmission:(project,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>relationships.nwValidateRelationships(project,m)),verifyReplica:(base,after,request,plan,effects,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>replication.nwVerifyReplicationDelta(base,after,request,plan,effects,m,null,'grid')),render:view.nwRenderPlan,writer:archive.nwTwoKWriter,seal:relationships.nwTwoKSeal,structure:structure.nwValidateStructure,html,limits:structure.NW_LIMITS,decode:archive.nwDecodeNativeDocument,encodeAdmission:(doc,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwEncodeNativeDocument(doc,m)),decodeAdmission:(bytes,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwDecodeNativeDocument(bytes,m)),options:{numbers,constants,capacity,rectangles,historicalCapacity,preparationFacts,movementApplyFacts,stableGeometryFacts,batchedWriter,sharedFrozenPreparation,preparationGeometryOnly,warmAcceptedFacts,descriptorSeal,replayFacts,localCopy,entranceFacts,localSealReference,expensiveFacts,combinedShapeFacts,ownedStructureSeal,proofRouteBounds,adjacentSegments,ownedReplay,recordStructureAliases,orderedScribe,broadStructure,broadScribe,splitStructure,splitScribe,transformScopes,transformLaw,transformEquality,rotationPreflight,infrastructureScopes,structuralShapes,routeProofInventory,operationCensus}};
+  return {grid:tieredGrid?{build:geometry.nwBuildObstructionGrid,query:geometry.nwQueryObstructionGrid,retain:geometry.nwAccelerationGridBuild}:null,transformEqual,create:host.nwCreateEditorHost,meter:structure.nwCreateStructureMeter,diagnostic:diagnostic.nwGetDiagnostic,geometry:geometry.nwValidateGeometry,relationships:relationships.nwValidateRelationships,dyadic:geometry.nwAccelerationExactNumber,ring:geometry.nwAccelerationRing,withNumbers:geometry.nwAccelerationNumbers,numberStats:geometry.nwAccelerationNumberStats,observe:clock.observeAcceleration,observations:clock.readAccelerationObservation,frozenActive:clock.nwPreparationFrozenActive,beginFrozen:clock.nwTwoKBeginFrozen,createScribe:archive.nwCreateResearchCanonicalScribe,withScribe:archive.nwWithResearchCanonicalScribe,canonicalAdmission:(project,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>archive.nwCanonicalWorldBytes(project,m)),createFacts:factModule.nwCreateFactCache,attachFacts:factModule.nwAttachFacts,owned:ownedStructureSeal?{begin:structure.nwBeginOwnedStructure,known:structure.nwOwnedStructureKnown,seal:structure.nwOwnedStructureSeal,active:structure.nwOwnedStructureActive,lease:structure.nwOwnedStructureLease,retain:structure.nwOwnedRetainAllocation,...(structuralShapes?{beginInfrastructure:structure.nwBeginInfrastructureStructure}: {})}:null,createDistrict:relationships.nwCreateResearchLocalRelationships,chooseReplica:(base,request,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>relationships.nwWithResearchRouteBounds(m,()=>replication.nwChooseReplication(base,request,m,null,'grid'))),validateAdmission:(project,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>relationships.nwValidateRelationships(project,m)),verifyReplica:(base,after,request,plan,effects,m=structure.nwCreateStructureMeter())=>admission(m,'grid',()=>replication.nwVerifyReplicationDelta(base,after,request,plan,effects,m,null,'grid')),render:view.nwRenderPlan,writer:archive.nwTwoKWriter,seal:relationships.nwTwoKSeal,structure:structure.nwValidateStructure,html,limits:structure.NW_LIMITS,decode:archive.nwDecodeNativeDocument,encodeAdmission:(doc,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwEncodeNativeDocument(doc,m)),decodeAdmission:(bytes,m=structure.nwCreateStructureMeter(),mode='scan')=>admission(m,mode,()=>archive.nwDecodeNativeDocument(bytes,m)),options:{numbers,constants,capacity,rectangles,historicalCapacity,preparationFacts,movementApplyFacts,stableGeometryFacts,batchedWriter,sharedFrozenPreparation,preparationGeometryOnly,warmAcceptedFacts,descriptorSeal,replayFacts,localCopy,entranceFacts,localSealReference,expensiveFacts,combinedShapeFacts,ownedStructureSeal,proofRouteBounds,adjacentSegments,ownedReplay,recordStructureAliases,orderedScribe,broadStructure,broadScribe,splitStructure,splitScribe,transformScopes,transformLaw,transformEquality,rotationPreflight,infrastructureScopes,structuralShapes,routeProofInventory,tieredGrid,roadRepairInventory,operationCensus}};
  }finally{await rm(directory,{recursive:true,force:true});}
 }
 
@@ -1630,3 +1707,5 @@ export function verifyMixedCopyBrowserReceipt(r,identity){
 }
 
 export async function mixedCopyBrowserFixture(){return prepareMixedCopyBrowserInput();}
+
+export const BREAKTHROUGH_F_OPTIONS=Object.freeze({...BREAKTHROUGH_E_OPTIONS,tieredGrid:true,roadRepairInventory:true});
