@@ -14,7 +14,7 @@ export {nwCreateInactiveTwoKHost,nwInactiveDiagnostic};
 export async function inactiveTwoKInventory(){return archivedEInventory();}
 export async function buildInactiveTwoKPreview(){
  const manifest=await inactiveTwoKInventory(),names=new Set(manifest.modules.map(x=>x.name));
- return buildNativePreviewGraph(file=>dirname(file)===native&&names.has(basename(file))?resolve(overlay,basename(file)):file,file=>dirname(file)===overlay?historySource('src/native/inactive-2k/'+basename(file)):readFile(file,'utf8'));
+ return buildNativePreviewGraph(file=>dirname(file)===native&&names.has(basename(file))?resolve(overlay,basename(file)):file,file=>dirname(file)===overlay?historySource('src/native/inactive-2k/'+basename(file)):dirname(file)===native?historySource('src/native/'+basename(file)):readFile(file,'utf8'));
 }
 export async function writeInactiveTwoKPreview(directory=resolve(root,'artifacts/native-preview'),source=process.env.GITHUB_SHA??null){
  assert(source===null||/^[a-f0-9]{40}$/.test(source));const playable=await buildNativePreview(),html=await buildInactiveTwoKPreview(),inventory=await inactiveTwoKInventory();

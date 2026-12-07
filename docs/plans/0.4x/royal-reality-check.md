@@ -42,3 +42,7 @@ Preserve Review2M, Apply/replay4M, preparation6M, search1.4M plus600k proof rese
 After exact-head qualification, recommend owner hands-on review of the current playable editor using representative real editing tasks; do not automatically start another performance campaign. Rollback is an explicit revert to the qualified parent. Stop for any needed policy/limit change or scope expansion. The approval expires at completion; it grants no publication authority.
 
 Pre-push routing check caught the new editor focus registration missing from its existing positive fast cohort. Add that exact short unit title to the existing catalog; retain every former fast/deferred title, unknown-registration fallback and completed-batch coverage. No routing algorithm or workflow changes.
+
+## First qualification correction
+
+First submission `e24dfb3`, run47910936170, failed shard8 in the two unchanged frozen-E reference assertions. The frozen E compiler still read current presentation dependencies, so the focus UI fix changed its historical artifact from98940d4d… tofb639337…. Freeze its root presentation modules from the same original archive anchor as its engine. The old expected hash and every original test remain unchanged; both failures pass locally after correction. Current playable SHA remainsd0588683…. This is a missed historical-consumer dependency in the first submission, not a runtime law failure. Browser evidence was still pending when diagnosed; no qualification claim.

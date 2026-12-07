@@ -89,5 +89,14 @@
   "rollback": "Explicit revert to qualified4181456;pre-F rollback unchanged",
   "nextAction": "Verify exact-head complete qualification;then owner hands-on usability review",
   "mergeReleaseDeployment": false,
-  "testInventoryFiles": 95
+  "testInventoryFiles": 95,
+  "firstSubmittedSource": "e24dfb368f83876f8a52188038a844de5b0c6b26",
+  "firstAttempt": {
+    "runId": "47910936170",
+    "status": "failed-node-browser-pending",
+    "failedShard": 8,
+    "cause": "Historical E build consumed current presentation modules; two original98940d4d hash assertions failed.",
+    "correction": "Freeze E presentation dependencies from the same original archived Git anchor as its engine. Keep all original tests/assertions and current playable bytes unchanged.",
+    "targetedValidation": "Both failing tests passed locally; exact playable seal verified unchanged."
+  }
 }
