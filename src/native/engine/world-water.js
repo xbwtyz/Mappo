@@ -1,5 +1,6 @@
 // Royal Waters: active F physical laws and bounded river-bank construction.
 import {NW_TRANSLATION_MAX} from './world-primitives.js';
+import {nwValidateRoadAccessContact} from './world-relationships.js';
 import {NW_LIMITS,nwCreateStructureMeter,nwIsNativeWorkMeter} from './world-structure.js';
 import {NW_ARCHIVE_LIMITS} from './world-archive.js';
 import {NwDiagnosticError} from './world-diagnostic.js';
@@ -143,6 +144,10 @@ export function nwValidateWaterPhysical(project,m){
     // a connection, and disconnected recontact/acute overlap still refuses.
     const shared=c.entity.kind==='road'&&other.entity.kind==='road'?[c.entity.payload.startId,c.entity.payload.endId].filter(id=>id===other.entity.payload.startId||id===other.entity.payload.endId):[];
     if(shared.length===1){nwValidateRoadCorridorContact({...c.entity,payload:{...c.entity.payload,width}},other.entity,es,m,approachDegrees);continue;}
+    if(c.entity.kind==='road'&&other.entity.kind==='accessPath'&&width<=c.entity.payload.width){
+     let terminal=null;for(const relation of project.world.relations){m.spend();if(relation.kind==='connection'&&relation.sourceId===other.entity.id&&relation.targetId===c.entity.id){terminal=relation;break;}}
+     if(terminal){nwValidateRoadAccessContact(other.entity,c.entity,terminal,es,m);continue;}
+    }
     nwWaterFail('bridge deck conflicts with unrelated carrier; declare only a supported continuous route',[bridge.id,other.entity.id]);
    }
    const coverageFrom=nwWaterTerminal(c.points,from,m)?c.length:from,coverageTo=nwWaterTerminal(c.points,to,m)?c.length:to;
@@ -406,7 +411,7 @@ function nwCompleteAutomaticBridges(root,i,m,onlyExistingRoads=null,waterBase=nu
  const waterBoxes=[];for(const body of waters)for(const p of body.geometry.polygons){m.spend();waterBoxes.push(nwWaterBounds(p.outer,m));}
  // Resolve each existing declaration once on this invocation's world. This
  // replaces a city-wide carrier x bridge scan, not any coverage predicate.
- const byCarrier=new Map();for(const b of bridges){m.spend();if(retired.has(b.id))continue;const seen=new Set();for(const a of b.geometry.intervals){m.spend();if(seen.has(a.carrierId))continue;seen.add(a.carrierId);const rows=byCarrier.get(a.carrierId)??[];rows.push(b);byCarrier.set(a.carrierId,rows);}}
+ const byCarrier=new Map(),updatedIntervals=new Map();for(const b of bridges){m.spend();if(retired.has(b.id))continue;const seen=new Set();for(const a of b.geometry.intervals){m.spend();if(seen.has(a.carrierId))continue;seen.add(a.carrierId);const rows=byCarrier.get(a.carrierId)??[];rows.push(b);byCarrier.set(a.carrierId,rows);}}
  for(const carrier of es.values()){
   m.spend();if(!['road','accessPath'].includes(carrier.kind)||onlyExistingRoads&&!onlyExistingRoads.has(carrier.id))continue;const points=nwAutoBridgePoints(carrier,es),width=carrier.payload.width,related=byCarrier.get(carrier.id)??[];
 
@@ -414,17 +419,21 @@ function nwCompleteAutomaticBridges(root,i,m,onlyExistingRoads=null,waterBase=nu
   let needs=false;const coverage=[],length=nwWaterLength(points,m);
   for(const b of related)for(const a of b.geometry.intervals){m.spend();if(a.carrierId!==carrier.id)continue;if(a.fromDistance<=length&&a.toDistance<=length)coverage.push([Math.min(a.fromDistance,a.toDistance),Math.max(a.fromDistance,a.toDistance)]);else needs=true;for(const d of [a.fromDistance,a.toDistance]){if(d>length){needs=true;continue;}const p=nwWaterStation(points,d,m);if(d!==0&&!nwWaterTerminal(points,d,m)&&nwAutoBridgeWet([p,p],b.payload.deckWidth,waters,m))needs=true;}}
   coverage.sort((a,b)=>{m.spend();return a[0]-b[0];});let start=0;for(const [a,b]of coverage){m.spend();if(a>start&&nwAutoBridgeWet(nwWaterSlice(points,start,a,m),width,waters,m))needs=true;start=Math.max(start,b);}if(start<length&&nwAutoBridgeWet(nwWaterSlice(points,start,length,m),width,waters,m))needs=true;
-  if(!needs)continue;if(related.length>1||related[0]?.geometry.intervals.length>1)nwBridgeFail('automatic repair of this multi-span route is unsupported','UNSUPPORTED_CAPABILITY',[carrier.id]);
+  if(!needs)continue;if(related.length>1)nwBridgeFail('automatic repair with multiple decks on one carrier is unsupported','UNSUPPORTED_CAPABILITY',[carrier.id]);
   const prior=related[0],deckWidth=prior?.payload.deckWidth??width,extent=nwAutoBridgeExtent(points,deckWidth,waters,m,carrier.id);if(!extent)continue;
-  if(prior){const a=prior.geometry.intervals[0],lo=Math.min(a.fromDistance,a.toDistance),hi=Math.max(a.fromDistance,a.toDistance);
+  const intervals=prior?(updatedIntervals.get(prior.id)??prior.geometry.intervals):[],indices=[];for(let k=0;k<intervals.length;k++){m.spend();if(intervals[k].carrierId===carrier.id)indices.push(k);}if(indices.length>1)nwBridgeFail('automatic repair of a repeated carrier route is unsupported','UNSUPPORTED_CAPABILITY',[carrier.id,prior.id]);
+  if(prior){const index=indices[0],a=intervals[index],lo=Math.min(a.fromDistance,a.toDistance),hi=Math.max(a.fromDistance,a.toDistance);
    // Keep continuing stations where they are in range and their full end
    // cap remains dry. Otherwise review a freshly constructed dry approach;
    // never clamp or percentage-rescale the stored span.
    for(const [key,d]of [['fromDistance',lo],['toDistance',hi]])if(d<=length){const p=nwWaterStation(points,d,m);if(!nwAutoBridgeWet([p,p],deckWidth,waters,m))extent[key]=key==='fromDistance'?Math.min(extent[key],d):Math.max(extent[key],d);}
-   if(a.fromDistance>a.toDistance)[extent.fromDistance,extent.toDistance]=[extent.toDistance,extent.fromDistance];}
-  const request={operation:prior?'bridge-reshape':'bridge-create',...(prior?{targetId:prior.id}:{}),intervals:[{carrierId:carrier.id,...extent}],name:prior?.payload.name??(carrier.kind==='road'?'Road bridge':'Footbridge'),deckWidth},r=nwBridgeStage(project,request,m);project=r.project;effects.push(...r.effects);steps.push(r.reservation);
+   if(a.fromDistance>a.toDistance)[extent.fromDistance,extent.toDistance]=[extent.toDistance,extent.fromDistance];
+   // Preserve the declared route and its exact internal joins. Only its outer
+   // abutments may extend through the existing bounded placement constructor.
+   if(index>0)extent.fromDistance=a.fromDistance;if(index<intervals.length-1)extent.toDistance=a.toDistance;}
+  const nextIntervals=prior?intervals.map((a,k)=>{m.spend();return k===indices[0]?{carrierId:carrier.id,...extent}:a;}):[{carrierId:carrier.id,...extent}],request={operation:prior?'bridge-reshape':'bridge-create',...(prior?{targetId:prior.id}:{}),intervals:nextIntervals,name:prior?.payload.name??(carrier.kind==='road'?'Road bridge':'Footbridge'),deckWidth},r=nwBridgeStage(project,request,m);project=r.project;if(prior)updatedIntervals.set(prior.id,nextIntervals);effects.push(...r.effects);steps.push(r.reservation);
  }
- return {project,intent:i,effects,reservation:{root:root.reservation,steps},created:root.created};
+ return {project,intent:i,effects:[...new Map(effects.map(e=>{m.spend();return [e.id,e];})).values()],reservation:{root:root.reservation,steps},created:root.created};
 }
 
 // Complete crossings only on actually changed roads. Newly wet corridors

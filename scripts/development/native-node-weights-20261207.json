@@ -298,7 +298,7 @@
     {
       "file": "tests/native-waters.test.js",
       "ms": 20000,
-      "tests": 91,
+      "tests": 94,
       "basis": "conservative local scheduling estimate including actual 2K water deletion and all retained waters cases; not hosted timing"
     },
     {

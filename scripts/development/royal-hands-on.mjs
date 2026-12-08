@@ -50,3 +50,5 @@ export function buildWaterUsabilityBaseline(){return buildFrozenBaseline('86bf88
 export function buildDryCarrierBaseline(){return buildFrozenBaseline('3d5f49a66cb974aab54849fb446805ac8464a4c8','3472eae0bc44be1f1848abd94f4c9307d71485201282c5bd05f813c5ef2529a2');}
 
 export function buildShortCarrierBaseline(){return buildFrozenBaseline('8505118aebc9e70c13bd16398fc748b1343840c0','6e675fc1f0a4313996254e6c877e762dc428150848209b11af3bddbf9fa53444');}
+
+export function buildMultiBridgeBaseline(){return buildFrozenBaseline('a201d9d5ddfc14a41854a1521fb75f628a403be8','e983a48ae0c882ffc22404146260cfed0bb154de9f6a36e948e4e3bd97dd67b3');}

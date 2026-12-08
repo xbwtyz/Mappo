@@ -206,7 +206,7 @@
     },
     {
       "name": "world-relationships.js",
-      "sha256": "57b15651c96a8bdb06c1ea9e3d80204523b80c9520a2bca6b5f5992b2777e4f6",
+      "sha256": "c2b04fc75b489ec0eab3a34bee45c5c5701969698928e414bc558e28060103e9",
       "bytes": 47926
     },
     {
@@ -266,7 +266,7 @@
     },
     {
       "name": "world-water.js",
-      "sha256": "1b2c2d21b4564925f48050dddb78f180b0f762fa76a8fbe75b9ce5df2d9b9cdb",
+      "sha256": "edb7b3ea2be4d1e62521ef70aa105989e17118af5b6c86ecce2a8386898dfa0b",
       "bytes": 59114
     }
   ],

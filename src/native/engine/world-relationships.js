@@ -157,6 +157,13 @@ function nwLawRoadClear(points,r,station,road,es,m){
  const along=(b.x-c.x)*ux+(b.y-c.y)*uy;
  if(along<=r+NW_ACCESS_TOL||length-along<=r+NW_ACCESS_TOL)nwLawFail('access cap exceeds road segment span');
 }
+// Reuse the original road-terminal proof for a deck contained in that same
+// road corridor. A connection record alone never waives physical clearance.
+export function nwValidateRoadAccessContact(path,road,relation,es,m){
+ if(path.kind!=='accessPath'||road.kind!=='road'||relation.kind!=='connection'||relation.sourceId!==path.id||relation.targetId!==road.id||relation.payload?.sourcePort?.kind!=='endpoint'||!['start','end'].includes(relation.payload.sourcePort.end)||relation.payload?.targetPort?.kind!=='roadStation')nwLawFail('explicit road terminal required');
+ const ordered=nwLawPathFrom(path,relation.payload.sourcePort.end==='start'?'end':'start'),station=nwLawStation(road,relation.payload.targetPort,es,m);
+ nwLawRoadClear(ordered,path.payload.width/2,station,road,es,m);return true;
+}
 // Research-only rejection preflight for a staged single-building translation.
  // The original full law still runs for every surviving candidate and every
  // independent proof. No preflight result is an acceptance receipt.
