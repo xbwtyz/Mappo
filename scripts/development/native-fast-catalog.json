@@ -134,7 +134,8 @@
         "Royal Sculptor II: edge insertion follows the projected click, not the midpoint",
         "vertex insertion hit zone is forgiving in screen pixels, excludes endpoints and ambiguous edges",
         "Royal Chisel: selected edges share one deduplicated movement endpoint inventory",
-        "Royal Angles: physical grips cover skew edges, track exact identity and project perpendicular motion"
+        "Royal Angles: physical grips cover skew edges, track exact identity and project perpendicular motion",
+        "Bridge widgets expose outer and paired internal chain ends with width grips without mutating geometry"
       ],
       "deferred": []
     },

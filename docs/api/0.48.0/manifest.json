@@ -4203,6 +4203,42 @@
                   "dy"
                 ],
                 "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "bridge-end-adjust"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "intervalIndex": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 127
+                  },
+                  "end": {
+                    "enum": [
+                      "start",
+                      "end"
+                    ]
+                  },
+                  "distance": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 12800000
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "intervalIndex",
+                  "end",
+                  "distance"
+                ],
+                "additionalProperties": false
               }
             ]
           },
@@ -8624,6 +8660,48 @@
         "additionalProperties": false
       },
       "note": "Nonzero movement, existing coordinate/work bounds and all physical/authority laws remain mandatory. No water or bridge identity replacement."
+    },
+    {
+      "operation": "bridge-end-adjust",
+      "description": "Adjust one bridge section end; shortening an internal end atomically separates the route at its dry join.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "bridge-end-adjust"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "intervalIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127
+          },
+          "end": {
+            "enum": [
+              "start",
+              "end"
+            ]
+          },
+          "distance": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 12800000
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "intervalIndex",
+          "end",
+          "distance"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Complete atomic proposal, exact consent, original limits; no rerouting or topology inference."
     }
   ],
   "responses": {

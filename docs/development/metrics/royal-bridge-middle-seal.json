@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Royal Waters independent middle bridge ends",
+  "baseline": {
+    "source": "5a7e73f5604e60aa0f1a22a6bf1714969eedaebe",
+    "sha256": "ab0affb774d35b90a55cb6554334f23c28947c3d9057ae41253efbe14f15ab1e",
+    "bytes": 1295027
+  },
+  "candidate": {
+    "sha256": "0297e6d9ac015ebf7f40e75dfad33673ab857f24b68fe43f63956cb2c451194e",
+    "bytes": 1299178
+  },
+  "schema": 12,
+  "apiVersion": "0.48.0",
+  "limitsChanged": false,
+  "status": "local-focused-hosted-pending"
+}

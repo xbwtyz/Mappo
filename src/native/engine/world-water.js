@@ -161,7 +161,7 @@ import {nwCreateAuthority,nwRequireAuthority} from './world-authority.js';
 import {nwValidateRelationships} from './world-relationships.js';
 import {nwStageBridgeRoad,nwStageAutomaticRoad,nwValidateBridgeRoad,nwReserveRoadEdit,nwBuildRoadEdit} from './world-road-edit.js';
 import {nwStageBridgeWater} from './world-land.js';
-const NW_BRIDGE_OPERATIONS=['bridge-create','bridge-reshape','bridge-retire','crossing-create','water-crossing','automatic-crossing','bridge-customize','water-translate'];
+const NW_BRIDGE_OPERATIONS=['bridge-create','bridge-reshape','bridge-retire','crossing-create','water-crossing','automatic-crossing','bridge-customize','water-translate','bridge-end-adjust'];
 export function nwIsBridgeIntent(q){return NW_BRIDGE_OPERATIONS.includes(Object.getOwnPropertyDescriptor(q??{},'operation')?.value);}
 function nwBridgeFail(s,code='INVALID_INPUT',ids=[]){throw new NwDiagnosticError(code,'Royal Bridges: '+s,{affectedRecordIds:ids.slice(0,32)},'waters');}
 function nwBridgeFields(q,keys){if(!q||Array.isArray(q)||Object.keys(q).sort().join('|')!==[...keys].sort().join('|'))nwBridgeFail('exact command fields required');}
@@ -173,6 +173,7 @@ function nwBridgeNormalizeOwned(q,m){
  if(q.operation==='water-translate'){nwBridgeFields(q,['operation','targetId','dx','dy']);if(typeof q.targetId!=='string'||!q.targetId||![q.dx,q.dy].every(v=>Number.isFinite(v)&&Math.abs(v)<=NW_TRANSLATION_MAX)||!q.dx&&!q.dy)nwBridgeFail('water identity and nonzero bounded movement required');return q;}
  if(q.operation==='automatic-crossing'){nwBridgeFields(q,['operation','edit']);if(!q.edit||!['road-draw','path-create','container-create','container-reshape'].includes(q.edit.operation))nwBridgeFail('supported road, path or water edit required');if(q.edit.operation==='path-create'){nwBridgeFields(q.edit,['operation','points','width']);nwBridgeNormalizeOwned({operation:'crossing-create',carrier:{kind:'accessPath',points:q.edit.points,width:q.edit.width},spans:[{fromDistance:0,toDistance:1,name:'Footbridge',deckWidth:q.edit.width}]},m);}return q;}
  if(q.operation==='bridge-customize'){const keys=Object.keys(q);nwBridgeFields(q,['operation','targetId',...['appearance','deckWidth','length'].filter(k=>Object.hasOwn(q,k))]);if(keys.length<3||typeof q.targetId!=='string'||!q.targetId)nwBridgeFail('bridge and at least one adjustment required');if(Object.hasOwn(q,'appearance')&&!NW_BRIDGE_APPEARANCES.includes(q.appearance))nwBridgeFail('unsupported bridge appearance');for(const k of ['deckWidth','length'])if(Object.hasOwn(q,k)&&(!Number.isFinite(q[k])||q[k]<.01||q[k]>(k==='length'?NW_LIMITS.coordinate*NW_LIMITS.path:NW_LIMITS.coordinate)))nwBridgeFail('positive bounded bridge dimensions required');return q;}
+ if(q.operation==='bridge-end-adjust'){nwBridgeFields(q,['operation','targetId','intervalIndex','end','distance']);if(typeof q.targetId!=='string'||!q.targetId||!Number.isSafeInteger(q.intervalIndex)||q.intervalIndex<0||q.intervalIndex>=NW_LIMITS.path||!['start','end'].includes(q.end)||!Number.isFinite(q.distance)||q.distance<0||q.distance>NW_LIMITS.coordinate*NW_LIMITS.path)nwBridgeFail('bounded bridge section end required');return q;}
  if(q.operation==='bridge-retire'){nwBridgeFields(q,['operation','targetId']);if(typeof q.targetId!=='string'||!q.targetId)nwBridgeFail('bridge identity required');return q;}
  if(q.operation==='bridge-create'||q.operation==='bridge-reshape'){
   nwBridgeFields(q,['operation',...(q.operation==='bridge-reshape'?['targetId']:[]),'intervals','name','deckWidth',...(Object.hasOwn(q,'appearance')?['appearance']:[])]);nwBridgeDimensions(q);
@@ -218,6 +219,21 @@ function nwBridgeStage(base,request,m){
   return {...r,intent:i,effects:r.effects.map(e=>{m.spend();return e.id===water.id?{...e,action:'translate'}:e;})};
  }
  if(i.operation==='automatic-crossing')return nwAutomaticBridgeStage(base,i,m);
+ if(i.operation==='bridge-end-adjust'){
+  const e=w.entities.find(e=>{m.spend();return e.id===i.targetId;});if(e?.kind!=='bridgeSpan'||i.intervalIndex>=e.geometry.intervals.length)nwBridgeFail('select an existing bridge section');
+  const prior=e.geometry.intervals,index=i.intervalIndex,a=prior[index],key=i.end==='start'?'fromDistance':'toDistance';if(i.distance===a[key])nwBridgeFail('no actual bridge end change');
+  const intervals=prior.map((row,k)=>{m.spend();return k===index?{...row,[key]:i.distance}:row;}),internal=i.end==='start'?index>0:index<prior.length-1;
+  if(!internal){const r=nwBridgeStage(base,{operation:'bridge-reshape',targetId:e.id,intervals,name:e.payload.name,deckWidth:e.payload.deckWidth},m);return {...r,intent:i};}
+  // Only shorten one existing interval away from its explicit shared join.
+  // Partition the existing route, never stretch a carrier or invent a crossing.
+  const direction=Math.sign(a.toDistance-a.fromDistance);if(direction*(i.distance-a.fromDistance)<=0||direction*(a.toDistance-i.distance)<=0)nwBridgeFail('an internal end must shorten within its existing section','GEOMETRIC_CONFLICT',[e.id,a.carrierId]);
+  for(const r of [...w.policies.rules,...w.policies.locks]){m.spend();if(r.targetId===e.id)nwBridgeFail('bridge separation requires explicit policy reconciliation','AUTHORITY_RESTRICTION',[e.id]);}
+  for(const r of w.relations){m.spend();if(r.sourceId===e.id||r.targetId===e.id)nwBridgeFail('bridge separation requires explicit relationship reconciliation','AUTHORITY_RESTRICTION',[e.id,r.id]);}
+  const cut=i.end==='start'?index:index+1,prefix=nwBridgeStage(base,{operation:'bridge-reshape',targetId:e.id,intervals:intervals.slice(0,cut),name:e.payload.name,deckWidth:e.payload.deckWidth},m),suffix=nwBridgeStage(prefix.project,{operation:'bridge-create',intervals:intervals.slice(cut),name:e.payload.name,deckWidth:e.payload.deckWidth,...(Object.hasOwn(e.payload,'appearance')?{appearance:e.payload.appearance}:{})},m),effect=suffix.effects[0];
+  nwRequireAuthority(nwCreateAuthority(suffix.project.world,m),{...effect,actor:'automated'},{defaultAllowed:true,guard:true});
+  const project={...suffix.project,world:{...suffix.project.world,entities:[...suffix.project.world.entities].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;})}};
+  return {project,intent:i,effects:[...prefix.effects,{...effect,actor:'automated'}],reservation:{steps:[prefix.reservation,suffix.reservation]}};
+ }
  if(i.operation==='bridge-customize'){
   const e=w.entities.find(e=>{m.spend();return e.id===i.targetId;});if(e?.kind!=='bridgeSpan')nwBridgeFail('select a bridge');let intervals=e.geometry.intervals;
   if(Object.hasOwn(i,'length')){if(intervals.length!==1)nwBridgeFail('length control requires a single carrier span','UNSUPPORTED_CAPABILITY');const a=intervals[0];intervals=[{...a,toDistance:a.fromDistance+Math.sign(a.toDistance-a.fromDistance)*i.length}];}
