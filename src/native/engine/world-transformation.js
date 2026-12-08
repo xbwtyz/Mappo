@@ -1,3 +1,4 @@
+import {nwBridgeJunctionFollowers} from './world-geometry.js';
 import {nwRepairMovedRoadBridges} from './world-water.js';
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import { nwPosePoint } from './world-pose.js';
@@ -218,11 +219,13 @@ export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repai
    for(const id of [target.payload.startId,target.payload.endId])translatePoint(es.get(id));
   }
   const movedJunctions=new Set(changed.keys());
+  const stubFollowers=nwBridgeJunctionFollowers(w,movedJunctions,new Set([target.id]),m,es),followerRoads=new Set(stubFollowers.map(f=>f.roadId)),followerAuthority=stubFollowers.length?nwCreateAuthority(w,m):null;
+  for(const f of stubFollowers){for(const id of [f.roadId,f.junctionId]){m.spend();nwRequireAuthority(followerAuthority,{id,actor:'automated',action:'translate'},{defaultAllowed:true,guard:true});}translatePoint(es.get(f.junctionId));movedJunctions.add(f.junctionId);}
   const after=new Map(es);for(const [id,e] of changed)after.set(id,e);
   const affectedRoads=new Set();
   for(const road of w.entities){
    m.spend();if(road.kind!=='road'||(!movedJunctions.has(road.payload.startId)&&!movedJunctions.has(road.payload.endId)))continue;
-   affectedRoads.add(road.id);if(road.id!==target.id)effect(road.id,'road','reshape');
+   affectedRoads.add(road.id);if(road.id!==target.id)effect(road.id,'road',followerRoads.has(road.id)?'translate':'reshape');
   }
   for(const r of w.relations){
    m.spend();if(r.kind!=='connection'||!affectedRoads.has(r.targetId))continue;

@@ -1,3 +1,4 @@
+import {nwBridgeJunctionFollowers} from './world-geometry.js';
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 // RE-7B: detached group intent and dependency inventory, not a candidate or receipt.
@@ -63,6 +64,7 @@ export function nwInventoryGroupTranslation(base,request,m=nwCreateStructureMete
   if(e.kind==='junction')junction(id);
   if(e.kind==='road'){junction(e.payload.startId);junction(e.payload.endId);}
  }
+ const stubFollowers=nwBridgeJunctionFollowers(w,junctions,selected,m,es),followerRoads=new Set(stubFollowers.map(f=>f.roadId));for(const f of stubFollowers){m.spend();junction(f.junctionId);protectedIds.add(f.roadId);}
  for(const id of junctions)effect(mandatory,id,'junction','translate');
  for(const e of w.entities){
   m.spend();if(e.kind!=='road')continue;
@@ -72,7 +74,7 @@ export function nwInventoryGroupTranslation(base,request,m=nwCreateStructureMete
   // Even a co-moved unselected straight road retains conservative reshape
   // authority. Curved incident roads are inventoried, not approved.
   roads.set(e.id,{id:e.id,startId:e.payload.startId,endId:e.payload.endId,startMoves,endMoves,explicit,rigid:startMoves&&endMoves&&(explicit||!e.geometry.interior.length)});
-  effect(mandatory,e.id,'road',explicit?'translate':'reshape');
+  effect(mandatory,e.id,'road',explicit||followerRoads.has(e.id)?'translate':'reshape');
  }
  // Discover affected access paths by either endpoint, then collect both
  // terminal constraints from the same original snapshot. No spatial inference.
@@ -122,5 +124,5 @@ export function nwInventoryGroupTranslation(base,request,m=nwCreateStructureMete
    guards.set(r.id,{id:r.id,kind:r.kind,action:'rebind',actor:'automated',guard:true});
   }
  }
- return Object.freeze({intent,movedJunctionIds:nwGroupIds(junctions,m),affectedRoads:nwGroupRows(roads.values(),m),affectedAccessPaths:nwGroupRows(access,m),protectedIds:nwGroupIds(protectedIds,m),mandatoryEffects:nwGroupRows(mandatory.values(),m),potentialEffects:nwGroupRows(potential.values(),m),relationGuards:nwGroupRows(guards.values(),m)});
+ return Object.freeze({intent,stubFollowers:Object.freeze(stubFollowers.map(Object.freeze)),movedJunctionIds:nwGroupIds(junctions,m),affectedRoads:nwGroupRows(roads.values(),m),affectedAccessPaths:nwGroupRows(access,m),protectedIds:nwGroupIds(protectedIds,m),mandatoryEffects:nwGroupRows(mandatory.values(),m),potentialEffects:nwGroupRows(potential.values(),m),relationGuards:nwGroupRows(guards.values(),m)});
 }

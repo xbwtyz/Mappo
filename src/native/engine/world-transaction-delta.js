@@ -1,3 +1,4 @@
+import {nwBridgeJunctionFollowers} from './world-geometry.js';
 import {nwRepairMovedRoadBridges} from './world-water.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 // Independent effect inventory for the first translation-only capability.
@@ -27,6 +28,7 @@ function nwVerifyTranslationCore(before,after,intent,reported,m,bridgeProof){
  if(!target||!['parcel','building','road','junction','region','settlement'].includes(target.kind))nwDeltaFail('invalid intent target');
  if(bridgeProof&&bridges.size&&['road','junction'].includes(target.kind))return nwVerifyMovingBridges(before,after,intent,reported,m,bridges,false,(root,rows)=>nwVerifyTranslationCore(before,root,intent,rows,m,false));
  const roadRoots=target.kind==='road'?new Set([target.payload.startId,target.payload.endId]):target.kind==='junction'?new Set([target.id]):new Set();
+ const followers=nwBridgeJunctionFollowers(a,roadRoots,new Set([target.id]),m,old),followerRoads=new Set(followers.map(f=>f.roadId)),followerAuthority=followers.length?nwCreateAuthority(a,m):null;for(const f of followers){m.spend();roadRoots.add(f.junctionId);for(const id of [f.roadId,f.junctionId])nwRequireAuthority(followerAuthority,{id,actor:'automated',action:'translate'},{defaultAllowed:true,guard:true});}
  const displaced=p=>({...p,x:p.x+intent.dx||0,y:p.y+intent.dy||0});
  for(const e of a.entities){
   m.spend();const n=next.get(e.id);
@@ -42,13 +44,13 @@ function nwVerifyTranslationCore(before,after,intent,reported,m,bridgeProof){
   if(!nwDeltaEqual(e.geometry,n.geometry,m)){
    if(e.kind==='junction')junctions.add(e.id);
    if(e.id!==target.id&&!['junction','accessPath'].includes(e.kind))nwDeltaFail('unexpected companion geometry');
-   if(e.id!==target.id&&e.kind==='junction'&&(target.kind!=='road'||![target.payload.startId,target.payload.endId].includes(e.id)))nwDeltaFail('unrelated junction change');
+   if(e.id!==target.id&&e.kind==='junction'&&!roadRoots.has(e.id))nwDeltaFail('unrelated junction change');
    if(e.id!==target.id&&e.kind==='accessPath'&&(target.kind!=='building'||!a.relations.some(r=>r.kind==='access-binding'&&r.sourceId===target.id&&r.targetId===e.id)))nwDeltaFail('unrelated access path change');
    effects.set(e.id,{id:e.id,kind:e.kind,action:e.kind==='accessPath'?'reshape':'translate'});
   }
  }
  for(const e of a.entities){
-  m.spend();if(e.kind==='road'&&(junctions.has(e.payload.startId)||junctions.has(e.payload.endId)))effects.set(e.id,{id:e.id,kind:e.kind,action:e.id===target.id?'translate':'reshape'});
+  m.spend();if(e.kind==='road'&&(junctions.has(e.payload.startId)||junctions.has(e.payload.endId)))effects.set(e.id,{id:e.id,kind:e.kind,action:e.id===target.id||followerRoads.has(e.id)?'translate':'reshape'});
  }
  const oldRelations=new Map(a.relations.map(r=>[r.id,r])),seen=new Set();
  for(const e of b.relations){
@@ -82,11 +84,12 @@ function nwVerifyRoadRepairCore(before,after,i,reported,m,reassignments,allowNoR
  if(!target||!['road','junction'].includes(target.kind))nwDeltaFail('invalid road repair target');
  if(bridgeProof&&bridges.size)return nwVerifyMovingBridges(before,after,i,reported,m,bridges,true,(root,rows)=>nwVerifyRoadRepairCore(before,root,i,rows,m,reassignments,allowNoRepair,false,after));
  const moved=new Set(target.kind==='road'?[target.payload.startId,target.payload.endId]:[target.id]),roads=new Set();
+ const followers=nwBridgeJunctionFollowers(a,moved,new Set([target.id]),m,old),followerRoads=new Set(followers.map(f=>f.roadId)),followerAuthority=followers.length?nwCreateAuthority(a,m):null;for(const f of followers){m.spend();moved.add(f.junctionId);for(const id of [f.roadId,f.junctionId])nwRequireAuthority(followerAuthority,{id,actor:'automated',action:'translate'},{defaultAllowed:true,guard:true});}
  const mark=(e,action)=>effects.set(e.id,{id:e.id,kind:e.kind,action,actor:e.id===i.targetId?'manual':'automated'});
  for(const e of old.values()){
   m.spend();
   if(e.kind==='road'&&(moved.has(e.payload.startId)||moved.has(e.payload.endId))){
-   roads.add(e.id);mark(e,e.id===target.id?'translate':'reshape');
+   roads.add(e.id);mark(e,e.id===target.id||followerRoads.has(e.id)?'translate':'reshape');
   }
  }
  const routes=new Map(),bindings=new Map(),connectionCounts=new Map();

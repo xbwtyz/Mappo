@@ -1,3 +1,4 @@
+import {nwBridgeJunctionFollowers} from './world-geometry.js';
 import {nwVerifyMovingBridges} from './world-transaction-delta.js';
 import { nwMoveBentStation } from './world-transformation.js';
 import { nwPosePoint } from './world-pose.js';
@@ -107,10 +108,11 @@ function nwVerifyGroupMovementRecords(base,after,request,plan,reported,m,authori
   if(e.kind==='junction')junctions.add(id);
   if(e.kind==='road'){junctions.add(e.payload.startId);junctions.add(e.payload.endId);}
  }
+ const stubFollowers=nwBridgeJunctionFollowers(a,junctions,selected,m,old),followerRoads=new Set(stubFollowers.map(f=>f.roadId));for(const f of stubFollowers){m.spend();junctions.add(f.junctionId);}
  for(const e of old.values()){
   m.spend();const n=next.get(e.id);
   if(!n)nwGroupDeltaFail('missing entity: '+e.id);
-  if(e.kind==='road'&&(junctions.has(e.payload.startId)||junctions.has(e.payload.endId))){roads.add(e.id);mark(e,selected.has(e.id)?'translate':'reshape');}
+  if(e.kind==='road'&&(junctions.has(e.payload.startId)||junctions.has(e.payload.endId))){roads.add(e.id);mark(e,selected.has(e.id)||followerRoads.has(e.id)?'translate':'reshape');}
   if(junctions.has(e.id)){
    if(e.kind!=='junction'||!eq({...e,geometry:{...e.geometry,position:shift(e.geometry.position)}},n))nwGroupDeltaFail('exact junction displacement differs: '+e.id);
    mark(e,'translate');continue;
@@ -200,6 +202,7 @@ function nwVerifyGroupMovementRecords(base,after,request,plan,reported,m,authori
   if(!eq(expected,actual))nwGroupDeltaFail('alternate plan differs');
  }
  const authority=nwCreateAuthority(authorityBase.world,m),actual=nwGroupDeltaSorted(effects.values(),m);
+ for(const f of stubFollowers)for(const id of [f.roadId,f.junctionId]){m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'translate'},{defaultAllowed:true,guard:true});}
  for(const id of selected){m.spend();const e=old.get(id);if(e.kind==='road'&&e.geometry.interior.length)nwRequireAuthority(authority,{id,actor:'manual',action:'reshape'},{defaultAllowed:true});}
  for(const e of actual){m.spend();nwRequireAuthority(authority,e,{defaultAllowed:true});}
  for(const r of edges.values()){

@@ -24,7 +24,7 @@ import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwCreatePublicApi } from './public-api.js';
 import { nwBoundaryHandleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle,nwAxisScaleGrip,nwSampleAxisScale,nwSamplePivotDrag } from './preview-handles.js';
 import { nwFrontageGuide,nwPickFrontageEdge,nwDrawFrontageGuide } from './preview-frontage.js';
-import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveVisual,nwLiveDisplacement,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from './preview-live.js';
+import { nwStubFollowersForSelection,nwLiveTranslation,nwLiveGroupTranslation,nwLiveVisual,nwLiveDisplacement,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from './preview-live.js';
 // Session-local, immutable source witness. Current-world replication remains
 // the only authority for geometry, relationships, allocation and permissions.
 function nwClipboardWitness(view,ids){
@@ -169,6 +169,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').title=s;el('nw-status').dataset.error=String(error);};
  const blocked=()=>status('Apply or cancel this edit first',true);
  const workbench=nwCreateWorkbench(doc,win,{busy:()=>!!gesture||!!roadDraft||!!landDraft||!!insertionDraft||!!stampDraft,onBlocked:blocked,onLayout:(preserve=false)=>{cancelGesture();if(!preserve)layoutFitPending=true;queuePaint();},onToolChange:()=>{moveKey=false;clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();paint();}});
+ const stubPanel=doc.createElement('section'),stubSummary=doc.createElement('strong'),stubFocus=doc.createElement('button');stubPanel.id='nw-stub-followers';stubPanel.hidden=true;stubPanel.style.cssText='border-left:3px solid #a76612;padding:6px 8px;margin:6px 0';stubSummary.id='nw-stub-followers-summary';stubFocus.id='nw-stub-followers-focus';stubFocus.type='button';stubFocus.textContent='Show on map';stubPanel.append(stubSummary,doc.createTextNode(' '),stubFocus);el('nw-live-feedback').after(stubPanel);let stubCache=null,shownStubFollowers=[];
+
  function clearDiagnostic(){diagnosticError=null;diagnosticCache=null;const panel=el('nw-diagnostic');panel.hidden=true;delete panel.dataset.code;el('nw-failed-request').value='';el('nw-failed-request-panel').hidden=true;}
  let presenting=false,recoveryTimer=null,recoveryEnabled=false,restoringRecovery=false;
  const recovery=nwCreateRecoverySlot(()=>win.localStorage);
@@ -497,6 +499,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!camera||layoutFitPending){camera=workbench.fit(view.plan.bounds,nwFitCamera);layoutFitPending=false;}
   else if(canvasCenter&&(center.x!==canvasCenter.x||center.y!==canvasCenter.y))camera=nwPanCamera(camera,canvasCenter.x-center.x,canvasCenter.y-center.y);
   canvasCenter=center;
+  if(stubCache?.view!==view||stubCache.review!==review){
+   const roots=review?.intent?.targetIds??(review?.intent?.targetId?[review.intent.targetId]:[]),ids=new Set((review?.effects??[]).filter(e=>e.kind==='road'&&e.action==='translate'&&!roots.includes(e.id)).map(e=>e.id));
+   stubCache={view,review,followers:ids.size?nwStubFollowersForSelection(view.document.project,roots).filter(f=>ids.has(f.roadId)):[]};
+  }
+  shownStubFollowers=review?stubCache.followers:gesture?.descriptor?.stubFollowers??[];stubPanel.hidden=!shownStubFollowers.length;stubFocus.disabled=!review;stubSummary.textContent=shownStubFollowers.length+' short connected road'+(shownStubFollowers.length===1?' will':'s will')+' move with this junction.'+(!review&&shownStubFollowers.length?' Drag preview · not validated.':'');
   const transform=gesture?.transform;
   const vertexLive=gesture?.vertex&&gesture.moved&&gesture.base===view?(gesture.boundary?.corner?nwCornerVisual(view.plan,gesture.boundary.guide,gesture.boundary.corner,gesture.dx,gesture.dy):nwVertexVisual(view.plan,gesture.boundary?.guide??vertexGuide,gesture.keys,gesture.dx,gesture.dy)):null;
   const live=gesture?.edit&&gesture.moved&&gesture.base===view?nwLiveVisual(gesture.descriptor,transform?(gesture.sample?transform==='rotate'?{angle:gesture.sample.angleDegrees*Math.PI/180}:{scaleX:gesture.sample.factorX??gesture.sample.factor,scaleY:gesture.sample.factorY??gesture.sample.factor}:null):{dx:gesture.dx-gesture.offset.dx,dy:gesture.dy-gesture.offset.dy}):null;
@@ -512,6 +519,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   // captured at pointerdown. Neither the accepted pose nor the previous
   // reviewed pose is drawn underneath its live replacement.
   nwDrawNative(ctx,layerPlan(live?gesture.background:vertexLive||review?.plan||view.plan),camera,width,height,live?null:selectedIds,live,gesture?null:hoverId,gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null);
+  const followerIds=new Set(shownStubFollowers.map(f=>f.roadId));
+  if(followerIds.size){ctx.save();ctx.strokeStyle='#a76612';ctx.lineWidth=3;ctx.setLineDash([5,3]);for(const row of (live?.roads??review?.plan.roads??[])){if(!followerIds.has(row.id))continue;ctx.beginPath();const a=nwWorldToScreen(row.points[0],camera,width,height);ctx.moveTo(a.x,a.y);for(const p of row.points.slice(1)){const q=nwWorldToScreen(p,camera,width,height);ctx.lineTo(q.x,q.y);}ctx.stroke();for(const p of [row.points[0],row.points.at(-1)]){const q=nwWorldToScreen(p,camera,width,height);ctx.beginPath();ctx.arc(q.x,q.y,8,0,2*Math.PI);ctx.stroke();}}ctx.restore();}
   const overlay=diagnosticOverlay(view);if(!live)nwDrawDiagnosticOverlay(ctx,overlay,camera,width,height);paintBridgePick(width,height);paintRoadDraft(width,height);paintLandDraft(width,height);paintInsertionDraft(width,height);paintStampDraft(width,height);
   if(surveyMode!=='off'&&surveyView===view&&!review&&!live){nwDrawSurvey(ctx,surveyPoints,surveyDone&&surveyMode==='area',camera,width,height);if(surveyHit)nwDrawSnap(ctx,surveyHit,camera,width,height);}
   if(gesture?.geometryHit){nwDrawSnap(ctx,gesture.geometryHit,camera,width,height);el('nw-live-feedback').textContent+=gesture.weldHit?' · release to review junction weld':' · geometry snap: '+gesture.geometryHit.kind;}
@@ -1139,7 +1148,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     }
     if(hit?.kind==='move')axisHandle=hit;
     else if(hit&&hit.kind!=='pivot'){
-     const source=selectedIds.length===1?nwLiveTranslation(base.plan,base.document.project,selectedId):nwLiveGroupTranslation(base.plan,base.document.project,selectedIds);
+     const source=selectedIds.length===1?nwLiveTranslation(base.plan,base.document.project,selectedId,false):nwLiveGroupTranslation(base.plan,base.document.project,selectedIds,[],false);
      if(!source)return;
      const transform=hit.kind,independent=transform==='scale'&&(hit.edge||(courtyardResize||e.altKey)&&hit.corner);
      const priorPivot=pivotFields(),grip=independent?nwAxisScaleGrip(layout,hit,camera,width,height,!courtyardResize&&!!priorPivot?.pivot):null;
@@ -1173,7 +1182,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const base=host.view(),prior=edit?reviewedTranslation():null,scene=prior?review.plan:base.plan;
   const snap=el('nw-live-snap').checked,step=Number(el('nw-grid-step').value),axis=axisHandle?.axis||el('nw-drag-axis').value;
   if(edit&&snap&&!nwLiveGridStepValid(step)){reportError(new NwDiagnosticError('INVALID_INPUT','Drag snap increment must be 0.001–100 m in millimetre steps',{},'editor'));return;}
-  const descriptor=edit?(groupMovable?nwLiveGroupTranslation(scene,base.document.project,selectedIds,prior?review.groupReassignments:[]):nwLiveTranslation(scene,base.document.project,selectedId)):null;
+  let descriptor;try{descriptor=edit?(groupMovable?nwLiveGroupTranslation(scene,base.document.project,selectedIds,prior?review.groupReassignments:[]):nwLiveTranslation(scene,base.document.project,selectedId)):null;}catch(error){reportError(error);return;}
   gesture={id:e.pointerId,start,end:start,box,kind:el('nw-kind').value,camera:{...camera},moved:e.button===1,panOnly:e.button===1,edit:!!descriptor,target:selectedIds,base,descriptor,background:descriptor?nwLiveBackground(scene,descriptor):null,inventory:descriptor?nwLiveFeedbackInventory(scene,descriptor):null,prior,snap,step,axis,offset,dx:offset.dx,dy:offset.dy,previous:{dx:el('nw-dx').value,dy:el('nw-dy').value}};
   if(descriptor){
    const excluded=[...selectedIds,...descriptor.areas.map(a=>a.id),...descriptor.roads.map(a=>a.record.id),...descriptor.paths.map(a=>a.record.id),...descriptor.junctions.map(a=>a.id)];
@@ -2084,6 +2093,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   camera=nwFitCamera({minX:cx-rx,maxX:cx+rx,minY:cy-ry,maxY:cy+ry},width,height);paint();
  }
  el('nw-diagnostic-focus').addEventListener('click',()=>focusDiagnostic());
+ stubFocus.addEventListener('click',()=>{if(gesture||!review||!shownStubFollowers.length)return;const ids=new Set(shownStubFollowers.map(f=>f.roadId)),rows=review.plan.roads.filter(r=>ids.has(r.id)),boxes=rows.map(row=>nwDiagnosticRecordBounds({kind:'line',row}));if(!boxes.length)return;const bounds={minX:Math.min(...boxes.map(b=>b.minX))-6,minY:Math.min(...boxes.map(b=>b.minY))-6,maxX:Math.max(...boxes.map(b=>b.maxX))+6,maxY:Math.max(...boxes.map(b=>b.maxY))+6},{width,height}=dimensions();camera=nwFitCamera(bounds,width,height);clearHover();paint();});
  el('nw-journal-preview').addEventListener('click',()=>{try{el('nw-report-preview').textContent=JSON.stringify(integration.bugReport(),null,2);}catch(error){reportError(error);}});
  el('nw-journal-clear').addEventListener('click',()=>{integration.api.edit.clearDiagnosticJournal();el('nw-report-preview').textContent='Journal cleared';});
  el('nw-report-download').addEventListener('click',()=>{try{const include=el('nw-report-world').checked,archive=include?JSON.parse(integration.api.world.exportArchive()):undefined;const report=integration.bugReport(archive);downloadBytes(JSON.stringify(report,null,2),'mappo-bug-report.json','application/json');}catch(error){reportError(error);}});

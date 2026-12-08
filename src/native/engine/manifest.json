@@ -121,8 +121,8 @@
     },
     {
       "name": "world-coordinator.js",
-      "sha256": "c6e50944aa1bb06f2ba74200c6cab33f74f034d1f0a1915b07f8286ff400de1c",
-      "bytes": 41290
+      "sha256": "dd9775ee3048e9881fc8e70852ba628cd4b098a54cb25f21ad2173518ac84e58",
+      "bytes": 41774
     },
     {
       "name": "world-crossroads.js",
@@ -151,23 +151,23 @@
     },
     {
       "name": "world-geometry.js",
-      "sha256": "b4eb773fb394ae357618ab8fe6fe2803c16f8c6af1b1767c72111a7dd6b2df63",
-      "bytes": 55530
+      "sha256": "1cc608bd2d6c779994b5ab1e7c2e852aee9a41dce456a6a695dab9acd4c7adaa",
+      "bytes": 57656
     },
     {
       "name": "world-group-delta.js",
-      "sha256": "6a5b580d257a1113ac1b0c7796ddadcff829817db373c23295490cced8af8a5c",
-      "bytes": 25742
+      "sha256": "e9923558f4886f7b6ae3e6c3f4443f9e9255d6a44797e53d2a893955da9722f2",
+      "bytes": 26217
     },
     {
       "name": "world-group-intent.js",
-      "sha256": "a5a42f84032f711062e5f36f09aed246ad2b185c270e11a80a84920d58b93dc2",
-      "bytes": 8073
+      "sha256": "ad9ab3e08e850986e92b1115e10633144c313afddce5d5300d6e26021d2c3bcb",
+      "bytes": 8443
     },
     {
       "name": "world-group-translation.js",
-      "sha256": "8c5fa20ffab8201bd9d4e0f1083acfada83a588fd43aafa0ac77689c3e9cdf1d",
-      "bytes": 10307
+      "sha256": "46b37370b4478599d1c2d1ff59fc882b0b97b3d2741e32778c815dd6d164ce1a",
+      "bytes": 10614
     },
     {
       "name": "world-history-bytes.js",
@@ -246,13 +246,13 @@
     },
     {
       "name": "world-transaction-delta.js",
-      "sha256": "43c7636732d2d23eeef11666b2947b2a7e3295061b50ca2590f44f927652ef71",
-      "bytes": 14919
+      "sha256": "b1141ba8ab010fec26223615faec2936268adc6199890e1dd057866aff15a487",
+      "bytes": 15789
     },
     {
       "name": "world-transformation.js",
-      "sha256": "f4287d0465953bc5edda6a5c56bef9084166d124d18f5b236853eb4079936dd6",
-      "bytes": 20244
+      "sha256": "c6aeb4127aa835bf21fbc18e0f37b1ef7b74c04bc0fb42641c35489735da2d53",
+      "bytes": 20829
     },
     {
       "name": "world-vertex-edit.js",

@@ -964,3 +964,30 @@ function nwGeoDyadic(n){const s=accelerationNumbers;if(!s)return nwAccelerationD
 export function nwAccelerationExactNumber(n){return nwGeoDyadic(n);}
 export function nwAccelerationRing(r,sign,m){return nwGeoCheckRing(r,sign,m);}
 export function nwAccelerationNumberStats(reset=false){const result={rows:accelerationNumberRows.map(r=>({...r})),dropped:accelerationNumberDrops,active:accelerationNumbers!==null};if(reset){accelerationNumberRows=[];accelerationNumberDrops=0;}return result;}
+
+// Read-only bounded closure for tiny free dead ends at moving bridge junctions.
+// Eligibility uses the existing exact local-cap witness, not a new length cap.
+// Policy is checked separately on every resulting automated write.
+export function nwBridgeJunctionFollowers(world,moved,selected,m=nwCreateStructureMeter(),entities=null){
+ if(!moved.size)return [];
+ const es=entities??new Map(world.entities.map(e=>{m.spend();return [e.id,e];})),carriers=new Set();
+ for(const e of es.values()){m.spend();if(e.kind==='bridgeSpan')for(const a of e.geometry.intervals){m.spend();carriers.add(a.carrierId);}}
+ if(!carriers.size)return [];
+ const degrees=nwRoadTerminalDegrees(es,m),incident=new Map(),blocked=new Set(),result=[];
+ for(const e of es.values()){m.spend();if(e.kind==='road')for(const id of [e.payload.startId,e.payload.endId]){m.spend();const rows=incident.get(id)||[];rows.push(e);incident.set(id,rows);}}
+ for(const r of world.relations){m.spend();if(!['admin-owner','member-of'].includes(r.kind)){blocked.add(r.sourceId);blocked.add(r.targetId);}}
+ for(const road of es.values()){
+  m.spend();if(road.kind!=='road'||selected.has(road.id)||road.geometry.interior.length||road.payload.rights!=='public'||blocked.has(road.id))continue;
+  const start=moved.has(road.payload.startId),end=moved.has(road.payload.endId);if(start===end)continue;
+  const sharedId=start?road.payload.startId:road.payload.endId,junctionId=start?road.payload.endId:road.payload.startId;
+  if(degrees.get(junctionId)!==1||blocked.has(junctionId))continue;
+  const points=nwRoadCentreline(road,es),prepared={points,startId:road.payload.startId,endId:road.payload.endId};let eligible=false;
+  for(const other of incident.get(sharedId)||[]){
+   m.spend();if(other.id===road.id||!carriers.has(other.id))continue;
+   const p=nwRoadCentreline(other,es),far=other.payload.startId===sharedId?p[1]:p.at(-2);
+   if(nwGeoLocalDeadEndCap(prepared,start?1:0,es.get(sharedId).geometry.position,far,(road.payload.width+other.payload.width)/2,degrees,m))eligible=true;
+  }
+  if(eligible)result.push({roadId:road.id,junctionId,sharedId});
+ }
+ return result;
+}

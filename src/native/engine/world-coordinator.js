@@ -1,3 +1,4 @@
+import {nwBridgeJunctionFollowers} from './world-geometry.js';
 import {nwLedgerMeasure,nwLedgerAttempt} from './world-ledger.js';
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import {nwChooseAccessRecovery,nwBuildAccessRecovery,nwVerifyAccessRecovery,nwInventoryAccessRecovery,nwChooseAccessRecoveryCollection,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection,nwComparePreservedAccessRecovery} from './world-access-recovery.js';
@@ -105,10 +106,11 @@ function nwCoordForgeRoot(base,i,m){
  const target=base.world.entities.find(e=>{m.spend();return e.id===intent.targetId;});
  if(!target||!['road','junction'].includes(target.kind))nwCoordFail('crossroads requires network root','CANDIDATE_UNSUPPORTED');
  const moved=new Set(target.kind==='road'?[target.payload.startId,target.payload.endId]:[target.id]),effects=[];
+ const followers=nwBridgeJunctionFollowers(base.world,moved,new Set([target.id]),m),followerRoads=new Set(followers.map(f=>f.roadId));for(const f of followers){m.spend();moved.add(f.junctionId);}
  for(const e of base.world.entities){
   m.spend();
   if(moved.has(e.id))effects.push({id:e.id,kind:'junction',action:'translate'});
-  else if(e.kind==='road'&&(moved.has(e.payload.startId)||moved.has(e.payload.endId)))effects.push({id:e.id,kind:'road',action:e.id===target.id?'translate':'reshape'});
+  else if(e.kind==='road'&&(moved.has(e.payload.startId)||moved.has(e.payload.endId)))effects.push({id:e.id,kind:'road',action:e.id===target.id||followerRoads.has(e.id)?'translate':'reshape'});
  }
  effects.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
  const staged=nwCoordStageAccessRecovery(intent)(base,m);
@@ -121,6 +123,7 @@ function nwCoordGroupForge(base,intent,m){
  const s=nwStageGroupRoots(base,intent,m);
  for(const id of s.intent.targetIds){m.spend();if(!['road','junction'].includes(s.old.get(id)?.kind))nwCoordFail('crossroads requires network-only group','CANDIDATE_UNSUPPORTED');}
  const authority=nwCreateAuthority(base.world,m),list=s.inventory.mandatoryEffects;
+ for(const f of s.inventory.stubFollowers)for(const id of [f.roadId,f.junctionId]){m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'translate'},{defaultAllowed:true,guard:true});}
  for(const id of s.intent.targetIds){m.spend();const e=s.old.get(id);if(e.kind==='road'&&e.geometry.interior.length)nwRequireAuthority(authority,{id,actor:'manual',action:'reshape'},{defaultAllowed:true});}
  for(const e of list){m.spend();nwRequireAuthority(authority,e,{defaultAllowed:true});}
  for(const e of s.inventory.relationGuards){m.spend();nwRequireAuthority(authority,e,{defaultAllowed:true,guard:true});}

@@ -30,3 +30,5 @@ export function buildUsefulDiagnosticsBaseline(){return buildFrozenBaseline('9e0
 export function buildGroupBridgeBaseline(){return buildFrozenBaseline('ccf9502133e6a4b39cc3036fd0a191cca7337ef4','8a40707701e9790dd420338009aab1d30744c6ea37c29f8cfc52d1153a1b4f62');}
 
 export function buildSharedBridgeJoinBaseline(){return buildFrozenBaseline('6429dfba3aa217749ebd3c78c92674708b0dca50','518f3ca9d029c5b31d43fbae90908e7da8dfc4b09cee5c7da70901549b609743');}
+
+export function buildStubFollowersBaseline(){return buildFrozenBaseline('7599777c13e0030170d4231e65995435e5f286b5','ccd8129ed852b3a5994f5696709eeb4d0cd910d3f34f6ec2e111d6741c21eb1c');}

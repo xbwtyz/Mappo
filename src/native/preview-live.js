@@ -1,26 +1,29 @@
+import {nwBridgeJunctionFollowers} from './engine/world-geometry.js';
+import {nwCreateStructureMeter} from './engine/world-structure.js';
 import {nwPoseBasis} from './world-pose.js';
 // LC-1–4: ephemeral gesture descriptors; never pass these to a world host.
 // All coordinates use native world units. Build topology inventory once per gesture.
-export function nwLiveTranslation(plan,project,targetId){
+export function nwLiveTranslation(plan,project,targetId,followStubs=true){
  const target=project.world.entities.find(e=>e.id===targetId);
  if(!target||!['building','parcel','road','junction','region','settlement','waterBody'].includes(target.kind))return null;
  const moved=new Set(target.kind==='junction'?[targetId]:target.kind==='road'?[target.payload.startId,target.payload.endId]:[]);
  const entities=new Map(project.world.entities.map(e=>[e.id,e]));
+ const stubFollowers=followStubs?nwBridgeJunctionFollowers(project.world,moved,new Set([targetId]),nwCreateStructureMeter(),entities):[],followers=new Set(stubFollowers.map(f=>f.roadId));for(const f of stubFollowers)moved.add(f.junctionId);
  const areas=plan.areas.filter(a=>a.id===targetId);
  const roads=plan.roads.filter(r=>{const e=entities.get(r.id);return moved.has(e.payload.startId)||moved.has(e.payload.endId);}).map(r=>{
   const e=entities.get(r.id);
-  return {record:r,first:moved.has(e.payload.startId),last:moved.has(e.payload.endId),all:r.id===targetId};
+  return {record:r,first:moved.has(e.payload.startId),last:moved.has(e.payload.endId),all:r.id===targetId||followers.has(r.id),follower:followers.has(r.id)};
  });
  const junctions=plan.junctions.filter(j=>moved.has(j.id));
  const endpoints=new Map();
  if(target.kind==='building')for(const r of project.world.relations)if(r.kind==='access-binding'&&r.sourceId===targetId&&r.payload.providerPort.kind==='endpoint')endpoints.set(r.targetId,r.payload.providerPort.end);
  const paths=plan.paths.filter(p=>endpoints.has(p.id)).map(p=>({record:p,first:endpoints.get(p.id)==='start',last:endpoints.get(p.id)==='end'}));
- return Object.freeze({operation:'translate',targetId,areas,roads,junctions,paths});
+ return Object.freeze({operation:'translate',targetId,areas,roads,junctions,paths,...(stubFollowers.length?{stubFollowers}: {})});
 }
 // RE-7F2: one display-only group inventory, independent of the solver.
 // Use the visible scene and the exact reviewed provider overrides on a
 // repeated grab. The accepted project is never mutated or revalidated here.
-export function nwLiveGroupTranslation(plan,project,targetIds,reassignments=[]){
+export function nwLiveGroupTranslation(plan,project,targetIds,reassignments=[],followStubs=true){
  if(!Array.isArray(targetIds)||targetIds.length<2)return null;
  const selected=new Set(targetIds),entities=new Map(project.world.entities.map(e=>[e.id,e])),moved=new Set();
  if(selected.size!==targetIds.length)return null;
@@ -30,6 +33,7 @@ export function nwLiveGroupTranslation(plan,project,targetIds,reassignments=[]){
   if(e.kind==='junction')moved.add(id);
   if(e.kind==='road'){moved.add(e.payload.startId);moved.add(e.payload.endId);}
  }
+ const stubFollowers=followStubs?nwBridgeJunctionFollowers(project.world,moved,selected,nwCreateStructureMeter(),entities):[],followers=new Set(stubFollowers.map(f=>f.roadId));for(const f of stubFollowers)moved.add(f.junctionId);
  const areas=plan.areas.filter(a=>selected.has(a.id));
  const roads=[],rigid=new Set();
  for(const record of plan.roads){
@@ -37,7 +41,7 @@ export function nwLiveGroupTranslation(plan,project,targetIds,reassignments=[]){
   if(!first&&!last)continue;
   const all=first&&last&&(selected.has(e.id)||!e.geometry.interior.length);
   if(all)rigid.add(e.id);
-  roads.push({record,first,last,all});
+  roads.push({record,first,last,all,follower:followers.has(record.id)});
  }
  const junctions=plan.junctions.filter(j=>moved.has(j.id)),entrances=new Map(),terminals=new Map(),overrides=new Map(reassignments.map(r=>[r.connectionId,r.roadId]));
  for(const r of project.world.relations){
@@ -55,7 +59,7 @@ export function nwLiveGroupTranslation(plan,project,targetIds,reassignments=[]){
   const mask=entrances.get(record.id);if(!mask)continue;
   paths.push({record,...mask,all:rigid.has(terminals.get(record.id))});
  }
- return Object.freeze({operation:'translate',targetId:null,targetIds:Object.freeze([...selected].sort()),areas,roads,junctions,paths});
+ return Object.freeze({operation:'translate',targetId:null,targetIds:Object.freeze([...selected].sort()),areas,roads,junctions,paths,...(stubFollowers.length?{stubFollowers}: {})});
 }
 // Prepare a display-only background once per gesture. Remove the moving
 // records, including directly affected companions, so the live geometry is
@@ -68,7 +72,7 @@ export function nwLiveBackground(plan,descriptor){
 // All tools produce the same render-only envelope. This is not an engine
 // intent or public API; no new persistent identity is allocated.
 function nwLiveMapGeometry(descriptor,shift){
- const line=({record,first,last,all})=>({...record,points:record.points.map((p,i)=>all||i===0&&first||i===record.points.length-1&&last?shift(p):p)});
+ const line=({record,first,last,all,follower})=>({...record,...(follower?{follower:true}: {}),points:record.points.map((p,i)=>all||i===0&&first||i===record.points.length-1&&last?shift(p):p)});
  return {areas:descriptor.areas.map(a=>({...a,polygons:a.polygons.map(p=>({outer:p.outer.map(shift),holes:p.holes.map(h=>h.map(shift))}))})),
  roads:descriptor.roads.map(line),paths:descriptor.paths.map(line),junctions:descriptor.junctions.map(j=>({...j,position:shift(j.position)})),targetId:descriptor.targetId};
 }
@@ -200,3 +204,5 @@ export function nwLiveFeedback(inventory,live,sample,snapped=false,step=1,axis='
  return {dx,dy,distance,snapped,possible,partial,checks,measurement:'ΔX '+dx.toFixed(3)+' m · ΔY '+dy.toFixed(3)+' m · '+distance.toFixed(3)+' m'+(snapped?' · '+step+' m snap':'')+(axis==='free'?'':' · '+axis.toUpperCase()+' locked'),
   hint:possible?'Possible overlap ('+possible+')'+(partial?' · partial scan':''):partial?'Limited overlap scan':'No broad-phase warning'};
 }
+
+export function nwStubFollowersForSelection(project,ids){const es=new Map(project.world.entities.map(e=>[e.id,e])),moved=new Set(),selected=new Set(ids);for(const id of ids){const e=es.get(id);if(e?.kind==='junction')moved.add(id);if(e?.kind==='road'){moved.add(e.payload.startId);moved.add(e.payload.endId);}}return nwBridgeJunctionFollowers(project.world,moved,selected,nwCreateStructureMeter(),es);}

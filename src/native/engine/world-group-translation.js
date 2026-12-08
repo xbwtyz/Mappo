@@ -45,6 +45,7 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
  if(!['direct','same-provider','alternate-provider'].includes(strategy))nwGroupDirectFail('unsupported candidate strategy','INTERNAL_VERIFICATION_DEFECT');
  const {inventory,intent,old,after,edges,changedEdges,effects,mark,movedPoint,replace,hasBridges}=nwStageGroupRoots(base,request,m),{dx,dy}=intent,w=base.world;
  const repairGuards=new Set(),reassignments=[],reviewedRows=new Map();let repairs=0;
+ const followerAuthority=inventory.stubFollowers.length?nwCreateAuthority(authorityBase.world,m):null;for(const f of inventory.stubFollowers)for(const id of [f.roadId,f.junctionId]){m.spend();nwRequireAuthority(followerAuthority,{id,actor:'automated',action:'translate'},{defaultAllowed:true,guard:true});}
  if(reviewed!==null){
   if(strategy!=='alternate-provider'||!Array.isArray(reviewed)||!reviewed.length)nwGroupDirectFail('invalid reviewed alternate plan','INTERNAL_VERIFICATION_DEFECT');
   for(const row of reviewed){m.spend();if(!row||typeof row.connectionId!=='string'||reviewedRows.has(row.connectionId))nwGroupDirectFail('duplicate or invalid reviewed alternate','INTERNAL_VERIFICATION_DEFECT');reviewedRows.set(row.connectionId,row);}

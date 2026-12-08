@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Royal visible bridge junction followers",
+  "baseline": {
+    "source": "7599777c13e0030170d4231e65995435e5f286b5",
+    "sha256": "ccd8129ed852b3a5994f5696709eeb4d0cd910d3f34f6ec2e111d6741c21eb1c",
+    "bytes": 1277968
+  },
+  "candidate": {
+    "sha256": "f56aecc8f492825789fc6d2220224328761c57e4ae36f6ce62530e8fd724430c",
+    "bytes": 1286619
+  },
+  "schema": 12,
+  "apiVersion": "0.48.0",
+  "limitsChanged": false,
+  "status": "local-focused-hosted-pending"
+}
