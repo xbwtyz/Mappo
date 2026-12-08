@@ -149,7 +149,7 @@ function nwOwnedOriginalGeometry(g,kind,m){
 function nwPortKey(k){if(typeof k!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(k))nwFail('port key');return k;}
 function nwOwnedOriginalPayload(p,kind,allocation,m){
  if(kind==='waterBody'){nwRecord(p,['waterKind','name'],'water payload',m);nwChoice(p.waterKind,['river','lake','ocean'],'water kind');nwText(p.name,256,'water name');}
- else if(kind==='bridgeSpan'){nwRecord(p,['name','deckWidth'],'bridge payload',m);nwText(p.name,256,'bridge name');nwPositive(p.deckWidth,NW_LIMITS.coordinate,'deck width');}
+ else if(kind==='bridgeSpan'){nwRecord(p,['name','deckWidth',...(Object.hasOwn(p,'appearance')?['appearance']:[])],'bridge payload',m);if(Object.hasOwn(p,'appearance'))nwChoice(p.appearance,['wood','stone','iron'],'bridge appearance');nwText(p.name,256,'bridge name');nwPositive(p.deckWidth,NW_LIMITS.coordinate,'deck width');}
  else if(kind==='settlement'||kind==='junction')nwRecord(p,[],'empty payload',m);
  else if(kind==='region'||kind==='parcel'){nwRecord(p,['role'],'role payload',m);nwChoice(p.role,[kind==='region'?'conceptual':'independent'],'role');}
  else if(kind==='road'||kind==='accessPath'){

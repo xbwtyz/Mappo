@@ -56,13 +56,13 @@
     },
     {
       "name": "preview-host.js",
-      "sha256": "f175049b1b695507ed8831b1984a2ea0f8ba6b2c013445701bab0997397415cc",
-      "bytes": 64086
+      "sha256": "1c7d6cd8806e1e80fd85c51a569b660ae451fc0a65eb94750f72cfe4bbbfe4a8",
+      "bytes": 64211
     },
     {
       "name": "preview-renderer.js",
-      "sha256": "818b7d8d53fed3237bd9f4126cc94e7a9363cf5589f33134d2b8ea310a2c3cc5",
-      "bytes": 8408
+      "sha256": "8929fb8bc4082efc20d204ea83cd653d5e4171855e07fc495502347d3e8da402",
+      "bytes": 8630
     },
     {
       "name": "town-generator.js",
@@ -101,8 +101,8 @@
     },
     {
       "name": "world-archive.js",
-      "sha256": "0decd473791c77e5c9a3b169c8106edfaf8d4685d255e5f49d5ad75340b5f3f4",
-      "bytes": 17463
+      "sha256": "152bb1ac2522681bf927e71faf4d75d0d3ef9f0699dbeb4a952bf57cb28e5a7a",
+      "bytes": 17825
     },
     {
       "name": "world-authority.js",
@@ -216,8 +216,8 @@
     },
     {
       "name": "world-road-edit.js",
-      "sha256": "10a168802f5a6f0c5b8deec6c579cf57920629756eee76e93b10a323d329c1ba",
-      "bytes": 64923
+      "sha256": "43cec0da352ec98a73d6e05e1b5f2c14adc8f03971d82430e8db340cc20fd990",
+      "bytes": 65017
     },
     {
       "name": "world-rotation-edit.js",
@@ -241,8 +241,8 @@
     },
     {
       "name": "world-structure.js",
-      "sha256": "e8959f75aa963cafbcd03c282b1ea70df29554df473fc669f01f40bfcecd8c96",
-      "bytes": 21793
+      "sha256": "50138f6b9d97b52cacec5df8f4e0137bd9cb89106af32d974e4949f072776a28",
+      "bytes": 21946
     },
     {
       "name": "world-transaction-delta.js",
@@ -266,8 +266,8 @@
     },
     {
       "name": "world-water.js",
-      "sha256": "ee6d694157b807d1ff35daa4669b7eff3f5e5c04d60336b2ddc7c5a6dac063c5",
-      "bytes": 23709
+      "sha256": "a3de95cd9bbf85810564862b099cecbe447bf72ad56060df24c501ce61978d8a",
+      "bytes": 33363
     }
   ],
   "fluency": {

@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.47.0 — Automatic-first bridges (candidate)
+
+Adds automatic-crossing and bridge-customize commands, default automatic road/path and water authoring, and click-to-edit wood/stone/iron appearance, width and length. Explicit advanced commands stay supported. Appearance is optional on bridge payloads; appearance-bearing files require mappo.bridge-appearance/1 in addition to water/bridge domains. Schema12 and every limit remain unchanged. Prior versions and frozen seals are retained. Exact-head hosted qualification remains required.
+
 ## 0.46.0 — Royal Waters RW-03 (candidate)
 
 Adds explicit bridgeSpan records, metre-station bridge create/reshape/retire and atomic road/path+bridge and water+bridge commands. Required bridge domain `mappo.bridges/1` accompanies `mappo.waters/1` in format2. No automatic bridges, wet junctions or older-save migration. Schema12, all limits and previous version directories stay unchanged. Local focused/browser evidence and exact-head hosted status are recorded in the RW-03 checkpoint.

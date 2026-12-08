@@ -44,8 +44,8 @@ function nwHostFreeze(v,known=null){
 }
 function nwHostWaterDocument(document,project,m){
  const {requiredDomains,...base}=document;
- let water=false,bridge=false;for(const e of project.world.entities){m.spend();if(e.kind==='waterBody')water=true;if(e.kind==='bridgeSpan')bridge=true;}
- return {...base,project,...(water||bridge?{formatVersion:2,requiredDomains:['mappo.waters/1',...(bridge?['mappo.bridges/1']:[])]}:{formatVersion:1})};
+ let water=false,bridge=false,appearance=false;for(const e of project.world.entities){m.spend();if(e.kind==='waterBody')water=true;if(e.kind==='bridgeSpan'){bridge=true;if(Object.hasOwn(e.payload,'appearance'))appearance=true;}}
+ return {...base,project,...(water||bridge?{formatVersion:2,requiredDomains:['mappo.waters/1',...(bridge?['mappo.bridges/1']:[]),...(appearance?['mappo.bridge-appearance/1']:[])]}:{formatVersion:1})};
 }
 export function nwSecureNamespace(){
  const crypto=globalThis.crypto;

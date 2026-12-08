@@ -43,6 +43,7 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
  function ring(points){const p=xy(points[0]);ctx.moveTo(p.x,p.y);for(let i=1;i<points.length;i++){const q=xy(points[i]);ctx.lineTo(q.x,q.y);}ctx.closePath();}
  function area(a,fill,stroke){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.fillStyle=fill;ctx.fill('evenodd');ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
  function line(a,stroke){ctx.beginPath();const p=xy(a.points[0]);ctx.moveTo(p.x,p.y);for(const v of a.points.slice(1)){const q=xy(v);ctx.lineTo(q.x,q.y);}ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(.5,a.width*camera.zoom);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
+ function bridgeDeck(a){const colors={wood:['#705444','#d8bc86'],stone:['#666965','#c3c6bf'],iron:['#344751','#8da4ae']}[a.appearance??'wood'];line(a,colors[0]);line({...a,width:Math.max(.01,a.width-Math.min(1,a.width*.3))},colors[1]);}
  ctx.fillStyle='#e6e5d8';ctx.fillRect(0,0,width,height);
  for(const kind of ['settlement','region','parcel'])for(const a of plan.areas)if(a.kind===kind){
   if(kind==='settlement')area(a,'#d1d7bf','#7e9078');
@@ -52,12 +53,12 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
  for(const a of plan.areas)if(a.kind==='waterBody')area(a,'#8ec8df','#367f9d');
  for(const r of plan.roads)line(r,'#f8f4e9');
  for(const r of plan.paths)if(r.kind!=='bridgeSpan')line(r,'#a89a80');
- for(const r of plan.paths)if(r.kind==='bridgeSpan'){line(r,'#705444');line({...r,width:Math.max(.01,r.width-1)},'#d8bc86');}
+ for(const r of plan.paths)if(r.kind==='bridgeSpan')bridgeDeck(r);
  for(const a of plan.areas)if(a.kind==='building')area(a,a.disconnected?'#e5af68':'#ad8b65',a.disconnected?'#b85a21':'#765e45');
  for(const j of plan.junctions){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(4.5,Math.min(6,camera.zoom*.4)),0,2*Math.PI);ctx.fillStyle='#818e79';ctx.fill();ctx.strokeStyle='#46574a';ctx.lineWidth=1;ctx.stroke();}
  function outline(ids,color,inner,weight){
   for(const a of plan.areas)if(ids.has(a.id)){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();}
-  for(const records of [plan.roads,plan.paths])for(const l of records)if(ids.has(l.id)){line({...l,width:l.width+2*(weight-1)/camera.zoom},color);line(l,inner);}
+  for(const records of [plan.roads,plan.paths])for(const l of records)if(ids.has(l.id)){line({...l,width:l.width+2*(weight-1)/camera.zoom},color);if(l.kind==='bridgeSpan')bridgeDeck(l);else line(l,inner);}
   for(const j of plan.junctions)if(ids.has(j.id)){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,8,0,2*Math.PI);ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();}
  }
  const selected=new Set(Array.isArray(selectedId)?selectedId:selectedId?[selectedId]:[]);

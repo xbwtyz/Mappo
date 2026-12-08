@@ -795,3 +795,5 @@ export function nwStageBridgeRoad(base,request,m){
 export function nwValidateBridgeRoad(project,created,m){
  return nwRoadDrawValidate({project,created},m);
 }
+
+export function nwStageAutomaticRoad(base,request,m){return nwRoadDrawPlan(base,request,m);}

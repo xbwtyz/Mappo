@@ -43,7 +43,7 @@ test('Royal Ratification: caller cannot select private editor research policy or
 });
 
 test('Royal Ratification: current manifest entity and selection ceilings match the approved structural policy',async()=>{
- const {readFile}=await import('node:fs/promises'),manifest=JSON.parse(await readFile(new URL('../docs/api/0.46.0/manifest.json',import.meta.url),'utf8'));
+ const {readFile}=await import('node:fs/promises'),manifest=JSON.parse(await readFile(new URL('../docs/api/0.47.0/manifest.json',import.meta.url),'utf8'));
  assert.equal(manifest.limits.entities,9216);assert.equal(manifest.limits.relations,10240);assert.equal(manifest.limits.reviewWork,2000000);assert.equal(manifest.limits.applyWork,4000000);
  let selections=0;const todo=[manifest];while(todo.length){const v=todo.pop();if(!v||typeof v!=='object')continue;if(v.properties?.targetIds?.maxItems>12){assert.equal(v.properties.targetIds.maxItems,9216);selections++;}todo.push(...Object.values(v));}assert.equal(selections,12);
 });

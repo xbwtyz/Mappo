@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "campaign": "Royal Waters automatic-first amendment",
+  "baseline": {
+    "source": "019fa3d673d7f0a8f1fcd71cdccc7bf47b4366e0",
+    "sha256": "388ef66b87283eb235875a18c7d5c0e52f7bc0708b46048efb65ec678135c053",
+    "bytes": 1237781
+  },
+  "candidate": {
+    "sha256": "33626148be54d4110b237c2161a9e7ab1c5a49c9a2c00923916a8058bca5018f",
+    "bytes": 1253383
+  },
+  "schema": 12,
+  "apiVersion": "0.47.0",
+  "maintainedEngine": "F",
+  "limitsChanged": false,
+  "status": "local-focused-hosted-pending"
+}
