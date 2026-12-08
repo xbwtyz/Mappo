@@ -39,3 +39,7 @@ Development-only failures corrected: browser binaries needed restoration after w
 Candidate standalone: SHA256 `8a40707701e9790dd420338009aab1d30744c6ea37c29f8cfc52d1153a1b4f62`, 1,275,181 bytes. See `../metrics/royal-useful-diagnostics-seal.json`. New-head hosted qualification remains pending.
 
 Ordinary approved branch push, no campaign-complete marker or manual full dispatch. Preserve automatic sensitive-change escalation; do not wait for hosted CI. No merge, release, deployment, main/archive changes, migration or history rewriting. Rollback is a forward revert preserving the qualified parent and historical evidence.
+
+## Immediate hosted planner correction
+
+The first push `d35fa1da23e6266c34f7c1502f297b8bfcbd6b34` passed Fast Checks48112582310 and Security Sentinel48112582362, but Qualification48112582350 stopped before launching its Node/browser matrix: the new test file had a scheduling weight but was missing from the explicit successor inventory. Corrected by adding that one native-test registration. Existing inventory rejection of unknown/missing tests stays strict. The exact local planner dry run now includes the new test exactly once across the unchanged 16 shards. No runtime or standalone bytes change in this correction. New-head hosted qualification remains pending; do not wait for it.
