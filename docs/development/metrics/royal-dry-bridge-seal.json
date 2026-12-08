@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Royal Waters dry crossings and island junctions",
+  "baseline": {
+    "source": "a39ccb4c354ff8aa646ac18c3b45fcfacb8c8c27",
+    "sha256": "c1c6ba81b33bd9e62f2f5aeb83d374e0c3732199dea9029c4be4ea17f15e5eeb",
+    "bytes": 1260737
+  },
+  "candidate": {
+    "sha256": "261b61a49f400b25b1786309f8fa565a1c55b855d0a57205ed0b935da6ee3aba",
+    "bytes": 1264808
+  },
+  "schema": 12,
+  "apiVersion": "0.48.0",
+  "limitsChanged": false,
+  "status": "local-focused-hosted-pending"
+}

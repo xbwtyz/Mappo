@@ -537,6 +537,16 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const hits=inv.rows.filter(r=>Math.hypot(r.point.x-p.x,r.point.y-p.y)<=inv.radius);
   if(hits.length>1)throw new NwDiagnosticError('INVALID_INPUT','Road drawing: ambiguous junction; zoom in',{},'editor');
   if(hits.length)return {node:{junctionId:hits[0].id},point:hits[0].point};
+  // Drawing onto a visible road uses the existing optional geometry snap.
+  // Keep the exact target point (not the rounded movement displacement),
+  // then let the ordinary crossroads engine prove the actual connection.
+  const mode=el('nw-geometry-snap').value;
+  if(mode!=='off'){
+   const plan=layerPlan(view.plan),allowed=adminAllowed(view,'road'),inventory=nwSnapInventory({areas:[],roads:plan.roads.filter(r=>allowed.has(r.id)),paths:[],junctions:[]},[],camera,width,height,Number(el('nw-snap-radius').value),Number(el('nw-snap-pixel-cap').value));
+   if(!inventory||inventory.overflow)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Road drawing: road targeting unavailable; zoom in',{},'editor');
+   const hit=nwSnapDisplacement(inventory,p,{dx:0,dy:0},mode);
+   if(hit){const point={x:hit.target.x||0,y:hit.target.y||0};return {node:point,point,roadId:hit.targetId};}
+  }
   const point={x:p.x||0,y:p.y||0};return {node:point,point};
  }
  function insertAtContext(kind){
@@ -736,7 +746,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   for(const v of points){const p=xy(v);ctx.beginPath();ctx.arc(p.x,p.y,6,0,2*Math.PI);ctx.fill();ctx.lineWidth=2;ctx.stroke();}
   ctx.restore();
   if(hover?.node.junctionId)nwDrawSnap(ctx,{kind:'connect junction',target:hover.point},camera,width,height);
-  el('nw-live-feedback').textContent='Road draft · '+points.length+' nodes · '+roadDraft.width+' m width · unvalidated'+(hover?.node.junctionId?' · connect junction':'')+' · E reviews · Backspace removes last';
+  else if(hover?.roadId)nwDrawSnap(ctx,{kind:'connect road',target:hover.point},camera,width,height);
+  el('nw-live-feedback').textContent='Road draft · '+points.length+' nodes · '+roadDraft.width+' m width · unvalidated'+(hover?.node.junctionId?' · connect junction':hover?.roadId?' · connect road':'')+' · E reviews · Backspace removes last';
   el('nw-preview-label').textContent='LIVE — road drawing · E reviews';
  }
  function selectionHits(point){

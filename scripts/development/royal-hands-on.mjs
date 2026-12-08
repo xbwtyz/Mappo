@@ -22,3 +22,5 @@ async function buildFrozenBaseline(revision,expected){
  const m=JSON.parse(source('engine/manifest.json')),names=new Set(m.modules.map(x=>x.name));for(const row of m.modules)assert.equal(hash(source('engine/'+row.name)),row.sha256);
  const html=await buildNativePreviewGraph(file=>dirname(file)===root&&names.has(basename(file))?resolve(overlay,basename(file)):file,file=>dirname(file)===overlay?source('engine/'+basename(file)):dirname(file)===root?source(basename(file)):readFile(file,'utf8'));assert.equal(hash(html),expected);return html;
 }
+
+export function buildDryBridgeBaseline(){return buildFrozenBaseline('a39ccb4c354ff8aa646ac18c3b45fcfacb8c8c27','c1c6ba81b33bd9e62f2f5aeb83d374e0c3732199dea9029c4be4ea17f15e5eeb');}

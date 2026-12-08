@@ -6,7 +6,7 @@ import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships,nwRetainRoadStation,nwValidateExclusiveAccessRoute } from './world-relationships.js';
 import {nwMoveBentStation} from './world-transformation.js';
 import {nwRepairCrossroadsAccess,nwAccessGroupReassign} from './world-access.js';
-import { nwSegmentRelation,nwOrientation,nwGeometrySegmentsNear,nwRoadCentreline,nwValidateRoadCorridorContact,nwRoadTerminalDegrees,nwBoundedStraightInterior,NW_ROAD_CONSTRUCTION_DEVIATION } from './world-geometry.js';
+import { nwSegmentRelation,nwOrientation,nwGeometrySegmentsNear,nwRoadCentreline,nwRoadSegmentLength,nwValidateRoadCorridorContact,nwRoadTerminalDegrees,nwBoundedStraightInterior,NW_ROAD_CONSTRUCTION_DEVIATION } from './world-geometry.js';
 const NW_CROSSROADS_CONTACT_LIMIT=256;
 const nwCrossroadsFail=(message,code='INVALID_INPUT',evidence={})=>{throw new NwDiagnosticError(code,'Native crossroads: '+message,evidence,'crossroads');};
 const nwCrossroadsSame=(a,b)=>a.x===b.x&&a.y===b.y;
@@ -374,6 +374,26 @@ function nwForgePlan(base,staged,m,drawingIds=null){
  const finalEntities=new Map(es);
  for(const e of replacements.values()){m.spend();finalEntities.set(e.id,e);}
  for(const e of created){m.spend();finalEntities.set(e.id,e);}
+ // Splitting a carrier at a dry island retains the crossing identity. Remap
+ // the directed metre interval across the actual continuing road fragments;
+ // final physical validation still proves every dry join and wet corridor.
+ for(const bridge of es.values()){
+  m.spend();if(bridge.kind!=='bridgeSpan'||!bridge.geometry.intervals.some(a=>{m.spend();return spans.has(a.carrierId);}))continue;
+  guard(bridge.id,'reshape');const intervals=[];
+  for(const a of bridge.geometry.intervals){
+   m.spend();const fragments=spans.get(a.carrierId);if(!fragments){intervals.push(a);continue;}
+   const lo=Math.min(a.fromDistance,a.toDistance),hi=Math.max(a.fromDistance,a.toDistance),parts=[];let begin=0;
+   for(const f of fragments){
+    m.spend();const points=nwRoadCentreline(f.road,finalEntities);let length=0;for(let k=1;k<points.length;k++){m.spend();length+=nwRoadSegmentLength(points[k-1],points[k]);}
+    const left=Math.max(lo,begin),right=Math.min(hi,f.end);
+    if(left<right)parts.push({carrierId:f.road.id,fromDistance:left===begin?0:left-begin,toDistance:right===f.end?length:right-begin});
+    begin=f.end;
+   }
+   if(a.fromDistance>a.toDistance){parts.reverse();for(const p of parts){m.spend();[p.fromDistance,p.toDistance]=[p.toDistance,p.fromDistance];}}
+   intervals.push(...parts);
+  }
+  const next={...bridge,geometry:{...bridge.geometry,intervals}};replacements.set(bridge.id,next);finalEntities.set(bridge.id,next);effects.push({id:bridge.id,kind:'bridgeSpan',action:'reshape',actor:'automated'});
+ }
  let drawingAuthority=null;
  stationEdges.sort((a,b)=>{m.spend();return nwCrossroadsCompare(a.id,b.id);});
  for(const edge of stationEdges){
@@ -482,7 +502,7 @@ export function nwVerifyComposedCrossroads(base,staged,after,root,reported,m,dra
  for(const e of after.world.entities){
   m.spend();
   if(!old.has(e.id))companions.push({id:e.id,kind:e.kind,action:'create',actor:'automated'});
-  else if(['road','accessPath'].includes(e.kind)&&!nwCrossroadsEqual(old.get(e.id),e,m))companions.push({id:e.id,kind:e.kind,action:'reshape',actor:'automated'});
+  else if(['road','accessPath','bridgeSpan'].includes(e.kind)&&!nwCrossroadsEqual(old.get(e.id),e,m))companions.push({id:e.id,kind:e.kind,action:'reshape',actor:'automated'});
  }
  const edges=new Map();for(const r of staged.world.relations){m.spend();edges.set(r.id,r);}
  for(const r of after.world.relations){m.spend();if(!nwCrossroadsEqual(edges.get(r.id),r,m))companions.push({id:r.id,kind:r.kind,action:'rebind',actor:'automated'});}

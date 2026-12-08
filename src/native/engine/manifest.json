@@ -126,8 +126,8 @@
     },
     {
       "name": "world-crossroads.js",
-      "sha256": "f9cd94e77d12355d488670090f99dbb5ac4d74dcb890e6333a4bbde1941bb19f",
-      "bytes": 37112
+      "sha256": "184fb35a891faf3bd468d428a143946c94a9fc95064122a578c5bf730c44c9aa",
+      "bytes": 38665
     },
     {
       "name": "world-diagnostic.js",
@@ -266,8 +266,8 @@
     },
     {
       "name": "world-water.js",
-      "sha256": "3ae7b3a10bb6446a48a5e400319a6884b1628b907b14b9d5e8853b81c4475a7e",
-      "bytes": 37560
+      "sha256": "6024504bdfd36d41608025d5c109cae65e5bfc638c46158e138214d44b1936e3",
+      "bytes": 39077
     }
   ],
   "fluency": {

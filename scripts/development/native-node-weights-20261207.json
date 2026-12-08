@@ -292,7 +292,7 @@
     {
       "file": "tests/native-waters.test.js",
       "ms": 10000,
-      "tests": 37,
+      "tests": 42,
       "basis": "conservative scheduling estimate for waters and explicit/automatic bridge integration; not hosted timing"
     },
     {
