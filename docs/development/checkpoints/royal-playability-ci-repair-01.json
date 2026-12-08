@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "royal-playability-ci-repair",
-  "source": "b598cea8bc5cf7f2b5dadeb1b2818c525d2131bb",
+  "source": "c713117542b6c64fe0c40022b87ca2ce064fcd7f",
   "branch": "feature/new-world-native-foundation",
   "pr": 165,
   "authorization": "Existing RP00\u201310 implementation, diagnosis and correction approval",
@@ -33,7 +33,30 @@
     "Standalone HTML runtime hash a9adf030185e70dfa4787d9e5d89ee6cd101c1f9159cc36ddb804354cd07dcce",
     "Every runtime, work, history, archive, entity and relation limit"
   ],
-  "status": "focused-local-verification-in-progress",
+  "status": "correction-pushed-for-full-qualification",
   "rollback": "Reviewable revert of scheduling correction; no history rewriting",
-  "next": "Run affected local scheduling witnesses, publish corrected full qualification marker, do not wait for hosted CI"
+  "next": "Full exact-head CI requested now; do not wait for hosted CI. No qualification claim until all five workers and aggregate pass.",
+  "failedSource": "b598cea8bc5cf7f2b5dadeb1b2818c525d2131bb",
+  "localEvidence": {
+    "focusedTestsPassed": 15,
+    "apiFirefox": {
+      "source": "8fbbc2eedf38138d4209b82a06cbec71b0500e52",
+      "status": "passed",
+      "elapsedSeconds": 518.131806708,
+      "context": "local synthetic run1, not hosted qualification"
+    },
+    "isolatedFirefoxJourneys": {
+      "source": "46667a318fdfe778190a2066ec49b8e87aa82ef2",
+      "directMs": 133454.455288,
+      "realityMs": 160462.767147,
+      "status": "passed sequentially; not a complete Scout worker pass"
+    },
+    "parallelScout": "Local check failed with Firefox target crash while sharing environment with API worker; no passing credit",
+    "serialScoutVariant": "Rejected because measured combined duration leaves insufficient margin for the existing full Scout workload"
+  },
+  "publication": {
+    "implementationSource": "c713117542b6c64fe0c40022b87ca2ce064fcd7f",
+    "identicalLocalTreeSource": "8fbbc2eedf38138d4209b82a06cbec71b0500e52",
+    "fullTreeSha": "4c5e1018b61285fd3043fa6bcfb3ba232ab53c23"
+  }
 }
