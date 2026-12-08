@@ -251,8 +251,8 @@
     },
     {
       "name": "world-transformation.js",
-      "sha256": "b418863e3e502d66f2f66691445ae945539b2490fc495c1eeb18a27c0760da49",
-      "bytes": 19738
+      "sha256": "f5453733139472a565e9ba110c4cc7671e67ceba44ca3e46344fb30247bc17a0",
+      "bytes": 20237
     },
     {
       "name": "world-vertex-edit.js",

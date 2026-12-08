@@ -40,7 +40,7 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  #nw-review-strip p{margin:5px 0;font-size:12px}#nw-review-strip details{max-height:30vh;overflow:auto}#nw-effects{font-size:11px;margin:6px 0}
  #nw-preview-label,#nw-live-feedback{font-size:12px}#nw-preview-label{margin:4px 0}#nw-diagnostic{max-height:24vh;overflow:auto;margin:6px 0!important;padding:6px!important}
  #nw-review-strip[data-state=live]{border-color:#c58d2c}#nw-review-strip[data-state=refused]{border-color:#ac3f35}#nw-review-strip[data-state=review]{border-color:#087b83}
- footer{padding:5px max(16px,calc((100vw - 1888px)/2));font-size:11px;gap:9px}#nw-status{max-width:min(750px,55vw);overflow-wrap:anywhere}#nw-identity{display:none}
+ footer{padding:5px max(16px,calc((100vw - 1888px)/2));font-size:11px;gap:9px}#nw-status{max-width:min(750px,55vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nw-identity{display:none}
  #nw-hover{position:absolute;left:16px;top:2px;pointer-events:none;background:#faf9f3dd;border-radius:4px;padding:3px 6px}
  #nw-inspector-collapse{float:right}body.nw-inspector-hidden aside{display:none}body.nw-inspector-hidden #nw-review-strip{right:max(16px,calc((100vw - 1888px)/2))}
  #nw-tool-hint{font-size:12px;color:#566255}.nw-document label{font-size:12px}#nw-history{font-size:11px}

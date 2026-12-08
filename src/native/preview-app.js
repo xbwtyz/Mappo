@@ -13,7 +13,7 @@ import {NW_PREF_KEYS,NW_PREF_FIELDS,nwPreferenceDefaults,nwValidatePreferences,n
 import { nwFinishAccepted,nwObserveFailure } from './preview-failure.js';
 import { nwVertexGuide,nwVertexPick,nwVertexInsertionHit,nwVertexMovementPoints,nwVertexVisual,nwDrawVertexGuide,nwBoundarySide,nwPhysicalBoundarySide,nwExteriorGripLayout,nwBoundaryDisplacement,nwBoundaryIntent,nwBoundaryCorner,nwCornerIntent,nwCornerVisual } from './preview-vertices.js';
 import { NW_VERTEX_OPERATIONS,nwVertexOperation,nwVertexTarget } from './world-vertex-edit.js';
-import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay,nwDiagnosticAdvice } from './preview-diagnostics.js';
+import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay,nwDiagnosticAdvice,nwDiagnosticIssues,nwDiagnosticRecordLabel,nwDiagnosticRecordBounds } from './preview-diagnostics.js';
 import { NwDiagnosticError,nwGetDiagnostic } from './world-diagnostic.js';
 import { nwCreateEditorHost,nwEditorHostWork } from './preview-host.js';
 import { nwFitCamera,nwDrawNative,nwScreenToWorld,nwWorldToScreen } from './preview-renderer.js';
@@ -144,6 +144,12 @@ export function nwLandRingAddition(polygons,points,ring,polygonIndex=polygons.le
 }
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
+ // Keep the frozen standalone template unchanged. Mount the readable
+ // failure summary around its existing, still available technical evidence.
+ const diagnosticPanel=el('nw-diagnostic'),diagnosticHeadline=doc.createElement('strong'),diagnosticIssues=doc.createElement('ul'),diagnosticObjects=doc.createElement('ul'),diagnosticTechnical=doc.createElement('details'),diagnosticTechnicalTitle=doc.createElement('summary');
+ diagnosticHeadline.id='nw-diagnostic-headline';diagnosticObjects.id='nw-diagnostic-objects';el('nw-diagnostic-evidence-empty').after(diagnosticObjects);diagnosticIssues.id='nw-diagnostic-issues';diagnosticIssues.setAttribute('aria-label','Why the edit stopped and what to try');diagnosticTechnical.id='nw-diagnostic-technical';diagnosticTechnicalTitle.textContent='Technical details and rejected attempts';diagnosticTechnical.append(diagnosticTechnicalTitle);
+ for(const id of ['nw-diagnostic-code','nw-diagnostic-message','nw-diagnostic-precision','nw-diagnostic-causes','nw-diagnostic-evidence'])diagnosticTechnical.append(el(id));
+ diagnosticPanel.prepend(diagnosticHeadline,diagnosticIssues);diagnosticPanel.append(diagnosticTechnical);diagnosticPanel.setAttribute('aria-live','polite');
  const host=nwCreateEditorHost();let camera=null,canvasCenter=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
  let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,clipboardCache=null,weldPick=null,bridgePick=null,roadDraft=null,roadContextPoint=null,roadSplitContext=null,insertContextPoint=null,vertexContextPoint=null,ringContextPoint=null;
  let landDraft=null,insertionDraft=null,stampDraft=null,vertexReturnTool='select';
@@ -160,7 +166,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   return integration.api.edit.preview(nwEditorConnectivityRequest(request,el('nw-allow-access-loss').checked,integration.api.edit.connectivityPolicy(),request.operation==='translate'?host.view().document.project.world.entities.find(e=>e.id===request.targetId)?.kind:undefined),reference);
  }
  Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
- const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
+ const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').title=s;el('nw-status').dataset.error=String(error);};
  const blocked=()=>status('Apply or cancel this edit first',true);
  const workbench=nwCreateWorkbench(doc,win,{busy:()=>!!gesture||!!roadDraft||!!landDraft||!!insertionDraft||!!stampDraft,onBlocked:blocked,onLayout:(preserve=false)=>{cancelGesture();if(!preserve)layoutFitPending=true;queuePaint();},onToolChange:()=>{moveKey=false;clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();paint();}});
  function clearDiagnostic(){diagnosticError=null;diagnosticCache=null;const panel=el('nw-diagnostic');panel.hidden=true;delete panel.dataset.code;el('nw-failed-request').value='';el('nw-failed-request-panel').hidden=true;}
@@ -215,7 +221,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   nwObserveFailure(()=>{
    const message=typeof error?.message==='string'?error.message:'Unexpected operation failure';
    if(diagnosticError===error&&el('nw-status').textContent===message)return;
-   diagnosticError=nwGetDiagnostic(error)?error:null;diagnosticCache=null;status(message,true);
+   diagnosticError=nwGetDiagnostic(error)?error:null;diagnosticCache=null;diagnosticTechnical.open=false;diagnosticPanel.scrollTop=0;status(message,true);
    if(!diagnosticError)integration.reportFault(error,{stage:'command'});
    else integration.recordObservation('command',error,{operation:review?.intent.operation});
    paint();
@@ -238,8 +244,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    el('nw-diagnostic-code').textContent=d?d.code:'Proposed retirement — not applied';
    el('nw-diagnostic-message').textContent=d?d.message:'Retirement requires explicit approval of the reviewed effects.';
    el('nw-diagnostic-advice').textContent=nwDiagnosticAdvice(d);
-   const evidence=el('nw-diagnostic-evidence');evidence.replaceChildren();
-   for(const row of overlay.evidence){const li=doc.createElement('li');li.textContent=row.kind+' · '+row.id+' — '+row.codes.join(', ')+(row.sourceId?' · endpoints '+row.sourceId+' → '+row.targetId:'');evidence.append(li);}
+   diagnosticHeadline.textContent=d?'Edit blocked · city unchanged':'Review proposed removals';diagnosticIssues.replaceChildren();
+   for(const issue of nwDiagnosticIssues(overlay)){
+    const li=doc.createElement('li'),title=doc.createElement('strong'),detail=doc.createElement('p'),fix=doc.createElement('p');title.textContent=issue.title;detail.textContent=issue.detail;fix.textContent='Try: '+issue.fix;li.append(title,detail,fix);
+    const numbers=issue.ids.map(id=>overlay.records.findIndex(r=>r.row.id===id)+1).filter(n=>n>0);if(numbers.length){const refs=doc.createElement('span');refs.textContent='Map markers: '+numbers.join(', ')+'. ';li.append(refs);const focus=doc.createElement('button');focus.type='button';focus.textContent='Show on map';focus.addEventListener('click',()=>focusDiagnostic(issue.ids));li.append(focus);}
+    diagnosticIssues.append(li);
+   }
+   const evidence=el('nw-diagnostic-evidence');evidence.replaceChildren();diagnosticObjects.replaceChildren();
+   for(const row of overlay.evidence){const li=doc.createElement('li'),index=overlay.records.findIndex(r=>r.row.id===row.id),record=overlay.records[index];li.textContent=(record?nwDiagnosticRecordLabel(record,row.kind,row.name):row.kind)+' · '+row.id+' · '+row.codes.join(', ')+(row.sourceId?' · endpoints '+row.sourceId+' → '+row.targetId:'');evidence.append(li);if(record){const item=doc.createElement('li'),button=doc.createElement('button');item.dataset.recordId=row.id;item.textContent='['+(index+1)+'] '+nwDiagnosticRecordLabel(record,row.kind,row.name);button.type='button';button.textContent='Show';button.setAttribute('aria-label','Show '+nwDiagnosticRecordLabel(record,row.kind,row.name)+' on map');button.addEventListener('click',()=>focusDiagnostic([row.id]));item.append(' ',button);diagnosticObjects.append(item);}}
    el('nw-diagnostic-evidence-empty').hidden=overlay.evidence.length>0;
    const refs=d?.geometryRefs||[];el('nw-diagnostic-precision').textContent=refs.map(r=>r.part+' · '+r.recordId+(r.polygonIndex!==undefined?' · polygon '+(r.polygonIndex+1)+' / ring '+r.ringIndex:'')+(r.index!==undefined?' / index '+r.index:'')).join(' | ');
    el('nw-diagnostic-records').textContent=overlay.records.length+' located accepted record(s)'+(overlay.unlocatedCount?' · '+overlay.unlocatedCount+' without drawable geometry':'')+(overlay.causes.length?' · '+overlay.causes.length+' rejected strategy cause(s)':'')+(overlay.retirementCount?' · '+overlay.retirementCount+' proposed retirement(s)':'')+(overlay.records.length?' · outlines show accepted positions, not failed destinations':' · no verified map location');
@@ -2065,12 +2077,13 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-playground').addEventListener('change',syncGenerationMode);
  function fitCity(){clearHover();cancelGesture();camera=null;paint();}
  el('nw-fit').addEventListener('click',()=>editorCommands.run('fit'));
- el('nw-diagnostic-focus').addEventListener('click',()=>{
-  if(gesture)return;const bounds=diagnosticOverlay(host.view())?.bounds;if(!bounds)return;
-  clearHover();const {width,height}=dimensions(),cx=(bounds.minX+bounds.maxX)/2,cy=(bounds.minY+bounds.maxY)/2;
-  const rx=Math.max(6,(bounds.maxX-bounds.minX)/2),ry=Math.max(6,(bounds.maxY-bounds.minY)/2);
+ function focusDiagnostic(ids=null){
+  if(gesture)return;const overlay=diagnosticOverlay(host.view()),records=ids?overlay?.records.filter(r=>ids.includes(r.row.id)):overlay?.records;if(!records?.length)return;
+  const boxes=records.map(nwDiagnosticRecordBounds),bounds={minX:Math.min(...boxes.map(b=>b.minX)),minY:Math.min(...boxes.map(b=>b.minY)),maxX:Math.max(...boxes.map(b=>b.maxX)),maxY:Math.max(...boxes.map(b=>b.maxY))};
+  clearHover();const {width,height}=dimensions(),cx=(bounds.minX+bounds.maxX)/2,cy=(bounds.minY+bounds.maxY)/2,rx=Math.max(6,(bounds.maxX-bounds.minX)/2),ry=Math.max(6,(bounds.maxY-bounds.minY)/2);
   camera=nwFitCamera({minX:cx-rx,maxX:cx+rx,minY:cy-ry,maxY:cy+ry},width,height);paint();
- });
+ }
+ el('nw-diagnostic-focus').addEventListener('click',()=>focusDiagnostic());
  el('nw-journal-preview').addEventListener('click',()=>{try{el('nw-report-preview').textContent=JSON.stringify(integration.bugReport(),null,2);}catch(error){reportError(error);}});
  el('nw-journal-clear').addEventListener('click',()=>{integration.api.edit.clearDiagnosticJournal();el('nw-report-preview').textContent='Journal cleared';});
  el('nw-report-download').addEventListener('click',()=>{try{const include=el('nw-report-world').checked,archive=include?JSON.parse(integration.api.world.exportArchive()):undefined;const report=integration.bugReport(archive);downloadBytes(JSON.stringify(report,null,2),'mappo-bug-report.json','application/json');}catch(error){reportError(error);}});

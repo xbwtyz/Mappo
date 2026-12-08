@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Royal useful editing diagnostics",
+  "baseline": {
+    "source": "9e021a53de1cc4a1626b31b3552fe9153b128180",
+    "sha256": "261b61a49f400b25b1786309f8fa565a1c55b855d0a57205ed0b935da6ee3aba",
+    "bytes": 1264808
+  },
+  "candidate": {
+    "sha256": "8a40707701e9790dd420338009aab1d30744c6ea37c29f8cfc52d1153a1b4f62",
+    "bytes": 1275181
+  },
+  "schema": 12,
+  "apiVersion": "0.48.0",
+  "limitsChanged": false,
+  "status": "local-focused-hosted-pending"
+}

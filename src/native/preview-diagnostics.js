@@ -22,13 +22,13 @@ const nwDiagnosticGuidance=Object.freeze({
  OPTIONAL_RECONSTRUCTION_CAP:'The optional reconstruction reached its bounded limit. Try a smaller edit.',
  NO_VERIFIED_CANDIDATE:'None of the attempted strategies passed validation. Inspect the individual causes; another position or shape may work.'
 });
-export function nwDiagnosticAdvice(d){if(d?.message?.startsWith('Royal Waters:'))return 'Use Bridges to declare or adjust an explicit span with dry ends and sufficient deck width, or reshape the shoreline / move the highlighted object. Wet junctions remain unsupported. Review again; Cancel preserves the accepted city.';return d?nwDiagnosticGuidance[d.code]??'Inspect the technical details before retrying.':'Review the proposed retirements before applying.';}
+export function nwDiagnosticAdvice(d){if(d?.message?.startsWith('Royal Waters:'))return 'Road and path crossings generate bridges automatically when they have valid dry approaches. Adjust the highlighted road, water or bridge, then review again. Road junctions and endpoints must remain dry. Cancel preserves the accepted city.';return d?nwDiagnosticGuidance[d.code]??'Inspect the technical details before retrying.':'Review the proposed retirements before applying.';}
 export function nwDiagnosticEvidence(view,diagnostic,causes=[],retired=[]){
  const ids=[...new Set([...(diagnostic?.affectedRecordIds??[]),...retired.map(e=>e.id)])],wanted=new Set(ids),world=view.document.project.world,found=new Map();
  for(const e of [...world.entities,...world.relations])if(wanted.has(e.id))found.set(e.id,e);
  return Object.freeze(ids.map(id=>{
   const e=found.get(id),codes=[...new Set([...(diagnostic?.affectedRecordIds.includes(id)?[diagnostic.code]:[]),...causes.filter(c=>c.affectedRecordIds.includes(id)).map(c=>c.code),...(retired.some(r=>r.id===id)?['REVIEW_RETIREMENT']:[])])];
-  return Object.freeze({id,kind:e?.kind??'unlocated record',codes:Object.freeze(codes),...(e&&Object.hasOwn(e,'sourceId')?{sourceId:e.sourceId,targetId:e.targetId}:{})});
+  return Object.freeze({id,kind:e?.kind??'unlocated record',...(typeof e?.payload?.name==='string'?{name:e.payload.name}:{}),codes:Object.freeze(codes),...(e&&Object.hasOwn(e,'sourceId')?{sourceId:e.sourceId,targetId:e.targetId}:{})});
  }));
 }
 export function nwBuildDiagnosticOverlay(view,error=null,review=null){
@@ -70,12 +70,47 @@ export function nwDrawDiagnosticOverlay(ctx,overlay,camera,width,height){
   if(close)ctx.closePath();
  }
  ctx.save();
- for(const {kind,row,category} of overlay.records){
+ for(const [index,{kind,row,category}] of overlay.records.entries()){
   ctx.beginPath();ctx.strokeStyle=nwDiagnosticColors[category];ctx.fillStyle=nwDiagnosticColors[category];
   ctx.setLineDash(category==='retirement'?[6,4]:[4,3]);ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';
   if(kind==='area'){for(const p of row.polygons){trace(p.outer,true);for(const hole of p.holes)trace(hole,true);}ctx.globalAlpha=.14;ctx.fill('evenodd');ctx.globalAlpha=1;ctx.stroke();}
   else if(kind==='line'){trace(row.points);ctx.lineWidth=Math.max(4,row.width*camera.zoom+4);ctx.globalAlpha=.65;ctx.stroke();ctx.globalAlpha=1;}
   else{const p=xy(row.position);ctx.arc(p.x,p.y,10,0,2*Math.PI);ctx.stroke();}
+  const bounds=nwDiagnosticRecordBounds({kind,row}),label=xy({x:(bounds.minX+bounds.maxX)/2,y:(bounds.minY+bounds.maxY)/2});ctx.globalAlpha=1;ctx.setLineDash([]);ctx.fillStyle=nwDiagnosticColors[category];ctx.beginPath();ctx.arc(label.x,label.y,10,0,2*Math.PI);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(index+1),label.x,label.y);
  }
  ctx.restore();
+}
+
+// Explanations summarize one genuine refusal. Suggested edits are not verified
+// replacement candidates and never grant mutation, consent or recovery rights.
+export function nwDiagnosticExplanation(d){
+ const message=d?.message??'',issue=(title,detail,fix)=>Object.freeze({title,detail,fix});
+ if(/wet junction unsupported/.test(message))return issue('Water would cover a road junction or endpoint','The junction and its full road width must stay on dry land.','Move or reshape the water to leave the highlighted endpoint dry, or extend the road onto dry land before retrying.');
+ if(/wet bridge abutment or join|no supported dry bridge approaches/.test(message))return issue('The bridge needs dry land at its ends','A bridge end or join would sit in water.','Reshape the shoreline or reposition the road so the full bridge width has a dry approach at both ends.');
+ if(/building overlaps water/.test(message))return issue('Water would cover a building','A highlighted building footprint overlaps the water.','Move the shoreline away from the building or move the building to dry land first.');
+ if(/junction corridor contact reaches|junction contact|local junction contact/.test(message))return issue('Connected roads overlap beyond their junction','One attempted move would bring a connected road too close to another road outside the permitted junction area.','Try a smaller move, or reposition or reshape the highlighted branch so the roads separate beyond their shared junction.');
+ if(/road corridor contact outside permitted shared junction/.test(message))return issue('Roads touch without a valid junction','The road widths overlap without a permitted shared connection.','Start from an existing endpoint and wait for “connect junction”, or enable geometry snapping and look for “connect road” when drawing onto a road.');
+ if(d?.code==='MOVE_STATION_CONFLICT'||/entrance or terminal clearance|access station|alternate road station|entrance cannot reach|road station outside/.test(message))return issue('Building access cannot follow this move','An attempted move could not keep an entrance connected to a usable place on its road with enough clearance.','Try a shorter move, keep the served road near its entrances, or adjust the highlighted access path before reviewing again.');
+ if(d?.code==='AUTHORITY_RESTRICTION')return issue('A protected object blocks this edit','A lock or permission rule prevents a required change.','Inspect the highlighted object’s protections and permissions. Change them only if you intend to authorize that edit, then review again.');
+ if(d?.code==='RESOURCE_EXHAUSTED')return issue('This edit reached its work allowance','The edit was not applied. The checks did not finish, so the highlighted objects are not a complete list of blockers.','Cancel the preview and try a shorter road, smaller selection or simpler edit.');
+ if(d?.code==='INTERNAL_VERIFICATION_DEFECT')return issue('The editor could not verify this edit','The independent check did not confirm the proposed result.','Keep your save and download the exact failed request for a bug report.');
+ if(/deck narrower|unbridged wet corridor|deck conflicts|bridge station outside/.test(message))return issue('The crossing does not fit this edit','Bridge coverage, its carrier or nearby geometry failed a crossing check.','Adjust the road or shoreline and review again. Bridge width or length controls can help only when their proposed change passes Review.');
+ const title={INVALID_INPUT:'Check the edit values',STALE_REVIEW:'This review is out of date',CONSENT_REQUIRED:'This edit needs your review',GEOMETRIC_CONFLICT:'The proposed shapes conflict',RELATIONSHIP_CONFLICT:'A required connection cannot be preserved',UNSUPPORTED_CAPABILITY:'This edit is not supported here',CANDIDATE_UNSUPPORTED:'One attempted method does not support this edit',CANDIDATE_UNAVAILABLE:'An attempted method found no usable placement',MOVE_ALTERNATE_CONFLICT:'An access recovery attempt did not fit'}[d?.code]??'This edit could not be verified';
+ return issue(title,'This check refused the proposed edit. The accepted city is unchanged.',nwDiagnosticAdvice(d));
+}
+export function nwDiagnosticIssues(overlay){
+ if(!overlay?.diagnostic)return Object.freeze([]);
+ const allowed=new Set(overlay.diagnostic.affectedRecordIds),causes=overlay.causes.length?overlay.causes:[overlay.diagnostic],groups=new Map();
+ for(const d of causes){const explanation=nwDiagnosticExplanation(d),ids=d.affectedRecordIds.filter(id=>allowed.has(id)),prior=groups.get(explanation.title);if(prior){for(const id of ids)prior.ids.add(id);}else groups.set(explanation.title,{...explanation,priority:nwDiagnosticPriority.indexOf(d.category)<0?nwDiagnosticPriority.length:nwDiagnosticPriority.indexOf(d.category),ids:new Set(ids)});}
+ return Object.freeze([...groups.values()].sort((a,b)=>a.priority-b.priority).map(({priority,...g})=>Object.freeze({...g,ids:Object.freeze([...g.ids])})));
+}
+export function nwDiagnosticRecordLabel(record,entityKind=record.row.kind,name=record.row.name||record.row.payload?.name){
+ const kind={building:'Building',parcel:'Parcel',road:'Road',junction:'Junction',accessPath:'Access path',region:'Region',settlement:'Settlement',waterBody:'Water',bridgeSpan:'Bridge'}[entityKind]??(record.kind==='line'?'Road or path':record.kind==='point'?'Junction':'Area');
+ let text=(name?String(name):kind+' #'+record.row.id.split(':').at(-1));
+ if(record.kind==='line'){let length=0;for(let k=1;k<record.row.points.length;k++)length+=Math.hypot(record.row.points[k].x-record.row.points[k-1].x,record.row.points[k].y-record.row.points[k-1].y);text+=' · '+length.toFixed(2)+' m';}
+ return text;
+}
+export function nwDiagnosticRecordBounds(record){
+ const points=record.kind==='area'?record.row.polygons.flatMap(p=>p.outer):record.kind==='line'?record.row.points:[record.row.position],radius=record.kind==='line'?record.row.width/2:record.kind==='point'?2:0;let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ for(const p of points){minX=Math.min(minX,p.x-radius);minY=Math.min(minY,p.y-radius);maxX=Math.max(maxX,p.x+radius);maxY=Math.max(maxY,p.y+radius);}return Object.freeze({minX,minY,maxX,maxY});
 }
