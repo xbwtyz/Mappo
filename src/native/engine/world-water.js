@@ -1,4 +1,5 @@
 // Royal Waters: active F physical laws and bounded river-bank construction.
+import {NW_TRANSLATION_MAX} from './world-primitives.js';
 import {NW_LIMITS,nwCreateStructureMeter,nwIsNativeWorkMeter} from './world-structure.js';
 import {NW_ARCHIVE_LIMITS} from './world-archive.js';
 import {NwDiagnosticError} from './world-diagnostic.js';
@@ -151,7 +152,7 @@ import {nwCreateAuthority,nwRequireAuthority} from './world-authority.js';
 import {nwValidateRelationships} from './world-relationships.js';
 import {nwStageBridgeRoad,nwStageAutomaticRoad,nwValidateBridgeRoad,nwReserveRoadEdit,nwBuildRoadEdit} from './world-road-edit.js';
 import {nwStageBridgeWater} from './world-land.js';
-const NW_BRIDGE_OPERATIONS=['bridge-create','bridge-reshape','bridge-retire','crossing-create','water-crossing','automatic-crossing','bridge-customize'];
+const NW_BRIDGE_OPERATIONS=['bridge-create','bridge-reshape','bridge-retire','crossing-create','water-crossing','automatic-crossing','bridge-customize','water-translate'];
 export function nwIsBridgeIntent(q){return NW_BRIDGE_OPERATIONS.includes(Object.getOwnPropertyDescriptor(q??{},'operation')?.value);}
 function nwBridgeFail(s,code='INVALID_INPUT',ids=[]){throw new NwDiagnosticError(code,'Royal Bridges: '+s,{affectedRecordIds:ids.slice(0,32)},'waters');}
 function nwBridgeFields(q,keys){if(!q||Array.isArray(q)||Object.keys(q).sort().join('|')!==[...keys].sort().join('|'))nwBridgeFail('exact command fields required');}
@@ -160,6 +161,7 @@ function nwBridgeDimensions(q){if(Object.hasOwn(q,'appearance')&&!NW_BRIDGE_APPE
 function nwBridgeInterval(i){nwBridgeFields(i,['carrierId','fromDistance','toDistance']);if(typeof i.carrierId!=='string'||!i.carrierId||![i.fromDistance,i.toDistance].every(x=>Number.isFinite(x)&&x>=0&&x<=NW_LIMITS.coordinate*NW_LIMITS.path)||i.fromDistance===i.toDistance)nwBridgeFail('finite distinct metre stations and carrier required');return i;}
 function nwBridgeNormalizeOwned(q,m){
  if(!q||typeof q!=='object'||Array.isArray(q))nwBridgeFail('plain bridge command required');
+ if(q.operation==='water-translate'){nwBridgeFields(q,['operation','targetId','dx','dy']);if(typeof q.targetId!=='string'||!q.targetId||![q.dx,q.dy].every(v=>Number.isFinite(v)&&Math.abs(v)<=NW_TRANSLATION_MAX)||!q.dx&&!q.dy)nwBridgeFail('water identity and nonzero bounded movement required');return q;}
  if(q.operation==='automatic-crossing'){nwBridgeFields(q,['operation','edit']);if(!q.edit||!['road-draw','path-create','container-create','container-reshape'].includes(q.edit.operation))nwBridgeFail('supported road, path or water edit required');if(q.edit.operation==='path-create'){nwBridgeFields(q.edit,['operation','points','width']);nwBridgeNormalizeOwned({operation:'crossing-create',carrier:{kind:'accessPath',points:q.edit.points,width:q.edit.width},spans:[{fromDistance:0,toDistance:1,name:'Footbridge',deckWidth:q.edit.width}]},m);}return q;}
  if(q.operation==='bridge-customize'){const keys=Object.keys(q);nwBridgeFields(q,['operation','targetId',...['appearance','deckWidth','length'].filter(k=>Object.hasOwn(q,k))]);if(keys.length<3||typeof q.targetId!=='string'||!q.targetId)nwBridgeFail('bridge and at least one adjustment required');if(Object.hasOwn(q,'appearance')&&!NW_BRIDGE_APPEARANCES.includes(q.appearance))nwBridgeFail('unsupported bridge appearance');for(const k of ['deckWidth','length'])if(Object.hasOwn(q,k)&&(!Number.isFinite(q[k])||q[k]<.01||q[k]>(k==='length'?NW_LIMITS.coordinate*NW_LIMITS.path:NW_LIMITS.coordinate)))nwBridgeFail('positive bounded bridge dimensions required');return q;}
  if(q.operation==='bridge-retire'){nwBridgeFields(q,['operation','targetId']);if(typeof q.targetId!=='string'||!q.targetId)nwBridgeFail('bridge identity required');return q;}
@@ -199,6 +201,13 @@ function nwBridgeScope(base,i,m){
 // the complete final city, using the same incoming meter without resetting it.
 function nwBridgeStage(base,request,m){
  const i=nwNormalizeBridgeIntent(request,m),w=base.world;
+ if(i.operation==='water-translate'){
+  const water=w.entities.find(e=>{m.spend();return e.id===i.targetId;});if(water?.kind!=='waterBody')nwBridgeFail('select a river, lake or ocean');
+  nwRequireAuthority(nwCreateAuthority(w,m),{id:water.id,actor:'manual',action:'translate'},{guard:true});
+  const ring=points=>points.map(p=>{m.spend();return {x:p.x+i.dx||0,y:p.y+i.dy||0};}),polygons=water.geometry.polygons.map(p=>{m.spend();return {outer:ring(p.outer),holes:p.holes.map(ring)};});
+  const r=nwAutomaticBridgeStage(base,{operation:'automatic-crossing',edit:{operation:'container-reshape',targetId:water.id,polygons}},m);
+  return {...r,intent:i,effects:r.effects.map(e=>{m.spend();return e.id===water.id?{...e,action:'translate'}:e;})};
+ }
  if(i.operation==='automatic-crossing')return nwAutomaticBridgeStage(base,i,m);
  if(i.operation==='bridge-customize'){
   const e=w.entities.find(e=>{m.spend();return e.id===i.targetId;});if(e?.kind!=='bridgeSpan')nwBridgeFail('select a bridge');let intervals=e.geometry.intervals;

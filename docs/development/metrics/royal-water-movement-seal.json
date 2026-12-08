@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Royal Waters whole-water movement",
+  "baseline": {
+    "source": "2f232cdb27c35835b6ea6b7d4100bfefceccdec3",
+    "sha256": "8f023ba448101f87bf415cb844bd2782174f0c094b30883c68328fd70dbd01e8",
+    "bytes": 1258746
+  },
+  "candidate": {
+    "sha256": "c1c6ba81b33bd9e62f2f5aeb83d374e0c3732199dea9029c4be4ea17f15e5eeb",
+    "bytes": 1260737
+  },
+  "schema": 12,
+  "apiVersion": "0.48.0",
+  "limitsChanged": false,
+  "status": "local-focused-hosted-pending"
+}

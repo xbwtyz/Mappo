@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.48.0 — Whole-water movement (candidate)
+
+Adds water-translate and edit.waterMove. Rivers, lakes and finite oceans move with their complete rings/holes/parts through Q-drag, keyboard nudges and numeric controls. Required bridge creation/adjustment shares the existing atomic Review/Apply/history path. Existing water/bridge record grammar and every limit remain unchanged. Prior API directories and frozen seals stay retained; exact-head hosted evidence is separate from local verification.
+
 ## 0.47.0 — Automatic-first bridges (candidate)
 
 Adds automatic-crossing and bridge-customize commands, default automatic road/path and water authoring, and click-to-edit wood/stone/iron appearance, width and length. Explicit advanced commands stay supported. Appearance is optional on bridge payloads; appearance-bearing files require mappo.bridge-appearance/1 in addition to water/bridge domains. Schema12 and every limit remain unchanged. Prior versions and frozen seals are retained. Exact-head hosted qualification remains required.

@@ -3,7 +3,7 @@ import {nwPoseBasis} from './world-pose.js';
 // All coordinates use native world units. Build topology inventory once per gesture.
 export function nwLiveTranslation(plan,project,targetId){
  const target=project.world.entities.find(e=>e.id===targetId);
- if(!target||!['building','parcel','road','junction','region','settlement'].includes(target.kind))return null;
+ if(!target||!['building','parcel','road','junction','region','settlement','waterBody'].includes(target.kind))return null;
  const moved=new Set(target.kind==='junction'?[targetId]:target.kind==='road'?[target.payload.startId,target.payload.endId]:[]);
  const entities=new Map(project.world.entities.map(e=>[e.id,e]));
  const areas=plan.areas.filter(a=>a.id===targetId);
@@ -89,7 +89,7 @@ export function nwLiveDrawDescriptor(shape,vertices,width=1){
 export function nwLiveTransformDescriptor(plan,project,targetId,operation,pivot){
  if(!['rotate','resize'].includes(operation)||!nwLivePointValid(pivot))return null;
  const d=nwLiveTranslation(plan,project,targetId);
- if(!d||d.areas.length!==1)return null;
+ if(!d||d.areas.length!==1||d.areas[0].kind==='waterBody')return null;
  return Object.freeze({...d,operation,pivot:nwLiveCopyPoint(pivot)});
 }
 // Control point previews are explicitly path-interior only; connected endpoint

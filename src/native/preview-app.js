@@ -75,11 +75,11 @@ export function nwEditorConnectivityRequest(request,enabled,policy,targetKind){
 export function nwEditorRoutineGesture(review,ids){
  if(!review||!Array.isArray(ids)||!ids.length||review.connectivity?.mode!=='strict'||review.connectivity.authorizedLossIds?.length!==0||review.allowClearance===true||review.intent?.allowClearance===true||review.intent?.allowReconstruction===true||review.intent?.allowAccessLoss===true||review.policyTransfers?.length)return false;
  const intent=review.intent,op=intent?.operation;
- if(op!==undefined&&!['coordinated-move','group-translate','rotate','scale'].includes(op))return false;
+ if(op!==undefined&&!['coordinated-move','group-translate','rotate','scale','water-translate'].includes(op))return false;
  const roots=intent?.targetIds??[intent?.targetId],selected=new Set(ids);
  if(!Array.isArray(roots)||roots.length!==selected.size||new Set(roots).size!==roots.length||roots.some(id=>!selected.has(id)))return false;
  const action=op==='rotate'?'rotate':op==='scale'?'reshape':'translate',effects=review.effects;
- return Array.isArray(effects)&&effects.length===roots.length&&new Set(effects.map(e=>e.id)).size===roots.length&&effects.every(e=>selected.has(e.id)&&['parcel','building','region','settlement'].includes(e.kind)&&e.action===action&&(e.actor===undefined||e.actor==='manual'));
+ return Array.isArray(effects)&&effects.length===roots.length&&new Set(effects.map(e=>e.id)).size===roots.length&&effects.every(e=>selected.has(e.id)&&(['parcel','building','region','settlement'].includes(e.kind)||op==='water-translate'&&e.kind==='waterBody')&&e.action===action&&(e.actor===undefined||e.actor==='manual'));
 }
 // Only a trusted physical move gesture invokes this classifier. A
 // container polygon request is produced by moving existing controls,
@@ -943,7 +943,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-selected-kind').textContent=group?'Multiple selection':info?info.kind:'No selection';
   el('nw-selected-id').textContent=info?.id||'';
   showDetails(info);syncCompactBridge(info);if(group)el('nw-details').textContent='Multiple selection · select one object to inspect its individual properties.';
-  el('nw-preview').disabled=group?!groupMovable:!info||!['parcel','building','road','junction','region','settlement'].includes(info.kind);
+  el('nw-preview').disabled=group?!groupMovable:!info||!['parcel','building','road','junction','region','settlement','waterBody'].includes(info.kind);
   el('nw-rotate').disabled=!roots.length||roots.some(e=>!['parcel','building','road','junction','region','settlement','waterBody','bridgeSpan'].includes(e.kind))||roots.length===1&&roots[0].kind==='junction';
   el('nw-rotation-clearance').checked=false;
    const areaOnly=roots.length>0&&roots.every(e=>['parcel','building'].includes(e.kind)),scalable=roots.length>0&&roots.every(e=>['parcel','building','region','settlement'].includes(e.kind));
@@ -1043,7 +1043,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function reviewedTranslation(){
   const i=review?.intent;
   const sameGroup=i?.operation==='group-translate'&&groupMovable&&i.targetIds.length===selectedIds.length&&i.targetIds.every(id=>selectedIds.includes(id));
-  const sameSingle=!!selectedId&&i?.targetId===selectedId&&(!i.operation||['coordinated-move','adaptive-move','access-move'].includes(i.operation));
+  const sameSingle=!!selectedId&&i?.targetId===selectedId&&(!i.operation||['coordinated-move','adaptive-move','access-move','water-translate'].includes(i.operation));
   return i&&(sameGroup||sameSingle)&&Number.isFinite(i.dx)&&Number.isFinite(i.dy)?{dx:i.dx,dy:i.dy}:null;
  }
  function local(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
@@ -1533,6 +1533,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     review=host.previewRoad(request);displayRoadReview(true);return review;
    }
    const target=host.view().document.project.world.entities.find(e=>e.id===request.targetId);
+   if(target?.kind==='waterBody'){
+    if(request.allowClearance||request.allowReconstruction||request.allowAccessLoss||!['coordinated','translate-direct'].includes(request.operation||'coordinated'))throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Water movement does not permit demolition, access loss or building recovery modes',{},'editor');
+    if(selectedId!==target.id)inspect(target.id);el('nw-dx').value=String(request.dx);el('nw-dy').value=String(request.dy);
+    review=host.previewLand({operation:'water-translate',targetId:target.id,dx:request.dx,dy:request.dy});displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — water movement and required crossings';return review;
+   }
    if(!target||!['parcel','building','road','junction','region','settlement'].includes(target.kind))throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported target',{},'editor');
    if(request.allowClearance&&['parcel','region','settlement'].includes(target.kind)||request.allowReconstruction&&!['road','junction'].includes(target.kind))throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported recovery option for target',{},'editor');
    const mode=request.operation||'coordinated';
@@ -1925,7 +1930,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    else if(coordinated){show(result,true);status('Native coordinated move applied');}
    else if(group){show(result,true);status('Native group move applied');}
    else if(road){show(result,true);if(weldedTarget||roadCreated)inspect(weldedTarget||roadCreated);status(weldedTarget?'Junction weld applied':'Native road edit applied');}
-   else if(land){show(result,true);inspect(automaticCreated|| (created&&(['building-create','create','container-create'].includes(reviewIntentOperation)||!id||!result.document.project.world.entities.some(e=>e.id===id))?created:id));status(automaticCreated?'Edit and required crossings applied':'Native land edit applied');}
+   else if(land){show(result,true);inspect(automaticCreated|| (created&&(['building-create','create','container-create'].includes(reviewIntentOperation)||!id||!result.document.project.world.entities.some(e=>e.id===id))?created:id));status(reviewIntentOperation==='water-translate'?'Water moved':automaticCreated?'Edit and required crossings applied':'Native land edit applied');}
    else{el('nw-revision').textContent=String(result.revision);inspect(id);status('Native move applied');}
    });
   }catch(e){nwObserveFailure(()=>{clearReview();paint();},e,{stage:'cleanup'});reportError(e);if(propagate)throw e;}
