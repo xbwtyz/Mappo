@@ -165,7 +165,9 @@ export function nwVerifyMovingBridges(before,after,i,reported,m,bridges,actors,v
  // Prove the original exact road/access delta with original bridge records
  // restored in a detached root. Then reconstruct the only allowed bridge
  // completion and compare the actual complete proposal and effect inventory.
- const oldIds=new Set();for(const e of before.world.entities){m.spend();oldIds.add(e.id);}const root={...after,world:{...after.world,allocation:before.world.allocation,entities:after.world.entities.filter(e=>{m.spend();return oldIds.has(e.id);}).map(e=>{m.spend();return bridges.get(e.id)??e;})}},rows=reported.filter(e=>{m.spend();return e.kind!=='bridgeSpan';}),actualRoot=verifyRoot(root,rows),completion=nwRepairMovedRoadBridges(before,root,m,i);
+ const oldIds=new Set();for(const e of before.world.entities){m.spend();oldIds.add(e.id);}const entities=after.world.entities.filter(e=>{m.spend();return oldIds.has(e.id);}).map(e=>{m.spend();return bridges.get(e.id)??e;});
+ if(reported.some(e=>{m.spend();return e.kind==='bridgeSpan'&&e.action==='retire';})){const present=new Set();for(const e of entities){m.spend();present.add(e.id);}for(const e of bridges.values()){m.spend();if(!present.has(e.id))entities.push(e);}}
+ const root={...after,world:{...after.world,allocation:before.world.allocation,entities}},rows=reported.filter(e=>{m.spend();return e.kind!=='bridgeSpan';}),actualRoot=verifyRoot(root,rows),completion=nwRepairMovedRoadBridges(before,root,m,i);
  if(!nwDeltaEqual(completion.project,after,m))nwDeltaFail('exact dependent bridge completion differs');
  const actual=[...actualRoot,...completion.effects.map(e=>actors?{...e,actor:'automated'}:e)].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
  if(!nwDeltaEqual(actual,reported,m))nwDeltaFail('dependent bridge effect inventory differs');

@@ -121,7 +121,7 @@
     },
     {
       "name": "world-coordinator.js",
-      "sha256": "7941b9209ccac682770bfaaf507cba0af5abaa0050177af4f7e128dffd99c86e",
+      "sha256": "3f7a51aa3561112038f0968781098ea44c82dd20d042b66717e0e537f7872462",
       "bytes": 42427
     },
     {
@@ -246,12 +246,12 @@
     },
     {
       "name": "world-transaction-delta.js",
-      "sha256": "a5ed562e5ba9b91a00ba8b79d389f22f2e27cd94e84e9741337a5eeea9b021fd",
+      "sha256": "21152a701aac15624a31cc0a15cd26179d4e6d4e28b2b472b589af46a9a2059c",
       "bytes": 16420
     },
     {
       "name": "world-transformation.js",
-      "sha256": "5b397b60d0fcaf742b6719b3b51bbf35ece2eb88264a6af0dd711055d0906271",
+      "sha256": "55bdd8f1ce35568ddd18b0cdb179703750c6ea11616e647e003bc9f78f97a7da",
       "bytes": 20874
     },
     {
@@ -266,7 +266,7 @@
     },
     {
       "name": "world-water.js",
-      "sha256": "651e9df3225f57ca3ddfbd543f61cf483b645ed7742b88d756580a4d7db11a6b",
+      "sha256": "53514a920aedcdf0c5f84b0cf9b4000937a4acdb772200fca4aa9988512f7075",
       "bytes": 59114
     }
   ],

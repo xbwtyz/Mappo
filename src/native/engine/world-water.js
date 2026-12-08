@@ -361,7 +361,7 @@ export function nwCompleteRetiredWater(base,root,m){
  const result=nwCompleteAutomaticBridges(root,root.intent,m,null,base);
  return {project:result.project,intent:root.intent,effects:result.effects};
 }
-function nwCompleteAutomaticBridges(root,i,m,onlyExistingRoads=null,waterBase=null){
+function nwCompleteAutomaticBridges(root,i,m,onlyExistingRoads=null,waterBase=null,retirementBase=waterBase,retirementSource=null){
  let project=root.project;const effects=[...root.effects],steps=[],es=new Map(),waters=[],bridges=[];
  for(const e of project.world.entities){m.spend();es.set(e.id,e);if(e.kind==='waterBody')waters.push(e);if(e.kind==='bridgeSpan')bridges.push(e);}
  // Report original physical blockers before attempting to construct crossings.
@@ -378,18 +378,18 @@ function nwCompleteAutomaticBridges(root,i,m,onlyExistingRoads=null,waterBase=nu
  // Use normal retirement authority, reservation and complete-delta validation;
  // never hide a deck solely in rendering or remove its underlying road/path.
  const retired=new Set();
- if(waterBase){
-  const old=new Map(),oldWaters=[];for(const e of waterBase.world.entities){m.spend();old.set(e.id,e);if(e.kind==='waterBody')oldWaters.push(e);}
+ if(retirementBase){
+  const old=retirementSource?.entities??new Map(),oldWaters=retirementSource?.waters??[];if(!retirementSource)for(const e of retirementBase.world.entities){m.spend();old.set(e.id,e);if(e.kind==='waterBody')oldWaters.push(e);}
   let authority=null,retirementScope=null;
   for(const b of bridges){
-   m.spend();const prior=old.get(b.id);if(!prior)continue;let wasWet=false,isDry=true;
+   m.spend();const prior=old.get(b.id);if(!prior||onlyExistingRoads&&!b.geometry.intervals.some(a=>{m.spend();return onlyExistingRoads.has(a.carrierId);}))continue;let wasWet=false,isDry=true;
    for(const a of b.geometry.intervals){
-    m.spend();const c=es.get(a.carrierId),p=old.get(a.carrierId),points=nwAutoBridgePoints(c,es);
+    m.spend();const c=es.get(a.carrierId),points=nwAutoBridgePoints(c,es);
     if(nwAutoBridgeWet(points,c.payload.width,waters,m)||nwAutoBridgeWet(nwWaterSlice(points,a.fromDistance,a.toDistance,m),b.payload.deckWidth,waters,m))isDry=false;
-    if(p&&nwAutoBridgeWet(nwWaterSlice(nwAutoBridgePoints(p,old),a.fromDistance,a.toDistance,m),prior.payload.deckWidth,oldWaters,m))wasWet=true;
    }
+   for(const a of prior.geometry.intervals){m.spend();const p=old.get(a.carrierId);if(p&&nwAutoBridgeWet(nwWaterSlice(nwAutoBridgePoints(p,old),a.fromDistance,a.toDistance,m),prior.payload.deckWidth,oldWaters,m))wasWet=true;}
    if(!wasWet||!isDry)continue;
-   authority??=nwCreateAuthority(waterBase.world,m);nwRequireAuthority(authority,{id:b.id,actor:'automated',action:'retire'},{defaultAllowed:true,guard:true});
+   authority??=nwCreateAuthority(retirementBase.world,m);nwRequireAuthority(authority,{id:b.id,actor:'automated',action:'retire'},{defaultAllowed:true,guard:true});
    // Bridge-only removals do not alter surviving carrier/scope records or
    // policies. Reuse this invocation's exact source index for each guarded
    // retirement; final admission still rejects every dangling association.
@@ -429,10 +429,10 @@ export function nwRepairMovedRoadBridges(before,staged,m,translation=null){
 }
 // Invocation-local inventories, never caller-provided or reused across meters.
 function nwCompleteMovingBridgesIndexed(before,staged,m,translation,old,next){
- const roads=new Set();
+ const roads=new Set(),oldWaters=[];
  const carrierPoints=(e,es)=>e.kind==='road'?nwRoadCentreline(e,es):e.geometry.points;
  for(const e of old.values()){
-  m.spend();if(!['road','accessPath'].includes(e.kind))continue;const n=next.get(e.id);
+  m.spend();if(e.kind==='waterBody')oldWaters.push(e);if(!['road','accessPath'].includes(e.kind))continue;const n=next.get(e.id);
   // Unchanged accepted records retain the same actual geometry. A road also
   // depends on both junction records: their identity must match before skipping
   // any reconstruction, so moving a shared junction still changes its roads.
@@ -456,10 +456,10 @@ function nwCompleteMovingBridgesIndexed(before,staged,m,translation,old,next){
   const intervals=prior.map((a,k)=>{m.spend();const length=terminalLengths.get(a.carrierId);if(!length)return a;const fromDistance=(a.fromDistance===length.from||nwWaterTerminal(length.points,a.fromDistance,m))&&(length.translated||joins.has(k+':from'))?length.to:a.fromDistance,toDistance=(a.toDistance===length.from||nwWaterTerminal(length.points,a.toDistance,m))&&(length.translated||joins.has(k+':to'))?length.to:a.toDistance;if(fromDistance!==a.fromDistance||toDistance!==a.toDistance)changed=true;return {...a,fromDistance,toDistance};});
   if(changed){const r=nwBridgeStage(project,{operation:'bridge-reshape',targetId:e.id,intervals,name:e.payload.name,deckWidth:e.payload.deckWidth},m);project=r.project;canonicalEffects.push(...r.effects);}
  }
- const r=nwCompleteAutomaticBridges({project,effects:canonicalEffects,reservation:null},null,m,roads),authority=nwCreateAuthority(before.world,m);
+ const r=nwCompleteAutomaticBridges({project,effects:canonicalEffects,reservation:null},null,m,roads,null,before,{entities:old,waters:oldWaters}),authority=nwCreateAuthority(before.world,m);
  const completed=r.project===staged?next:new Map();if(r.project!==staged)for(const e of r.project.world.entities){m.spend();completed.set(e.id,e);}for(const e of old.values()){m.spend();const n=completed.get(e.id);if(e.kind==='bridgeSpan'&&n?.kind==='bridgeSpan'&&e.geometry.intervals.some(a=>roads.has(a.carrierId))&&!nwBridgeEq(nwBridgeDecks(e,old,m),nwBridgeDecks(n,completed,m),m))r.effects.push({id:e.id,kind:'bridgeSpan',action:'reshape'});}
  r.effects=[...new Map(r.effects.map(e=>{m.spend();return [e.id,e];})).values()];
- for(const e of r.effects){m.spend();if(e.kind!=='bridgeSpan'||!['reshape','create'].includes(e.action))nwBridgeFail('movement bridge lifecycle unsupported','UNSUPPORTED_CAPABILITY',[e.id]);nwRequireAuthority(e.action==='create'?nwCreateAuthority(r.project.world,m):authority,{id:e.id,actor:'automated',action:e.action},{defaultAllowed:true,guard:true});}
+ for(const e of r.effects){m.spend();if(e.kind!=='bridgeSpan'||!['reshape','create','retire'].includes(e.action))nwBridgeFail('movement bridge lifecycle unsupported','UNSUPPORTED_CAPABILITY',[e.id]);nwRequireAuthority(e.action==='create'?nwCreateAuthority(r.project.world,m):authority,{id:e.id,actor:'automated',action:e.action},{defaultAllowed:true,guard:true});}
  if(r.effects.some(e=>{m.spend();return e.action==='create';}))r.project={...r.project,world:{...r.project.world,entities:[...r.project.world.entities].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;})}};
  return {project:r.project,effects:r.effects.map(e=>{m.spend();return {id:e.id,kind:e.kind,action:e.action};})};
 }

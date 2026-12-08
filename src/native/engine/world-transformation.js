@@ -273,7 +273,11 @@ export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repai
  let project={...base,world:{...w,entities,relations:edges}},actual=list;
  if(hasBridges&&['road','junction','building'].includes(target.kind)){
   const completion=nwRepairMovedRoadBridges(base,project,m,intent);project=completion.project;
-  if(completion.effects.length){nwMovePolicy(project.world,completion.effects,intent.targetId,m);actual=nwMoveSorted([...list,...completion.effects.map(e=>repairRoadAccess?{...e,actor:'automated'}:e)]);}
+  if(completion.effects.length){
+   // Retired bridges were guarded against the original accepted world by
+   // completion; surviving/created companions still use destination scope.
+   nwMovePolicy(project.world,completion.effects.filter(e=>{m.spend();return e.action!=='retire';}),intent.targetId,m);actual=nwMoveSorted([...list,...completion.effects.map(e=>repairRoadAccess?{...e,actor:'automated'}:e)]);
+  }
  }
  const evidence=nwValidateRelationships(project,m);
  return {project,intent,effects:actual,evidence,...(alternate?{reassignments}:{})};

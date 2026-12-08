@@ -46,3 +46,5 @@ export function buildWetJunctionBaseline(){return buildFrozenBaseline('85dd7f7d1
 export function buildWatersTwoKBaseline(){return buildFrozenBaseline('b8f013c16b7280effd2c7fe9f69f84b5d1611dba','684b12362c1fb49a47d026a1508501ce59d2b0bb67a6785096d6e738dab32cc2');}
 
 export function buildWaterUsabilityBaseline(){return buildFrozenBaseline('86bf8869a8a7c709ae424106be92afce738eb20b','ce17712330aa6b3f9605eb3d044568a862e42dd8abb7ab355dc03d0fcff90a49');}
+
+export function buildDryCarrierBaseline(){return buildFrozenBaseline('3d5f49a66cb974aab54849fb446805ac8464a4c8','3472eae0bc44be1f1848abd94f4c9307d71485201282c5bd05f813c5ef2529a2');}

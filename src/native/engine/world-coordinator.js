@@ -117,7 +117,8 @@ function nwCoordForgeRoot(base,i,m){
  effects.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
  const raw=nwCoordStageAccessRecovery(intent)(base,m),c=waters?nwRepairMovedRoadBridges(base,raw,m,intent):{project:raw,effects:[]},staged=c.project;effects.push(...c.effects);effects.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
  nwVerifyTranslationDelta(base,staged,intent,effects,m);
- nwMovePolicy(staged.world,effects,intent.targetId,m);
+ // Retirement guards were checked on the original world by bridge completion.
+ nwMovePolicy(staged.world,effects.filter(e=>{m.spend();return e.action!=='retire';}),intent.targetId,m);
  return {intent,staged,effects:effects.map(e=>{m.spend();return {...e,actor:e.id===target.id?'manual':'automated'};})};
 }
 function nwCoordGroupForge(base,intent,m){

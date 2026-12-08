@@ -471,6 +471,8 @@ The current implementation is locally tested in Chromium and Firefox on a cumula
 
 ### Water deletion and bank editing follow-up
 
+Carrier movement also retires an affected previously wet bridge once its complete carriers and deck become dry against all remaining water. Direct, grouped and coordinated movements include the guarded retirement in the same reviewed effects/history entry. Unrelated already-dry bridges and still-required coverage remain. See [dry-carrier correction](../../development/checkpoints/royal-dry-carrier.md). No new command fields or runtime limits.
+
 Existing `container-retire` on water now includes previously wet bridge retirement when all complete carriers/decks become dry against all remaining water. Review includes every companion; protection, policy reconciliation and exact consent apply. Unrelated already-dry decks remain, and any still-required crossing remains. No new request fields or domain versions. See [implementation/evidence](../../development/checkpoints/royal-water-usability.md).
 
 The Water panel labels construction width as New river width, offers Edit banks through the existing point/edge tools, and lets Redraw selected shoreline target a selected part exterior or island ring. Other rings/parts remain exact. These controls construct the existing complete polygon-reshape request; they do not create a retained centerline, global-width resize command or new geometry authority.
