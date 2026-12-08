@@ -52,8 +52,11 @@ export function nwWaterCorridorOverlaps(points,radius,polygons,m){
  }return false;
 }
 function nwWaterStation(points,d,m){
- if(d===0)return points[0];let remaining=d;
- for(let i=1;i<points.length;i++){m.spend();const a=points[i-1],b=points[i],length=nwRoadSegmentLength(a,b);if(remaining===length)return b;if(remaining<length){const result=nwConstructRoadSplitPoint(a,b,remaining,m);if(!result)nwWaterFail('bridge station not representable');return result.p;}remaining-=length;}
+ if(d===0)return points[0];let prefix=0;
+ // Use the same canonical cumulative sums as carrier length and slicing.
+ // Repeated subtraction can put the exact terminal station beyond the last
+ // segment after a translated bend. No tolerance, clamp or anchor rewrite.
+ for(let i=1;i<points.length;i++){m.spend();const a=points[i-1],b=points[i],end=prefix+nwRoadSegmentLength(a,b);if(d===end)return b;if(d<end){const result=nwConstructRoadSplitPoint(a,b,d-prefix,m);if(!result)nwWaterFail('bridge station not representable');return result.p;}prefix=end;}
  nwWaterFail('bridge station outside carrier');
 }
 function nwWaterLength(points,m){let n=0;for(let i=1;i<points.length;i++){m.spend();n+=nwRoadSegmentLength(points[i-1],points[i]);}return n;}
