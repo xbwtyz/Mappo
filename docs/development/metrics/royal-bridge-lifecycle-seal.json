@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Royal bridge lifecycle matrix",
+  "baseline": {
+    "source": "ebff0b5dbbcf5aa4b5f427cad42414e434cc10e6",
+    "sha256": "b8a4d705e0a494e74daebf15b4595b51fd7b13ea7f17f45392b8e58bc510f249",
+    "bytes": 1331564
+  },
+  "candidate": {
+    "sha256": "ca8148fe7278282d2370f30223f5b9e506ee439ad6e06049554bdb022f23d053",
+    "bytes": 1332788
+  },
+  "schema": 12,
+  "apiVersion": "0.48.0",
+  "limitsChanged": false,
+  "status": "local-qualification-passed-hosted-pending"
+}

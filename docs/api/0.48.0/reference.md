@@ -480,3 +480,8 @@ Carrier movement also retires an affected previously wet bridge once its complet
 Existing `container-retire` on water now includes previously wet bridge retirement when all complete carriers/decks become dry against all remaining water. Review includes every companion; protection, policy reconciliation and exact consent apply. Unrelated already-dry decks remain, and any still-required crossing remains. No new request fields or domain versions. See [implementation/evidence](../../development/checkpoints/royal-water-usability.md).
 
 The Water panel labels construction width as New river width, offers Edit banks through the existing point/edge tools, and lets Redraw selected shoreline target a selected part exterior or island ring. Other rings/parts remain exact. These controls construct the existing complete polygon-reshape request; they do not create a retained centerline, global-width resize command or new geometry authority.
+
+
+### Bridge terminal representation
+
+New or changed bridge terminal stations use the deterministic direct-square-root cumulative segment sum. Validation recognizes the exact canonical, direct and scaled terminal sums; this is exact endpoint recognition, not a tolerance. Unchanged saved anchors and interior metre stations retain their values. Explicit guarded split/merge/weld remaps are applied once before the same independent final-city validation. See the [systematic lifecycle evidence](../../development/checkpoints/royal-bridge-lifecycle-matrix.md). No method, domain or schema change is introduced.

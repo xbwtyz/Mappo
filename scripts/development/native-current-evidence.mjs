@@ -1,3 +1,4 @@
+import {qualifyBridgeMatrixBrowser,verifyBridgeMatrixBrowserReceipt,bridgeMatrixBrowserIdentity} from './royal-bridge-matrix-browser.mjs';
 import {qualifyWaterUsabilityBrowser,verifyWaterUsabilityReceipt,waterUsabilityInputs} from './royal-water-usability-browser.mjs';
 import {qualifyWaters2kBrowser,verifyWaters2kReceipt,waters2kInputs} from './royal-waters-2k-browser.mjs';
 import {qualifyWetJunctionBrowser,verifyWetJunctionReceipt,wetJunctionInputs} from './royal-wet-junctions-browser.mjs';
@@ -47,6 +48,7 @@ for(const engine of ['chromium','firefox'])verifyWatersLifecycleReceipt(JSON.par
 for(const engine of ['chromium','firefox'])verifyWetJunctionReceipt(JSON.parse(await readFile(resolve(directory,prefix+'current-law-'+engine,'royal-wet-junctions-'+engine+'.json'))),{...identity,sha256:manifest.sha256,engine,inputSha256:wetJunctionInputs().inputSha256});
 const waters2k=waters2kInputs();for(const engine of ['chromium','firefox'])verifyWaters2kReceipt(JSON.parse(await readFile(resolve(directory,prefix+'current-law-'+engine,'royal-waters-2k-'+engine+'.json'))),{...identity,sha256:manifest.sha256,engine,inputSha256:waters2k.inputSha256});
 for(const engine of ['chromium','firefox'])verifyWaterUsabilityReceipt(JSON.parse(await readFile(resolve(directory,prefix+'current-law-'+engine,'royal-water-usability-'+engine+'.json'))),{...identity,sha256:manifest.sha256,engine,inputSha256:waterUsabilityInputs().inputSha256});
+for(const engine of ['chromium','firefox'])verifyBridgeMatrixBrowserReceipt(JSON.parse(await readFile(resolve(directory,prefix+'current-law-'+engine,'bridge-lifecycle-matrix-'+engine+'.json'))),{...identity,...bridgeMatrixBrowserIdentity(),sha256:manifest.sha256,engine});
 await writeFile('artifacts/native-preview/browser-scout-evidence.json',JSON.stringify(core,null,2)+'\n');console.log('CURRENT_F_COMBINED '+JSON.stringify({...identity,sha256:manifest.sha256,active:true,workers:expected.length,apiPerEngine:30,mixedPerEngine:2,controlsPerEngine:2,blockersPerEngine:2}));return core;}
 export async function runCurrentWorker(lane){
  assert(currentBrowserLanes().includes(lane)&&lane!=='scout');assert.equal(process.env.MAPPO_BROWSER_LANE,lane);
@@ -64,7 +66,7 @@ export async function runCurrentWorker(lane){
  console.log('CURRENT_WORKER_FIXTURE_READY '+lane);
  const browser=await engines[engine].launch({headless:true});
  try{
-  if(lane.startsWith('current-law-')){const r=await qualifyRoyalLawBrowser(browser,engine,directory);await qualifyWatersBrowser(browser,engine,directory);await qualifyBridgesBrowser(browser,engine,directory);await qualifyAutomaticBridgesBrowser(browser,engine,directory);await qualifyWaterMovementBrowser(browser,engine,directory);await qualifyUsefulDiagnosticsBrowser(browser,engine,directory);await qualifyGroupBridgeBrowser(browser,engine,directory);await qualifyWatersLifecycleBrowser(browser,engine,directory);await qualifyWetJunctionBrowser(browser,engine,directory);await qualifyWaters2kBrowser(browser,engine,directory);await qualifyWaterUsabilityBrowser(browser,engine,directory);return r;}
+  if(lane.startsWith('current-law-')){const r=await qualifyRoyalLawBrowser(browser,engine,directory);await qualifyWatersBrowser(browser,engine,directory);await qualifyBridgesBrowser(browser,engine,directory);await qualifyAutomaticBridgesBrowser(browser,engine,directory);await qualifyWaterMovementBrowser(browser,engine,directory);await qualifyUsefulDiagnosticsBrowser(browser,engine,directory);await qualifyGroupBridgeBrowser(browser,engine,directory);await qualifyWatersLifecycleBrowser(browser,engine,directory);await qualifyWetJunctionBrowser(browser,engine,directory);await qualifyWaters2kBrowser(browser,engine,directory);await qualifyWaterUsabilityBrowser(browser,engine,directory);await qualifyBridgeMatrixBrowser(browser,engine,directory);return r;}
   if(lane.startsWith('current-api-')){const r=await qualifyCurrentApi(browser,engine,dir,null,preparedMixed);await qualifyResponsivenessBrowser(browser,engine,directory);return r;}
   const r=await qualifyCurrentBlockers(browser,engine,dir);await qualifyHandsOnBrowser(browser,engine,directory,{part:'editing'});return r;
  }finally{await browser.close();}

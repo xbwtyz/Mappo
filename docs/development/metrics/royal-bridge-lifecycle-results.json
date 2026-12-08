@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "campaign": "Royal Bridge Lifecycle Matrix",
+  "implementationBase": "ebff0b5dbbcf5aa4b5f427cad42414e434cc10e6",
+  "candidate": {
+    "sha256": "ca8148fe7278282d2370f30223f5b9e506ee439ad6e06049554bdb022f23d053",
+    "bytes": 1332788
+  },
+  "definitionSha256": "0c19e92ee9d988b9ffef6029d694ab145ef0192fe9090776220a37e869aaf9a5",
+  "node": {
+    "cases": 224,
+    "passed": 224,
+    "failed": 0,
+    "actions": 672,
+    "refusals": 80,
+    "byFamily": {
+      "carrier-cycle": {
+        "cases": 24,
+        "actions": 144,
+        "refusals": 0,
+        "maxReview": 9789,
+        "maxApply": 7837,
+        "maxAdmission": 2396
+      },
+      "water-cycle": {
+        "cases": 24,
+        "actions": 144,
+        "refusals": 0,
+        "maxReview": 8115,
+        "maxApply": 8083,
+        "maxAdmission": 2396
+      },
+      "length-cycle": {
+        "cases": 24,
+        "actions": 96,
+        "refusals": 0,
+        "maxReview": 9399,
+        "maxApply": 6941,
+        "maxAdmission": 2083
+      },
+      "topology-cycle": {
+        "cases": 24,
+        "actions": 96,
+        "refusals": 0,
+        "maxReview": 4829,
+        "maxApply": 7312,
+        "maxAdmission": 2532
+      },
+      "overlap-cycle": {
+        "cases": 24,
+        "actions": 96,
+        "refusals": 0,
+        "maxReview": 12782,
+        "maxApply": 11673,
+        "maxAdmission": 2672
+      },
+      "protected-carrier": {
+        "cases": 24,
+        "actions": 0,
+        "refusals": 24,
+        "maxReview": 0,
+        "maxApply": 0,
+        "maxAdmission": 0
+      },
+      "protected-water": {
+        "cases": 24,
+        "actions": 0,
+        "refusals": 24,
+        "maxReview": 0,
+        "maxApply": 0,
+        "maxAdmission": 0
+      },
+      "narrow-deck": {
+        "cases": 24,
+        "actions": 0,
+        "refusals": 24,
+        "maxReview": 0,
+        "maxApply": 0,
+        "maxAdmission": 0
+      },
+      "path-bend-cycle": {
+        "cases": 8,
+        "actions": 32,
+        "refusals": 0,
+        "maxReview": 4008,
+        "maxApply": 5894,
+        "maxAdmission": 1890
+      },
+      "path-protection": {
+        "cases": 8,
+        "actions": 0,
+        "refusals": 8,
+        "maxReview": 0,
+        "maxApply": 0,
+        "maxAdmission": 0
+      },
+      "junction-cycle": {
+        "cases": 16,
+        "actions": 64,
+        "refusals": 0,
+        "maxReview": 10686,
+        "maxApply": 7594,
+        "maxAdmission": 2296
+      }
+    }
+  },
+  "frozenTopology": {
+    "source": "ebff0b5dbbcf5aa4b5f427cad42414e434cc10e6",
+    "sha256": "b8a4d705e0a494e74daebf15b4595b51fd7b13ea7f17f45392b8e58bc510f249",
+    "cases": 24,
+    "passed": 8,
+    "failures": [
+      {
+        "id": "2-forward-0-4",
+        "status": "failed",
+        "message": "Royal Bridges: missing or wrong-kind bridge carrier"
+      },
+      {
+        "id": "2-forward-0-8",
+        "status": "failed",
+        "message": "Royal Bridges: missing or wrong-kind bridge carrier"
+      },
+      {
+        "id": "2-forward-37-4",
+        "status": "failed",
+        "message": "Royal Bridges: missing or wrong-kind bridge carrier"
+      },
+      {
+        "id": "2-forward-37-8",
+        "status": "failed",
+        "message": "Royal Bridges: missing or wrong-kind bridge carrier"
+      },
+      {
+        "id": "2-reverse-0-4",
+        "status": "failed",
+        "message": "Royal Bridges: missing or wrong-kind bridge carrier"
+      },
+      {
+        "id": "2-reverse-0-8",
+        "status": "failed",
+        "message": "Royal Bridges: missing or wrong-kind bridge carrier"
+      },
+      {
+        "id": "2-reverse-37-4",
+        "status": "failed",
+        "message": "Royal Bridges: missing or wrong-kind bridge carrier"
+      },
+      {
+        "id": "2-reverse-37-8",
+        "status": "failed",
+        "message": "Royal Bridges: missing or wrong-kind bridge carrier"
+      },
+      {
+        "id": "3-forward-0-4",
+        "status": "failed",
+        "message": "Royal Bridges: missing or wrong-kind bridge carrier"
+      },
+      {
+        "id": "3-forward-0-8",
+        "status": "failed",
+        "message": "Royal Bridges: missing or wrong-kind bridge carrier"
+      },
+      {
+        "id": "3-forward-37-4",
+        "status": "failed",
+        "message": "Royal Bridges: missing or wrong-kind bridge carrier"
+      },
+      {
+        "id": "3-forward-37-8",
+        "status": "failed",
+        "message": "Royal Bridges: missing or wrong-kind bridge carrier"
+      },
+      {
+        "id": "3-reverse-0-4",
+        "status": "failed",
+        "message": "Royal Bridges: missing or wrong-kind bridge carrier"
+      },
+      {
+        "id": "3-reverse-0-8",
+        "status": "failed",
+        "message": "Royal Bridges: missing or wrong-kind bridge carrier"
+      },
+      {
+        "id": "3-reverse-37-4",
+        "status": "failed",
+        "message": "Royal Bridges: missing or wrong-kind bridge carrier"
+      },
+      {
+        "id": "3-reverse-37-8",
+        "status": "failed",
+        "message": "Royal Bridges: missing or wrong-kind bridge carrier"
+      }
+    ]
+  },
+  "browsers": {
+    "chromium": {
+      "cases": 60,
+      "actions": 176,
+      "refusals": 22,
+      "elapsedMs": 85608.25400999999,
+      "inputSha256": "e831b407681173f07020da5f28efb33e2178fbd858fe404de4c5de8200cf668b"
+    },
+    "firefox": {
+      "cases": 60,
+      "actions": 176,
+      "refusals": 22,
+      "elapsedMs": 124010.213443,
+      "inputSha256": "e831b407681173f07020da5f28efb33e2178fbd858fe404de4c5de8200cf668b"
+    }
+  },
+  "status": "local-qualification-passed-hosted-pending",
+  "limitsChanged": false,
+  "retained2k": {
+    "chromium": {
+      "passed": true,
+      "elapsedMs": 112540
+    },
+    "firefox": {
+      "passed": true,
+      "elapsedMs": 104694
+    }
+  },
+  "retainedRegression": {
+    "node": {
+      "passed": 109,
+      "newRegistrations": 14,
+      "existingWaters": 95
+    },
+    "frozenAndGateControls": 4,
+    "browserJourneys": [
+      "water-usability",
+      "waters-lifecycle",
+      "group-bridge"
+    ]
+  }
+}
