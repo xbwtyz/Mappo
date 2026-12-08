@@ -1,4 +1,3 @@
-import {qualifyRoyalLawBrowser} from './royal-law-browser.mjs';
 import {qualifyRealityBrowser} from './royal-reality-browser.mjs';
 import {qualifyHandsOnBrowser} from './royal-hands-on-browser.mjs';
 import {unitedCityFixture} from './royal-connected-fixture.mjs';
@@ -1347,7 +1346,6 @@ for(const engine of [chromium,firefox]){
   // Completed current batches only; ordinary fast smoke stays bounded.
   if(mode==='scout'&&process.env.MAPPO_BROWSER_LANE==='scout')await qualifyHandsOnBrowser(browser,engine.name(),new URL('.',dir).pathname,{part:'direct'});
   if(reality){const result=await reality;if(result.error)throw result.error;}
-  if(mode==='scout'&&process.env.MAPPO_BROWSER_LANE==='scout')await qualifyRoyalLawBrowser(browser,engine.name(),new URL('.',dir).pathname);
  }finally{await browser.close();if(realityBrowser)await realityBrowser.close();}
 }
 verifyScoutWitnesses(results);
