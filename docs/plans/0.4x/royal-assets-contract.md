@@ -4,7 +4,7 @@ Status: proposed contract only. Owner authorized Royal Law II01–05 and request
 
 ## 1. First deliverable
 
-Demonstrate one reusable decorative-building definition with at least three independently identified instances. Each instance can move and rotate independently. Detach one, customize its footprint/height, and prove the other instances and the definition stay unchanged. Save, close and reopen offline, preserving all identities, references, detached customization and protection rules. This is the bounded constitutional demonstration, not a full asset editor or library product.
+Demonstrate one reusable decorative-building definition, captured from a supported existing building or imported from a compatible standalone asset file, with at least three independently identified instances. Export a definition independently of a city and import it into another project for stamping. Each instance can move and rotate independently. Detach one, customize its footprint/height, and prove the other instances and the definition stay unchanged. Save, close and reopen offline, preserving all identities, references, detached customization and protection rules. This is the bounded constitutional demonstration, not a full asset editor or library product.
 
 ## 2. Proposed record contract
 
@@ -35,13 +35,16 @@ Names below are proposed and must be finalized in one versioned API/manifest/tut
 
 | Operation | Input / result |
 | --- | --- |
+| `world.exportAssetPack(definitionIds)` | Read-only portable export of selected supported definitions, independent of a project save. |
+| `edit.preview({operation:asset-capture,targetId,name})` | Capture a supported decorative building as a new definition; preserve the source building, its identity, geometry and permissions. |
+| `edit.preview({operation:asset-import,...})` | Review validated standalone asset-pack definitions and reserve fresh local IDs before atomic import. |
 | `world.getAssetDefinitions()` | Read-only definition inventory from the accepted revision. |
 | `edit.preview({operation:asset-define,...})` | Name, supported template geometry and height; reviewed new definition ID. |
 | `edit.preview({operation:asset-instantiate,...})` | Definition ID and instance pose; reviewed new building ID. |
 | `edit.preview({operation:asset-detach,targetId})` | Existing attached building; reviewed reference removal with same identity. |
 | `edit.preview({operation:asset-retire-definition,targetId})` | Unused definition only; reviewed explicit retirement. |
 
-Use existing Apply, Cancel, consent, history and public event delivery. Add a small definition selector and placement action plus instance definition/detach controls in the existing editor; no marketplace, mandatory onboarding, separate asset editor or hierarchy tree. Show definition and instance identities distinctly.
+Use existing Apply, Cancel, consent, history and public event delivery. Add Save selected as asset, Import assets, Export selected definitions, a small definition selector and placement action plus instance definition/detach controls in the existing editor; no marketplace, mandatory onboarding, separate asset editor or hierarchy tree. Show definition and instance identities distinctly.
 
 ## 5. Portable document decision
 
@@ -50,6 +53,16 @@ Current native documents use format:mappo-project, formatVersion:1, project sche
 Proposed: introduce **portable formatVersion:2** for documents containing asset records/references or extension metadata; retain project Schema12. A new reader accepts existing format1 Schema12 documents unchanged. Ordinary documents without these additions can retain format1. Format1 must not carry asset records or extension metadata. Old readers safely refuse format2 before changing the accepted city. No Schema11 or older save migration, automatic lossy downgrade or silent field stripping.
 
 The complete instance/definition graph travels in the same file. A referenced definition appears exactly once. Reject missing definitions, duplicate IDs, wrong-kind references, unsupported asset kinds, invalid template geometry and inconsistent materialized instance geometry atomically. Unknown fields outside an explicitly supported extension envelope remain errors.
+
+## 5A. Standalone asset import/export — owner-requested addition
+
+Owner explicitly requested this addition after reviewing the contract. Creation inside Mappo and import from a compatible asset file feed the same definition inventory and stamping workflow. Whole-city Save/Open is not a substitute for standalone asset exchange.
+
+Proposed standalone envelope: format:mappo-asset-pack, formatVersion:1, with named pack-local definition keys and the supported declarative templates. Export definitions without unrelated city geometry, world administrative links, permissions, recovery history or executable content. A single-definition file is a valid pack. Import validates the entire file before an accepted mutation, previews all new definitions and allocates fresh world IDs through the normal host; pack-local keys never authorize reusing or replacing an existing world ID. Reject unresolved pack references or unsupported required features, preserve existing definitions/instances, and make one accepted import one atomic Undo/Redo action. No silent overwrite or automatic semantic deduplication.
+
+Standalone files remain subject to the existing archive byte/scanner bounds and imported records consume the existing entity/allocation/work/history allowances. Export is read-only. Import provenance is recorded using the existing supported origin vocabulary, with protection intent explicit. An imported definition can immediately be selected for the same asset-instantiate operation used by an internally created definition. Required acceptance: export from city A, import into city B with overlapping source IDs, stamp multiple copies, customize one through explicit detach, then save/reopen city B offline with source city A unchanged.
+
+This initial pack format carries declarative geometry assets. PNG/JPEG/WebP files are a separate resource domain, explicitly tracked in [Royal Imagery](royal-imagery.md); native asset import/export must not be described as raster-image support.
 
 ## 6. Declarative extension metadata — D87/D90
 
@@ -74,10 +87,10 @@ Namespaces are unique; versions are bounded positive integers; required is a rea
 5. Every accepted edit has exact consent, original-law validation, stale-review refusal, atomic Apply, Undo/Redo and branch behavior.
 6. Definition/instance ID collision, missing/wrong-kind/cyclic/unsupported references, geometry disagreement and malformed metadata refuse without changing the live world or recovery state.
 7. Unknown optional extension metadata survives save/open; unknown required metadata refuses. Duplicate keys/namespaces and descriptor/getter attacks retain existing safe rejection.
-8. One offline file restores the complete graph without network traffic. Independent validation checks the restored result.
+8. One offline project file restores the complete graph without network traffic. Independently export/import a standalone asset pack between two cities, remap identities safely, stamp imported definitions and prove atomic cancellation, Undo/Redo and source preservation. Independent validation checks restored results.
 9. Meter definition reads, materialization, graph verification, persistence and replay under existing allowances. Refuse exhaustion atomically; never add an uncounted definition cache, raise a limit, or claim a throughput guarantee.
 10. Actual Chromium and Firefox placement, transforms, detach/customize, cancellation, history and Save/Open witnesses join the unchanged full qualification gate alongside all retained evidence.
 
 ## 8. Owner decision requested
 
-Approve or amend this bounded contract: (1) decorative-building demonstration first; (2) immutable non-spatial definition records counted within the existing entity cap, with authoritative materialized instances; (3) explicit same-ID detach for customization; (4) format2 Schema12 portability and inert required/optional extension metadata. Only after ratification should a bounded implementation batch be prepared. No asset code, save-format change, merge, release, deployment or paid service is authorized by this proposal alone.
+Approve or amend this bounded contract: (1) decorative-building demonstration first; (2) immutable non-spatial definition records counted within the existing entity cap, with authoritative materialized instances; (3) explicit same-ID detach for customization; (4) format2 Schema12 portability and inert required/optional extension metadata; (5) standalone native asset capture/import/export feeding the same stamping system. Image-file use is a recorded future product direction in Royal Imagery, with a separate resource contract before implementation. Only after ratification should a bounded implementation batch be prepared. No asset code, save-format change, merge, release, deployment or paid service is authorized by this proposal alone.
