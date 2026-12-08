@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "kind": "royal-playability-ci-repair",
+  "source": "b598cea8bc5cf7f2b5dadeb1b2818c525d2131bb",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "authorization": "Existing RP00\u201310 implementation, diagnosis and correction approval",
+  "failedRun": 47956394313,
+  "observed": {
+    "nodeShards": "16/16 passed",
+    "scout": "passed",
+    "blockerBrowsers": "2/2 passed",
+    "apiChromium": {
+      "job": 147107460005,
+      "failure": "Playability initial page.goto exceeded existing15s navigation timeout; retained API, responsiveness and Reality checks passed"
+    },
+    "apiFirefox": {
+      "job": 147107460084,
+      "failure": "10-minute job timeout during retained Reality checks; both new cumulative sessions had passed"
+    },
+    "aggregate": "correctly refused incomplete browser evidence"
+  },
+  "correction": [
+    "Reconstruct deterministic mixed prefix before any browser timer starts",
+    "Mount independent Playability session browsers before starting competing retained work",
+    "Move retained Reality checks to the existing Scout worker, in separate browsers per engine",
+    "Read both unchanged strict Reality receipts from Scout artifacts at aggregate time"
+  ],
+  "unchanged": [
+    "All prior and new tests and admission assertions",
+    "16 Node shards, five browser workers, max-parallel4",
+    "15-second browser action/navigation timeout and ten-minute browser job timeout",
+    "Standalone HTML runtime hash a9adf030185e70dfa4787d9e5d89ee6cd101c1f9159cc36ddb804354cd07dcce",
+    "Every runtime, work, history, archive, entity and relation limit"
+  ],
+  "status": "focused-local-verification-in-progress",
+  "rollback": "Reviewable revert of scheduling correction; no history rewriting",
+  "next": "Run affected local scheduling witnesses, publish corrected full qualification marker, do not wait for hosted CI"
+}

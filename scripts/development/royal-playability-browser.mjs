@@ -121,9 +121,9 @@ async function repeatPasteAndRetire(h){
  }
  return {source,allocated,iterations:2,copiesMoved:2,sourcePreserved:true,exactReplay:true};
 }
-export async function runPlayabilitySession(browser,engine,scene,directory='artifacts/native-preview'){
+export async function runPlayabilitySession(browser,engine,scene,directory='artifacts/native-preview',mounted=null){
  assert(['chromium','firefox'].includes(engine));assert(['connected','sparse','edited-courtyard'].includes(scene));
- const manifest=await verifyNativePreview(directory),h=await createHandsOnPage(browser,{directory,scene,engine,packedWitness:true});
+ const manifest=await verifyNativePreview(directory),h=mounted??await createHandsOnPage(browser,{directory,scene,engine,packedWitness:true});
  await h.page.evaluate(playabilityProbe);
  const receipt={version:2,kind:'royal-playability',engine,scene,source:manifest.source,sha256:manifest.sha256,runId:process.env.GITHUB_RUN_ID??null,attempt:process.env.GITHUB_RUN_ATTEMPT??null,inputSha256:h.input.inputSha256,initialCounts:h.input.counts,initialImports:1,snapshotWitnessTransport:'gzip lossless field tags with unchanged exact comparator',steps:[],proofs:h.proofs,qualification:false};
  const record=async(id,fn)=>{
@@ -285,11 +285,18 @@ export function verifyPlayabilityWorkers(receipts,manifest,identity,inputs){
  assert.equal(receipts.length,6);assert.deepEqual(receipts.map(r=>r.engine+':'+r.scene).sort(),['chromium','firefox'].flatMap(e=>PLAYABILITY_SCENES.map(s=>e+':'+s)).sort());
  for(const r of receipts)verifyPlayabilityReceipt(r,{...identity,sha256:manifest.sha256,engine:r.engine,scene:r.scene,inputSha256:inputs[r.scene]});return true;
 }
-export async function runPlayabilityScenes(browserType,engine,scenes,directory){
- // Firefox's input state cannot safely interleave concurrent tabs. Each
- // independent session owns a browser inside the same existing worker.
- const results=await Promise.allSettled(scenes.map(async scene=>{const browser=await browserType.launch({headless:true});try{return await runPlayabilitySession(browser,engine,scene,directory);}finally{await browser.close();}}));
- for(const result of results)if(result.status==='rejected')throw result.reason;return results.map(r=>r.value);
+export async function runPlayabilityScenes(browserType,engine,scenes,directory,{companion=null}={}){
+ // Complete each offline mount before starting competing CPU-heavy evidence.
+ // A pending navigation must not spend its unchanged15s timeout behind fixture
+ // reconstruction. Each session still owns an independent browser/input state.
+ const prepared=[];
+ try{
+  for(const scene of scenes){const browser=await browserType.launch({headless:true}),slot={browser,scene};prepared.push(slot);slot.mounted=await createHandsOnPage(browser,{directory,scene,engine,packedWitness:true});console.log('PLAYABILITY_MOUNT '+engine+' '+scene+' ready');}
+  const work=prepared.map(s=>runPlayabilitySession(s.browser,engine,s.scene,directory,s.mounted));
+  if(companion)work.push(companion());
+  const results=await Promise.allSettled(work);for(const result of results)if(result.status==='rejected')throw result.reason;
+  const receipts=results.slice(0,prepared.length).map(r=>r.value);return companion?{receipts,companion:results.at(-1).value}:receipts;
+ }finally{for(const slot of prepared)await slot.browser.close();}
 }
 export async function measurePlayabilityEngine(){
  const {handsOnScene}=await import('./royal-hands-on-scenes.mjs'),{nwCreateEditorHost}=await import('../../src/native/engine/preview-host.js'),rows=[];

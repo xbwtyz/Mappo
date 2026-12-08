@@ -1,4 +1,4 @@
-// Actual mounted editing checks, in the existing two current-API workers.
+// Actual mounted editing checks, retained in the existing Scout worker.
 import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';

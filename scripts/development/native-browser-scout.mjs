@@ -1,3 +1,4 @@
+import {qualifyRealityBrowser} from './royal-reality-browser.mjs';
 import {qualifyHandsOnBrowser} from './royal-hands-on-browser.mjs';
 import {unitedCityFixture} from './royal-connected-fixture.mjs';
 // Swift Preview Scout: independent mounted smoke in both offline browsers.
@@ -40,6 +41,11 @@ const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
 for(const engine of [chromium,firefox]){
  const browser=await engine.launch({headless:true});
+ const realityBrowser=mode==='scout'&&process.env.MAPPO_BROWSER_LANE==='scout'?await engine.launch({headless:true}):null;
+ // The same retained Reality evidence moves here from the overloaded API lane.
+ // Separate browsers preserve Firefox focus; settle failures immediately and
+ // rethrow before this worker can publish successful evidence.
+ const reality=realityBrowser?qualifyRealityBrowser(realityBrowser,engine.name(),new URL('.',dir).pathname).then(value=>({value}),error=>({error})):null;
  try{
   const page=await browser.newPage({viewport:{width:1600,height:900},offline:true,acceptDownloads:true});
   page.setDefaultTimeout(15000);
@@ -1339,7 +1345,8 @@ for(const engine of [chromium,firefox]){
   results.push({engine:engine.name(),offline:true,generation:true,render:true,publicApi:true,review:true,history:true,archive:true,invalidPreserved:true,rotation:true});
   // Completed current batches only; ordinary fast smoke stays bounded.
   if(mode==='scout'&&process.env.MAPPO_BROWSER_LANE==='scout')await qualifyHandsOnBrowser(browser,engine.name(),new URL('.',dir).pathname,{part:'direct'});
- }finally{await browser.close();}
+  if(reality){const result=await reality;if(result.error)throw result.error;}
+ }finally{await browser.close();if(realityBrowser)await realityBrowser.close();}
 }
 verifyScoutWitnesses(results);
 verifyRotationWitnesses(representative,'scout');
