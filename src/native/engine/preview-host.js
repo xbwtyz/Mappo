@@ -23,10 +23,10 @@ import { nwBuildTranslation } from './world-transformation.js';
 import { nwCreateStructureMeter,nwCreateResearchEditMeter,nwAssertMonotoneAllocation,nwValidateStructure } from './world-structure.js';
 import { nwVerifyTranslationDelta } from './world-transaction-delta.js';
 import { nwCanonicalWorldBytes,NW_ARCHIVE_LIMITS,nwCreateResearchCanonicalScribe,nwWithResearchCanonicalScribe } from './world-archive.js';
-import { nwNormalizeLandIntent,nwReserveLand,nwBuildLand,nwVerifyLandDelta,nwIsFunctionalConstruction,nwChooseFunctionalConstruction,nwBuildFunctionalConstruction,nwVerifyFunctionalConstruction } from './world-land.js';
+import { nwAdministrativeImpact,nwNormalizeLandIntent,nwReserveLand,nwBuildLand,nwVerifyLandDelta,nwIsFunctionalConstruction,nwChooseFunctionalConstruction,nwBuildFunctionalConstruction,nwVerifyFunctionalConstruction } from './world-land.js';
 import { nwNormalizeClearance,nwPlanClearance,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwNormalizeAccess,nwChooseAccess,nwBuildAccess,nwVerifyAccessDelta } from './world-access.js';
-import { nwNormalizePolicy,nwBuildPolicy,nwVerifyPolicyDelta,nwCreateAuthority } from './world-authority.js';
+import { nwNormalizePolicy,nwBuildPolicy,nwVerifyPolicyDelta,nwCreateAuthority,nwAuthorityAudit } from './world-authority.js';
 import { nwNormalizeCoordinated,nwChooseCoordinated,nwBuildCoordinated,nwVerifyCoordinatedDelta,nwChooseGroupCandidate,nwBuildReviewedGroup } from './world-coordinator.js';
 import { nwNormalizeGroupIntent } from './world-group-intent.js';
 import { nwVerifyGroupDelta } from './world-group-delta.js';
@@ -397,7 +397,7 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
   const sealed=sealEligible?nwWithCanonicalSeal(nwHostFreeze(proposal.project,nwOwnedStructureKnown(proposal.project,m)?proposal.project:null),m,verifyReview,encodeReview,{researchGrid:gridSeal}):{proof:verifyReview(),encoded:encodeReview(),used:false};
   if(researchThousand)lastSealReview=sealed.used;
   const connectivity=sealed.proof,{plan,bytes}=sealed.encoded;
-  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,connectivity,...(proposal.policyTransfers?{policyTransfers:proposal.policyTransfers}:{}),plan,baseRevision:base.revision,work:m.snapshot().spent,...(rotation?{strategy:reservation.strategy,allowClearance:allowGroupClearance}:{}),...(scale?{strategy:reservation.strategy,scaleReassignments:reservation.reassignments||[]}:{}),...(frontage?{frontageStation:reservation}:{}),...(formation||replication?{strategy:reservation.strategy}:{}),...(vertex?{vertexPlan:reservation}:{}),...(roadLifecycle?{strategy:reservation.strategy||'road-reshape-preservation'}:{}),...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})},plan);
+  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,connectivity,...(proposal.policyTransfers?{policyTransfers:proposal.policyTransfers}:{}),...(proposal.authorityImpact?{authorityImpact:proposal.authorityImpact}:{}),plan,baseRevision:base.revision,work:m.snapshot().spent,...(rotation?{strategy:reservation.strategy,allowClearance:allowGroupClearance}:{}),...(scale?{strategy:reservation.strategy,scaleReassignments:reservation.reassignments||[]}:{}),...(frontage?{frontageStation:reservation}:{}),...(formation||replication?{strategy:reservation.strategy}:{}),...(vertex?{vertexPlan:reservation}:{}),...(roadLifecycle?{strategy:reservation.strategy||'road-reshape-preservation'}:{}),...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})},plan);
   pending={base,review,bytes,infrastructureMove:infrastructureMove,construction,movementProof,copyProof,gridSeal,localityEligible:!!localityBase,indexEligible:!!indexReview,service,vertex,frontage,scale,rotation,formation,replication,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:construction||service||vertex||frontage||scale||rotation||formation||replication||access||coordinated||group||roadLifecycle?nwHostFreeze(reservation):reservation};success=true;return review;
   };
   return reuseReviewLaw?nwWithResearchTransactionLaw(m,construct,completeReview,reviewLawStats):completeReview(construct());
@@ -432,6 +432,13 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
   previewScale(request){return prepare(request,'scale');},
   previewRotation(request,allowClearance=false){return prepare(request,'rotation',allowClearance);},
   previewMove(request){return prepare(request,'move');},
+  authorityAudit(id){if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');return nwAuthorityAudit(accepted.document.project,id,accepted.revision,nwCreateStructureMeter());},
+  administrativeImpact(request){if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');const m=nwCreateStructureMeter(2000000),report=nwAdministrativeImpact(accepted.document.project,request,m);return {revision:accepted.revision,...report,work:{limit:2000000,...m.snapshot()},authorization:false};},
+  normalizeLawIntent(request){
+   const op=Object.getOwnPropertyDescriptor(request??{},'operation')?.value;
+   if(op==='policy')return nwNormalizePolicy(request);
+   const intent=nwNormalizeLandIntent(request);if(!intent.preserveAuthority&&!intent.policyLineage)throw new NwDiagnosticError('INVALID_INPUT','Explicit authority preservation or lineage required');return intent;
+  },
   previewLand(request){return prepare(request,'land');},
   previewRoad(request){return prepare(request,'road');},
   previewClearance(request){return prepare(request,'clearance');},

@@ -5,7 +5,7 @@ import { nwPlacementAngle,nwBuildingPlacementPose,nwPosePoint } from './world-po
 // NW-05 A: explicitly authored rectangular land; no automatic clearance.
 import { nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
-import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
+import { nwCreateAuthority,nwRequireAuthority,nwAuthorityImpact } from './world-authority.js';
 function nwLandFail(s,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,('Native land: '+s).slice(0,1000),evidence,'land');}
 function nwLandNumber(v){if(typeof v!=='number'||!Number.isFinite(v)||Math.abs(v)>NW_LIMITS.coordinate)nwLandFail('invalid coordinate');return v||0;}
 function nwLandBounds(q){
@@ -37,7 +37,7 @@ function nwLandExistingRectangle(e){
  return b;
 }
 function nwLandTarget(w,id,m){let target;for(const e of w.entities){m.spend();if(e.id===id)target=e;}if(target?.kind!=='parcel')nwLandFail('select an independent parcel');return target;}
-function nwLandScope(w,target,split,m){
+function nwLandScope(w,target,split,m,lineage=false){
  const incident=[],authority=nwCreateAuthority(w,m);
  for(const r of w.relations){m.spend();if(target&&(r.sourceId===target.id||r.targetId===target.id))incident.push(r);}
  if(target){
@@ -47,7 +47,7 @@ function nwLandScope(w,target,split,m){
   // implicit duplication or loss. Keep this narrower capability closed.
   if(split){
    const ids=new Set([target.id,...incident.map(r=>r.id)]);
-   for(const r of w.policies.rules){m.spend();if(ids.has(r.targetId))nwLandFail('explicit subdivision policy transfer unsupported','AUTHORITY_RESTRICTION');}
+   for(const r of w.policies.rules){m.spend();if(!lineage&&ids.has(r.targetId))nwLandFail('explicit subdivision policy transfer unsupported','AUTHORITY_RESTRICTION');}
    for(const l of w.policies.locks){m.spend();if(ids.has(l.targetId))nwLandFail('protected subdivision record','AUTHORITY_RESTRICTION');}
    for(const r of incident){m.spend();nwRequireAuthority(authority,{id:r.targetId,actor:'manual',action:'create'});}
   }
@@ -109,7 +109,7 @@ function nwLandContainerScope(w,i,m){
  }
  const removed=new Set([target.id,...incident.map(r=>r.id)]),incoming=incident.some(r=>r.targetId===target.id);
  // Scope-policy-bearing graphs need explicit reconciliation before detachment.
- for(const row of [...w.policies.rules,...w.policies.locks]){m.spend();if(removed.has(row.targetId)||incoming&&scopes.has(row.targetId))nwLandFail('container policy reconciliation required','AUTHORITY_RESTRICTION',{affectedRecordIds:[row.targetId]});}
+ for(const row of [...w.policies.rules,...w.policies.locks]){m.spend();if(removed.has(row.targetId)||!i.policyLineage&&incoming&&scopes.has(row.targetId))nwLandFail('container policy reconciliation required','AUTHORITY_RESTRICTION',{affectedRecordIds:[row.targetId]});}
  return {target,incident};
 }
 function nwLandContainerReserve(base,i,m){
@@ -160,21 +160,22 @@ function nwLandContainerVerify(before,after,i,res,reported,m){
 const NW_ADMIN_OPERATIONS=['admin-attach','admin-detach','admin-reassign'];
 function nwAdminIntent(q){
  const op=q.operation,keys=op==='admin-attach'?['operation','sourceId','targetId','relationKind']:op==='admin-detach'?['operation','relationId']:['operation','relationId','targetId'];
- const values=nwLandFields(q,keys);if(values.slice(1).some(v=>typeof v!=='string'||!v||v.length>128))nwLandFail('invalid administrative request');
+ if(Object.hasOwn(q,'preserveAuthority')){if(q.preserveAuthority!==true)nwLandFail('preserveAuthority must be true');keys.push('preserveAuthority');}
+ const values=nwLandFields(q,keys);if(values.slice(1, q.preserveAuthority? -1:undefined).some(v=>typeof v!=='string'||!v||v.length>128))nwLandFail('invalid administrative request');
  if(op==='admin-attach'&&!['admin-owner','member-of'].includes(q.relationKind))nwLandFail('invalid administrative relation kind');
  return Object.freeze(Object.fromEntries(keys.map((k,i)=>[k,values[i]])));
 }
 // Scope edits deliberately refuse unresolved policy-bearing transfers. Existing
 // direct policies on entities are retained; inherited scope changes must not
 // remove or introduce any policy before the Royal Law reconciliation gate.
-function nwAdminPlan(w,i,m){
+function nwAdminPlan(w,i,m,audit=false){
  const es=new Map(),parents=new Map();let old=null;
  for(const e of w.entities){m.spend();es.set(e.id,e);}
  for(const r of w.relations){m.spend();if(r.id===i.relationId)old=r;}
  if(i.operation!=='admin-attach'&&(!old||!['admin-owner','member-of'].includes(old.kind)))nwLandFail('select an administrative relation');
  const kind=old?.kind||i.relationKind,source=old?.sourceId||i.sourceId,dest=i.operation==='admin-detach'?null:i.targetId;
  if(!es.has(source)||dest!==null&&(!['settlement','region'].includes(es.get(dest)?.kind)||source===dest)||old&&dest===old.targetId)nwLandFail('invalid administrative endpoints or unchanged link');
- const authority=nwCreateAuthority(w,m),guard=(id,action)=>nwRequireAuthority(authority,{id,actor:'manual',action},{guard:true});
+ const authority=nwCreateAuthority(w,m),guard=(id,action)=>audit?null:nwRequireAuthority(authority,{id,actor:'manual',action},{guard:true});
  guard(source,old?'detach':'connect');if(old){guard(old.id,dest?'rebind':'detach');guard(old.targetId,'detach');}if(dest){guard(source,'connect');guard(dest,'connect');}
  for(const r of w.relations){
   m.spend();if(!['admin-owner','member-of'].includes(r.kind))continue;
@@ -187,7 +188,7 @@ function nwAdminPlan(w,i,m){
  const scopes=ancestors([source,old?.targetId,dest]);if(old)scopes.add(old.id);
  // A scope's other policies can affect descendants, even if the link itself
  // is allowed. Refuse this bounded initial capability instead of guessing.
- for(const row of [...w.policies.rules,...w.policies.locks]){m.spend();if(scopes.has(row.targetId))nwLandFail('administrative policy reconciliation required','AUTHORITY_RESTRICTION',{affectedRecordIds:[row.targetId]});}
+ for(const row of [...w.policies.rules,...w.policies.locks]){m.spend();if(!audit&&!i.preserveAuthority&&scopes.has(row.targetId))nwLandFail('administrative policy reconciliation required','AUTHORITY_RESTRICTION',{affectedRecordIds:[row.targetId]});}
  return {old,kind,source,dest};
 }
 function nwAdminReserve(base,i,m){
@@ -198,12 +199,14 @@ function nwAdminEffect(p,res){
  const id=p.old?.id||nwLandId(res,'admin-link');
  return {id,kind:p.kind,action:p.old?(p.dest?'rebind':'retire'):'create',actor:'manual'};
 }
-function nwAdminBuild(base,i,res,m){
- const w=base.world,p=nwAdminPlan(w,i,m),effect=nwAdminEffect(p,res),relations=[];
+function nwAdminBuild(base,i,res,m,audit=false){
+ const w=base.world,p=nwAdminPlan(w,i,m,audit),effect=nwAdminEffect(p,res),relations=[];
  for(const r of w.relations){m.spend();if(r.id!==p.old?.id)relations.push(r);else if(p.dest)relations.push({...r,targetId:p.dest});}
  if(!p.old)relations.push({id:effect.id,kind:p.kind,sourceId:p.source,targetId:p.dest,payload:p.kind==='member-of'?{role:'member'}:{}});
  const project={...base,world:{...w,relations,allocation:p.old?w.allocation:res.allocation}};
- return {project,intent:i,effects:[effect],evidence:nwValidateRelationships(project,m)};
+ const authorityImpact=i.preserveAuthority||audit?nwAuthorityImpact(base,project,m):null;
+ if(!audit&&authorityImpact&&!authorityImpact.authorityPreserved)nwLandFail('administrative transfer changes effective permissions','AUTHORITY_RESTRICTION',{affectedRecordIds:authorityImpact.records.filter(r=>r.changes.length).map(r=>r.id)});
+ return {project,intent:i,effects:[effect],...(authorityImpact?{authorityImpact}:{}),evidence:nwValidateRelationships(project,m)};
 }
 function nwAdminVerify(before,after,i,res,reported,m){
  const a=before.world,b=after.world,p=nwAdminPlan(a,i,m),expected=nwAdminReserve(before,i,m);
@@ -219,6 +222,7 @@ function nwAdminVerify(before,after,i,res,reported,m){
  }
  for(const r of a.relations){m.spend();if(!seen.has(r.id)&&!(p.old?.id===r.id&&!p.dest))fail('missing relation');}
  if(Boolean(p.dest)!==seen.has(effect.id)||!eq(reported,[effect]))fail('effect inventory differs');
+ if(i.preserveAuthority&&!nwAuthorityImpact(before,after,m).authorityPreserved)fail('effective permissions changed');
  nwValidateRelationships(after,m);return [effect];
 }
 const NW_LAND_PAIR_OPERATIONS=['land-merge','land-shared-edge'];
@@ -247,7 +251,7 @@ function nwLandPairPlan(w,i,m){
   const aKeys=new Set(first.map(key)),bKeys=new Set(second.map(key));
   if(aKeys.size!==bKeys.size||[...aKeys].some(k=>!bKeys.has(k)))nwLandFail('merge requires identical administrative associations','RELATIONSHIP_CONFLICT');
   const retired=new Set([b.id,...second.map(r=>r.id)]);
-  for(const row of [...w.policies.rules,...w.policies.locks]){m.spend();if(retired.has(row.targetId))nwLandFail('merge requires explicit policy reconciliation','AUTHORITY_RESTRICTION',{affectedRecordIds:[row.targetId]});}
+  for(const row of [...w.policies.rules,...w.policies.locks]){m.spend();if(!i.policyLineage&&retired.has(row.targetId))nwLandFail('merge requires explicit policy reconciliation','AUTHORITY_RESTRICTION',{affectedRecordIds:[row.targetId]});}
   return {a,b,merge,retired,ga:nwLandRectangle(bounds),gb:null,removed:second};
  }
  if(i.cut===oldCut||i.cut-bounds[lo]<0.01||bounds[hi]-i.cut<0.01)nwLandFail('shared edge must move strictly inside combined bounds','GEOMETRIC_CONFLICT');
@@ -264,7 +268,7 @@ function nwLandPairBuild(base,i,res,m){
  for(const e of w.entities){m.spend();if(!p.retired.has(e.id))entities.push(e.id===p.a.id?{...e,geometry:p.ga}:e.id===p.b.id?{...e,geometry:p.gb}:e);}
  for(const r of w.relations){m.spend();if(!p.retired.has(r.id))relations.push(r);}
  const project={...base,world:{...w,entities,relations}};
- return {project,intent:i,effects:nwLandPairEffects(p,m),evidence:nwValidateRelationships(project,m)};
+ return {project,intent:i,effects:nwLandPairEffects(p,m),evidence:i.policyLineage?null:nwValidateRelationships(project,m)};
 }
 function nwLandPairVerify(before,after,i,res,reported,m){
  const a=before.world,b=after.world,p=nwLandPairPlan(a,i,m),expected=nwLandPairReserve(before,i,m);
@@ -281,9 +285,15 @@ function nwLandPairVerify(before,after,i,res,reported,m){
  for(const r of b.relations){m.spend();if(seenRelations.has(r.id)||p.retired.has(r.id)||!prior.has(r.id)||!eq(r,prior.get(r.id)))fail('unexpected relation');seenRelations.add(r.id);}
  for(const r of a.relations){m.spend();if(!seenRelations.has(r.id)&&!p.retired.has(r.id))fail('missing preserved relation');}
  const effects=nwLandPairEffects(p,m);if(!eq(effects,reported))fail('effect inventory differs');
- nwValidateRelationships(after,m);return effects;
+ if(!i.policyLineage)nwValidateRelationships(after,m);return effects;
 }
 export function nwNormalizeLandIntent(q){
+ if(q&&Object.hasOwn(q,'policyLineage')){
+  const d=Object.getOwnPropertyDescriptor(q,'policyLineage');if(!d.enumerable||!Object.hasOwn(d,'value')||d.value!=='preserve'||!['split','land-merge','container-retire'].includes(q.operation))nwLandFail('unsupported policy lineage request');
+  const copy={};for(const key of Reflect.ownKeys(q)){const value=Object.getOwnPropertyDescriptor(q,key);if(typeof key!=='string'||!value.enumerable||!Object.hasOwn(value,'value'))nwLandFail('invalid lineage descriptor');if(key!=='policyLineage')copy[key]=value.value;}
+  return Object.freeze({...nwNormalizeLandIntent(copy),policyLineage:'preserve'});
+ }
+
  if(q&&NW_LAND_PAIR_OPERATIONS.includes(q.operation))return nwLandPairIntent(q);
  if(q&&NW_ADMIN_OPERATIONS.includes(q.operation))return nwAdminIntent(q);
  if(q&&NW_CONTAINER_OPERATIONS.includes(q.operation))return nwLandContainerIntent(q);
@@ -302,7 +312,7 @@ export function nwReserveLand(base,intent,m){
  if(NW_ADMIN_OPERATIONS.includes(intent.operation))return nwAdminReserve(base,intent,m);
  if(NW_CONTAINER_OPERATIONS.includes(intent.operation))return nwLandContainerReserve(base,intent,m);
  const w=base.world,target=intent.operation==='create'?null:nwLandTarget(w,intent.targetId,m);
- const incident=nwLandScope(w,target,intent.operation==='split',m);
+ const incident=nwLandScope(w,target,intent.operation==='split',m,intent.policyLineage==='preserve');
  const keys=intent.operation==='reshape'?[]:['parcel',...(intent.operation==='split'&&incident.length?['owner']:[])];
  const namespace=w.allocation.namespaces[0].namespace;
  return nwPlanAddresses(w.allocation,namespace,keys,m);
@@ -313,12 +323,12 @@ function nwLandHalves(target,intent){
  if(intent.cut-b[lo]<0.01||b[hi]-intent.cut<0.01)nwLandFail('cut must be strictly inside the parcel','GEOMETRIC_CONFLICT',{affectedRecordIds:[target.id]});
  return [nwLandRectangle({...b,[hi]:intent.cut}),nwLandRectangle({...b,[lo]:intent.cut})];
 }
-export function nwBuildLand(base,intent,reservation,m=nwCreateStructureMeter()){
+function nwBuildLandCore(base,intent,reservation,m=nwCreateStructureMeter()){
  if(NW_LAND_PAIR_OPERATIONS.includes(intent.operation))return nwLandPairBuild(base,intent,reservation,m);
  if(NW_ADMIN_OPERATIONS.includes(intent.operation))return nwAdminBuild(base,intent,reservation,m);
  if(NW_CONTAINER_OPERATIONS.includes(intent.operation))return nwLandContainerBuild(base,intent,reservation,m);
  const w=base.world,target=intent.operation==='create'?null:nwLandTarget(w,intent.targetId,m);
- const incident=nwLandScope(w,target,intent.operation==='split',m),effects=[],entities=[],relations=[...w.relations];
+ const incident=nwLandScope(w,target,intent.operation==='split',m,intent.policyLineage==='preserve'),effects=[],entities=[],relations=[...w.relations];
  let continuation=null,addition=null;
  if(intent.operation==='reshape')continuation={...target,geometry:nwLandGeometry(intent)};
  if(intent.operation==='create')addition={id:nwLandId(reservation,'parcel'),kind:'parcel',origin:'authored',geometry:nwLandGeometry(intent),payload:{role:'independent'}};
@@ -336,7 +346,7 @@ export function nwBuildLand(base,intent,reservation,m=nwCreateStructureMeter()){
  return {project,intent,effects:effects.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),evidence};
 }
 // Independently inspect the actual delta and intent, not the proposal write list.
-export function nwVerifyLandDelta(before,after,intent,reservation,reported,m=nwCreateStructureMeter()){
+function nwVerifyLandDeltaCore(before,after,intent,reservation,reported,m=nwCreateStructureMeter()){
  if(NW_LAND_PAIR_OPERATIONS.includes(intent.operation))return nwLandPairVerify(before,after,intent,reservation,reported,m);
  if(NW_ADMIN_OPERATIONS.includes(intent.operation))return nwAdminVerify(before,after,intent,reservation,reported,m);
  if(NW_CONTAINER_OPERATIONS.includes(intent.operation))return nwLandContainerVerify(before,after,intent,reservation,reported,m);
@@ -344,7 +354,7 @@ export function nwVerifyLandDelta(before,after,intent,reservation,reported,m=nwC
  const eq=(x,y)=>{if(x===y)return true;const s=JSON.stringify(x),t=JSON.stringify(y);m.spend(1+Math.ceil((s.length+t.length)/32));return s===t;};
  const fail=s=>nwLandFail('delta '+s,'INTERNAL_VERIFICATION_DEFECT');
  if(before.schemaVersion!==after.schemaVersion||a.id!==b.id||a.name!==b.name||a.units!==b.units||a.coordinateSystem!==b.coordinateSystem||!eq(a.policies,b.policies))fail('world metadata or policy changed');
- const target=intent.operation==='create'?null:nwLandTarget(a,intent.targetId,m),incident=nwLandScope(a,target,intent.operation==='split',m);
+ const target=intent.operation==='create'?null:nwLandTarget(a,intent.targetId,m),incident=nwLandScope(a,target,intent.operation==='split',m,intent.policyLineage==='preserve');
  const expectedReservation=nwReserveLand(before,intent,m);
  if(!eq(expectedReservation,reservation)||!eq(b.allocation,intent.operation==='reshape'?a.allocation:expectedReservation.allocation))fail('allocation mismatch');
  const newId=nwLandId(reservation,'parcel'),ownerId=nwLandId(reservation,'owner');
@@ -422,4 +432,42 @@ export function nwVerifyFunctionalConstruction(base,after,i,plan,reported,m){
  const a=JSON.stringify(expected),b=JSON.stringify(reported);m.spend(1+Math.ceil((a.length+b.length)/32));
  if(a!==b)nwLandFail('construction effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
  return expected;
+}
+
+// RW-1B: read-only before/after scope report, including transfers that cannot
+// commit. The report is not a permission grant and never creates a review.
+export function nwAdministrativeImpact(base,request,m=nwCreateStructureMeter()){
+ const i=nwNormalizeLandIntent(request);if(!NW_ADMIN_OPERATIONS.includes(i.operation))nwLandFail('administrative request required');
+ const intent={...i,preserveAuthority:true},p=nwAdminPlan(base.world,intent,m,true),res=nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,p.old?[]:['admin-link'],m);
+ return nwAdminBuild(base,intent,res,m,true).authorityImpact;
+}
+function nwPolicyLineage(base,i,res,m){
+ const w=base.world,mappings=[];
+ if(i.operation==='split'){
+  mappings.push({from:i.targetId,to:nwLandId(res,'parcel')});
+  for(const r of w.relations){m.spend();if(r.sourceId===i.targetId&&r.kind==='admin-owner')mappings.push({from:r.id,to:nwLandId(res,'owner')});}
+ }else if(i.operation==='land-merge'){
+  mappings.push({from:i.otherId,to:i.targetId});
+  for(const r of w.relations){m.spend();if(r.sourceId===i.otherId){const match=w.relations.find(a=>{m.spend();return a.sourceId===i.targetId&&a.kind===r.kind&&a.targetId===r.targetId;});if(match)mappings.push({from:r.id,to:match.id});}}
+ }
+ const map=new Map(mappings.map(x=>[x.from,x.to])),rules=[],transfers=[],keys=new Map(),key=r=>r.targetId+'|'+r.actor+'|'+r.action;
+ for(const r of w.policies.rules){m.spend();if(i.operation==='land-merge'&&map.has(r.targetId))continue;rules.push(r);keys.set(key(r),r);}
+ for(const r of w.policies.rules){m.spend();if(!map.has(r.targetId))continue;const to=map.get(r.targetId),next={...r,targetId:to},old=keys.get(key(next));if(old&&old.decision!==next.decision)nwLandFail('conflicting direct rules require explicit owner resolution','AUTHORITY_RESTRICTION',{affectedRecordIds:[r.targetId,to]});if(!old){rules.push(next);keys.set(key(next),next);}transfers.push({from:r.targetId,to,actor:r.actor,action:r.action,decision:r.decision});}
+ for(const l of w.policies.locks){m.spend();if(map.has(l.targetId))nwLandFail('remove a hard lock explicitly before lifecycle editing','AUTHORITY_RESTRICTION',{affectedRecordIds:[l.targetId]});}
+ return {policies:{...w.policies,rules},transfers};
+}
+export function nwBuildLand(base,i,res,m=nwCreateStructureMeter()){
+ const result=nwBuildLandCore(base,i,res,m);if(!i.policyLineage)return result;
+ const lineage=nwPolicyLineage(base,i,res,m),project={...result.project,world:{...result.project.world,policies:lineage.policies}};
+ if(!nwAuthorityImpact(base,project,m).authorityPreserved)nwLandFail('lifecycle changes surviving effective permissions','AUTHORITY_RESTRICTION');
+ nwValidateRelationships(project,m);return {...result,project,policyTransfers:lineage.transfers};
+}
+export function nwVerifyLandDelta(before,after,i,res,reported,m=nwCreateStructureMeter()){
+ if(!i.policyLineage)return nwVerifyLandDeltaCore(before,after,i,res,reported,m);
+ const neutral={...after,world:{...after.world,policies:before.world.policies}};
+ // The core independently checks every geometry, record, relationship and ID.
+ // For merge, removed-rule rows cannot remain in the validation-only view.
+ const verified=nwVerifyLandDeltaCore(before,neutral,i,res,reported,m),lineage=nwPolicyLineage(before,i,res,m);
+ const x=JSON.stringify(lineage.policies),y=JSON.stringify(after.world.policies);m.spend(1+Math.ceil((x.length+y.length)/32));if(x!==y)nwLandFail('lineage policy delta differs','INTERNAL_VERIFICATION_DEFECT');
+ if(!nwAuthorityImpact(before,after,m).authorityPreserved)nwLandFail('lineage changes surviving permissions','INTERNAL_VERIFICATION_DEFECT');nwValidateRelationships(after,m);return verified;
 }

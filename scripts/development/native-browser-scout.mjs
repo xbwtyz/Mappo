@@ -1,3 +1,4 @@
+import {qualifyRoyalLawBrowser} from './royal-law-browser.mjs';
 import {qualifyRealityBrowser} from './royal-reality-browser.mjs';
 import {qualifyHandsOnBrowser} from './royal-hands-on-browser.mjs';
 import {unitedCityFixture} from './royal-connected-fixture.mjs';
@@ -35,7 +36,7 @@ globalThis.__royalRatificationOracle=({bytes,intent})=>['scan','adaptive-seal'].
  return {base,review:r.work,apply:h.attemptWork().apply.spent,project:out.document.project,effects:r.effects,reviewStages,applyStages};
 });
 })();`;
-const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.43.0/manifest.json',import.meta.url),'utf8'));
+const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.44.0/manifest.json',import.meta.url),'utf8'));
 const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
@@ -1346,6 +1347,7 @@ for(const engine of [chromium,firefox]){
   // Completed current batches only; ordinary fast smoke stays bounded.
   if(mode==='scout'&&process.env.MAPPO_BROWSER_LANE==='scout')await qualifyHandsOnBrowser(browser,engine.name(),new URL('.',dir).pathname,{part:'direct'});
   if(reality){const result=await reality;if(result.error)throw result.error;}
+  if(mode==='scout'&&process.env.MAPPO_BROWSER_LANE==='scout')await qualifyRoyalLawBrowser(browser,engine.name(),new URL('.',dir).pathname);
  }finally{await browser.close();if(realityBrowser)await realityBrowser.close();}
 }
 verifyScoutWitnesses(results);

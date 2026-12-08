@@ -29,7 +29,7 @@ export function nwCreatePlaygroundSession(){
   const displacement={targetId:q.targetId,dx:q.dx,dy:q.dy};
   return pending=op==='translate-direct'?host.previewMove(displacement):op==='translate-access'?host.previewAccess(displacement):op==='translate-adaptive'?host.previewClearance({...displacement,operation:'adaptive-move'}):host.previewCoordinated(q);
  }
- const integration=nwCreatePublicApi({
+ const integration=nwCreatePublicApi({requestAuthorityAudit:host.authorityAudit?(id=>host.authorityAudit(id)):null,requestAdministrativeImpact:host.administrativeImpact?(q=>host.administrativeImpact(q)):null,normalizeLawIntent:host.normalizeLawIntent?(q=>host.normalizeLawIntent(q)):null,
   view:()=>host.view(),requestReview,isReviewCurrent:r=>host.isReviewCurrent(r),
   requestApply:(r,ids)=>{try{return accepted(host.applyMove(r,ids),'apply');}finally{pending=null;}},
   requestCancel:()=>{host.cancelMove();pending=null;},

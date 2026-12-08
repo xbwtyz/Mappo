@@ -56,8 +56,8 @@
     },
     {
       "name": "preview-host.js",
-      "sha256": "43da2c3ab56d6d09fcfe91fa09e0fa8e35a9591e76a43ad2714c080e7a54a11b",
-      "bytes": 62645
+      "sha256": "28fa03d04ba68c60943aa9d0c3c3b49eaf0907f05af0f1698387ef281ce6f99b",
+      "bytes": 63664
     },
     {
       "name": "preview-renderer.js",
@@ -106,8 +106,8 @@
     },
     {
       "name": "world-authority.js",
-      "sha256": "dea4cec2cd45614fda336c93503483d8b5aeae037e37544891437c797fdc1f9a",
-      "bytes": 8828
+      "sha256": "11bc1f1706e8b98b6317c97eef6df2b68bb04855116c8af79e6730fda36ea3b5",
+      "bytes": 13007
     },
     {
       "name": "world-clearance.js",
@@ -122,7 +122,7 @@
     {
       "name": "world-coordinator.js",
       "sha256": "c6e50944aa1bb06f2ba74200c6cab33f74f034d1f0a1915b07f8286ff400de1c",
-      "bytes": 41148
+      "bytes": 41290
     },
     {
       "name": "world-crossroads.js",
@@ -147,7 +147,7 @@
     {
       "name": "world-frontage.js",
       "sha256": "91c74b696e60c02b29ced76b94cc6ded66cfade621c9e22bbb0a5dd378618dc2",
-      "bytes": 22531
+      "bytes": 23797
     },
     {
       "name": "world-geometry.js",
@@ -176,8 +176,8 @@
     },
     {
       "name": "world-land.js",
-      "sha256": "c1392323b6938a6fdaa12c94d5a46f73d21c9f7527c8c8f39e284ad877351ae0",
-      "bytes": 36774
+      "sha256": "09877b16bcaa642958ef597342d9522a40056a0eaaaecc16591b7d56036182f5",
+      "bytes": 42084
     },
     {
       "name": "world-ledger.js",

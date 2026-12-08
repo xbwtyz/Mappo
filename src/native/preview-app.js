@@ -123,6 +123,7 @@ export function nwEditorConnectivityText(review){
  const labels={create:'created',retire:'retired',reshape:'reshaped',move:'moved'};
  const changes=[...counts].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([action,n])=>n+' '+(Object.hasOwn(labels,action)?labels[action]:action));
  message+=' | Access paths: '+(changes.length?changes.join(', '):'no changes');
+ if(review.authorityImpact)message+=' | '+(review.authorityImpact.authorityPreserved?'Effective permissions preserved':'Effective permissions change')+' across '+review.authorityImpact.records.length+' affected surviving records';
  if(review.policyTransfers?.length){
   message+=' | Direct rule transfers ('+review.policyTransfers.length+'): '+review.policyTransfers.map(r=>r.from+' → '+r.to+' ['+r.actor+' / '+r.action+' / '+r.decision+']').join('; ');
  }else if(op==='access-regenerate'&&review.intent.transferPolicy===true)message+=' | No direct rules to transfer';
@@ -149,8 +150,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
  let inspectorInfo=null,inspectorRoots=[],disconnectedIds=[],presentedConnectivity=null;
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>nwEditorHostWork(host),requestGenerate:requestPublicGenerate,requestOpen:requestPublicOpen,requestSave:workspace=>host.save(workspace),onError:reportError,onFault:showRuntimeFault});
+ const integration=nwCreatePublicApi({requestAuthorityAudit:host.authorityAudit?(id=>host.authorityAudit(id)):null,requestAdministrativeImpact:host.administrativeImpact?(q=>host.administrativeImpact(q)):null,normalizeLawIntent:host.normalizeLawIntent?(q=>host.normalizeLawIntent(q)):null,view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>nwEditorHostWork(host),requestGenerate:requestPublicGenerate,requestOpen:requestPublicOpen,requestSave:workspace=>host.save(workspace),onError:reportError,onFault:showRuntimeFault});
  function previewEditorRequest(request,reference){
+  if(request.preserveAuthority===true||request.policyLineage==='preserve'||request.kind==='recovery-preset')return integration.api.edit.previewLaw(request);
   return integration.api.edit.preview(nwEditorConnectivityRequest(request,el('nw-allow-access-loss').checked,integration.api.edit.connectivityPolicy(),request.operation==='translate'?host.view().document.project.world.entities.find(e=>e.id===request.targetId)?.kind:undefined),reference);
  }
  Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
@@ -863,6 +865,29 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    for(const r of w.relations)if(r.sourceId===info.id&&['admin-owner','member-of'].includes(r.kind))option(existing,r.id,r.kind+' → '+r.targetId);
    const action=(name,label,make)=>{const b=doc.createElement('button');b.type='button';b.dataset.nwAdmin=name;b.textContent=label;b.addEventListener('click',()=>{if(review||gesture)return;try{previewEditorRequest(make());}catch(e){reportError(e);}});return b;};
    dd.append(kind,destination,action('attach','Review attach',()=>({operation:'admin-attach',sourceId:info.id,targetId:destination.value,relationKind:kind.value})),existing,action('reassign','Review reassign',()=>({operation:'admin-reassign',relationId:existing.value,targetId:destination.value})),action('detach','Review detach',()=>({operation:'admin-detach',relationId:existing.value})));root.append(dt,dd);
+  }
+  {
+   const dt=doc.createElement('dt'),dd=doc.createElement('dd'),panel=doc.createElement('details'),summary=doc.createElement('summary');dt.textContent='Royal Law';summary.textContent='Permissions and safe lifecycle';panel.append(summary);panel.dataset.nwLaw='panel';
+   let built=false;panel.addEventListener('toggle',()=>{if(!panel.open||built)return;built=true;
+   const w=host.view().document.project.world,record=w.entities.find(e=>e.id===info.id),make=(tag,name)=>{const e=doc.createElement(tag);e.dataset.nwLaw=name;return e;},option=(e,v,t)=>{const o=doc.createElement('option');o.value=v;o.textContent=t;e.append(o);};
+   const mode=make('select','recovery');mode.setAttribute('aria-label','Automated recovery preset');for(const [v,t]of [['protect','Protect from automation'],['adapt','Allow automated adaptation'],['inherit','Inherit automated permissions']])option(mode,v,t);mode.value=record?.origin==='generated'?'adapt':'protect';
+   const preset=make('button','preset');preset.type='button';preset.textContent='Review recovery preset';preset.addEventListener('click',()=>{if(review||gesture)return;try{previewEditorRequest({operation:'policy',kind:'recovery-preset',targetId:info.id,mode:mode.value});}catch(e){reportError(e);}});
+   const note=make('small','recommendation');note.textContent='Origin suggests a preset; explicit rules and hard locks govern. Manual permissions stay unchanged.';panel.append(mode,preset,note);
+   const op=make('select','operation'),dest=make('select','destination'),relation=make('select','relation'),kind=make('select','kind');op.setAttribute('aria-label','Administrative operation');dest.setAttribute('aria-label','Administrative destination');relation.setAttribute('aria-label','Outgoing administrative link');kind.setAttribute('aria-label','Administrative relation kind');
+   for(const [v,t]of [['admin-attach','Attach'],['admin-reassign','Reassign'],['admin-detach','Detach']])option(op,v,t);option(kind,'member-of','Membership');option(kind,'admin-owner','Owner');option(dest,'','Choose destination');option(relation,'','Choose outgoing link');
+   for(const e of w.entities)if(e.id!==info.id&&['region','settlement'].includes(e.kind))option(dest,e.id,e.kind+' '+e.id);
+   for(const r of w.relations)if(r.sourceId===info.id&&['admin-owner','member-of'].includes(r.kind))option(relation,r.id,r.kind+' → '+r.targetId);
+   const request=()=>op.value==='admin-attach'?{operation:op.value,sourceId:info.id,targetId:dest.value,relationKind:kind.value}:{operation:op.value,relationId:relation.value,...(op.value==='admin-reassign'?{targetId:dest.value}:{})};
+   const impact=make('button','impact'),transfer=make('button','transfer'),out=make('pre','impact-result');impact.type=transfer.type='button';impact.textContent='Preview permission impact';transfer.textContent='Review preserving transfer';out.style.whiteSpace='pre-wrap';out.style.overflowWrap='anywhere';
+   impact.addEventListener('click',()=>{if(review||gesture)return;try{const r=integration.api.world.getAdministrativeImpact(request());out.textContent=['Revision '+r.revision+' · '+(r.authorityPreserved?'Permissions preserved':'Permissions would change'),r.records.length+' affected records; '+r.changedDecisions+' changed decisions',...r.records.slice(0,20).map(x=>x.id+': '+(x.changes.length?x.changes.length+' changed permission decisions':'same permissions, different scopes')),...(r.records.length>20?['Additional records are available through the API.']:[]),'Read-only explanation; this does not authorize Apply.'].join('\n');}catch(e){out.textContent=String(e.message);}});
+   transfer.addEventListener('click',()=>{if(review||gesture)return;try{previewEditorRequest({...request(),preserveAuthority:true});}catch(e){reportError(e);}});panel.append(op,kind,dest,relation,impact,transfer,out);
+   if(info.kind==='parcel'){
+    const axis=make('select','axis'),cut=make('input','cut'),other=make('select','other');option(axis,'x','Split X');option(axis,'y','Split Y');cut.type='number';cut.step='any';cut.setAttribute('aria-label','Policy-preserving split coordinate');other.setAttribute('aria-label','Policy-preserving merge parcel');option(other,'','Choose adjacent parcel');for(const e of w.entities)if(e.kind==='parcel'&&e.id!==info.id)option(other,e.id,e.id);
+    const split=make('button','split'),merge=make('button','merge');split.type=merge.type='button';split.textContent='Review split with policies';merge.textContent='Review merge with policies';split.addEventListener('click',()=>{if(review||gesture)return;try{previewEditorRequest({operation:'land-split',targetId:info.id,axis:axis.value,cut:Number(cut.value),policyLineage:'preserve'});}catch(e){reportError(e);}});merge.addEventListener('click',()=>{if(review||gesture)return;try{previewEditorRequest({operation:'land-merge',targetId:info.id,otherId:other.value,policyLineage:'preserve'});}catch(e){reportError(e);}});panel.append(axis,cut,split,other,merge);
+   }
+   if(['region','settlement'].includes(info.kind)){const retire=make('button','retire');retire.type='button';retire.textContent='Review retirement preserving permissions';retire.addEventListener('click',()=>{if(review||gesture)return;try{previewEditorRequest({operation:'container-retire',targetId:info.id,policyLineage:'preserve'});}catch(e){reportError(e);}});panel.append(retire);}
+   });
+   dd.append(panel);root.append(dt,dd);
   }
   if(info.kind==='parcel'){
    const w=host.view().document.project.world,dt=doc.createElement('dt'),dd=doc.createElement('dd'),other=doc.createElement('select'),cut=doc.createElement('input');

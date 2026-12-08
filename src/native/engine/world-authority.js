@@ -56,6 +56,11 @@ export function nwRequireAuthority(authority,effect,options={}){
 // geometry or allocation authority. Candidate engines cannot invoke this
 // host command as part of their proposals.
 export function nwNormalizePolicy(q){
+ if(q?.kind==='recovery-preset'){
+  if(Reflect.ownKeys(q).sort().join(',')!=='kind,mode,operation,targetId'||q.operation!=='policy'||typeof q.targetId!=='string'||!['protect','adapt','inherit'].includes(q.mode))nwAuthFail('invalid recovery preset');
+  for(const key of Reflect.ownKeys(q)){const d=Object.getOwnPropertyDescriptor(q,key);if(!d?.enumerable||!Object.hasOwn(d,'value'))nwAuthFail('invalid recovery preset descriptor');}
+  return Object.freeze({operation:'policy',kind:q.kind,targetId:q.targetId,mode:q.mode});
+ }
  if(!q||typeof q.targetId!=='string'||!['rule','lock'].includes(q.kind))nwAuthFail('invalid policy intent');
  if(q.kind==='rule'){
   if(!['manual','automated'].includes(q.actor)||!Object.hasOwn(NW_AUTH_ACTIONS,q.action)||!['allow','deny','inherit'].includes(q.decision))nwAuthFail('invalid rule');
@@ -75,6 +80,7 @@ function nwAuthPolicyRows(w,i,m){
  return {...w.policies,[field]:out};
 }
 export function nwBuildPolicy(base,intent,m=nwCreateStructureMeter()){
+ if(intent.kind==='recovery-preset')return nwBuildRecoveryPreset(base,intent,m);
  const w=base.world,index=nwAuthIndex(w,m);
  if(!index.records.has(intent.targetId))nwAuthFail('unknown policy target');
  const policies=nwAuthPolicyRows(w,intent,m),project={...base,world:{...w,policies}};
@@ -82,6 +88,11 @@ export function nwBuildPolicy(base,intent,m=nwCreateStructureMeter()){
  return {project,intent,effects:[{id:intent.targetId,kind:'policy',action:intent.kind==='rule'?'set rule '+intent.actor+' '+intent.action+' '+intent.decision:(intent.enabled?'set ':'remove ')+'lock '+intent.aspect,actor:'owner'}],evidence};
 }
 export function nwVerifyPolicyDelta(base,after,i,reported,m=nwCreateStructureMeter()){
+ if(i.kind==='recovery-preset'){
+  const expected=nwBuildRecoveryPreset(base,i,m);
+  if(!nwAuthEq({...base,world:{...base.world,policies:null}},{...after,world:{...after.world,policies:null}},m)||!nwAuthEq(expected.project.world.policies,after.world.policies,m)||!nwAuthEq(expected.effects,reported,m))nwAuthFail('recovery preset delta differs','INTERNAL_VERIFICATION_DEFECT');
+  nwValidateRelationships(after,m);return reported;
+ }
  const a=base.world,b=after.world;
  if(base.schemaVersion!==after.schemaVersion||!nwAuthEq({...a,policies:null},{...b,policies:null},m))nwAuthFail('policy edit changed non-policy facts','INTERNAL_VERIFICATION_DEFECT');
  const expected=nwAuthPolicyRows(a,i,m);
@@ -105,5 +116,40 @@ export function nwAuthorityAudit(project,targetId,revision,m=nwCreateStructureMe
  const compare=(a,b)=>a<b?-1:a>b?1:0;
  rules.sort((a,b)=>{m.spend();return compare(nwAuthPolicyKey(a,'rule'),nwAuthPolicyKey(b,'rule'));});
  locks.sort((a,b)=>{m.spend();return compare(nwAuthPolicyKey(a,'lock'),nwAuthPolicyKey(b,'lock'));});
- return {targetId,revision,scopes:[...scopes],rules,locks,decisions};
+ const record=project.world.entities.find(e=>{m.spend();return e.id===targetId;});
+ return {targetId,revision,scopes:[...scopes],rules,locks,decisions,recovery:{origin:record?.origin??null,recommendedPreset:record?.origin==='generated'?'adapt':'protect',authority:'Explicit rules and hard locks govern; origin is only a recommendation.'}};
+}
+
+function nwBuildRecoveryPreset(base,i,m){
+ const w=base.world;if(![...w.entities,...w.relations].some(e=>{m.spend();return e.id===i.targetId;}))nwAuthFail('unknown policy target');
+ const rules=w.policies.rules.filter(r=>{m.spend();return r.targetId!==i.targetId||r.actor!=='automated';});
+ if(i.mode!=='inherit')for(const action of Object.keys(NW_AUTH_ACTIONS)){m.spend();rules.push({targetId:i.targetId,actor:'automated',action,decision:i.mode==='adapt'?'allow':'deny'});}
+ const key=r=>nwAuthPolicyKey(r,'rule'),sort=xs=>[...xs].sort((a,b)=>{m.spend();return key(a)<key(b)?-1:key(a)>key(b)?1:0;});
+ if(nwAuthEq(sort(rules),sort(w.policies.rules),m))nwAuthFail('no actual policy change');
+ const project={...base,world:{...w,policies:{...w.policies,rules}}};nwValidateRelationships(project,m);
+ return {project,intent:i,effects:[{id:i.targetId,kind:'policy',action:'set automated recovery '+i.mode,actor:'owner'}]};
+}
+
+// RW-1B/C. Explain effective permission changes, never grant permission.
+// Compare both existing engine defaults and hard-lock guard modes. All scans,
+// ancestry traversal, comparisons and result rows share the caller's meter.
+export function nwAuthorityImpact(before,after,m=nwCreateStructureMeter()){
+ const a=nwCreateAuthority(before.world,m),b=nwCreateAuthority(after.world,m),old=new Map(),fresh=new Map(),policyTargets=new Set();
+ for(const e of [...before.world.entities,...before.world.relations]){m.spend();old.set(e.id,e);}
+ for(const e of [...after.world.entities,...after.world.relations]){m.spend();fresh.set(e.id,e);}
+ const policiesChanged=!nwAuthEq(before.world.policies,after.world.policies,m);
+ if(policiesChanged)for(const row of [...before.world.policies.rules,...before.world.policies.locks,...after.world.policies.rules,...after.world.policies.locks]){m.spend();policyTargets.add(row.targetId);}
+ const records=[];let changedDecisions=0;
+ for(const [id]of old){
+  m.spend();if(!fresh.has(id))continue;const oldScopes=a.scopesFor(id),newScopes=b.scopesFor(id);
+  const affected=!nwAuthEq(oldScopes,newScopes,m)||policyTargets.has(id)||[...oldScopes,...newScopes].some(s=>{m.spend();return policyTargets.has(s);});if(!affected)continue;
+  const changes=[];
+  for(const actor of ['manual','automated'])for(const action of Object.keys(NW_AUTH_ACTIONS))for(const defaultAllowed of [false,true])for(const guard of [false,true]){
+   m.spend();const q={targetId:id,actor,action,defaultAllowed,guard},x=a.resolve(q),y=b.resolve(q);
+   if(x.allowed!==y.allowed||(x.reason==='hard-lock')!==(y.reason==='hard-lock')){changes.push({actor,action,defaultAllowed,guard,before:x,after:y});changedDecisions++;}
+  }
+  records.push({id,beforeScopes:oldScopes,afterScopes:newScopes,changes});
+ }
+ records.sort((x,y)=>{m.spend();return x.id<y.id?-1:x.id>y.id?1:0;});
+ return {authorityPreserved:changedDecisions===0,changedDecisions,records};
 }

@@ -33,6 +33,20 @@ function nwPublicExactFields(q,fields){
  if(!q||typeof q!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).length!==fields.length)nwPublicFail('invalid request fields');
  const out={};for(const key of fields){const d=Object.getOwnPropertyDescriptor(q,key);if(!d?.enumerable||!Object.hasOwn(d,'value'))nwPublicFail('invalid request field '+key);out[key]=d.value;}return out;
 }
+function nwPublicLawRequest(q,impact=false){
+ const op=Object.getOwnPropertyDescriptor(q??{},'operation')?.value;
+ let fields;
+ if(op==='admin-attach')fields=['operation','sourceId','targetId','relationKind'];
+ else if(op==='admin-detach')fields=['operation','relationId'];
+ else if(op==='admin-reassign')fields=['operation','relationId','targetId'];
+ else if(!impact&&op==='land-split')fields=['operation','targetId','axis','cut','policyLineage'];
+ else if(!impact&&op==='land-merge')fields=['operation','targetId','otherId','policyLineage'];
+ else if(!impact&&op==='container-retire')fields=['operation','targetId','policyLineage'];
+ else if(!impact&&op==='policy')fields=['operation','kind','targetId','mode'];
+ else nwPublicFail('unsupported Royal Law request');
+ if(op.startsWith('admin-')&&!impact)fields.push('preserveAuthority');
+ const out=nwPublicExactFields(q,fields);if(op==='land-split')out.operation='split';return out;
+}
 function nwPublicLandPolicyIntent(q){
  const op=q.operation;
  if(op==='building-create')return nwNormalizeLandIntent(nwPublicExactFields(q,['operation','minX','minY','maxX','maxY','height',...(Object.hasOwn(q,'frontage')?['frontage']:[]),...(Object.hasOwn(q,'angleDegrees')?['angleDegrees']:[])]));
@@ -59,7 +73,7 @@ function nwPublicLandPolicyIntent(q){
  }
  return null;
 }
-export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApply,requestCancel,requestHistory,getHistory,getWork,requestGenerate,requestOpen,requestSave,onError=()=>{},onFault=()=>{}}){
+export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApply,requestCancel,requestHistory,getHistory,getWork,requestGenerate,requestOpen,requestSave,requestAuthorityAudit=null,requestAdministrativeImpact=null,normalizeLawIntent=null,onError=()=>{},onFault=()=>{}}){
  const listeners=new Set(),journal=nwCreateDiagnosticJournal();let active=null,sequence=0,namespace=null,lastAttempt=null,generation=null,lastFault=null;
  function current(){const v=view();if(!v)nwPublicFail('no accepted world','INVALID_INPUT');return v;}
  function vertexReference(v=current()){return Object.freeze({session:v.session,revision:v.revision});}
@@ -114,7 +128,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   try{review=requestReview(intent);if(!isReviewCurrent(review)||current()!==base)nwPublicFail('review no longer current','STALE_REVIEW');}
   catch(error){attemptRecord('review',base.revision,before,false,error,nwVertexOperation(intent));throw error;}
   attemptRecord('review',base.revision,before,true,null,nwVertexOperation(intent));
-  const result=nwPublicCopy({reviewId,baseRevision:review.baseRevision,intent:review.intent,effects:review.effects,...((review.connectivity?.mode==='permissive'||review.connectivity?.createdDisconnectedIds?.length)?{connectivity:review.connectivity}:{}),...(review.policyTransfers?{policyTransfers:review.policyTransfers}:{}),...extra,...(review.strategy?{strategy:review.strategy}:{}),...(review.allowClearance!==undefined?{allowClearance:review.allowClearance,directOnly:review.directOnly}:{}),...(review.attempts?{attempts:review.attempts}:{}),...(review.vertexPlan?{vertexPlan:review.vertexPlan}:{}),work:review.work,requiresConsent:true});
+  const result=nwPublicCopy({reviewId,baseRevision:review.baseRevision,intent:review.intent,effects:review.effects,...((review.connectivity?.mode==='permissive'||review.connectivity?.createdDisconnectedIds?.length)?{connectivity:review.connectivity}:{}),...(review.policyTransfers?{policyTransfers:review.policyTransfers}:{}),...(review.authorityImpact?{authorityImpact:review.authorityImpact}:{}),...extra,...(review.strategy?{strategy:review.strategy}:{}),...(review.allowClearance!==undefined?{allowClearance:review.allowClearance,directOnly:review.directOnly}:{}),...(review.attempts?{attempts:review.attempts}:{}),...(review.vertexPlan?{vertexPlan:review.vertexPlan}:{}),work:review.work,requiresConsent:true});
   active={reviewId,base,review};
   return result;
  }
@@ -159,7 +173,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   schemaVersion:NW_SCHEMA_VERSION,
   diagnosticVersion:NW_DIAGNOSTIC_VERSION,
   diagnosticCodes:NW_DIAGNOSTIC_CODES,
-  capabilities:Object.freeze(['world.read','world.landCensus','world.authorityAudit','world.generate','world.reset','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.land','edit.buildingCreate','edit.containers','edit.landPolygons','edit.administration','edit.landConsolidation','edit.retire','edit.policy','edit.translationModes','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadDraw','edit.roadSplit','edit.roadCrossroads','edit.dynamicCrossroads','edit.roadMerge','edit.junctionWeld','edit.roadReshape','edit.roadWidth','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.nonuniformScale','edit.localAxisScale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.accessService','edit.connectivityPolicy','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
+  capabilities:Object.freeze(['world.read','world.landCensus','world.authorityAudit','world.administrativeImpact','edit.law','edit.recoveryPresets','world.generate','world.reset','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.land','edit.buildingCreate','edit.containers','edit.landPolygons','edit.administration','edit.landConsolidation','edit.retire','edit.policy','edit.translationModes','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadDraw','edit.roadSplit','edit.roadCrossroads','edit.dynamicCrossroads','edit.roadMerge','edit.junctionWeld','edit.roadReshape','edit.roadWidth','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.nonuniformScale','edit.localAxisScale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.accessService','edit.connectivityPolicy','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
   world:guard({
    generate(q){return generatePublic(q);},
    reset(q){return generatePublic(q,true);},
@@ -179,11 +193,13 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
    getSnapshot(){const v=current();return nwPublicCopy({revision:v.revision,project:v.document.project});},
    getVertexSnapshot(){const v=current();return nwPublicCopy({reference:vertexReference(v),project:v.document.project});},
    getEntities(kind){if(kind!==undefined&&!NW_PUBLIC_KINDS.includes(kind))nwPublicFail('unknown entity kind');return nwPublicCopy(current().document.project.world.entities.filter(e=>kind===undefined||e.kind===kind));},
-   getAuthorityAudit(id){if(typeof id!=='string'||!id||id.length>128)nwPublicFail('authority target ID required');const v=current();return nwPublicCopy(nwAuthorityAudit(v.document.project,id,v.revision));},
+   getAuthorityAudit(id){if(typeof id!=='string'||!id||id.length>128)nwPublicFail('authority target ID required');const v=current();return nwPublicCopy(requestAuthorityAudit?requestAuthorityAudit(id):nwAuthorityAudit(v.document.project,id,v.revision));},
+   getAdministrativeImpact(q){current();if(!requestAdministrativeImpact)nwPublicFail('Royal Law unavailable','UNSUPPORTED_CAPABILITY');return nwPublicCopy(requestAdministrativeImpact(nwPublicLawRequest(q,true)));},
    getLandCensus(id){if(typeof id!=='string'||!id)nwPublicFail('land container ID required');const v=current();return nwPublicCopy(nwLandCensus(v.document.project,id,v.revision));},
    getEntity(id){if(typeof id!=='string')nwPublicFail('entity ID required');return nwPublicCopy(current().document.project.world.entities.find(e=>e.id===id)||null);}
   }),
   edit:guard({
+   previewLaw(q){current();if(!normalizeLawIntent)nwPublicFail('Royal Law unavailable','UNSUPPORTED_CAPABILITY');return startReview(normalizeLawIntent(nwPublicLawRequest(q)));},
    vertexReference(){return vertexReference();},
    connectivityPolicy(){return nwPublicCopy(NW_CONNECTIVITY_POLICY);},
    lastFault(){return lastFault;},

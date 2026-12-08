@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "baseline": {
+    "source": "af8920a29110a4662a720836c8121acea8505638",
+    "sha256": "a9adf030185e70dfa4787d9e5d89ee6cd101c1f9159cc36ddb804354cd07dcce"
+  },
+  "candidate": {
+    "source": null,
+    "sha256": "d5ad48f7db4be38825ab3924858fb433d045b7d32a3e19e43895ac9b588aed7c",
+    "bytes": 1192964,
+    "stage": "NW-09 development preview"
+  },
+  "status": "local-focused-passed-hosted-unqualified",
+  "limitsChanged": false
+}
