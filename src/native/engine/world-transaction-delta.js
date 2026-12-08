@@ -18,6 +18,7 @@ export function nwVerifyTranslationDelta(before,after,intent,reported,m=nwCreate
 function nwVerifyTranslationCore(before,after,intent,reported,m,bridgeProof){
  const a=before.world,b=after.world;
  if(before.schemaVersion!==after.schemaVersion||a.id!==b.id||a.name!==b.name||a.units!==b.units||a.coordinateSystem!==b.coordinateSystem)nwDeltaFail('world metadata changed');
+ if(bridgeProof&&['road','junction'].includes(a.entities.find(e=>{m.spend();return e.id===intent.targetId;})?.kind)&&(a.entities.some(e=>{m.spend();return e.kind==='bridgeSpan';})||reported.some(e=>{m.spend();return e.kind==='bridgeSpan';}))){const bridges=new Map();for(const e of a.entities){m.spend();if(e.kind==='bridgeSpan')bridges.set(e.id,e);}return nwVerifyMovingBridges(before,after,intent,reported,m,bridges,false,(root,rows)=>nwVerifyTranslationCore(before,root,intent,rows,m,false));}
  nwAssertMonotoneAllocation(a.allocation,b.allocation,m);
  if(!nwDeltaEqual(a.allocation,b.allocation,m)||!nwDeltaEqual(a.policies,b.policies,m))nwDeltaFail('allocation or policy changed');
  if(a.entities.length!==b.entities.length||a.relations.length!==b.relations.length)nwDeltaFail('unexpected lifecycle changes');
@@ -26,7 +27,6 @@ function nwVerifyTranslationCore(before,after,intent,reported,m,bridgeProof){
  for(const e of b.entities){m.spend();if(next.has(e.id)||!old.has(e.id))nwDeltaFail('entity identity changed');next.set(e.id,e);}
  const target=old.get(intent.targetId);
  if(!target||!['parcel','building','road','junction','region','settlement'].includes(target.kind))nwDeltaFail('invalid intent target');
- if(bridgeProof&&bridges.size&&['road','junction'].includes(target.kind))return nwVerifyMovingBridges(before,after,intent,reported,m,bridges,false,(root,rows)=>nwVerifyTranslationCore(before,root,intent,rows,m,false));
  const roadRoots=target.kind==='road'?new Set([target.payload.startId,target.payload.endId]):target.kind==='junction'?new Set([target.id]):new Set();
  const followers=nwBridgeJunctionFollowers(a,roadRoots,new Set([target.id]),m,old),followerRoads=new Set(followers.map(f=>f.roadId)),followerAuthority=followers.length?nwCreateAuthority(a,m):null;for(const f of followers){m.spend();roadRoots.add(f.junctionId);for(const id of [f.roadId,f.junctionId])nwRequireAuthority(followerAuthority,{id,actor:'automated',action:'translate'},{defaultAllowed:true,guard:true});}
  const displaced=p=>({...p,x:p.x+intent.dx||0,y:p.y+intent.dy||0});
@@ -75,6 +75,7 @@ function nwVerifyTranslationCore(before,after,intent,reported,m,bridgeProof){
 // dependent roads and route records from the original world, not the effects.
 export function nwVerifyRoadRepairDelta(before,after,i,reported,m=nwCreateStructureMeter(),reassignments=null,allowNoRepair=false){return nwVerifyRoadRepairCore(before,after,i,reported,m,reassignments,allowNoRepair,true,after);}
 function nwVerifyRoadRepairCore(before,after,i,reported,m,reassignments,allowNoRepair,bridgeProof,validationProject){
+ if(bridgeProof&&reported.some(e=>{m.spend();return e.kind==='bridgeSpan';})){const bridges=new Map();for(const e of before.world.entities){m.spend();if(e.kind==='bridgeSpan')bridges.set(e.id,e);}return nwVerifyMovingBridges(before,after,i,reported,m,bridges,true,(root,rows)=>nwVerifyRoadRepairCore(before,root,i,rows,m,reassignments,allowNoRepair,false,after));}
  const a=before.world,b=after.world,eq=(x,y)=>nwDeltaEqual(x,y,m);
  if(!eq({...before,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null},{...b,entities:null,relations:null}))nwDeltaFail('road repair metadata changed');
  const old=new Map(),next=new Map(),prior=new Map(),edges=new Map(),effects=new Map(),bridges=new Map();
@@ -82,7 +83,6 @@ function nwVerifyRoadRepairCore(before,after,i,reported,m,reassignments,allowNoR
  if(old.size!==next.size||prior.size!==edges.size)nwDeltaFail('road repair lifecycle changed');
  const target=old.get(i.targetId);
  if(!target||!['road','junction'].includes(target.kind))nwDeltaFail('invalid road repair target');
- if(bridgeProof&&bridges.size)return nwVerifyMovingBridges(before,after,i,reported,m,bridges,true,(root,rows)=>nwVerifyRoadRepairCore(before,root,i,rows,m,reassignments,allowNoRepair,false,after));
  const moved=new Set(target.kind==='road'?[target.payload.startId,target.payload.endId]:[target.id]),roads=new Set();
  const followers=nwBridgeJunctionFollowers(a,moved,new Set([target.id]),m,old),followerRoads=new Set(followers.map(f=>f.roadId)),followerAuthority=followers.length?nwCreateAuthority(a,m):null;for(const f of followers){m.spend();moved.add(f.junctionId);for(const id of [f.roadId,f.junctionId])nwRequireAuthority(followerAuthority,{id,actor:'automated',action:'translate'},{defaultAllowed:true,guard:true});}
  const mark=(e,action)=>effects.set(e.id,{id:e.id,kind:e.kind,action,actor:e.id===i.targetId?'manual':'automated'});
@@ -165,7 +165,7 @@ export function nwVerifyMovingBridges(before,after,i,reported,m,bridges,actors,v
  // Prove the original exact road/access delta with original bridge records
  // restored in a detached root. Then reconstruct the only allowed bridge
  // completion and compare the actual complete proposal and effect inventory.
- const root={...after,world:{...after.world,entities:after.world.entities.map(e=>{m.spend();return bridges.get(e.id)??e;})}},rows=reported.filter(e=>{m.spend();return !bridges.has(e.id);}),actualRoot=verifyRoot(root,rows),completion=nwRepairMovedRoadBridges(before,root,m,i);
+ const oldIds=new Set();for(const e of before.world.entities){m.spend();oldIds.add(e.id);}const root={...after,world:{...after.world,allocation:before.world.allocation,entities:after.world.entities.filter(e=>{m.spend();return oldIds.has(e.id);}).map(e=>{m.spend();return bridges.get(e.id)??e;})}},rows=reported.filter(e=>{m.spend();return e.kind!=='bridgeSpan';}),actualRoot=verifyRoot(root,rows),completion=nwRepairMovedRoadBridges(before,root,m,i);
  if(!nwDeltaEqual(completion.project,after,m))nwDeltaFail('exact dependent bridge completion differs');
  const actual=[...actualRoot,...completion.effects.map(e=>actors?{...e,actor:'automated'}:e)].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
  if(!nwDeltaEqual(actual,reported,m))nwDeltaFail('dependent bridge effect inventory differs');

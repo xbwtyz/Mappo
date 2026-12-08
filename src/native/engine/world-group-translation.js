@@ -12,7 +12,7 @@ function nwGroupDirectFail(s,code='CANDIDATE_UNAVAILABLE',evidence={}){throw new
 export function nwStageGroupRoots(base,request,m){
  const inventory=nwInventoryGroupTranslation(base,request,m),{intent}=inventory,{dx,dy}=intent,w=base.world;
  const old=new Map(),after=new Map(),edges=new Map(),changedEdges=new Map(),effects=new Map();let hasBridges=false;
- for(const e of w.entities){m.spend();old.set(e.id,e);after.set(e.id,e);if(e.kind==='bridgeSpan')hasBridges=true;}
+ for(const e of w.entities){m.spend();old.set(e.id,e);after.set(e.id,e);if((e.kind==='bridgeSpan'||e.kind==='waterBody'))hasBridges=true;}
  for(const r of w.relations){m.spend();edges.set(r.id,r);}
  const mark=e=>{m.spend();effects.set(e.id,e);};
  const movedPoint=p=>{

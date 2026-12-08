@@ -179,7 +179,7 @@ function nwMoveAlternate(w,es,after,path,r,m,reviewed){
 }
 export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repairRoadAccess=false,alternate=null,allowNoRepair=false,researchTerminalPreflight=false){
  const intent=nwMoveIntent(request),{dx,dy}=intent,w=base.world,es=new Map(),changed=new Map(),relations=new Map(),effects=new Map();
- let hasBridges=false;for(const e of w.entities){m.spend();es.set(e.id,e);if(e.kind==='bridgeSpan')hasBridges=true;}
+ let hasBridges=false;for(const e of w.entities){m.spend();es.set(e.id,e);if(e.kind==='bridgeSpan'||e.kind==='waterBody')hasBridges=true;}
  const reassignments=[],reviewed=new Map();
  if(alternate&&!repairRoadAccess)nwMoveFail('alternate requires road repair','INTERNAL_VERIFICATION_DEFECT');
  if(alternate&&!alternate.discover){
@@ -273,7 +273,7 @@ export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repai
  let project={...base,world:{...w,entities,relations:edges}},actual=list;
  if(hasBridges&&['road','junction'].includes(target.kind)){
   const completion=nwRepairMovedRoadBridges(base,project,m,intent);project=completion.project;
-  if(completion.effects.length){nwMovePolicy(w,completion.effects,intent.targetId,m);actual=nwMoveSorted([...list,...completion.effects.map(e=>repairRoadAccess?{...e,actor:'automated'}:e)]);}
+  if(completion.effects.length){nwMovePolicy(project.world,completion.effects,intent.targetId,m);actual=nwMoveSorted([...list,...completion.effects.map(e=>repairRoadAccess?{...e,actor:'automated'}:e)]);}
  }
  const evidence=nwValidateRelationships(project,m);
  return {project,intent,effects:actual,evidence,...(alternate?{reassignments}:{})};

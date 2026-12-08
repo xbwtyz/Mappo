@@ -171,7 +171,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const workbench=nwCreateWorkbench(doc,win,{busy:()=>!!gesture||!!roadDraft||!!landDraft||!!insertionDraft||!!stampDraft,onBlocked:blocked,onLayout:(preserve=false)=>{cancelGesture();if(!preserve)layoutFitPending=true;queuePaint();},onToolChange:()=>{moveKey=false;clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();paint();}});
  const stubPanel=doc.createElement('section'),stubSummary=doc.createElement('strong'),stubFocus=doc.createElement('button');stubPanel.id='nw-stub-followers';stubPanel.hidden=true;stubPanel.style.cssText='border-left:3px solid #a76612;padding:6px 8px;margin:6px 0';stubSummary.id='nw-stub-followers-summary';stubFocus.id='nw-stub-followers-focus';stubFocus.type='button';stubFocus.textContent='Show on map';stubPanel.append(stubSummary,doc.createTextNode(' '),stubFocus);el('nw-live-feedback').after(stubPanel);let stubCache=null,shownStubFollowers=[];
 
- function clearDiagnostic(){diagnosticError=null;diagnosticCache=null;const panel=el('nw-diagnostic');panel.hidden=true;delete panel.dataset.code;el('nw-failed-request').value='';el('nw-failed-request-panel').hidden=true;}
+ const blockedBanner=doc.createElement('section'),blockedText=doc.createElement('span'),blockedFocus=doc.createElement('button');blockedBanner.id='nw-blocked-banner';blockedBanner.setAttribute('role','alert');blockedBanner.hidden=true;blockedBanner.style.cssText='position:absolute;left:12px;top:12px;right:12px;z-index:4;padding:10px;background:#fff7e8;border:2px solid #a32620;border-radius:5px;max-width:680px';blockedFocus.type='button';blockedFocus.textContent='Show blockers';blockedFocus.addEventListener('click',()=>focusDiagnostic());blockedBanner.append(blockedText,doc.createTextNode(' '),blockedFocus);canvas.parentElement.append(blockedBanner);
+ function clearDiagnostic(){blockedBanner.hidden=true;diagnosticError=null;diagnosticCache=null;const panel=el('nw-diagnostic');panel.hidden=true;delete panel.dataset.code;el('nw-failed-request').value='';el('nw-failed-request-panel').hidden=true;}
  let presenting=false,recoveryTimer=null,recoveryEnabled=false,restoringRecovery=false;
  const recovery=nwCreateRecoverySlot(()=>win.localStorage);
  const preferenceStorage=()=>win.localStorage,loadedPreferences=nwLoadPreferences(preferenceStorage);
@@ -239,7 +240,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(diagnosticCache?.view===view&&diagnosticCache.error===diagnosticError&&diagnosticCache.review===review)return diagnosticCache.overlay;
   const overlay=nwBuildDiagnosticOverlay(view,diagnosticError,review);
   diagnosticCache={view,error:diagnosticError,review,overlay};
-  const panel=el('nw-diagnostic');panel.hidden=!overlay;
+  const panel=el('nw-diagnostic');panel.hidden=!overlay;blockedBanner.hidden=!overlay?.diagnostic;
+  if(overlay?.diagnostic){const issue=nwDiagnosticIssues(overlay)[0];blockedText.textContent='Move blocked · city unchanged. '+issue.title+'. '+issue.fix;blockedFocus.disabled=!overlay.bounds;}
   if(overlay){
    const d=overlay.diagnostic;
    panel.dataset.code=d?.code||'REVIEW_RETIREMENT';

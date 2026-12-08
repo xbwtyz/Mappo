@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Royal Waters moved crossings and visible refusals",
+  "baseline": {
+    "source": "6990fca1ae18762e670a5b03b71f3cc5500ee975",
+    "sha256": "f56aecc8f492825789fc6d2220224328761c57e4ae36f6ce62530e8fd724430c",
+    "bytes": 1286619
+  },
+  "candidate": {
+    "sha256": "e6475891f6de427396b08c04b612d59d68820d9c556a68bc6174cd97aeadb0cd",
+    "bytes": 1289486
+  },
+  "schema": 12,
+  "apiVersion": "0.48.0",
+  "limitsChanged": false,
+  "status": "local-focused-hosted-pending"
+}

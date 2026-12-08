@@ -32,3 +32,5 @@ export function buildGroupBridgeBaseline(){return buildFrozenBaseline('ccf950213
 export function buildSharedBridgeJoinBaseline(){return buildFrozenBaseline('6429dfba3aa217749ebd3c78c92674708b0dca50','518f3ca9d029c5b31d43fbae90908e7da8dfc4b09cee5c7da70901549b609743');}
 
 export function buildStubFollowersBaseline(){return buildFrozenBaseline('7599777c13e0030170d4231e65995435e5f286b5','ccd8129ed852b3a5994f5696709eeb4d0cd910d3f34f6ec2e111d6741c21eb1c');}
+
+export function buildMovedCrossingBaseline(){return buildFrozenBaseline('6990fca1ae18762e670a5b03b71f3cc5500ee975','f56aecc8f492825789fc6d2220224328761c57e4ae36f6ce62530e8fd724430c');}

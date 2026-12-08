@@ -74,6 +74,7 @@ function nwCoordStageAccessRecovery(i){return (base,m)=>{
  const target=base.world.entities.find(e=>{m.spend();return e.id===i.targetId;});
  if(!target||!['building','road','junction'].includes(target.kind))nwCoordFail('unsupported lifecycle movement root','UNSUPPORTED_CAPABILITY');
  const junctions=new Set(target.kind==='road'?[target.payload.startId,target.payload.endId]:target.kind==='junction'?[target.id]:[]);
+ const followers=nwBridgeJunctionFollowers(base.world,junctions,new Set([target.id]),m);for(const f of followers){m.spend();junctions.add(f.junctionId);}
  const move=p=>{m.spend();return nwMovePoint(p,i.dx,i.dy);};
  return {...base,world:{...base.world,entities:base.world.entities.map(e=>{
   m.spend();const g=e.geometry;
