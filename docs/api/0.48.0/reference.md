@@ -471,6 +471,8 @@ The current implementation is locally tested in Chromium and Firefox on a cumula
 
 ### Water deletion and bank editing follow-up
 
+A shortened, wholly dry head/tail carrier may leave an out-of-range interval in a continuing bridge. Automatic completion can remove only that terminal route section, preserving bridge identity/customization and every road/path record. It cannot divide the route or waive the remaining bridge's dry-abutment/full-coverage proof. Review, authority and exact history apply. See [dry terminal-section correction](../../development/checkpoints/royal-dry-route-tail.md).
+
 Continuous multi-carrier bridge repair preserves the existing interval route, internal joins, bridge ID and payload while adjusting eligible outer abutments. It does not choose between multiple decks, repeat a carrier, infer branching topology or bypass independent coverage/authority. Carrier-width road decks may meet explicitly bound access paths only through the existing exact road-terminal proof; wider decks and wet unbridged paths receive no exemption. See [bounded multi-carrier correction](../../development/checkpoints/royal-multi-bridge.md). No command fields, domain versions or limits changed.
 
 Carrier movement also retires an affected previously wet bridge once its complete carriers and deck become dry against all remaining water. Direct, grouped and coordinated movements include the guarded retirement in the same reviewed effects/history entry. Unrelated already-dry bridges and still-required coverage remain. See [dry-carrier correction](../../development/checkpoints/royal-dry-carrier.md). No new command fields or runtime limits.

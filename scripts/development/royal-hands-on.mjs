@@ -52,3 +52,5 @@ export function buildDryCarrierBaseline(){return buildFrozenBaseline('3d5f49a66c
 export function buildShortCarrierBaseline(){return buildFrozenBaseline('8505118aebc9e70c13bd16398fc748b1343840c0','6e675fc1f0a4313996254e6c877e762dc428150848209b11af3bddbf9fa53444');}
 
 export function buildMultiBridgeBaseline(){return buildFrozenBaseline('a201d9d5ddfc14a41854a1521fb75f628a403be8','e983a48ae0c882ffc22404146260cfed0bb154de9f6a36e948e4e3bd97dd67b3');}
+
+export function buildDryRouteTailBaseline(){return buildFrozenBaseline('7e0adb9ebbecf735c4273a85d6a5bd174959bbda','608daef84377e37921cae86c5ceba6d4ee181c140251a2082ff8563084c5f779');}

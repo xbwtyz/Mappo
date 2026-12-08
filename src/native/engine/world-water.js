@@ -420,8 +420,17 @@ function nwCompleteAutomaticBridges(root,i,m,onlyExistingRoads=null,waterBase=nu
   for(const b of related)for(const a of b.geometry.intervals){m.spend();if(a.carrierId!==carrier.id)continue;if(a.fromDistance<=length&&a.toDistance<=length)coverage.push([Math.min(a.fromDistance,a.toDistance),Math.max(a.fromDistance,a.toDistance)]);else needs=true;for(const d of [a.fromDistance,a.toDistance]){if(d>length){needs=true;continue;}const p=nwWaterStation(points,d,m);if(d!==0&&!nwWaterTerminal(points,d,m)&&nwAutoBridgeWet([p,p],b.payload.deckWidth,waters,m))needs=true;}}
   coverage.sort((a,b)=>{m.spend();return a[0]-b[0];});let start=0;for(const [a,b]of coverage){m.spend();if(a>start&&nwAutoBridgeWet(nwWaterSlice(points,start,a,m),width,waters,m))needs=true;start=Math.max(start,b);}if(start<length&&nwAutoBridgeWet(nwWaterSlice(points,start,length,m),width,waters,m))needs=true;
   if(!needs)continue;if(related.length>1)nwBridgeFail('automatic repair with multiple decks on one carrier is unsupported','UNSUPPORTED_CAPABILITY',[carrier.id]);
-  const prior=related[0],deckWidth=prior?.payload.deckWidth??width,extent=nwAutoBridgeExtent(points,deckWidth,waters,m,carrier.id);if(!extent)continue;
+  const prior=related[0],deckWidth=prior?.payload.deckWidth??width,extent=nwAutoBridgeExtent(points,deckWidth,waters,m,carrier.id);
   const intervals=prior?(updatedIntervals.get(prior.id)??prior.geometry.intervals):[],indices=[];for(let k=0;k<intervals.length;k++){m.spend();if(intervals[k].carrierId===carrier.id)indices.push(k);}if(indices.length>1)nwBridgeFail('automatic repair of a repeated carrier route is unsupported','UNSUPPORTED_CAPABILITY',[carrier.id,prior.id]);
+  if(!extent){
+   if(!prior)continue;const index=indices[0];
+   // This whole carrier is dry even at deck width, but its old station no
+   // longer fits. Trim only a terminal route section; never clamp its anchor,
+   // divide a continuing chain, or discard a still-wet section. Final world
+   // admission must independently prove the remaining bridge's dry abutment.
+   if(intervals.length<2||index!==0&&index!==intervals.length-1)nwBridgeFail('shortened dry bridge section needs explicit route adjustment','UNSUPPORTED_CAPABILITY',[prior.id,carrier.id]);
+   const nextIntervals=intervals.filter((a,k)=>{m.spend();return k!==index;}),request={operation:'bridge-reshape',targetId:prior.id,intervals:nextIntervals,name:prior.payload.name,deckWidth},r=nwBridgeStage(project,request,m);project=r.project;updatedIntervals.set(prior.id,nextIntervals);effects.push(...r.effects);steps.push(r.reservation);continue;
+  }
   if(prior){const index=indices[0],a=intervals[index],lo=Math.min(a.fromDistance,a.toDistance),hi=Math.max(a.fromDistance,a.toDistance);
    // Keep continuing stations where they are in range and their full end
    // cap remains dry. Otherwise review a freshly constructed dry approach;
