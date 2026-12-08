@@ -61,7 +61,11 @@
         "Completed batches activation release and unclassified pushes retain complete qualification",
         "Fast evidence requires every selected case and cannot claim complete qualification",
         "Fast workflow is separate and pinned while complete suites remain explicitly gated and unchanged",
-        "Exact isolated push protocol produces and independently verifies fast evidence while deferring qualification cases"
+        "Exact isolated push protocol produces and independently verifies fast evidence while deferring qualification cases",
+        "Routine test additions execute every new case and preserve exact retained inventory and timing metadata",
+        "Routine test addition proof rejects removals, altered measurements, malformed proposals and unregistered coverage",
+        "Appended cases stay focused only when old test bytes and explicit fast registrations are retained",
+        "Completed campaigns always escalate even for proven additive test-only pushes"
       ],
       "deferred": []
     },
