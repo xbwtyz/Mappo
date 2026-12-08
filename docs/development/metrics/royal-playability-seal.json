@@ -8,6 +8,6 @@
     "sha256": "a9adf030185e70dfa4787d9e5d89ee6cd101c1f9159cc36ddb804354cd07dcce",
     "bytes": 1174657
   },
-  "status": "local-in-progress-hosted-unqualified",
+  "status": "local-final-passed-hosted-qualification-requested",
   "limitsChanged": false
 }

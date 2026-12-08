@@ -1,0 +1,95 @@
+{
+  "version": 2,
+  "kind": "royal-playability-campaign",
+  "source": "47d335da156741eed26e7dfa510fd27d0087a8ba",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "appVersion": "0.4.0-dev",
+  "schema": 12,
+  "ownerApproval": {
+    "date": "2026-12-07",
+    "scope": "Royal Playability RP-00\u201310 in its entirety",
+    "source": "Explicit Work-mode owner handoff; supersedes earlier RP-06\u201310 gating"
+  },
+  "status": "implemented-local-final-passed-hosted-qualification-requested",
+  "tasks": {
+    "00": "Restored full history, verified remote head/draft/three successful baseline CI workflows and exact Hands-On standalone",
+    "01": "All three cumulative admitted2K cities passed in both browsers, one initial import each",
+    "02": "Actual canvas picking, empty-space clear/reselect, hover/focus, near/far pending re-grab, cancel/commit/recovery and grouped selection implemented and witnessed",
+    "03": "Consecutive rotation/edge editing, courtyard side/corner resizing at alternating zoom, pivot movement/reset and snapping/switching implemented and witnessed",
+    "04": "Visible road chain, invalid-width recovery, bend, junction move, context split, explicit weld and serving-road width edit completed in both final browser runs",
+    "05": "Final connected sessions in both browsers passed repeated paste, unique IDs, moving both copies and reviewed retirement preserving the source; four visible insertion witnesses also passed",
+    "06": "36 synchronous engine samples per operation recorded with browser diagnostics closed; median/p95/worst and investigative target shortfalls reported separately from browser/harness observations",
+    "07": "Work-exhaustion recovery advice improved and unit-tested; invalid road width rejection followed by successful visible construction tested in both browsers",
+    "08": "Every Apply has exact single-edit recovery; twelve consecutive Undo/Redo and actual Save/Open implemented and witnessed",
+    "09": "All six final sessions passed108 meaningful visible actions each:648 total; fixture/API/camera setup excluded",
+    "10": "All implementation and local checks complete; offline standalone verified; full hosted qualification requested by completed-campaign native-batch boundary; no hosted acceptance credit yet"
+  },
+  "artifact": {
+    "source": null,
+    "sha256": "a9adf030185e70dfa4787d9e5d89ee6cd101c1f9159cc36ddb804354cd07dcce",
+    "bytes": 1174657,
+    "stage": "NW-09 development preview"
+  },
+  "baseline": {
+    "source": "ba173ca9367adc40ea7d26d5e6d0a473f4ae83d6",
+    "sha256": "e5199ab7f154aa193eae5b4b2584a5fed66468275d1e0f8369b1de670ac5389e",
+    "qualifiedRun": 47929353261,
+    "restoredHeadRun": 47937009196
+  },
+  "checks": {
+    "uniqueFocusedTestsPassed": 153,
+    "fullLocalCi": false,
+    "groups": {
+      "affectedRegression": 30,
+      "roadRegression": 101,
+      "routingRegression": 12,
+      "currentEngine": 5,
+      "exactAndPackedWitnessSelection": 5
+    }
+  },
+  "unchanged": [
+    "Every retained test and frozen historical seal",
+    "Original runtime/CI/entity/relationship/history/archive/work limits",
+    "16 Node shards, five browser workers, max-parallel4 and ten-minute timeouts",
+    "F sole active engine, rectangle contender, Schema12, offline standalone",
+    "No Grand, migration, main/archive writes, merge, release or publishing"
+  ],
+  "failures": [
+    "Pasted parcel retirement Review exhausted2M; reproduced in both browsers and Node; corrected with existing scoped machinery",
+    "Three-node sparse road Review exhausted2M; reproduced in browser and Node; corrected within unchanged budget",
+    "Unbounded harness witnesses crashed/hung Chromium diagnostics; bounded-retention reruns required; interrupted runs earn no credit",
+    "Harness corrections for vertex sequencing, framing, submenu, snap targets, label collisions and archive roster ordering",
+    "Final concurrent Chromium diagnostics were interrupted after stalls; no passing credit. Fresh traced sparse rerun passed; remaining final runs are independently checked.",
+    "Packed browser snapshot-only diagnostic completed50 successive exact pack/compare cycles; no engine editing credit."
+  ],
+  "rollback": "Reviewable revert of campaign commit(s); frozen baselines and prior source history retained",
+  "nextAction": "Owner reports hosted outcome; independently verify exact-head jobs and same-run aggregate. Investigate any failure without increasing limits. No merge/release authority.",
+  "localEvidence": {
+    "source": "bba511333fe19bd2c52187f1c7ebf321ca18956e",
+    "file": "docs/development/metrics/royal-playability-local.json",
+    "sessionsPassed": 6,
+    "meaningfulActions": 648,
+    "independentlyAdmittedApplies": 136,
+    "uniqueFocusedTestsPassed": 153,
+    "scope": "All six final local sessions on one implementation revision. Local manifests intentionally have null source/run/attempt. This is not same-run hosted qualification."
+  },
+  "timing": {
+    "file": "docs/development/metrics/royal-playability-engine-local.json",
+    "samplesPerOperation": 36,
+    "targetsMet": false,
+    "controlledSpeedupClaim": false
+  },
+  "remaining": [
+    "Exact-head full hosted qualification and Security Sentinel; do not wait for CI",
+    "Investigation latency targets remain unmet",
+    "Intermittent concurrent Chromium diagnostic stall cause remains unconfirmed despite all six final fresh runs passing"
+  ],
+  "publication": {
+    "route": "Connected GitHub Git-object API; shell credential unavailable",
+    "localTestedSource": "bba511333fe19bd2c52187f1c7ebf321ca18956e",
+    "publishedImplementationSource": "47d335da156741eed26e7dfa510fd27d0087a8ba",
+    "identicalFullTreeSha": "5f7d4c0ca83e0b5dd7395bb795716602d319c5c6",
+    "history": "Existing remote history preserved; new fast-forward commits only; original local implementation commits retained locally"
+  }
+}

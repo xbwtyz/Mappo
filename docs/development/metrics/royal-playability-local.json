@@ -1,0 +1,1870 @@
+{
+  "version": 1,
+  "kind": "royal-playability-local-evidence",
+  "implementationSource": "bba511333fe19bd2c52187f1c7ebf321ca18956e",
+  "artifact": {
+    "source": null,
+    "sha256": "a9adf030185e70dfa4787d9e5d89ee6cd101c1f9159cc36ddb804354cd07dcce",
+    "bytes": 1174657,
+    "stage": "NW-09 development preview"
+  },
+  "scope": "All six final local sessions on one implementation revision. Local manifests intentionally have null source/run/attempt. This is not same-run hosted qualification.",
+  "status": "local-passed-hosted-pending",
+  "sessions": 6,
+  "actions": 648,
+  "independentApplies": 136,
+  "rows": [
+    {
+      "engine": "chromium",
+      "scene": "connected",
+      "receiptSha256": "088169f0cada8c9d845fa6025c7611ae66e389f2dbd27d551dc36b52ecf97abe",
+      "inputSha256": "7e040215dda0558b8d3dfeffd0c82e1a351aaaf90a91a64d66628f505226cb17",
+      "status": "passed",
+      "initialCounts": {
+        "buildings": 2048,
+        "entities": 8191,
+        "relations": 8448
+      },
+      "finalCounts": {
+        "buildings": 2048,
+        "entities": 8193,
+        "relations": 8448
+      },
+      "actions": 108,
+      "applies": 27,
+      "timingSummary": {
+        "handler": {
+          "n": 1718,
+          "medianMs": 0.09999999962747097,
+          "p95Ms": 435.59999999962747,
+          "worstMs": 1521.2999999998137
+        },
+        "inputToCanvas": {
+          "n": 657,
+          "medianMs": 16.40000000037253,
+          "p95Ms": 700.6000000005588,
+          "worstMs": 2020.199999999255
+        },
+        "frameIntervals": {
+          "n": 8420,
+          "medianMs": 16.69999999999709,
+          "p95Ms": 233.30000000001746,
+          "worstMs": 1866.5999999999767
+        }
+      },
+      "phaseElapsedMs": 384343.8825109999,
+      "steps": [
+        {
+          "id": "canvas-select",
+          "applies": 0,
+          "elapsedMs": 5078.469572,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 285974
+        },
+        {
+          "id": "move-cancel-commit",
+          "applies": 1,
+          "elapsedMs": 12752.599315999998,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 285975
+        },
+        {
+          "id": "canvas-group-move",
+          "applies": 1,
+          "elapsedMs": 15258.307401000002,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 285997
+        },
+        {
+          "id": "repeat-paste-retire",
+          "applies": 6,
+          "elapsedMs": 59541.496569999996,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 286001
+        },
+        {
+          "id": "cumulative-transforms",
+          "applies": 4,
+          "elapsedMs": 57287.748735,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 286010
+        },
+        {
+          "id": "pivot-gesture",
+          "applies": 0,
+          "elapsedMs": 3840.2630279999867,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 286010
+        },
+        {
+          "id": "vertex-and-switch",
+          "applies": 2,
+          "elapsedMs": 26505.995685,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 286189
+        },
+        {
+          "id": "visible-insertion",
+          "applies": 1,
+          "elapsedMs": 15570.90223399998,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 286246
+        },
+        {
+          "id": "extended-rhythm",
+          "applies": 12,
+          "elapsedMs": 184060.719891,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 286247
+        },
+        {
+          "id": "save-load",
+          "applies": 0,
+          "elapsedMs": 4447.380078999966,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 287176
+        }
+      ],
+      "maxSpent": {
+        "review": 1728249,
+        "apply": 3663005,
+        "independent": 2759315
+      },
+      "recovery": {
+        "cycles": [
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          }
+        ],
+        "meaningfulActions": 108,
+        "extendedUndo": 12,
+        "extendedRedo": 12,
+        "id": "extended-rhythm",
+        "status": "passed",
+        "before": "4619ee2729f31c8cfcca0c6c16f5e06ddfdf13ca30c645f3f544163b7da85a7b",
+        "after": "4619ee2729f31c8cfcca0c6c16f5e06ddfdf13ca30c645f3f544163b7da85a7b",
+        "elapsedMs": 184060.719891,
+        "applies": 12,
+        "witnessesRetained": 1,
+        "witnessStoredBytes": 286247
+      },
+      "saveOpen": {
+        "downloaded": true,
+        "visibleOpen": true,
+        "exactCanonicalProject": true,
+        "admissions": [
+          {
+            "limit": 6000000,
+            "spent": 2759315,
+            "remaining": 3240685
+          },
+          {
+            "limit": 6000000,
+            "spent": 2759270,
+            "remaining": 3240730
+          }
+        ],
+        "id": "save-load",
+        "status": "passed",
+        "before": "4619ee2729f31c8cfcca0c6c16f5e06ddfdf13ca30c645f3f544163b7da85a7b",
+        "after": "c4a2ac06c0225e11e20ed31a7d521c953d24cd07bc10b3af25b714955958cb5c",
+        "elapsedMs": 4447.380078999966,
+        "applies": 0,
+        "witnessesRetained": 1,
+        "witnessStoredBytes": 287176
+      }
+    },
+    {
+      "engine": "chromium",
+      "scene": "sparse",
+      "receiptSha256": "d5a78db2135fdf54507940e80649930af3b520ed780f6181c96ee232e7f836a4",
+      "inputSha256": "fb34acd9104e4021a6b373d3c68f97c49d0bb17e13cf073e6aaaa4e72a451abb",
+      "status": "passed",
+      "initialCounts": {
+        "buildings": 2048,
+        "entities": 8191,
+        "relations": 8448
+      },
+      "finalCounts": {
+        "buildings": 2048,
+        "entities": 8197,
+        "relations": 8448
+      },
+      "actions": 108,
+      "applies": 19,
+      "timingSummary": {
+        "handler": {
+          "n": 1151,
+          "medianMs": 0,
+          "p95Ms": 612.0999999996275,
+          "worstMs": 1389.7000000001863
+        },
+        "inputToCanvas": {
+          "n": 423,
+          "medianMs": 19.799999999813735,
+          "p95Ms": 802.3999999994412,
+          "worstMs": 1639.8999999994412
+        },
+        "frameIntervals": {
+          "n": 5810,
+          "medianMs": 16.69999999999709,
+          "p95Ms": 266.5999999999767,
+          "worstMs": 1633.2999999999993
+        }
+      },
+      "phaseElapsedMs": 282958.85597000003,
+      "steps": [
+        {
+          "id": "canvas-select",
+          "applies": 0,
+          "elapsedMs": 5115.803261,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 280928
+        },
+        {
+          "id": "move-cancel-commit",
+          "applies": 1,
+          "elapsedMs": 15042.730694,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 280936
+        },
+        {
+          "id": "living-roads",
+          "applies": 6,
+          "elapsedMs": 60340.77618,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 281056
+        },
+        {
+          "id": "extended-rhythm",
+          "applies": 12,
+          "elapsedMs": 196972.830586,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 281056
+        },
+        {
+          "id": "save-load",
+          "applies": 0,
+          "elapsedMs": 5486.715249000001,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 284333
+        }
+      ],
+      "maxSpent": {
+        "review": 1961309,
+        "apply": 3802133,
+        "independent": 4345349
+      },
+      "recovery": {
+        "cycles": [
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          }
+        ],
+        "meaningfulActions": 108,
+        "extendedUndo": 12,
+        "extendedRedo": 12,
+        "id": "extended-rhythm",
+        "status": "passed",
+        "before": "8fe9525286bf67547f323d36f09f3d71dc4a27bc07b9a350a199689053285b4a",
+        "after": "8fe9525286bf67547f323d36f09f3d71dc4a27bc07b9a350a199689053285b4a",
+        "elapsedMs": 196972.830586,
+        "applies": 12,
+        "witnessesRetained": 1,
+        "witnessStoredBytes": 281056
+      },
+      "saveOpen": {
+        "downloaded": true,
+        "visibleOpen": true,
+        "exactCanonicalProject": true,
+        "admissions": [
+          {
+            "limit": 6000000,
+            "spent": 4345342,
+            "remaining": 1654658
+          },
+          {
+            "limit": 6000000,
+            "spent": 4345079,
+            "remaining": 1654921
+          }
+        ],
+        "id": "save-load",
+        "status": "passed",
+        "before": "8fe9525286bf67547f323d36f09f3d71dc4a27bc07b9a350a199689053285b4a",
+        "after": "c5f88a1a5ebedb950c1aec225476d4a38e2a552841b2ab1c719d0fc3a1cf5b8b",
+        "elapsedMs": 5486.715249000001,
+        "applies": 0,
+        "witnessesRetained": 1,
+        "witnessStoredBytes": 284333
+      }
+    },
+    {
+      "engine": "chromium",
+      "scene": "edited-courtyard",
+      "receiptSha256": "c37ed6755801620a57414c23af7183e64c311b63b60e8be5f25681c1bec120a4",
+      "inputSha256": "63645674239ddd26e6523b177600289327032dda2835b9a6e699abc8719f130e",
+      "status": "passed",
+      "initialCounts": {
+        "buildings": 2048,
+        "entities": 8191,
+        "relations": 8448
+      },
+      "finalCounts": {
+        "buildings": 2048,
+        "entities": 8193,
+        "relations": 8448
+      },
+      "actions": 108,
+      "applies": 22,
+      "timingSummary": {
+        "handler": {
+          "n": 1529,
+          "medianMs": 0.09999999962747097,
+          "p95Ms": 543,
+          "worstMs": 1602.5
+        },
+        "inputToCanvas": {
+          "n": 595,
+          "medianMs": 18.09999999962747,
+          "p95Ms": 759.4000000003725,
+          "worstMs": 1764.7000000001863
+        },
+        "frameIntervals": {
+          "n": 7850,
+          "medianMs": 16.69999999999709,
+          "p95Ms": 250,
+          "worstMs": 1749.8999999999942
+        }
+      },
+      "phaseElapsedMs": 363747.24689599994,
+      "steps": [
+        {
+          "id": "canvas-select",
+          "applies": 0,
+          "elapsedMs": 5049.302115,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 286401
+        },
+        {
+          "id": "move-cancel-commit",
+          "applies": 1,
+          "elapsedMs": 13600.677148999997,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 286407
+        },
+        {
+          "id": "cumulative-transforms",
+          "applies": 6,
+          "elapsedMs": 89899.412182,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 286463
+        },
+        {
+          "id": "pivot-gesture",
+          "applies": 0,
+          "elapsedMs": 3922.2268329999933,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 286463
+        },
+        {
+          "id": "vertex-and-switch",
+          "applies": 2,
+          "elapsedMs": 25999.983160999996,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 286645
+        },
+        {
+          "id": "visible-insertion",
+          "applies": 1,
+          "elapsedMs": 15113.156513999973,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 286703
+        },
+        {
+          "id": "extended-rhythm",
+          "applies": 12,
+          "elapsedMs": 204422.27498,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 286704
+        },
+        {
+          "id": "save-load",
+          "applies": 0,
+          "elapsedMs": 5740.21396199998,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 287812
+        }
+      ],
+      "maxSpent": {
+        "review": 1864485,
+        "apply": 3714205,
+        "independent": 2760970
+      },
+      "recovery": {
+        "cycles": [
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          }
+        ],
+        "meaningfulActions": 108,
+        "extendedUndo": 12,
+        "extendedRedo": 12,
+        "id": "extended-rhythm",
+        "status": "passed",
+        "before": "299bdd40e4125581b4ec4b87e4d221c44ab0dee47584220a088cebdb07e9dfea",
+        "after": "299bdd40e4125581b4ec4b87e4d221c44ab0dee47584220a088cebdb07e9dfea",
+        "elapsedMs": 204422.27498,
+        "applies": 12,
+        "witnessesRetained": 1,
+        "witnessStoredBytes": 286704
+      },
+      "saveOpen": {
+        "downloaded": true,
+        "visibleOpen": true,
+        "exactCanonicalProject": true,
+        "admissions": [
+          {
+            "limit": 6000000,
+            "spent": 2760970,
+            "remaining": 3239030
+          },
+          {
+            "limit": 6000000,
+            "spent": 2760925,
+            "remaining": 3239075
+          }
+        ],
+        "id": "save-load",
+        "status": "passed",
+        "before": "299bdd40e4125581b4ec4b87e4d221c44ab0dee47584220a088cebdb07e9dfea",
+        "after": "793f328bddbf0685efbeb5468365066efa0400ab89ab23a8206375d9b548a0d8",
+        "elapsedMs": 5740.21396199998,
+        "applies": 0,
+        "witnessesRetained": 1,
+        "witnessStoredBytes": 287812
+      }
+    },
+    {
+      "engine": "firefox",
+      "scene": "connected",
+      "receiptSha256": "30de953734a79efe8eaf52a5aa8ed02d7f71615948feb73c2919d6439f69b3a0",
+      "inputSha256": "7e040215dda0558b8d3dfeffd0c82e1a351aaaf90a91a64d66628f505226cb17",
+      "status": "passed",
+      "initialCounts": {
+        "buildings": 2048,
+        "entities": 8191,
+        "relations": 8448
+      },
+      "finalCounts": {
+        "buildings": 2048,
+        "entities": 8193,
+        "relations": 8448
+      },
+      "actions": 108,
+      "applies": 27,
+      "timingSummary": {
+        "handler": {
+          "n": 1718,
+          "medianMs": 0,
+          "p95Ms": 565,
+          "worstMs": 1512
+        },
+        "inputToCanvas": {
+          "n": 668,
+          "medianMs": 26,
+          "p95Ms": 802,
+          "worstMs": 2386
+        },
+        "frameIntervals": {
+          "n": 9845,
+          "medianMs": 17.05999999999767,
+          "p95Ms": 249.64000000001397,
+          "worstMs": 1509.3799999999464
+        }
+      },
+      "phaseElapsedMs": 448411.4316239999,
+      "steps": [
+        {
+          "id": "canvas-select",
+          "applies": 0,
+          "elapsedMs": 6834.064278,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 288722
+        },
+        {
+          "id": "move-cancel-commit",
+          "applies": 1,
+          "elapsedMs": 14803.197249,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 288722
+        },
+        {
+          "id": "canvas-group-move",
+          "applies": 1,
+          "elapsedMs": 17175.07553,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 288746
+        },
+        {
+          "id": "repeat-paste-retire",
+          "applies": 6,
+          "elapsedMs": 68529.693124,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 288747
+        },
+        {
+          "id": "cumulative-transforms",
+          "applies": 4,
+          "elapsedMs": 63502.745853,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 288859
+        },
+        {
+          "id": "pivot-gesture",
+          "applies": 0,
+          "elapsedMs": 4846.292214999994,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 288859
+        },
+        {
+          "id": "vertex-and-switch",
+          "applies": 2,
+          "elapsedMs": 29304.14726900001,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 289044
+        },
+        {
+          "id": "visible-insertion",
+          "applies": 1,
+          "elapsedMs": 13465.034426999977,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 289095
+        },
+        {
+          "id": "extended-rhythm",
+          "applies": 12,
+          "elapsedMs": 224787.860379,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 289094
+        },
+        {
+          "id": "save-load",
+          "applies": 0,
+          "elapsedMs": 5163.321299999952,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 291602
+        }
+      ],
+      "maxSpent": {
+        "review": 1727227,
+        "apply": 3710884,
+        "independent": 2759319
+      },
+      "recovery": {
+        "cycles": [
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          }
+        ],
+        "meaningfulActions": 108,
+        "extendedUndo": 12,
+        "extendedRedo": 12,
+        "id": "extended-rhythm",
+        "status": "passed",
+        "before": "49841f052fa51507c137632dcdb8d8c815a3f1d48870ff40f9e6da5122b5d2e0",
+        "after": "49841f052fa51507c137632dcdb8d8c815a3f1d48870ff40f9e6da5122b5d2e0",
+        "elapsedMs": 224787.860379,
+        "applies": 12,
+        "witnessesRetained": 1,
+        "witnessStoredBytes": 289094
+      },
+      "saveOpen": {
+        "downloaded": true,
+        "visibleOpen": true,
+        "exactCanonicalProject": true,
+        "admissions": [
+          {
+            "limit": 6000000,
+            "spent": 2759319,
+            "remaining": 3240681
+          },
+          {
+            "limit": 6000000,
+            "spent": 2759274,
+            "remaining": 3240726
+          }
+        ],
+        "id": "save-load",
+        "status": "passed",
+        "before": "49841f052fa51507c137632dcdb8d8c815a3f1d48870ff40f9e6da5122b5d2e0",
+        "after": "42d8317a8ad7eec9bbd6d588ce210ee48ecd8579566a094d48a425985e0577f5",
+        "elapsedMs": 5163.321299999952,
+        "applies": 0,
+        "witnessesRetained": 1,
+        "witnessStoredBytes": 291602
+      }
+    },
+    {
+      "engine": "firefox",
+      "scene": "sparse",
+      "receiptSha256": "4d8b0d4f41743383c1afda2ab770c046df528aabd140a42ff2f40b33c5936e97",
+      "inputSha256": "fb34acd9104e4021a6b373d3c68f97c49d0bb17e13cf073e6aaaa4e72a451abb",
+      "status": "passed",
+      "initialCounts": {
+        "buildings": 2048,
+        "entities": 8191,
+        "relations": 8448
+      },
+      "finalCounts": {
+        "buildings": 2048,
+        "entities": 8197,
+        "relations": 8448
+      },
+      "actions": 108,
+      "applies": 19,
+      "timingSummary": {
+        "handler": {
+          "n": 1151,
+          "medianMs": 0,
+          "p95Ms": 653,
+          "worstMs": 1809
+        },
+        "inputToCanvas": {
+          "n": 427,
+          "medianMs": 26,
+          "p95Ms": 875,
+          "worstMs": 1808
+        },
+        "frameIntervals": {
+          "n": 6621,
+          "medianMs": 17.05999999999767,
+          "p95Ms": 266.0599999999977,
+          "worstMs": 1802.8399999999965
+        }
+      },
+      "phaseElapsedMs": 322607.32673399994,
+      "steps": [
+        {
+          "id": "canvas-select",
+          "applies": 0,
+          "elapsedMs": 6315.532777999999,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 285488
+        },
+        {
+          "id": "move-cancel-commit",
+          "applies": 1,
+          "elapsedMs": 14331.184920999998,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 285493
+        },
+        {
+          "id": "living-roads",
+          "applies": 6,
+          "elapsedMs": 63382.079892,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 285669
+        },
+        {
+          "id": "extended-rhythm",
+          "applies": 12,
+          "elapsedMs": 232913.90157599997,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 285669
+        },
+        {
+          "id": "save-load",
+          "applies": 0,
+          "elapsedMs": 5664.627566999989,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 289285
+        }
+      ],
+      "maxSpent": {
+        "review": 1959428,
+        "apply": 3798210,
+        "independent": 4345347
+      },
+      "recovery": {
+        "cycles": [
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          }
+        ],
+        "meaningfulActions": 108,
+        "extendedUndo": 12,
+        "extendedRedo": 12,
+        "id": "extended-rhythm",
+        "status": "passed",
+        "before": "fcff5080e1500bdd0b0f28841afdf4a34c3675bfdc8dd8ad855ee59964a15fb0",
+        "after": "fcff5080e1500bdd0b0f28841afdf4a34c3675bfdc8dd8ad855ee59964a15fb0",
+        "elapsedMs": 232913.90157599997,
+        "applies": 12,
+        "witnessesRetained": 1,
+        "witnessStoredBytes": 285669
+      },
+      "saveOpen": {
+        "downloaded": true,
+        "visibleOpen": true,
+        "exactCanonicalProject": true,
+        "admissions": [
+          {
+            "limit": 6000000,
+            "spent": 4345347,
+            "remaining": 1654653
+          },
+          {
+            "limit": 6000000,
+            "spent": 4345084,
+            "remaining": 1654916
+          }
+        ],
+        "id": "save-load",
+        "status": "passed",
+        "before": "fcff5080e1500bdd0b0f28841afdf4a34c3675bfdc8dd8ad855ee59964a15fb0",
+        "after": "7c58a93ce7324bebcbf33924ae1b870a8cc1027a89dfd79fb28342dd646c5dce",
+        "elapsedMs": 5664.627566999989,
+        "applies": 0,
+        "witnessesRetained": 1,
+        "witnessStoredBytes": 289285
+      }
+    },
+    {
+      "engine": "firefox",
+      "scene": "edited-courtyard",
+      "receiptSha256": "574cb44af8b24f7b8bb71d535856e8db4def7e829c35b6026c7eee7d6b5c2b0d",
+      "inputSha256": "63645674239ddd26e6523b177600289327032dda2835b9a6e699abc8719f130e",
+      "status": "passed",
+      "initialCounts": {
+        "buildings": 2048,
+        "entities": 8191,
+        "relations": 8448
+      },
+      "finalCounts": {
+        "buildings": 2048,
+        "entities": 8193,
+        "relations": 8448
+      },
+      "actions": 108,
+      "applies": 22,
+      "timingSummary": {
+        "handler": {
+          "n": 1529,
+          "medianMs": 0,
+          "p95Ms": 616,
+          "worstMs": 1971
+        },
+        "inputToCanvas": {
+          "n": 598,
+          "medianMs": 26,
+          "p95Ms": 836,
+          "worstMs": 2102
+        },
+        "frameIntervals": {
+          "n": 8786,
+          "medianMs": 17.060000000026776,
+          "p95Ms": 249.97999999998137,
+          "worstMs": 1966.5999999999767
+        }
+      },
+      "phaseElapsedMs": 405411.024835,
+      "steps": [
+        {
+          "id": "canvas-select",
+          "applies": 0,
+          "elapsedMs": 5980.497157000002,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 289132
+        },
+        {
+          "id": "move-cancel-commit",
+          "applies": 1,
+          "elapsedMs": 14217.392124000002,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 289137
+        },
+        {
+          "id": "cumulative-transforms",
+          "applies": 6,
+          "elapsedMs": 97727.296792,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 289197
+        },
+        {
+          "id": "pivot-gesture",
+          "applies": 0,
+          "elapsedMs": 4494.7463010000065,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 289197
+        },
+        {
+          "id": "vertex-and-switch",
+          "applies": 2,
+          "elapsedMs": 27400.84818100001,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 289381
+        },
+        {
+          "id": "visible-insertion",
+          "applies": 1,
+          "elapsedMs": 12943.877537000022,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 289436
+        },
+        {
+          "id": "extended-rhythm",
+          "applies": 12,
+          "elapsedMs": 237410.25984,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 289436
+        },
+        {
+          "id": "save-load",
+          "applies": 0,
+          "elapsedMs": 5236.106902999978,
+          "witnessesRetained": 1,
+          "witnessStoredBytes": 292094
+        }
+      ],
+      "maxSpent": {
+        "review": 1862896,
+        "apply": 3713176,
+        "independent": 2760817
+      },
+      "recovery": {
+        "cycles": [
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": 1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          },
+          {
+            "id": "e:00000000000000000000000000000002:72",
+            "dy": -1,
+            "actions": [
+              "select",
+              "drag-preview",
+              "cancel",
+              "drag-preview",
+              "apply",
+              "undo",
+              "redo"
+            ]
+          }
+        ],
+        "meaningfulActions": 108,
+        "extendedUndo": 12,
+        "extendedRedo": 12,
+        "id": "extended-rhythm",
+        "status": "passed",
+        "before": "afb6b0f2a25c8b1c01151acc01f2b2afadf5473f684626702ea918d244d66b9f",
+        "after": "afb6b0f2a25c8b1c01151acc01f2b2afadf5473f684626702ea918d244d66b9f",
+        "elapsedMs": 237410.25984,
+        "applies": 12,
+        "witnessesRetained": 1,
+        "witnessStoredBytes": 289436
+      },
+      "saveOpen": {
+        "downloaded": true,
+        "visibleOpen": true,
+        "exactCanonicalProject": true,
+        "admissions": [
+          {
+            "limit": 6000000,
+            "spent": 2760817,
+            "remaining": 3239183
+          },
+          {
+            "limit": 6000000,
+            "spent": 2760772,
+            "remaining": 3239228
+          }
+        ],
+        "id": "save-load",
+        "status": "passed",
+        "before": "afb6b0f2a25c8b1c01151acc01f2b2afadf5473f684626702ea918d244d66b9f",
+        "after": "69ba46cfb4eca25461361fde34bbe88ddeaf8ddb7e37720871c24bb699433c11",
+        "elapsedMs": 5236.106902999978,
+        "applies": 0,
+        "witnessesRetained": 1,
+        "witnessStoredBytes": 292094
+      }
+    }
+  ],
+  "focusedTests": {
+    "uniquePassed": 153,
+    "scope": "Focused checks during campaign; no full local CI duplication",
+    "groups": [
+      {
+        "tests": 30,
+        "suites": [
+          "native-hands-on",
+          "native-world-clearance",
+          "native-world-group-clearance",
+          "native-preview-diagnostics"
+        ]
+      },
+      {
+        "tests": 101,
+        "suites": [
+          "native-world-road-edit",
+          "native-world-crossroads",
+          "native-public-api-roads"
+        ]
+      },
+      {
+        "tests": 12,
+        "suites": [
+          "native-browser-tiers"
+        ]
+      },
+      {
+        "tests": 5,
+        "suites": [
+          "native-current-engine"
+        ]
+      },
+      {
+        "tests": 5,
+        "suites": [
+          "native-preview (selected exact/packed witnesses)"
+        ]
+      }
+    ],
+    "logDigests": {
+      "rp-final-focused-node.log": "3e6864b383631e4b8a5642cd103f7022445467e6008a9d54d04d8e4790de0a8b",
+      "rp-road-regression.log": "d5ae7152ac76d86d20c868bb35f5794c36bc9abeb64a002a75395a7041e3bb8d",
+      "rp-routing-regression.log": "f059ce2073eef1abf8993db4b703bdd9f2ffe30e27bdd727cddb96a4bffeb7b2",
+      "rp-current-engine-isolated.log": "aa882fac39c32c3ee440914597e7f0d086de492e9e4dcb553df6c6cb15662db7",
+      "rp-packed-node.log": "f405702e0c089c1253d23d5f914dace164e5724cf7066d720bd687645176259e"
+    }
+  },
+  "failureDisposition": [
+    "Initial parcel-retirement and three-node-road budget failures reproduced in Node and browsers; runtime corrections covered by regression and final sessions.",
+    "Earlier harness failures and interrupted/crashed runs are not passes.",
+    "Shared Firefox tabs failed input focus; independent browsers required.",
+    "Chromium sparse duplicate-point rejection setup was coordinate-dependent; explicit invalid-width rejection and successful subsequent construction now tested.",
+    "Snapshot retention/Save URL lifetime corrected without changing the original exact comparator or runtime history caps.",
+    "Two final concurrent Chromium runs stalled and were interrupted without passing credit. All six final fresh runs passed; the intermittent stall cause remains unconfirmed until broader hosted qualification."
+  ],
+  "timingLimits": [
+    "Synchronous Node execution is stored separately in royal-playability-engine-local.json.",
+    "Trusted event handler and event-associated canvas observations include distinct work from Node engine timing.",
+    "Frame intervals include harness idle and are not compositor/FPS proof.",
+    "No controlled before/after latency speedup claim.",
+    "Review/Apply/Undo/Redo investigation targets remain unmet in the closed-browser Work diagnostic."
+  ],
+  "hosted": {
+    "status": "complete qualification requested by final native-batch commit; run observation recorded in delivery message",
+    "requirements": "unchanged 16 Node shards, five browser workers, exact same-run aggregate and Security Sentinel; six externally bound Playability receipts added without dropping previous evidence",
+    "wait": false
+  },
+  "limitsChanged": false,
+  "publishedImplementationSource": "47d335da156741eed26e7dfa510fd27d0087a8ba",
+  "identicalImplementationTreeSha": "5f7d4c0ca83e0b5dd7395bb795716602d319c5c6",
+  "publicationScope": "Connected GitHub commit has exactly the same full Git tree as the locally verified implementation; commit metadata differs. Local test source is retained as recorded, not relabeled as a hosted run."
+}
