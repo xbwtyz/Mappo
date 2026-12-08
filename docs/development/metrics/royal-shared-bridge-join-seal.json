@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Royal shared bridge join movement",
+  "baseline": {
+    "source": "6429dfba3aa217749ebd3c78c92674708b0dca50",
+    "sha256": "518f3ca9d029c5b31d43fbae90908e7da8dfc4b09cee5c7da70901549b609743",
+    "bytes": 1277350
+  },
+  "candidate": {
+    "sha256": "ccd8129ed852b3a5994f5696709eeb4d0cd910d3f34f6ec2e111d6741c21eb1c",
+    "bytes": 1277968
+  },
+  "schema": 12,
+  "apiVersion": "0.48.0",
+  "limitsChanged": false,
+  "status": "local-focused-hosted-pending"
+}

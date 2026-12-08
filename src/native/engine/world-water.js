@@ -343,17 +343,19 @@ export function nwRepairMovedRoadBridges(before,staged,m,translation=null){
  for(const e of old.values()){m.spend();if(e.kind!=='road')continue;const n=next.get(e.id);if(n?.kind==='road'&&!nwBridgeEq(nwRoadCentreline(e,old),nwRoadCentreline(n,next),m))roads.add(e.id);}
  if(!roads.size)return {project:staged,effects:[]};
  let project=staged;const terminalLengths=new Map(),canonicalEffects=[];
- // Exact old terminal stations denote the shared endpoint. For a proven
- // whole-carrier translation, derive its new canonical terminal length.
- // Interior metre anchors remain exact: no epsilon, clamp or rescaling.
+ // Preserve exact terminal identities for translated carriers and explicit
+ // shared joins. Moving a shared node can reshape a neighboring carrier.
+ // Interior metre anchors and unjoined reshape ends remain unchanged.
  if(translation)for(const id of roads){
-  m.spend();const a=nwRoadCentreline(old.get(id),old),b=nwRoadCentreline(next.get(id),next);
-  if(a.length!==b.length||!a.every((p,k)=>{m.spend();return b[k].x===(p.x+translation.dx||0)&&b[k].y===(p.y+translation.dy||0);}))continue;
-  const from=nwWaterLength(a,m),to=nwWaterLength(b,m);if(from!==to)terminalLengths.set(id,{from,to});
+  m.spend();const a=nwRoadCentreline(old.get(id),old),b=nwRoadCentreline(next.get(id),next),translated=a.length===b.length&&a.every((p,k)=>{m.spend();return b[k].x===(p.x+translation.dx||0)&&b[k].y===(p.y+translation.dy||0);});
+  const from=nwWaterLength(a,m),to=nwWaterLength(b,m);if(from!==to)terminalLengths.set(id,{from,to,translated});
  }
+ const endpoint=(a,d)=>{m.spend();const r=old.get(a.carrierId),n=next.get(a.carrierId);if(r?.kind!=='road'||n?.kind!=='road')return null;const key=d===0?'startId':d===nwWaterLength(nwRoadCentreline(r,old),m)?'endId':null;return key&&r.payload[key]===n.payload[key]?r.payload[key]:null;};
  for(const e of old.values()){
   m.spend();if(e.kind!=='bridgeSpan'||!terminalLengths.size)continue;let changed=false;
-  const intervals=e.geometry.intervals.map(a=>{m.spend();const length=terminalLengths.get(a.carrierId);if(!length)return a;const fromDistance=a.fromDistance===length.from?length.to:a.fromDistance,toDistance=a.toDistance===length.from?length.to:a.toDistance;if(fromDistance!==a.fromDistance||toDistance!==a.toDistance)changed=true;return {...a,fromDistance,toDistance};});
+  const joins=new Set(),prior=e.geometry.intervals;
+  for(let k=1;k<prior.length;k++){m.spend();const id=endpoint(prior[k-1],prior[k-1].toDistance);if(id&&id===endpoint(prior[k],prior[k].fromDistance)){joins.add((k-1)+':to');joins.add(k+':from');}}
+  const intervals=prior.map((a,k)=>{m.spend();const length=terminalLengths.get(a.carrierId);if(!length)return a;const fromDistance=a.fromDistance===length.from&&(length.translated||joins.has(k+':from'))?length.to:a.fromDistance,toDistance=a.toDistance===length.from&&(length.translated||joins.has(k+':to'))?length.to:a.toDistance;if(fromDistance!==a.fromDistance||toDistance!==a.toDistance)changed=true;return {...a,fromDistance,toDistance};});
   if(changed){const r=nwBridgeStage(project,{operation:'bridge-reshape',targetId:e.id,intervals,name:e.payload.name,deckWidth:e.payload.deckWidth},m);project=r.project;canonicalEffects.push(...r.effects);}
  }
  const r=nwCompleteAutomaticBridges({project,effects:canonicalEffects,reservation:null},null,m,roads),authority=nwCreateAuthority(before.world,m);

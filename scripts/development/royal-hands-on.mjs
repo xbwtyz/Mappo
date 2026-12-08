@@ -28,3 +28,5 @@ export function buildDryBridgeBaseline(){return buildFrozenBaseline('a39ccb4c354
 export function buildUsefulDiagnosticsBaseline(){return buildFrozenBaseline('9e021a53de1cc4a1626b31b3552fe9153b128180','261b61a49f400b25b1786309f8fa565a1c55b855d0a57205ed0b935da6ee3aba');}
 
 export function buildGroupBridgeBaseline(){return buildFrozenBaseline('ccf9502133e6a4b39cc3036fd0a191cca7337ef4','8a40707701e9790dd420338009aab1d30744c6ea37c29f8cfc52d1153a1b4f62');}
+
+export function buildSharedBridgeJoinBaseline(){return buildFrozenBaseline('6429dfba3aa217749ebd3c78c92674708b0dca50','518f3ca9d029c5b31d43fbae90908e7da8dfc4b09cee5c7da70901549b609743');}
