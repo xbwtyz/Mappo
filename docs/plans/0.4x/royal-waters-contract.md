@@ -4,6 +4,8 @@ Status: revised contract; owner approved the seven reflection amendments on 2026
 
 Original draft baseline: af81b5a1ac89653d367d270d03b23a99c2992b75. Reflection checked against 9adba69b49297722638488f8f1f85600d526923f, feature/new-world-native-foundation, draft PR165; Schema12, application0.4.0-dev, API0.44.0, F maintained engine. Preserve every existing test, all existing limits, historical seals, independent validation, single accepted city and offline single-file distribution. No Schema11 or older migration, merge, release or deployment.
 
+RW-01 implementation authorization: owner approved The Water Laws only. The staged record, geometry and format-admission foundation is described in [RW-01 implementation boundary](royal-waters-rw01.md). Editor authoring, accepted-water adoption and crossing/history integration remain subsequent gates. Local implementation evidence is separate from exact-head hosted qualification.
+
 ## 1. What the first implementation delivers
 
 Draw a river route with a chosen width, then edit its generated banks. Draw and edit lake shores and ocean coastlines as real water. Make islands. Water blocks ordinary physical buildings, roads and access paths. Build explicitly reviewed, crossable bridges; adjust their ends and deck width, move them along eligible carriers, and edit the roads carrying them without silently losing crossings. Draw new bridged roads across existing water and add water beneath predeclared bridge spans through atomic combined review. Save, reopen, cancel, undo and redo the complete result offline.
