@@ -633,7 +633,7 @@ export function nwReserveRoadEdit(base,i,m=nwCreateStructureMeter()){
  if(i.operation==='road-reshape'){
   const plan=nwRoadReshapePlan(base,i,m);
   if(i.allowAccessLoss!==true){
-   const staged=nwStageRoadReshapeAccessRecovery(base,i,m),survey=nwSurveyStagedCrossroads(base,staged,m,true);
+   const staged=nwStageRoadReshapeAccessRecovery(base,i,m);if(!nwRoadEditMayTouchCentreline(staged,[i.targetId],m))return plan.reservation;const survey=nwSurveyStagedCrossroads(base,staged,m,true);
    // Only actual exact contact enters topology construction. Ordinary
    // non-crossing edits retain their existing reservation and builder.
    if(survey.sites.length&&!survey.blockedContactIndices.length&&survey.sites.every(s=>['exact-site','bounded-site'].includes(s.disposition)))return {strategy:'road-reshape-crossroads'};
@@ -806,7 +806,19 @@ export function nwValidateBridgeRoad(project,created,m){
 
 export function nwStageAutomaticRoad(base,request,m){return nwRoadDrawPlan(base,request,m);}
 
+function nwRoadEditMayTouchCentreline(project,targetIds,m){
+ // Conservative rejection only; all nearby contacts retain the original
+ // exact survey, guards and final-world structure/contact/access laws.
+ const es=new Map(),roads=[],fresh=new Set(targetIds);
+ for(const e of project.world.entities){m.spend();es.set(e.id,e);}
+ for(const e of es.values()){m.spend();if(e.kind!=='road')continue;const ps=nwRoadCentreline(e,es);let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;for(const p of ps){m.spend();minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);maxX=Math.max(maxX,p.x);maxY=Math.max(maxY,p.y);}roads.push({id:e.id,minX,minY,maxX,maxY});}
+ let nearby=false;
+ for(const a of roads)if(fresh.has(a.id))for(const b of roads){m.spend();if(a.id===b.id)continue;const pad=(Math.max(Math.abs(a.minX),Math.abs(a.minY),Math.abs(a.maxX),Math.abs(a.maxY),Math.abs(b.minX),Math.abs(b.minY),Math.abs(b.maxX),Math.abs(b.maxY))+1)*Number.EPSILON*8+1e-8;if(a.maxX+pad>=b.minX&&b.maxX+pad>=a.minX&&a.maxY+pad>=b.minY&&b.maxY+pad>=a.minY){nearby=true;break;}}
+ return nearby;
+}
+
 export function nwStageAutomaticRoadCrossroads(root,m){
+ if(!nwRoadEditMayTouchCentreline(root.project,root.created.filter(e=>e.kind==='road').map(e=>e.id),m))return root;
  const ids=nwRoadDrawCrossing(root,m);if(!ids)return root;
  const {plan,...r}=nwStageDrawingCrossroads(root.project,ids,m);
  return {...root,project:r.project,effects:nwComposeCrossroadsEffects(root.effects,r.effects,m),reservation:{drawing:root.reservation,crossroads:r.reservation}};

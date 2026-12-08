@@ -37,6 +37,12 @@ export function nwPackHistoryBytes(before,after,retained,m,fluent=false){
     if(known&&end<=bytes.length&&nwHistoryBytesEqualRange(known.bytes,bytes,start,end,m)){
      m.spend();chunks.push(known);start=end;continue;
     }
+    // An insertion/deletion often shifts an otherwise identical suffix.
+    // File-length delta only proposes an old reset-boundary chunk; exact
+    // byte equality still proves every reused byte. Multiple edits, wrong
+    // offsets or collisions fall back to the original rolling hash path.
+    const shift=bytes.length-before.length;
+    if(shift!==0){m.spend();const shifted=anchors.get(start-shift),shiftedEnd=start+(shifted?.bytes.length??0);if(shifted&&shifted!==known&&shiftedEnd<=bytes.length&&nwHistoryBytesEqualRange(shifted.bytes,bytes,start,shiftedEnd,m)){m.spend();chunks.push(shifted);start=shiftedEnd;continue;}}
    }
    let end=start,rolling=0,hash=2166136261;
    while(end<bytes.length){const value=bytes[end++];rolling=((rolling<<1)+NW_HISTORY_BYTE_GEAR[value])>>>0;hash=Math.imul(hash^value,16777619);const n=end-start;if(n>=2048||n>=128&&(rolling&511)===0)break;}

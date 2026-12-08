@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Royal Waters RW-05 cumulative actual 2K city editing",
+  "baseline": {
+    "source": "b8f013c16b7280effd2c7fe9f69f84b5d1611dba",
+    "sha256": "684b12362c1fb49a47d026a1508501ce59d2b0bb67a6785096d6e738dab32cc2",
+    "bytes": 1315950
+  },
+  "candidate": {
+    "sha256": "ce17712330aa6b3f9605eb3d044568a862e42dd8abb7ab355dc03d0fcff90a49",
+    "bytes": 1323624
+  },
+  "schema": 12,
+  "apiVersion": "0.48.0",
+  "limitsChanged": false,
+  "status": "implemented-local-both-browser-tested-hosted-pending"
+}

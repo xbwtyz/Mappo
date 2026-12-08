@@ -1,0 +1,28 @@
+{
+  "source": "b8f013c16b7280effd2c7fe9f69f84b5d1611dba",
+  "sha256": "684b12362c1fb49a47d026a1508501ce59d2b0bb67a6785096d6e738dab32cc2",
+  "inputSha256": "f5248c847a8bad66dc87418fd80d8da3bac0ddafea5477f8a2ee4b4516bcd518",
+  "counts": {
+    "components": 1,
+    "reachableJunctions": 768,
+    "servedBuildings": 2048,
+    "entities": 8191,
+    "relations": 8448,
+    "buildings": 2048,
+    "roads": 767,
+    "junctions": 768,
+    "accessPaths": 2048
+  },
+  "request": "water-under-existing-road",
+  "result": "refused",
+  "failure": {
+    "code": "RESOURCE_EXHAUSTED",
+    "message": "Native world structure: work exhausted",
+    "work": {
+      "success": false,
+      "limit": 2000000,
+      "spent": 2000000,
+      "remaining": 0
+    }
+  }
+}

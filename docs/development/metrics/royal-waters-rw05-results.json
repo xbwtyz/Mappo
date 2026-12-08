@@ -1,0 +1,481 @@
+{
+  "version": 1,
+  "campaign": "Royal Waters RW-05",
+  "evidence": "local actual browser journeys; hosted exact-head qualification pending",
+  "baselineSource": "b8f013c16b7280effd2c7fe9f69f84b5d1611dba",
+  "limitsChanged": false,
+  "runs": [
+    {
+      "engine": "chromium",
+      "inputSha256": "f5248c847a8bad66dc87418fd80d8da3bac0ddafea5477f8a2ee4b4516bcd518",
+      "sha256": "ce17712330aa6b3f9605eb3d044568a862e42dd8abb7ab355dc03d0fcff90a49",
+      "counts": {
+        "components": 1,
+        "reachableJunctions": 768,
+        "servedBuildings": 2048,
+        "entities": 8191,
+        "relations": 8448,
+        "buildings": 2048,
+        "roads": 767,
+        "junctions": 768,
+        "accessPaths": 2048
+      },
+      "acceptedTransactions": 11,
+      "elapsedMs": 105816.231219,
+      "timingScope": "Separate Node host execution on exact mirrored inputs; trusted browser input to canvas draw and two-rAF opportunity. Selection starts at pointer release; hover starts at pointer movement. Frame opportunity is not compositor presentation. Automation remainder includes transport/visibility waits; these timings are not an additive CPU decomposition or guaranteed limits.",
+      "timings": {
+        "reviewNode": {
+          "samples": 11,
+          "median": 422.90821900000446,
+          "p95": 636.5749930000002,
+          "worst": 636.5749930000002
+        },
+        "applyNode": {
+          "samples": 11,
+          "median": 675.2431829999987,
+          "p95": 753.0896870000142,
+          "worst": 753.0896870000142
+        },
+        "reviewInputToCanvas": {
+          "samples": 11,
+          "median": 420.5,
+          "p95": 581.5999999996275,
+          "worst": 581.5999999996275
+        },
+        "applyInputToCanvas": {
+          "samples": 11,
+          "median": 772.4000000003725,
+          "p95": 919.5,
+          "worst": 919.5
+        },
+        "reviewFrameOpportunity": {
+          "samples": 11,
+          "median": 428.40000000037253,
+          "p95": 587.9000000003725,
+          "worst": 587.9000000003725
+        },
+        "applyFrameOpportunity": {
+          "samples": 11,
+          "median": 781.3000000007451,
+          "p95": 928.6000000014901,
+          "worst": 928.6000000014901
+        },
+        "independent": {
+          "samples": 11,
+          "median": 388.1273990000045,
+          "p95": 431.8693710000007,
+          "worst": 431.8693710000007
+        },
+        "automationRemainder": {
+          "samples": 22,
+          "median": 15.064382999247755,
+          "p95": 60.05669599999965,
+          "worst": 76.56387799962249
+        },
+        "selection": {
+          "samples": 5,
+          "median": 101.5,
+          "p95": 213.5,
+          "worst": 213.5
+        },
+        "hover": {
+          "samples": 1,
+          "median": 20.40000000037253,
+          "p95": 20.40000000037253,
+          "worst": 20.40000000037253
+        }
+      },
+      "frameIntervals": {
+        "samples": 2428,
+        "median": 16.69999999999709,
+        "p95": 266.7000000000007,
+        "worst": 916.6000000000058
+      },
+      "frameStallsOver50Ms": 216,
+      "maxReviewWork": 1917311,
+      "maxApplyWork": 3988046,
+      "maxIndependentWork": 2509789,
+      "steps": [
+        {
+          "label": "water-under-road",
+          "reviewWork": 1821904,
+          "applyWork": 3714459,
+          "independentWork": 2383123,
+          "nodeReviewMs": 636.5749930000002,
+          "nodeApplyMs": 668.2729309999995,
+          "reviewInputToCanvasMs": 581.5999999996275,
+          "applyInputToCanvasMs": 772.4000000003725,
+          "projectSha256": "7d76a7a723050a7c0a86f2a0059d68e08918f5a41bb6308a16a27ea0eb8752ee",
+          "entities": 8193,
+          "relations": 8448
+        },
+        {
+          "label": "road-over-water",
+          "reviewWork": 1917311,
+          "applyWork": 3856815,
+          "independentWork": 2421958,
+          "nodeReviewMs": 623.1696919999995,
+          "nodeApplyMs": 729.9461410000004,
+          "reviewInputToCanvasMs": 512.5,
+          "applyInputToCanvasMs": 887.5999999996275,
+          "projectSha256": "a2712753afa8ef347e8956e5dcdb6b17eae91f05e7f939a0cb10fb0526c15f4c",
+          "entities": 8197,
+          "relations": 8448
+        },
+        {
+          "label": "path-over-water",
+          "reviewWork": 1595933,
+          "applyWork": 3674645,
+          "independentWork": 2460678,
+          "nodeReviewMs": 402.9534019999992,
+          "nodeApplyMs": 710.6229739999981,
+          "reviewInputToCanvasMs": 391.90000000037253,
+          "applyInputToCanvasMs": 768.5999999996275,
+          "projectSha256": "1673a0258c7b09be67024918ac358d7bdb7291d88940bfc9e22f87aa40a35a8b",
+          "entities": 8199,
+          "relations": 8448
+        },
+        {
+          "label": "appearance",
+          "reviewWork": 1420518,
+          "applyWork": 3596169,
+          "independentWork": 2460685,
+          "nodeReviewMs": 346.28674599999795,
+          "nodeApplyMs": 625.7204189999975,
+          "reviewInputToCanvasMs": 458,
+          "applyInputToCanvasMs": 689.2999999988824,
+          "projectSha256": "3304a8933eb369cd6ea91185b61bcc4f8db240757ef6628cc84bf54e632437c1",
+          "entities": 8199,
+          "relations": 8448
+        },
+        {
+          "label": "width",
+          "reviewWork": 1420515,
+          "applyWork": 3580833,
+          "independentWork": 2460685,
+          "nodeReviewMs": 353.3687680000003,
+          "nodeApplyMs": 675.2431829999987,
+          "reviewInputToCanvasMs": 323.40000000037253,
+          "applyInputToCanvasMs": 752.2000000011176,
+          "projectSha256": "8411f5b78457ce2a54d10acb24cd31aebcc3af23ef9dcc3c0a1ac01aacf3cce1",
+          "entities": 8199,
+          "relations": 8448
+        },
+        {
+          "label": "length",
+          "reviewWork": 1420467,
+          "applyWork": 3580803,
+          "independentWork": 2460685,
+          "nodeReviewMs": 422.90821900000446,
+          "nodeApplyMs": 600.3678480000017,
+          "reviewInputToCanvasMs": 358.59999999962747,
+          "applyInputToCanvasMs": 796.2000000011176,
+          "projectSha256": "6707577682bf7fcfb6c002998966c47ec9025055aa4c03c55686024870677a51",
+          "entities": 8199,
+          "relations": 8448
+        },
+        {
+          "label": "island",
+          "reviewWork": 1800944,
+          "applyWork": 3864043,
+          "independentWork": 2460830,
+          "nodeReviewMs": 414.1184060000014,
+          "nodeApplyMs": 593.2234910000043,
+          "reviewInputToCanvasMs": 475.59999999962747,
+          "applyInputToCanvasMs": 692.3000000007451,
+          "projectSha256": "c8fc1f998d3c4e04099f2c5d9d8716127ff86876580ca4991fc8b893d4bb5072",
+          "entities": 8199,
+          "relations": 8448
+        },
+        {
+          "label": "banks",
+          "reviewWork": 1901969,
+          "applyWork": 3931631,
+          "independentWork": 2460830,
+          "nodeReviewMs": 586.0237669999915,
+          "nodeApplyMs": 753.0896870000142,
+          "reviewInputToCanvasMs": 414,
+          "applyInputToCanvasMs": 722.8000000007451,
+          "projectSha256": "efdd63c3f0c479f7e1052e4c986a08b0b4b7d37c6edc27c917a04248a8baeee2",
+          "entities": 8199,
+          "relations": 8448
+        },
+        {
+          "label": "carrier-bend",
+          "reviewWork": 1766384,
+          "applyWork": 3889889,
+          "independentWork": 2471143,
+          "nodeReviewMs": 416.64200799999526,
+          "nodeApplyMs": 604.2532500000088,
+          "reviewInputToCanvasMs": 561.6999999992549,
+          "applyInputToCanvasMs": 919.5,
+          "projectSha256": "2ceec820b7b48a453c38076b5764fdbd44028af6a4426a5ff7ad1441aa047d44",
+          "entities": 8199,
+          "relations": 8448
+        },
+        {
+          "label": "wet-split",
+          "reviewWork": 1760420,
+          "applyWork": 3948505,
+          "independentWork": 2509789,
+          "nodeReviewMs": 431.63904500000353,
+          "nodeApplyMs": 677.9515079999983,
+          "reviewInputToCanvasMs": 420.5,
+          "applyInputToCanvasMs": 782.7999999988824,
+          "projectSha256": "6fa648350fa39291d9b7f69f8cbdd9eb417eaaa857f8871aa12cd321d2e3d056",
+          "entities": 8201,
+          "relations": 8448
+        },
+        {
+          "label": "water-away",
+          "reviewWork": 1896022,
+          "applyWork": 3988046,
+          "independentWork": 2335569,
+          "nodeReviewMs": 473.95553700000164,
+          "nodeApplyMs": 682.2178719999938,
+          "reviewInputToCanvasMs": 336.3999999985099,
+          "applyInputToCanvasMs": 858.3999999985099,
+          "projectSha256": "9a4081c684403b4885666d99fc6300e73eb207155ed0cfa93eff2a98c4843e44",
+          "entities": 8198,
+          "relations": 8448
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "inputSha256": "f5248c847a8bad66dc87418fd80d8da3bac0ddafea5477f8a2ee4b4516bcd518",
+      "sha256": "ce17712330aa6b3f9605eb3d044568a862e42dd8abb7ab355dc03d0fcff90a49",
+      "counts": {
+        "components": 1,
+        "reachableJunctions": 768,
+        "servedBuildings": 2048,
+        "entities": 8191,
+        "relations": 8448,
+        "buildings": 2048,
+        "roads": 767,
+        "junctions": 768,
+        "accessPaths": 2048
+      },
+      "acceptedTransactions": 11,
+      "elapsedMs": 118873.826748,
+      "timingScope": "Separate Node host execution on exact mirrored inputs; trusted browser input to canvas draw and two-rAF opportunity. Selection starts at pointer release; hover starts at pointer movement. Frame opportunity is not compositor presentation. Automation remainder includes transport/visibility waits; these timings are not an additive CPU decomposition or guaranteed limits.",
+      "timings": {
+        "reviewNode": {
+          "samples": 11,
+          "median": 504.80950800000574,
+          "p95": 664.6976670000004,
+          "worst": 664.6976670000004
+        },
+        "applyNode": {
+          "samples": 11,
+          "median": 680.0148550000013,
+          "p95": 783.4546710000068,
+          "worst": 783.4546710000068
+        },
+        "reviewInputToCanvas": {
+          "samples": 11,
+          "median": 511,
+          "p95": 677,
+          "worst": 677
+        },
+        "applyInputToCanvas": {
+          "samples": 11,
+          "median": 820,
+          "p95": 1093,
+          "worst": 1093
+        },
+        "reviewFrameOpportunity": {
+          "samples": 11,
+          "median": 515,
+          "p95": 681,
+          "worst": 681
+        },
+        "applyFrameOpportunity": {
+          "samples": 11,
+          "median": 827,
+          "p95": 1122,
+          "worst": 1122
+        },
+        "independent": {
+          "samples": 11,
+          "median": 396.36705699999584,
+          "p95": 581.7811280000024,
+          "worst": 581.7811280000024
+        },
+        "automationRemainder": {
+          "samples": 22,
+          "median": 26.84812999999849,
+          "p95": 77.27354399999604,
+          "worst": 78.65745700000116
+        },
+        "selection": {
+          "samples": 5,
+          "median": 83,
+          "p95": 100,
+          "worst": 100
+        },
+        "hover": {
+          "samples": 1,
+          "median": 21,
+          "p95": 21,
+          "worst": 21
+        }
+      },
+      "frameIntervals": {
+        "samples": 2631,
+        "median": 17.09999999999127,
+        "p95": 266.7000000000007,
+        "worst": 1099.8799999999974
+      },
+      "frameStallsOver50Ms": 245,
+      "maxReviewWork": 1916810,
+      "maxApplyWork": 3987048,
+      "maxIndependentWork": 2509786,
+      "steps": [
+        {
+          "label": "water-under-road",
+          "reviewWork": 1821394,
+          "applyWork": 3713444,
+          "independentWork": 2383123,
+          "nodeReviewMs": 641.0603529999971,
+          "nodeApplyMs": 696.1104520000008,
+          "reviewInputToCanvasMs": 677,
+          "applyInputToCanvasMs": 1066,
+          "projectSha256": "9e9a102f2090e8803075d80944fb534eca48ba871f1d295548808ae3e02b19fe",
+          "entities": 8193,
+          "relations": 8448
+        },
+        {
+          "label": "road-over-water",
+          "reviewWork": 1916810,
+          "applyWork": 3855794,
+          "independentWork": 2421958,
+          "nodeReviewMs": 642.2186829999991,
+          "nodeApplyMs": 724.6083790000012,
+          "reviewInputToCanvasMs": 648,
+          "applyInputToCanvasMs": 1093,
+          "projectSha256": "bc3d395df7356d417018021eb75208353222d2afc345f3fd9e6c4f6ad7906b54",
+          "entities": 8197,
+          "relations": 8448
+        },
+        {
+          "label": "path-over-water",
+          "reviewWork": 1595428,
+          "applyWork": 3673833,
+          "independentWork": 2460675,
+          "nodeReviewMs": 491.202661000003,
+          "nodeApplyMs": 783.4546710000068,
+          "reviewInputToCanvasMs": 513,
+          "applyInputToCanvasMs": 820,
+          "projectSha256": "854904b9eee5e54a0cd280e8710bd1a833383a95a56ba057d206835d2d60d692",
+          "entities": 8199,
+          "relations": 8448
+        },
+        {
+          "label": "appearance",
+          "reviewWork": 1420025,
+          "applyWork": 3595157,
+          "independentWork": 2460682,
+          "nodeReviewMs": 504.80950800000574,
+          "nodeApplyMs": 648.7419660000014,
+          "reviewInputToCanvasMs": 457,
+          "applyInputToCanvasMs": 799,
+          "projectSha256": "814152bdb0f1091dc6c41b07345a60935acf986bd40a2b7585d7b5139e8c2e34",
+          "entities": 8199,
+          "relations": 8448
+        },
+        {
+          "label": "width",
+          "reviewWork": 1420016,
+          "applyWork": 3579817,
+          "independentWork": 2460682,
+          "nodeReviewMs": 478.9424030000009,
+          "nodeApplyMs": 703.072404999999,
+          "reviewInputToCanvasMs": 429,
+          "applyInputToCanvasMs": 720,
+          "projectSha256": "9eff3912a1d8ffb2d330e860e597b88c1a6b2d87fad4b5ccd1d4e25e8374ce0b",
+          "entities": 8199,
+          "relations": 8448
+        },
+        {
+          "label": "length",
+          "reviewWork": 1419968,
+          "applyWork": 3579787,
+          "independentWork": 2460682,
+          "nodeReviewMs": 386.07495899999776,
+          "nodeApplyMs": 680.0148550000013,
+          "reviewInputToCanvasMs": 453,
+          "applyInputToCanvasMs": 859,
+          "projectSha256": "234afba5dcc459bc6413e8b1bcf4b5eedc608c9d777f3b87eef2f527ed5765ab",
+          "entities": 8199,
+          "relations": 8448
+        },
+        {
+          "label": "island",
+          "reviewWork": 1800439,
+          "applyWork": 3863026,
+          "independentWork": 2460827,
+          "nodeReviewMs": 664.6976670000004,
+          "nodeApplyMs": 632.1727399999945,
+          "reviewInputToCanvasMs": 505,
+          "applyInputToCanvasMs": 817,
+          "projectSha256": "e0ff6af34381fcc1747abe4e21f0846fbe641b78777ef24b66ced13f6efb1cc7",
+          "entities": 8199,
+          "relations": 8448
+        },
+        {
+          "label": "banks",
+          "reviewWork": 1800439,
+          "applyWork": 3863121,
+          "independentWork": 2460827,
+          "nodeReviewMs": 446.07445300000836,
+          "nodeApplyMs": 641.8405449999991,
+          "reviewInputToCanvasMs": 511,
+          "applyInputToCanvasMs": 875,
+          "projectSha256": "b693c547079e68d70011096f4e482578b2cf64e35bff639cd8b2b8d02c38f5a8",
+          "entities": 8199,
+          "relations": 8448
+        },
+        {
+          "label": "carrier-bend",
+          "reviewWork": 1765881,
+          "applyWork": 3888878,
+          "independentWork": 2471140,
+          "nodeReviewMs": 512.666373,
+          "nodeApplyMs": 642.3700129999925,
+          "reviewInputToCanvasMs": 570,
+          "applyInputToCanvasMs": 784,
+          "projectSha256": "e65c98804e8bdd1232d5be437d73165c61626a422d796301dcdf50c310bd4d91",
+          "entities": 8199,
+          "relations": 8448
+        },
+        {
+          "label": "wet-split",
+          "reviewWork": 1759922,
+          "applyWork": 3947532,
+          "independentWork": 2509786,
+          "nodeReviewMs": 399.9940570000035,
+          "nodeApplyMs": 586.0255380000017,
+          "reviewInputToCanvasMs": 543,
+          "applyInputToCanvasMs": 942,
+          "projectSha256": "3853b7d6ca3f4af6bb6b6345408461c90b531f0b34b74bb6579bfd3a66682fca",
+          "entities": 8201,
+          "relations": 8448
+        },
+        {
+          "label": "water-away",
+          "reviewWork": 1895511,
+          "applyWork": 3987048,
+          "independentWork": 2335566,
+          "nodeReviewMs": 574.054999999993,
+          "nodeApplyMs": 712.1923990000068,
+          "reviewInputToCanvasMs": 361,
+          "applyInputToCanvasMs": 762,
+          "projectSha256": "5aa3c4480debd7a13a914f43778e5a27a1360f5185fd2d0842c6508dda8dd48f",
+          "entities": 8198,
+          "relations": 8448
+        }
+      ]
+    }
+  ]
+}

@@ -171,8 +171,8 @@
     },
     {
       "name": "world-history-bytes.js",
-      "sha256": "23341ce371cc39e75750a1789826702a87b09ac00e095ef731ec3acf0269be79",
-      "bytes": 7524
+      "sha256": "8ad170a2ce54ced55f1e4f58a211069c4b02c1f635f780124cab930068a6237e",
+      "bytes": 8156
     },
     {
       "name": "world-land.js",
@@ -216,8 +216,8 @@
     },
     {
       "name": "world-road-edit.js",
-      "sha256": "1a514340d57e7fe8d50f40425d995d4555926c3529168bdc90f88a35c05daf54",
-      "bytes": 69102
+      "sha256": "ec54b9e6477081548516d93b7af5e5b54f4392e5bbc6a70df843c9b4f9348fab",
+      "bytes": 70383
     },
     {
       "name": "world-rotation-edit.js",
@@ -266,8 +266,8 @@
     },
     {
       "name": "world-water.js",
-      "sha256": "be474da402ffb8e3cb4283388c0ededdbf8b6428ff1d243ce4f3abdb21d814a6",
-      "bytes": 53353
+      "sha256": "a4c0faf649d6af94ffed34a9802a818f640cce858e6c98e38b819df2d63a13be",
+      "bytes": 59114
     }
   ],
   "fluency": {
