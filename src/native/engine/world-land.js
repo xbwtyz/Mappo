@@ -1,4 +1,4 @@
-import {nwIsBridgeIntent,nwNormalizeBridgeIntent,nwReserveBridge,nwBuildBridge,nwVerifyBridgeDelta} from './world-water.js';
+import {nwIsBridgeIntent,nwNormalizeBridgeIntent,nwReserveBridge,nwBuildBridge,nwVerifyBridgeDelta,nwCompleteRetiredWater} from './world-water.js';
 import { NwDiagnosticError,nwIsEngineRefusal } from './world-diagnostic.js';
 import { nwChooseAccessService,nwBuildAccessService,nwVerifyAccessServiceDelta } from './world-access-service.js';
 import { nwAccessProviderRows } from './world-access.js';
@@ -130,6 +130,10 @@ function nwLandContainerBuild(base,i,res,m,complete=true){
  effects.push({id:(addition||target).id,kind:(addition||target).kind,action:create?'create':retire?'retire':'reshape',actor:'manual'});
  effects.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
  const project={...base,world:{...w,entities,relations,allocation:create?res.allocation:w.allocation}};
+ if(complete&&retire&&target.kind==='waterBody'){
+  const result=nwCompleteRetiredWater(base,{project,intent:i,effects,reservation:res},m);
+  return {...result,evidence:nwValidateRelationships(result.project,m)};
+ }
  return {project,intent:i,effects,...(complete?{evidence:nwValidateRelationships(project,m)}:{})};
 }
 export function nwStageBridgeWater(base,request,m){
@@ -144,6 +148,11 @@ function nwLandContainerVerify(before,after,i,res,reported,m){
  const expected=nwLandContainerReserve(before,i,m),newId=nwLandId(expected,nwLandCreationKey(i));
  if(!eq(res,expected)||!eq(b.allocation,create?expected.allocation:a.allocation))fail('allocation differs');
  if(!eq({...before,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null,allocation:null},{...b,entities:null,relations:null,allocation:null}))fail('unrelated metadata changed');
+ if(retire&&target.kind==='waterBody'){
+  const root={...nwLandContainerBuild(before,i,expected,m,false),reservation:expected},actual=nwCompleteRetiredWater(before,root,m);
+  if(!eq(actual.project,after)||!eq(actual.effects,reported))fail('water retirement or crossing companions differ');
+  nwValidateRelationships(after,m);return actual.effects;
+ }
  const old=new Map(),seen=new Set(),effects=[],removed=new Map(incident.map(r=>[r.id,r]));
  for(const e of a.entities){m.spend();old.set(e.id,e);}
  for(const e of b.entities){m.spend();if(seen.has(e.id))fail('duplicate entity');seen.add(e.id);const prior=old.get(e.id);

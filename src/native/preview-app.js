@@ -153,7 +153,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  diagnosticPanel.prepend(diagnosticHeadline,diagnosticIssues);diagnosticPanel.append(diagnosticTechnical);diagnosticPanel.setAttribute('aria-live','polite');
  const host=nwCreateEditorHost();let camera=null,canvasCenter=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
  let bridgeWidgetCache=null;let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,clipboardCache=null,weldPick=null,bridgePick=null,roadDraft=null,roadContextPoint=null,roadSplitContext=null,insertContextPoint=null,vertexContextPoint=null,ringContextPoint=null;
- let landDraft=null,insertionDraft=null,stampDraft=null,vertexReturnTool='select';
+ let landDraft=null,insertionDraft=null,stampDraft=null,vertexReturnTool='select',waterControlTarget=null;
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
  let inspectorInfo=null,inspectorRoots=[],disconnectedIds=[],presentedConnectivity=null;
@@ -429,6 +429,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   previewFrontage({operation:'frontage',targetId:frontageGuide.targetId,polygonIndex:edge.polygonIndex,edgeIndex:edge.edgeIndex});
  }
  function paint(){
+  syncWaterControls();
   try{if(presentedConnectivity!==review){const panel=el('nw-connectivity-review'),message=nwEditorConnectivityText(review);panel.textContent=message;panel.hidden=!message;panel.dataset.loss=String(!!review?.connectivity?.authorizedLossIds?.length);presentedConnectivity=review;}paintScene();}catch(error){if(presenting)throw error;integration.reportFault(error,{stage:'render'});}
  }
  function layerPlan(plan){
@@ -674,12 +675,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(hole&&(!Number.isInteger(index)||index<0||index>=polygons.length||polygons[index].holes.length>=NW_LIMITS.rings-1)){status('Choose an existing polygon number with room for a hole',true);return;}
   if(mode==='append-part'&&polygons.length>=NW_LIMITS.polygons){status('Polygon part limit reached',true);return;}
   clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();moveKey=false;
-  landDraft={base:view,waterReshape:target?.kind==='waterBody'&&mode==='reshape',originalWaterPolygons:target?.kind==='waterBody'?target.geometry.polygons:null,bridgeChanges:el('nw-water-with-bridge')?.checked?[bridgeDeclaration(el('nw-water-bridge-mode').value==='adjust')]:null,kind:target?.kind||(mode==='river-route'?'waterBody':mode),river:mode==='river-route',waterKind:el('nw-water-kind').value,waterName:el('nw-water-name').value,width:Number(el('nw-water-width').value),targetId:target?.id||null,polygons,ring:hole?'hole':'outer',append,holePolygonIndex:index,pose:building?target.geometry.transform:null,points:[],hover:null};
+  const waterRing=target?.kind==='waterBody'&&mode==='reshape'?(el('nw-water-ring').value||'0:0').split(':').map(Number):[0,0];
+  if(target?.kind==='waterBody'&&mode==='reshape'&&(!Number.isInteger(waterRing[0])||!Number.isInteger(waterRing[1])||waterRing[1]<0||!target.geometry.polygons[waterRing[0]]||(waterRing[1]>0&&!target.geometry.polygons[waterRing[0]].holes[waterRing[1]-1]))){status('Choose a current shoreline or island ring',true);return;}
+  landDraft={base:view,waterRing,waterReshape:target?.kind==='waterBody'&&mode==='reshape',originalWaterPolygons:target?.kind==='waterBody'?target.geometry.polygons:null,bridgeChanges:el('nw-water-with-bridge')?.checked?[bridgeDeclaration(el('nw-water-bridge-mode').value==='adjust')]:null,kind:target?.kind||(mode==='river-route'?'waterBody':mode),river:mode==='river-route',waterKind:el('nw-water-kind').value,waterName:el('nw-water-name').value,width:Number(el('nw-water-width').value),targetId:target?.id||null,polygons,ring:hole?'hole':'outer',append,holePolygonIndex:index,pose:building?target.geometry.transform:null,points:[],hover:null};
   canvas.focus({preventScroll:true});status(append?'Draw one new '+(hole?'hole in polygon '+(index+1):'separate polygon part')+' · E reviews · Esc cancels':'Land drawing: click vertices · E reviews · Esc cancels');paint();
  }
  function landDraftRing(d){
   if(d.river)return nwConstructRiverBanks(d.points,d.width).polygons;
-  if(d.waterReshape){const outer=nwLandRingAddition([],d.points,'outer')[0].outer;return d.originalWaterPolygons.map((p,i)=>i===0?{outer,holes:p.holes}:p);}
+  if(d.waterReshape){const replacement=nwLandRingAddition([],d.points,'outer')[0].outer,[part,ring]=d.waterRing;return d.originalWaterPolygons.map((p,i)=>i!==part?p:ring===0?{...p,outer:replacement}:{...p,holes:p.holes.map((h,j)=>j===ring-1?[...replacement].reverse():h)});}
   return nwLandRingAddition(d.polygons,d.points,d.ring,d.holePolygonIndex??d.polygons.length-1);
  }
  function nextLandRing(ring){
@@ -1789,12 +1792,22 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const waterField=(id,title,tag='input')=>{const label=doc.createElement('label'),field=doc.createElement(tag);label.textContent=title;field.id=id;label.append(field);waterPanel.append(label);return field;};
  const waterKind=waterField('nw-water-kind','New water type','select');for(const kind of ['river','lake','ocean']){const option=doc.createElement('option');option.value=kind;option.textContent=kind[0].toUpperCase()+kind.slice(1);waterKind.append(option);}waterKind.value='lake';
  const waterName=waterField('nw-water-name','New water name');waterName.value='New water';waterName.maxLength=256;
- const waterWidth=waterField('nw-water-width','River width (m)');waterWidth.type='number';waterWidth.min='.01';waterWidth.step='any';waterWidth.value='8';
+ const waterWidth=waterField('nw-water-width','New river width (m)');waterWidth.type='number';waterWidth.min='.01';waterWidth.step='any';waterWidth.value='8';waterWidth.title='Width for the next river route. Edit existing banks to change an accepted river.';
  const waterButton=(id,title,run)=>{const button=doc.createElement('button');button.id=id;button.type='button';button.textContent=title;button.addEventListener('click',run);waterPanel.append(button);};
  waterButton('nw-water-route','Draw river route',()=>startLandDraft('river-route'));
  waterButton('nw-water-outline','Draw shoreline',()=>startLandDraft('waterBody'));
+ waterField('nw-water-ring','Shoreline or island to redraw','select');
  waterButton('nw-water-reshape','Redraw selected shoreline',()=>startLandDraft('reshape'));
+ waterButton('nw-water-edit-banks','Edit banks — points and edges',()=>{if(inspectorInfo?.kind!=='waterBody'||selectedIds.length!==1)return;toggleVertexMode();canvas.focus({preventScroll:true});if(vertexMode()!=='off')status('Edit banks: drag points to bend, choose Edges to widen a stretch, or Insert to add detail. E reviews/applies; Esc cancels.');});
  waterButton('nw-water-island','Add island to selected water',()=>startLandDraft('append-hole'));
+ waterButton('nw-water-delete','Review water deletion',()=>{try{previewEditorRequest({operation:'container-retire',targetId:selectedId});}catch(error){reportError(error);}});
+ function syncWaterControls(){
+  const list=el('nw-water-ring');if(!list)return;
+  const target=selectedIds.length===1&&inspectorRoots[0]?.kind==='waterBody'?inspectorRoots[0]:null;
+  if(target!==waterControlTarget||!list.options.length){const prior=target?.id===waterControlTarget?.id?list.value:'0:0';waterControlTarget=target;const options=[];target?.geometry.polygons.forEach((p,i)=>{for(let j=0;j<=p.holes.length;j++){const option=doc.createElement('option');option.value=i+':'+j;option.textContent='Part '+(i+1)+' — '+(j?'island '+j:'outer shoreline');options.push(option);}});list.replaceChildren(...options);list.value=[...list.options].some(o=>o.value===prior)?prior:(list.options[0]?.value??'');}
+  const busy=!!review||!!gesture||!!landDraft||!!roadDraft||!!insertionDraft||!!stampDraft;
+  for(const id of ['nw-water-ring','nw-water-reshape','nw-water-island','nw-water-edit-banks','nw-water-delete'])el(id).disabled=!target||busy;
+ }
  const waterHelp=doc.createElement('p');waterHelp.textContent='Click route or shoreline points. E reviews, E applies; Esc cancels. Water blocks buildings and unbridged roads. Use the Water selection filter to pick beneath other objects. Islands are dry holes; another overlapping water body can still cover them.';waterPanel.append(waterHelp);doc.querySelector('aside').append(waterPanel);const waterToggle=doc.createElement('button');waterToggle.id='nw-water-toggle';waterToggle.type='button';waterToggle.textContent='Water';waterToggle.addEventListener('click',()=>{if(el('nw-inspector-toggle').getAttribute('aria-expanded')!=='true')el('nw-inspector-toggle').click();waterPanel.open=true;waterPanel.scrollIntoView({block:'nearest'});});doc.querySelector('header').append(waterToggle);
 
  const bridgePanel=doc.createElement('details');bridgePanel.id='nw-bridge-tools';const bridgeSummary=doc.createElement('summary');bridgeSummary.textContent='Advanced bridge construction';bridgePanel.append(bridgeSummary);doc.querySelector('aside').append(bridgePanel);
@@ -2221,7 +2234,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'road-shape',label:'Road shape',visible:()=>inspectorInfo?.kind==='road',reviewSafe:true,reason:()=>inspectorInfo?.kind!=='road'?'Select one road':permissionReason('reshape'),run:()=>workbench.activate('road-shape')},
    {id:'road-topology',label:'Topology',visible:()=>['road','junction'].includes(inspectorInfo?.kind),reviewSafe:true,reason:()=>!['road','junction'].includes(inspectorInfo?.kind)?'Select one road or junction':'',run:()=>workbench.activate('road-topology')},
    {id:'groups',label:'Groups',reviewSafe:true,run:()=>workbench.activate('groups')},
-   {id:'vertices',label:'Vertices',visible:()=>['parcel','building','accessPath','region','settlement'].includes(inspectorInfo?.kind),reviewSafe:true,reason:()=>!['parcel','building','accessPath','region','settlement'].includes(inspectorInfo?.kind)?'Select one parcel, building, region, settlement or access path':permissionReason('reshape'),run:()=>workbench.activate('vertices')},
+   {id:'vertices',label:'Vertices',visible:()=>['parcel','building','accessPath','region','settlement','waterBody'].includes(inspectorInfo?.kind),reviewSafe:true,reason:()=>!['parcel','building','accessPath','region','settlement','waterBody'].includes(inspectorInfo?.kind)?'Select one parcel, building, region, settlement, water or access path':permissionReason('reshape'),run:()=>workbench.activate('vertices')},
    {id:'frontage',label:'Frontage',visible:()=>inspectorInfo?.kind==='building',reviewSafe:true,reason:()=>structural('nw-frontage-pick','Select an eligible functional building'),run:()=>workbench.activate('frontage')},
    {id:'land',label:'Land',reviewSafe:true,reason:c=>c.ids.length>1?'Clear the group selection to edit land':'',run:()=>workbench.activate('land')},
    {id:'measure',label:'Measure',reviewSafe:true,run:()=>workbench.activate('measure')},

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Royal Waters deletion consistency and river usability",
+  "baseline": {
+    "source": "86bf8869a8a7c709ae424106be92afce738eb20b",
+    "sha256": "ce17712330aa6b3f9605eb3d044568a862e42dd8abb7ab355dc03d0fcff90a49",
+    "bytes": 1323624
+  },
+  "candidate": {
+    "sha256": "3472eae0bc44be1f1848abd94f4c9307d71485201282c5bd05f813c5ef2529a2",
+    "bytes": 1327052
+  },
+  "schema": 12,
+  "apiVersion": "0.48.0",
+  "limitsChanged": false,
+  "status": "implemented-local-both-browser-tested-hosted-pending"
+}

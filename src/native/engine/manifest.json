@@ -176,7 +176,7 @@
     },
     {
       "name": "world-land.js",
-      "sha256": "1e5b1981b5f706694d9e2f2a43619a7c2d1a5f5399707cd1d40ac5c162785008",
+      "sha256": "9aa52585b76ef7c6729c26695e95a4c911ac999cec6c7a81ecd03cb9e9adf33f",
       "bytes": 43528
     },
     {
@@ -266,7 +266,7 @@
     },
     {
       "name": "world-water.js",
-      "sha256": "a4c0faf649d6af94ffed34a9802a818f640cce858e6c98e38b819df2d63a13be",
+      "sha256": "651e9df3225f57ca3ddfbd543f61cf483b645ed7742b88d756580a4d7db11a6b",
       "bytes": 59114
     }
   ],

@@ -431,7 +431,7 @@ Water movement derives all translated polygons from the actual accepted water re
 
 Portable grammar/domains remain unchanged from API0.47; no new required save domain or migration. Existing structural/work/geometry/history caps remain. Actual2K water campaign and broader carrier lifecycle qualification are separate gates, not inferred from this capability.
 
-Water translation and automatic shoreline reshaping retire previously wet bridge spans when all complete carriers and decks become dry against all water bodies. Retirement is a visible consented effect in the same transaction. Carrier records and relationships remain unchanged; unrelated already-dry authored bridges remain. Protections and retirement-policy reconciliation still apply. Cancel preserves the accepted city; Undo restores the exact bridge payload and geometry.
+Water deletion, translation and automatic shoreline reshaping retire previously wet bridge spans when all complete carriers and decks become dry against all water bodies. Retirement is a visible consented effect in the same transaction. Carrier records and relationships remain unchanged; unrelated already-dry authored bridges remain. Protections and retirement-policy reconciliation still apply. Cancel preserves the accepted city; Undo restores the exact bridge payload and geometry.
 
 A road draw ending on a bridge carrier can form a dry or wet shared T-junction through the existing crossroads solver. The bridge keeps its ID and payload; directed intervals remap onto the continuing split road fragments. The same independent complete-delta proof and complete incident-arm bridge coverage checks apply. Automatic wet road drawing composes detached exact crossroads topology and required bridges before actual final-city admission. No intermediate invalid city is accepted.
 
@@ -468,3 +468,9 @@ Automatic road/path drawing may end over water. Bridge intervals may end wet onl
 ### Royal Waters RW-05 — measured2K acceptance
 
 The current implementation is locally tested in Chromium and Firefox on a cumulative2,048-building waterfront session, including automatic crossings, appearance/dimensions, islands/banks, carrier bends/wet splits, diagnostic recovery, dry-deck retirement and exact history/offline Save/Open. See [bounded evidence and measured timing](../../development/checkpoints/royal-waters-rw05.md). No command fields, domain versions or limits changed. Full-width/shoreline/authority rules remain exact, history chunk sharing remains lossless, and unsupported geometry or exhausted work still refuses atomically. Hosted qualification is pending; these cases do not guarantee arbitrary2K edits or target latency.
+
+### Water deletion and bank editing follow-up
+
+Existing `container-retire` on water now includes previously wet bridge retirement when all complete carriers/decks become dry against all remaining water. Review includes every companion; protection, policy reconciliation and exact consent apply. Unrelated already-dry decks remain, and any still-required crossing remains. No new request fields or domain versions. See [implementation/evidence](../../development/checkpoints/royal-water-usability.md).
+
+The Water panel labels construction width as New river width, offers Edit banks through the existing point/edge tools, and lets Redraw selected shoreline target a selected part exterior or island ring. Other rings/parts remain exact. These controls construct the existing complete polygon-reshape request; they do not create a retained centerline, global-width resize command or new geometry authority.

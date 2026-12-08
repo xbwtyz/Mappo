@@ -354,6 +354,13 @@ function nwAutomaticBridgeStage(base,i,m){
  if(q.operation==='path-create'){const e=root.project.world.entities.at(-1);nwBridgeScope(root.project,{operation:'bridge-create',intervals:[{carrierId:e.id}]},m);}
  return nwCompleteAutomaticBridges(root,i,m,null,['container-create','container-reshape'].includes(q.operation)?base:null);
 }
+// Internal land composition: preserve the original container guards/reservation,
+// then derive the same before-wet/after-dry companions used by water movement.
+export function nwCompleteRetiredWater(base,root,m){
+ if(root.intent.operation!=='container-retire'||!base.world.entities.some(e=>{m.spend();return e.id===root.intent.targetId&&e.kind==='waterBody';}))nwBridgeFail('water retirement required');
+ const result=nwCompleteAutomaticBridges(root,root.intent,m,null,base);
+ return {project:result.project,intent:root.intent,effects:result.effects};
+}
 function nwCompleteAutomaticBridges(root,i,m,onlyExistingRoads=null,waterBase=null){
  let project=root.project;const effects=[...root.effects],steps=[],es=new Map(),waters=[],bridges=[];
  for(const e of project.world.entities){m.spend();es.set(e.id,e);if(e.kind==='waterBody')waters.push(e);if(e.kind==='bridgeSpan')bridges.push(e);}
