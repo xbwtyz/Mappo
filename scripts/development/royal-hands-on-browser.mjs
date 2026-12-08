@@ -16,7 +16,7 @@ import {nwFrontageGuide} from '../../src/native/preview-frontage.js';
 import {nwCreateEditorHost} from '../../src/native/engine/preview-host.js';
 const wrappedAngle=x=>((x+180)%360+360)%360-180;
 const stable=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
-export async function createHandsOnPage(browser,{directory='artifacts/native-preview',scene='connected',engine='chromium',width=1600}={}){
+export async function createHandsOnPage(browser,{directory='artifacts/native-preview',scene='connected',engine='chromium',width=1600,packedWitness=false}={}){
  const input=await handsOnScene(scene),page=await browser.newPage({viewport:{width,height:900},offline:true}),errors=[],network=[];page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));page.on('request',q=>{if(/^https?:/.test(q.url()))network.push(q.url());});await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);await page.waitForFunction(()=>window.Mappo&&document.getElementById('nw-status').textContent==='Native city generated');
  const get=id=>page.locator('#'+id),reveal=async id=>{const t=get(id),ps=t.locator('xpath=ancestor::details');for(let i=0;i<await ps.count();i++){const p=ps.nth(i);if(!await p.evaluate(e=>e.open))await p.locator(':scope > summary').click();}return t;},click=async id=>(await reveal(id)).click(),fill=async(id,value)=>(await reveal(id)).fill(String(value)),check=async(id,value)=>{const t=await reveal(id);if(await t.isChecked()!==value)await t.setChecked(value);},choose=async(id,value)=>(await reveal(id)).selectOption(value);
  let witness,cache=null,sequence=0;const labels=new WeakMap();
@@ -24,7 +24,7 @@ export async function createHandsOnPage(browser,{directory='artifacts/native-pre
  const unchanged=async base=>{assert(labels.has(base));assert.equal((await witness.unchanged(labels.get(base))).exact,true);};
  const readArchive=()=>page.evaluate(nwReadMountedArchive,{cameraOnly:true}),frame=()=>nwCaptureCameraFrame(readArchive,()=>get('nw-map').boundingBox()),history=()=>page.evaluate(()=>window.Mappo.edit.history());
  const reset=async()=>{cache=null;await page.evaluate(text=>window.Mappo.world.importArchive({text,replace:true}),JSON.stringify(input.document));await click('nw-tool-select');if(await get('nw-all-controls').getAttribute('aria-expanded')!=='true')await click('nw-all-controls');await check('nw-auto-commit-gesture',false);await check('nw-live-snap',true);await fill('nw-grid-step',1);await choose('nw-geometry-snap','off');await choose('nw-drag-axis','free');await check('nw-unified',true);await check('nw-adaptive',false);await check('nw-reconstruct',false);};
- await reset();witness=await nwInstallSnapshotWitness(page);
+ await reset();witness=await nwInstallSnapshotWitness(page,{packed:packedWitness});
  await page.evaluate(()=>{const canvas=document.getElementById('nw-map'),point=e=>{const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,width:r.width,height:r.height};};canvas.addEventListener('pointerdown',e=>{window.__handsOnPointer={start:point(e),end:null};},true);canvas.addEventListener('pointerup',e=>{if(window.__handsOnPointer)window.__handsOnPointer.end=point(e);},true);});
  const pointerDelta=()=>page.evaluate(()=>{const p=window.__handsOnPointer;if(!p?.start||!p.end)throw Error('Missing actual pointer endpoints');return {start:p.start,end:p.end,dx:p.end.x-p.start.x,dy:p.end.y-p.start.y};});
  const select=async(id,kind='auto')=>{await click('nw-tool-select');await choose('nw-kind',kind);await choose('nw-entity',id);await click('nw-focus-selection');await click('nw-zoom-out');await click('nw-zoom-out');};
@@ -41,7 +41,7 @@ export async function createHandsOnPage(browser,{directory='artifacts/native-pre
   assert(labels.has(before)&&labels.has(after));await click('nw-undo');assert.equal((await witness.project(labels.get(before),labels.get(after))).exact,true);await click('nw-redo');assert.equal((await witness.project(labels.get(after))).exact,true);
   const label='hands-on-'+(++sequence),current=await witness.capture(label);cache={...after,revision:current.revision};labels.set(cache,label);
  };
- return {page,input,engine,errors,network,get,reveal,click,fill,check,choose,readArchive,frame,snapshot,history,reset,select,areaPoint,unobscured,qDrag,apply,recovery,witness,unchanged,pointerDelta,proofs,async close(){assert.deepEqual(errors,[]);assert.deepEqual(network,[]);await page.close();}};
+ return {page,input,engine,errors,network,get,reveal,click,fill,check,choose,readArchive,frame,snapshot,history,reset,select,areaPoint,unobscured,qDrag,apply,recovery,witness,unchanged,pointerDelta,proofs,async freshSnapshot(){cache=null;return snapshot();},async retainWitness(keep=[]){const current=await snapshot();return witness.retain([...new Set([...keep,labels.get(current)])]);},async close(){assert.deepEqual(errors,[]);assert.deepEqual(network,[]);await page.close();}};
 }
 export async function handsOnMovement(h){
  const rows=[];

@@ -52,3 +52,5 @@ test('shape and relationship checks preserve the genuine failure code and identi
  binding.payload.entrance.key='missing-port';
  assert.throws(()=>nwValidateRelationships(relation),e=>nwGetDiagnostic(e)?.code==='RELATIONSHIP_CONFLICT'&&[binding.id,binding.sourceId,binding.targetId].every(id=>nwGetDiagnostic(e).affectedRecordIds.includes(id)));
 });
+
+test('Playability work exhaustion explains non-application and concrete recovery without changing the diagnostic',()=>{const error=new NwDiagnosticError('RESOURCE_EXHAUSTED','Native world structure: work exhausted'),d=error.diagnostic;assert.match(nwDiagnosticAdvice(d),/not applied/);assert.match(nwDiagnosticAdvice(d),/Cancel the preview/);assert.match(nwDiagnosticAdvice(d),/shorter road/);assert.equal(d.code,'RESOURCE_EXHAUSTED');});

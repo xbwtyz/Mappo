@@ -11,7 +11,7 @@ const nwDiagnosticGuidance=Object.freeze({
  GEOMETRIC_CONFLICT:'The proposed geometry violates a rule. Adjust the boundary or placement and review again.',
  RELATIONSHIP_CONFLICT:'The edit conflicts with a connection or relationship. Inspect the involved entrance, route or linked objects.',
  AUTHORITY_RESTRICTION:'A permission or protection prevents this edit. Inspect the relevant rules and locks.',
- RESOURCE_EXHAUSTED:'The operation exceeded its bounded work allowance. Try a smaller selection or simpler edit.',
+ RESOURCE_EXHAUSTED:'This edit was not applied: it reached the work allowance. Cancel the preview, then try a shorter road, smaller selection or simpler edit. Save your city before retrying a complex change.',
  STALE_REVIEW:'The edit no longer matches the current city. Select the current geometry and create a fresh review.',
  CONSENT_REQUIRED:'Review the listed changes and explicitly approve the current edit if intended.',
  INTERNAL_VERIFICATION_DEFECT:'Independent verification could not confirm this edit. Preserve the city and report the exact failed request.',

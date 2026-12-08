@@ -101,10 +101,13 @@ export function nwNormalizeRoadEdit(q){
  if(typeof q.startId!=='string'||typeof q.endId!=='string'||q.startId===q.endId||!Number.isFinite(q.width)||q.width<0.01||q.width>NW_LIMITS.coordinate)nwRoadEditFail('distinct junctions and positive width required');
  return Object.freeze({operation:q.operation,startId:q.startId,endId:q.endId,width:q.width});
 }
-function nwRoadEditScope(base,i,m,drawContact=false){
- const w=base.world,es=new Map(),scopes=new Set();
+function nwRoadScopeInventory(w,m){
+ const es=new Map(),scopes=new Set();
  for(const e of w.entities){m.spend();es.set(e.id,e);if(['region','settlement'].includes(e.kind))scopes.add(e.id);}
- const authority=nwCreateAuthority(w,m),create=nwRoadEditCreating(i),kind=nwRoadEditKind(i);
+ return {world:w,es,scopes,authority:nwCreateAuthority(w,m),buildingShapes:new Map()};
+}
+function nwRoadEditScope(base,i,m,drawContact=false,inventory=null){
+ const w=base.world,{es,scopes,authority,buildingShapes}=inventory?.world===w?inventory:nwRoadScopeInventory(w,m),create=nwRoadEditCreating(i),kind=nwRoadEditKind(i);
  const target=create?null:es.get(i.targetId);
  if(!create&&target?.kind!==kind)nwRoadEditFail('select a '+kind);
  const endpoints=kind==='junction'?[]:create?[i.startId,i.endId]:[target.payload.startId,target.payload.endId];
@@ -118,7 +121,18 @@ function nwRoadEditScope(base,i,m,drawContact=false){
    for(const e of w.entities){
     m.spend();
     if(e.kind==='junction'&&e.geometry.position.x===p.x&&e.geometry.position.y===p.y)nwRoadEditFail('junction already occupies coordinates','GEOMETRIC_CONFLICT',{affectedRecordIds:[e.id]});
-    if(e.kind==='building'&&nwGeometryPointLocation(p,nwGeometryWorldPolygons(e,m),m)!=='outside')nwRoadEditFail('junction inside building footprint','GEOMETRIC_CONFLICT',{affectedRecordIds:[e.id]});
+    if(e.kind==='building'){
+     let shape=buildingShapes.get(e);
+     if(!shape){
+      const polygons=nwGeometryWorldPolygons(e,m);let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+      for(const poly of polygons)for(const point of poly.outer){m.spend();minX=Math.min(minX,point.x);minY=Math.min(minY,point.y);maxX=Math.max(maxX,point.x);maxY=Math.max(maxY,point.y);}
+      shape={polygons,minX,minY,maxX,maxY};buildingShapes.set(e,shape);
+     }
+     m.spend();
+     // Inclusive broad bounds: every boundary and interior contact still
+     // reaches the original exact predicate, including holes and rotation.
+     if(p.x>=shape.minX&&p.x<=shape.maxX&&p.y>=shape.minY&&p.y<=shape.maxY&&nwGeometryPointLocation(p,shape.polygons,m)!=='outside')nwRoadEditFail('junction inside building footprint','GEOMETRIC_CONFLICT',{affectedRecordIds:[e.id]});
+    }
     if(e.kind==='road'){
      const pts=nwRoadCentreline(e,es);
      for(let j=1;j<pts.length;j++){m.spend();if(!drawContact&&nwGeometrySegmentsNear(p,p,pts[j-1],pts[j],0,m))nwRoadEditFail('junction on existing road requires split','RELATIONSHIP_CONFLICT',{affectedRecordIds:[e.id]});}
@@ -476,6 +490,14 @@ export function nwChooseRoadReshapeLifecycle(base,request,m=nwCreateStructureMet
 // No persistent draft, implicit intermediate crossing or partial publication.
 function nwRoadDrawPlan(base,request,m){
  const i=nwNormalizeRoadEdit(request),w=base.world,keys=[],seen=new Set(),positions=new Set(),es=new Map();
+ // These read-only inventories belong to one draw-plan invocation and its
+ // original meter. Distinct staged worlds and independent proof/Apply calls
+ // always build fresh inventories. Every per-node authority check still runs.
+ const inventories=new Map(),scope=(project,intent,drawContact=false)=>{
+  let inventory=inventories.get(project.world);
+  if(!inventory){inventory=nwRoadScopeInventory(project.world,m);inventories.set(project.world,inventory);}
+  return nwRoadEditScope(project,intent,m,drawContact,inventory);
+ };
  for(const e of w.entities){m.spend();es.set(e.id,e);}
  for(const [k,p] of i.nodes.entries()){
   m.spend();if(!p.junctionId)keys.push('node:'+k);
@@ -489,14 +511,14 @@ function nwRoadDrawPlan(base,request,m){
  for(const [k,p] of i.nodes.entries()){
   m.spend();
   if(p.junctionId){nodes.push(p.junctionId);continue;}
-  nwRoadEditScope(base,{operation:'junction-create',x:p.x,y:p.y},m,i.nodes.length>1);
+  scope(base,{operation:'junction-create',x:p.x,y:p.y},i.nodes.length>1);
   const id=ids.get('node:'+k);nodes.push(id);
   created.push({id,kind:'junction',origin:'authored',geometry:{kind:'point',position:{x:p.x,y:p.y,z:0}},payload:{}});
  }
  const staged={...base,world:{...w,entities:[...w.entities,...created],allocation:reservation.allocation}};
  for(let k=1;k<nodes.length;k++){
   m.spend();const q={operation:'road-create',startId:nodes[k-1],endId:nodes[k],width:i.width};
-  nwRoadEditScope(staged,q,m);
+  scope(staged,q);
   created.push({id:ids.get('segment:'+k),kind:'road',origin:'authored',geometry:{kind:'path',interior:[]},payload:{startId:q.startId,endId:q.endId,width:i.width,class:'ordinary',rights:'public'}});
  }
  const project={...base,world:{...w,entities:[...w.entities,...created],allocation:reservation.allocation}},effects=created.map(e=>({id:e.id,kind:e.kind,action:'create',actor:'manual'}));

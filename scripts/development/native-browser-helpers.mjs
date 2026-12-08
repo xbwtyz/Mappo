@@ -73,10 +73,42 @@ export function nwCreateSnapshotWitness(snapshot){
   const bytesStart=performance.now(),snapshotBytes=encoder.encode(JSON.stringify(actual)).byteLength,byteCountMs=performance.now()-bytesStart;
   return {revision:actual.revision,exact:true,...(full?{snapshot:actual}:{}),metrics:{snapshotMs,compareMs,byteCountMs,snapshotBytes,full,browserMs:performance.now()-start}};
  }
- return {capture:(label,full=false)=>run(label,full,false,null,true),unchanged:label=>run(label,false,false,null,false),project:(label,allocationLabel=null)=>run(label,false,true,allocationLabel,false),failure:()=>failure};
+ return {capture:(label,full=false)=>run(label,full,false,null,true),unchanged:label=>run(label,false,false,null,false),project:(label,allocationLabel=null)=>run(label,false,true,allocationLabel,false),failure:()=>failure,retain(labels){if(!Array.isArray(labels)||labels.some(label=>!states.has(label)))throw Error('Unknown retained snapshot witness state');const keep=new Set(labels);for(const label of states.keys())if(!keep.has(label))states.delete(label);return {retained:states.size};}};
 }
-export async function nwInstallSnapshotWitness(page){
- await page.evaluate(source=>{window.__nwSnapshotWitness=Function('return ('+source+')')()(()=>window.Mappo.world.getSnapshot());},nwCreateSnapshotWitness.toString());
+// Long sessions retain compressed, lossless observations, never app state or
+// validation receipts. The unchanged exact comparator performs every check.
+export function nwCreatePackedSnapshotWitness(snapshot,createExact){
+ const states=new Map(),encoder=new TextEncoder(),decoder=new TextDecoder();let failure=null;
+ function encode(v){
+  if(v===null)return ['null'];if(v===undefined)return ['undefined'];
+  if(typeof v==='number')return ['number',Object.is(v,-0)?'-0':Number.isNaN(v)?'NaN':v===Infinity?'Infinity':v===-Infinity?'-Infinity':v];
+  if(typeof v==='string'||typeof v==='boolean')return [typeof v,v];
+  if(typeof v!=='object')throw Error('Unsupported packed witness value');
+  const proto=Object.getPrototypeOf(v),kind=Array.isArray(v)&&proto===Array.prototype?'array':proto===Object.prototype?'object':proto===null?'null-object':null;if(!kind)throw Error('Unsupported packed witness prototype');
+  return [kind,Reflect.ownKeys(v).map(k=>{if(typeof k!=='string')throw Error('Unsupported packed witness key');return [k,encode(v[k])];})];
+ }
+ function decode(v){
+  const [kind,value]=v;if(kind==='null')return null;if(kind==='undefined')return undefined;if(kind==='string'||kind==='boolean')return value;
+  if(kind==='number')return value==='-0'?-0:value==='NaN'?NaN:value==='Infinity'?Infinity:value==='-Infinity'?-Infinity:value;
+  const out=kind==='array'?[]:kind==='null-object'?Object.create(null):{};
+  for(const [key,child]of value){const x=decode(child);if(kind==='array'&&key==='length')out.length=x;else Object.defineProperty(out,key,{value:x,enumerable:true,writable:true,configurable:true});}return out;
+ }
+ const pack=async value=>new Uint8Array(await new Response(new Blob([JSON.stringify(encode(value))]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+ const unpack=async bytes=>decode(JSON.parse(decoder.decode(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())));
+ async function run(label,full,projectOnly,allocationLabel,remember){
+  const start=performance.now(),t=performance.now(),actual=snapshot(),snapshotMs=performance.now()-t;let result;
+  if(remember){const packed=await pack(actual);states.set(label,packed);result={revision:actual.revision,exact:true,...(full?{snapshot:actual}:{}),metrics:{compareMs:0,byteCountMs:0,snapshotBytes:encoder.encode(JSON.stringify(actual)).byteLength,full,packedBytes:packed.byteLength}};}
+  else{
+   if(!states.has(label)||allocationLabel!==null&&!states.has(allocationLabel))throw Error('Unknown snapshot witness state');
+   let current=await unpack(states.get(label));const exact=createExact(()=>current);exact.capture(label);if(allocationLabel!==null){current=await unpack(states.get(allocationLabel));exact.capture(allocationLabel);}current=actual;
+   try{result=projectOnly?exact.project(label,allocationLabel):exact.unchanged(label);}catch(error){failure=exact.failure();throw error;}
+  }
+  result.metrics={...result.metrics,snapshotMs,browserMs:performance.now()-start};return result;
+ }
+ return {capture:(label,full=false)=>run(label,full,false,null,true),unchanged:label=>run(label,false,false,null,false),project:(label,allocationLabel=null)=>run(label,false,true,allocationLabel,false),failure:()=>failure,retain(labels){if(!Array.isArray(labels)||labels.some(label=>!states.has(label)))throw Error('Unknown retained snapshot witness state');const keep=new Set(labels);for(const label of states.keys())if(!keep.has(label))states.delete(label);return {retained:states.size,storedBytes:[...states.values()].reduce((n,b)=>n+b.byteLength,0)};}};
+}
+export async function nwInstallSnapshotWitness(page,{packed=false}={}){
+ await page.evaluate(({source,packedSource})=>{const exact=Function('return ('+source+')')(),snapshot=()=>window.Mappo.world.getSnapshot();window.__nwSnapshotWitness=packedSource?Function('return ('+packedSource+')')()(snapshot,exact):exact(snapshot);},{source:nwCreateSnapshotWitness.toString(),packedSource:packed?nwCreatePackedSnapshotWitness.toString():null});
  const rows=[];
  const call=async(kind,label,full=false,allocationLabel=null)=>{
   const start=performance.now(),result=await page.evaluate(({kind,label,full,allocationLabel})=>{
@@ -84,7 +116,7 @@ export async function nwInstallSnapshotWitness(page){
   },{kind,label,full,allocationLabel});
   rows.push({kind,label,hostMs:performance.now()-start,...result.metrics});return full?result.snapshot:result;
  };
- return {capture:(label,full=false)=>call('capture',label,full),unchanged:label=>call('unchanged',label),project:(label,allocationLabel=null)=>call('project',label,false,allocationLabel),rows};
+ return {retain:labels=>page.evaluate(labels=>window.__nwSnapshotWitness.retain(labels),labels),capture:(label,full=false)=>call('capture',label,full),unchanged:label=>call('unchanged',label),project:(label,allocationLabel=null)=>call('project',label,false,allocationLabel),rows};
 }
 
 // Read live editor workspace through its real Save serialization. Only the
@@ -101,7 +133,7 @@ export async function nwReadMountedArchive({beforeSave=null,cameraOnly=false}={}
    }finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}
    const status=document.getElementById('nw-status').textContent;
    if(!(blob instanceof Blob)||filename!=='new-world.mappo.json'||anchorUrl!==createdUrl||status!=='Native download prepared')throw Error('Camera archive serialization failed: '+status);
-   const archive=JSON.parse(await blob.text());
+   let archive;try{archive=JSON.parse(await blob.text());}finally{if(typeof URL.revokeObjectURL==='function')URL.revokeObjectURL(createdUrl);}
    if(!cameraOnly)return archive;
    return {workspace:{view:{camera:archive.workspace?.view?.camera}},harness:{browserMs:performance.now()-browserStart,archiveBytes:blob.size}};
   }
