@@ -385,6 +385,12 @@ function nwCompleteAutomaticBridges(root,i,m,onlyExistingRoads=null,waterBase=nu
    m.spend();const prior=old.get(b.id);if(!prior||onlyExistingRoads&&!b.geometry.intervals.some(a=>{m.spend();return onlyExistingRoads.has(a.carrierId);}))continue;let wasWet=false,isDry=true;
    for(const a of b.geometry.intervals){
     m.spend();const c=es.get(a.carrierId),points=nwAutoBridgePoints(c,es);
+    // A shortened carrier may still need bounded station repair below. If
+    // its entire actual route is dry even at deck width, every supported
+    // remaining deck section is dry: retire without slicing invalid stations.
+    // Otherwise defer to repair; never clamp or extrapolate an old interval.
+    const end=Math.max(a.fromDistance,a.toDistance),length=nwWaterLength(points,m);
+    if(end>length&&!nwWaterTerminal(points,end,m)){if(nwAutoBridgeWet(points,Math.max(c.payload.width,b.payload.deckWidth),waters,m))isDry=false;continue;}
     if(nwAutoBridgeWet(points,c.payload.width,waters,m)||nwAutoBridgeWet(nwWaterSlice(points,a.fromDistance,a.toDistance,m),b.payload.deckWidth,waters,m))isDry=false;
    }
    for(const a of prior.geometry.intervals){m.spend();const p=old.get(a.carrierId);if(p&&nwAutoBridgeWet(nwWaterSlice(nwAutoBridgePoints(p,old),a.fromDistance,a.toDistance,m),prior.payload.deckWidth,oldWaters,m))wasWet=true;}
