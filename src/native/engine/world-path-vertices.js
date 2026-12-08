@@ -1,3 +1,4 @@
+import {nwCompleteCarrierEdit} from './world-water.js';
 // RE-12F: detached planar path control-point edits. Index 0 and the last
 // index are terminals, never editable by this operation. Road endpoint
 // junctions, access terminal coordinates, identities, widths and provenance
@@ -27,7 +28,7 @@ function context(base,q,m){
  const keys=['operation','targetId',...(insert?['segmentIndex','fraction']:move?['pointIndices','dx','dy']:['pointIndices'])];
  if(!fields(q,keys))fail('invalid intent fields');
  nwParseAddress(q.targetId);
- const es=new Map();for(const e of base.world.entities){m.spend();es.set(e.id,e);}
+ const es=new Map();let waters=false;for(const e of base.world.entities){m.spend();es.set(e.id,e);if(e.kind==='bridgeSpan'||e.kind==='waterBody')waters=true;}
  const root=es.get(q.targetId);
  if(!root)fail('unknown target');
  if(!['road','accessPath'].includes(root.kind))fail('path target required','UNSUPPORTED_CAPABILITY',root.id);
@@ -60,7 +61,7 @@ function context(base,q,m){
  for(const r of base.world.relations){
   m.spend();if(r.sourceId===root.id||r.targetId===root.id)check(r.id,'rebind','automated',{guard:true});
  }
- return {base,es,root,road,points,indices,point,intent,check};
+ return {base,es,root,road,points,indices,point,intent,check,waters};
 }
 function moved(p,c,m){
  m.spend();const x=p.x+c.intent.dx||0,y=p.y+c.intent.dy||0;
@@ -85,8 +86,8 @@ export function nwBuildPathPointEdit(base,request,m=nwCreateStructureMeter()){
  }
  const next=nextRoot(c,points),changes=nwPathDependentChanges(c,next,m),w=base.world;
  const project={...base,world:{...w,entities:w.entities.map(e=>{m.spend();return e.id===c.root.id?next:changes.entityChanges.get(e.id)||e;}),relations:w.relations.map(r=>{m.spend();return changes.relationChanges.get(r.id)||r;})}};
- const evidence=nwValidateRelationships(project,m);
- return {project,intent:c.intent,effects:effects(c,changes,m),evidence};
+ const completion=c.waters?nwCompleteCarrierEdit(base,project,m):{project,effects:[]},evidence=nwValidateRelationships(completion.project,m),all=[...effects(c,changes,m),...completion.effects].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
+ return {project:completion.project,intent:c.intent,effects:all,evidence};
 }
 export function nwVerifyPathPointDelta(base,after,request,reported,m=nwCreateStructureMeter()){
  const c=context(base,request,m),a=base.world,b=after.world,op=c.intent.operation;
@@ -101,6 +102,7 @@ export function nwVerifyPathPointDelta(base,after,request,reported,m=nwCreateStr
   else{const p=c.points[i],x=p.x+c.intent.dx||0,y=p.y+c.intent.dy||0;if(x===p.x&&y===p.y)bad();points[i]={x,y,z:p.z};}
  }
  const next=nextRoot(c,points),changes=nwPathDependentChanges(c,next,m);
+ if(c.waters){const root={...base,world:{...a,entities:a.entities.map(e=>{m.spend();return e.id===c.root.id?next:changes.entityChanges.get(e.id)||e;}),relations:a.relations.map(r=>{m.spend();return changes.relationChanges.get(r.id)||r;})}},completion=nwCompleteCarrierEdit(base,root,m),actual=[...effects(c,changes,m),...completion.effects].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});if(!eq(completion.project,after,m)||!eq(actual,reported,m))bad();nwValidateRelationships(after,m);return actual;}
  if(!eq({...base,world:null},{...after,world:null},m)||!eq({...a,entities:null,relations:null},{...b,entities:null,relations:null},m)||a.entities.length!==b.entities.length||a.relations.length!==b.relations.length)bad();
  for(let i=0;i<a.entities.length;i++){m.spend();const old=a.entities[i];if(!eq(old.id===c.root.id?next:changes.entityChanges.get(old.id)||old,b.entities[i],m))bad();}
  for(let i=0;i<a.relations.length;i++){m.spend();const old=a.relations[i];if(!eq(changes.relationChanges.get(old.id)||old,b.relations[i],m))bad();}

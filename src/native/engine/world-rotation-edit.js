@@ -1,3 +1,4 @@
+import {nwRequireSupportedBridgeTransform} from './world-water.js';
 import {nwChooseTransformAccessLifecycle,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection} from './world-access-recovery.js';
 import { nwGeometryWorldPolygons } from './world-geometry.js';
 import { nwPlanRotationClearance,nwClearStrip } from './world-clearance.js';
@@ -198,15 +199,15 @@ function nwChooseRotationPreservation(base,request,m,allowClearance=false,optimi
  throw nwCreateCandidateFailure('Native rotation: no verified preservation candidate',causes);
 }
 export function nwBuildRotation(base,request,m,strategy='direct',reviewed=null,preferBetter=false){
- const context=nwRotationEditContext(base,request,m),staged=nwRotationStage(base,context,m,strategy,reviewed,preferBetter),effects=[];
+ const context=nwRotationEditContext(base,request,m),staged=nwRotationStage(base,context,m,strategy,reviewed,preferBetter),effects=[],bridges=[];
  for(let i=0;i<base.world.entities.length;i++){
-  m.spend();const effect=nwRotationEffect(base.world.entities[i],staged.entities[i],context,m);if(effect)effects.push(effect);
+  m.spend();if(base.world.entities[i].kind==='bridgeSpan')bridges.push(base.world.entities[i]);const effect=nwRotationEffect(base.world.entities[i],staged.entities[i],context,m);if(effect)effects.push(effect);
  }
  for(let i=0;i<base.world.relations.length;i++){
   m.spend();const old=base.world.relations[i];if(!nwRotationEditEqual(old,staged.relations[i],m))effects.push({id:old.id,kind:old.kind,action:'rebind'});
  }
  effects.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
- nwRotationAuthority(base,effects,context.selected,m);
+ nwRequireSupportedBridgeTransform(bridges,effects,m);nwRotationAuthority(base,effects,context.selected,m);
  const project={...base,world:{...base.world,entities:staged.entities,relations:staged.relations}};
  if(nwRotationEditEqual(project,base,m))nwRotationEditFail('no representable rotation','GEOMETRIC_CONFLICT');
  if(strategy==='direct'&&context.selected.size===1&&context.endpoints.size===0&&context.entities.get(context.intent.targetIds[0])?.kind==='building'){
@@ -224,9 +225,9 @@ export function nwVerifyRotationDelta(before,after,request,reported,m,strategy='
  const expected=nwRotationStage(before,context,m,strategy,reviewed);
  if(!eq({...before,world:null},{...after,world:null})||!eq({...before.world,entities:null,relations:null},{...after.world,entities:null,relations:null}))nwRotationEditFail('world metadata changes');
  if(before.world.entities.length!==after.world.entities.length||!eq(expected.relations,after.world.relations))nwRotationEditFail('identity or relationship changes');
- const effects=[];
+ const effects=[],bridges=[];
  for(let index=0;index<before.world.entities.length;index++){
-  m.spend();const old=before.world.entities[index],next=after.world.entities[index];
+  m.spend();const old=before.world.entities[index],next=after.world.entities[index];if(old.kind==='bridgeSpan')bridges.push(old);
   if(!eq(expected.entities[index],next))nwRotationEditFail('unexpected record delta',undefined,old.id);
   const effect=nwRotationEffect(old,next,context,m);if(effect)effects.push(effect);
  }
@@ -235,7 +236,7 @@ export function nwVerifyRotationDelta(before,after,request,reported,m,strategy='
  }
  effects.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
  if(!effects.some(e=>context.selected.has(e.id))||!eq(effects,reported))nwRotationEditFail('actual effects differ');
- nwRotationAuthority(before,effects,context.selected,m);
+ nwRequireSupportedBridgeTransform(bridges,effects,m);nwRotationAuthority(before,effects,context.selected,m);
  nwValidateRelationships(after,m);
  return effects;
 }

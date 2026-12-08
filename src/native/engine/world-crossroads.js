@@ -1,3 +1,4 @@
+import {nwCompleteCarrierEdit} from './world-water.js';
 // RD-4A: detached, metered centreline reconnaissance. This module grants
 // no creation, connection, allocation, demolition or accepted-world authority.
 import { NwDiagnosticError,nwIsEngineRefusal } from './world-diagnostic.js';
@@ -191,9 +192,9 @@ function nwGroupCrossroadsSites(staged,after,changed,m,construct){
 export function nwPlanJunctionWeld(base,request,m=nwCreateStructureMeter()){
  const fields=['sourceId','targetId'];
  if(!request||![Object.prototype,null].includes(Object.getPrototypeOf(request))||Reflect.ownKeys(request).length!==2||!fields.every(k=>{const d=Object.getOwnPropertyDescriptor(request,k);return d?.enumerable&&Object.hasOwn(d,'value')&&typeof d.value==='string';})||request.sourceId===request.targetId)nwCrossroadsFail('distinct source and destination junction IDs required');
- const w=base.world,es=new Map(),incident=[];
+ const w=base.world,es=new Map(),incident=[];let waters=false;
  nwValidateStructure(base,m);
- for(const e of w.entities){m.spend();es.set(e.id,e);if(e.kind==='road'&&(e.payload.startId===request.sourceId||e.payload.endId===request.sourceId))incident.push(e);}
+ for(const e of w.entities){m.spend();es.set(e.id,e);if(e.kind==='bridgeSpan'||e.kind==='waterBody')waters=true;if(e.kind==='road'&&(e.payload.startId===request.sourceId||e.payload.endId===request.sourceId))incident.push(e);}
  const source=es.get(request.sourceId),target=es.get(request.targetId);
  if(source?.kind!=='junction'||target?.kind!=='junction')nwCrossroadsFail('source and target must be existing junctions');
  if(!incident.length)nwCrossroadsFail('weld requires at least one source incident road','CANDIDATE_UNSUPPORTED');
@@ -221,14 +222,13 @@ export function nwPlanJunctionWeld(base,request,m=nwCreateStructureMeter()){
  }
  effects.push({id:source.id,kind:'junction',action:'retire',actor:'manual'});
  effects.sort((a,b)=>{m.spend();return nwCrossroadsCompare(a.id,b.id);});
- return {sourceId:source.id,targetId:target.id,replacements,effects};
+ return {sourceId:source.id,targetId:target.id,replacements,effects,waters};
 }
 export function nwBuildJunctionWeld(base,request,m=nwCreateStructureMeter()){
  const plan=nwPlanJunctionWeld(base,request,m),entities=[];
  for(const e of base.world.entities){m.spend();if(e.id!==plan.sourceId)entities.push(plan.replacements.get(e.id)||e);}
- const project={...base,world:{...base.world,entities}};
- const evidence=nwValidateRelationships(project,m);
- return {project,effects:plan.effects,evidence};
+ const root={...base,world:{...base.world,entities}},c=plan.waters?nwCompleteCarrierEdit(base,root,m,{kind:'weld',sourceId:request.sourceId,targetId:request.targetId}):{project:root,effects:[]},project=c.project,evidence=nwValidateRelationships(project,m);
+ return {project,effects:[...plan.effects,...c.effects],evidence};
 }
 function nwCrossroadsEqual(a,b,m){
  if(a===b)return true;
@@ -237,7 +237,10 @@ function nwCrossroadsEqual(a,b,m){
 // Independent record admission reconstructs the exact permitted delta
 // from the accepted input and named intent, not from candidate records.
 export function nwVerifyJunctionWeld(base,after,request,reported,m=nwCreateStructureMeter()){
- const plan=nwPlanJunctionWeld(base,request,m),a=base.world,b=after.world,eq=(x,y)=>nwCrossroadsEqual(x,y,m);
+ const plan=nwPlanJunctionWeld(base,request,m);
+ if(plan.waters){const root={...base,world:{...base.world,entities:base.world.entities.filter(e=>{m.spend();return e.id!==plan.sourceId;}).map(e=>{m.spend();return plan.replacements.get(e.id)||e;})}},c=nwCompleteCarrierEdit(base,root,m,{kind:'weld',sourceId:request.sourceId,targetId:request.targetId}),effects=[...plan.effects,...c.effects];if(!nwCrossroadsEqual(c.project,after,m)||!nwCrossroadsEqual(effects,reported,m))nwCrossroadsFail('weld bridge complete delta differs','INTERNAL_VERIFICATION_DEFECT');nwValidateRelationships(after,m);return effects;}
+
+ const a=base.world,b=after.world,eq=(x,y)=>nwCrossroadsEqual(x,y,m);
  if(!eq({...base,world:null},{...after,world:null})||!eq({...a,entities:null},{...b,entities:null})||b.entities.length!==a.entities.length-1)nwCrossroadsFail('weld changed unrelated records or metadata','INTERNAL_VERIFICATION_DEFECT');
  let index=0;
  for(const e of a.entities){

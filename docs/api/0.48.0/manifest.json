@@ -4239,6 +4239,23 @@
                   "distance"
                 ],
                 "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "bridge-carrier-retire"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId"
+                ],
+                "additionalProperties": false
               }
             ]
           },
@@ -8702,6 +8719,29 @@
         "additionalProperties": false
       },
       "note": "Complete atomic proposal, exact consent, original limits; no rerouting or topology inference."
+    },
+    {
+      "operation": "bridge-carrier-retire",
+      "description": "Explicit atomic retirement of an eligible unserved road or free pedestrian carrier and its affected bridge sections.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "bridge-carrier-retire"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "operation",
+          "targetId"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Exact full validation, consent and one Undo entry; no automatic bridge generation."
     }
   ],
   "responses": {

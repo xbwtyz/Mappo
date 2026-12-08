@@ -1,3 +1,4 @@
+import {nwRequireSupportedBridgeTransform} from './world-water.js';
 import {nwChooseTransformAccessLifecycle,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection} from './world-access-recovery.js';
 import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFailure } from './world-diagnostic.js';
 import { nwStageScaleRoots,nwNormalizeScaleIntent } from './world-scale.js';
@@ -25,8 +26,8 @@ function bounds(building,m){
 export function nwBuildScale(base,request,m,strategy='direct',reviewed=null,preferBetter=false){
  if(!['direct','same-provider','alternate-provider'].includes(strategy))fail('unknown strategy','INTERNAL_VERIFICATION_DEFECT');
  const stage=nwStageScaleRoots(base,request,m),w=base.world,changed=new Set(stage.changedIds);
- const old=new Map(),after=new Map(),bindings=new Map(),connections=new Map(),effects=new Map(),edges=new Map(),rows=new Map(),reassignments=[];
- for(const e of w.entities){m.spend();old.set(e.id,e);}
+ const bridges=[],old=new Map(),after=new Map(),bindings=new Map(),connections=new Map(),effects=new Map(),edges=new Map(),rows=new Map(),reassignments=[];
+ for(const e of w.entities){m.spend();old.set(e.id,e);if(e.kind==='bridgeSpan')bridges.push(e);}
  for(const e of stage.project.world.entities){m.spend();after.set(e.id,e);}
  for(const r of w.relations){
   m.spend();
@@ -93,7 +94,7 @@ export function nwBuildScale(base,request,m,strategy='direct',reviewed=null,pref
  }
  const list=[...effects.values()].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
  const project={...base,world:{...w,entities:w.entities.map(e=>{m.spend();return after.get(e.id);}),relations:w.relations.map(r=>{m.spend();return edges.get(r.id)||r;})}};
- const evidence=nwValidateRelationships(project,m);
+ nwRequireSupportedBridgeTransform(bridges,list,m);const evidence=nwValidateRelationships(project,m);
  return {project,intent:stage.intent,effects:list,evidence,reassignments};
 }
 function nwScaleRecoveryArgs(request){
@@ -158,10 +159,10 @@ export function nwVerifyReviewedScaleDelta(base,after,request,plan,reported,m){
  if(!eq({...base,world:null},{...after,world:null})||
     !eq({...a,entities:null,relations:null},{...b,entities:null,relations:null})||
     a.entities.length!==b.entities.length||a.relations.length!==b.relations.length)bad('world metadata or lifecycle changed');
- const originals=new Map(),expected=new Map(),expectedEdges=new Map(),bindings=new Map(),connections=new Map();
+ const bridges=[],originals=new Map(),expected=new Map(),expectedEdges=new Map(),bindings=new Map(),connections=new Map();
  const changed=new Set(stage.changedIds),effects=new Map(),actualRows=[];
  for(let i=0;i<a.entities.length;i++){
-  m.spend();const old=a.entities[i];originals.set(old.id,old);expected.set(old.id,stage.project.world.entities[i]);
+  m.spend();const old=a.entities[i];if(old.kind==='bridgeSpan')bridges.push(old);originals.set(old.id,old);expected.set(old.id,stage.project.world.entities[i]);
  }
  for(const edge of a.relations){
   m.spend();expectedEdges.set(edge.id,edge);
@@ -225,6 +226,6 @@ export function nwVerifyReviewedScaleDelta(base,after,request,plan,reported,m){
  }
  const actual=[...effects.values()].sort((x,y)=>{m.spend();return x.id<y.id?-1:x.id>y.id?1:0;});
  if(!eq(actual,reported))bad('reported scale effects differ');
- nwValidateRelationships(after,m);
+ nwRequireSupportedBridgeTransform(bridges,actual,m);nwValidateRelationships(after,m);
  return actual;
 }

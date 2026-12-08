@@ -748,6 +748,7 @@ test('Royal Archives: all canonical edit variants match manifest and public admi
  requests.push({operation:'automatic-crossing',edit:{operation:'road-draw',nodes:[{x:300,y:0},{x:400,y:0}],width:4}},{operation:'bridge-customize',targetId:p.id,appearance:'stone'});
  requests.push({operation:'water-translate',targetId:p.id,dx:1,dy:0});
  requests.push({operation:'bridge-end-adjust',targetId:p.id,intervalIndex:0,end:'end',distance:65});
+ requests.push({operation:'bridge-carrier-retire',targetId:p.id});
  const seen=new Set(),reference=api.edit.vertexReference();
  assert.equal(requests.length,manifest.operations.length);
  for(const request of requests){

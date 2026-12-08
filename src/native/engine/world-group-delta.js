@@ -1,3 +1,4 @@
+import {nwRepairMovedRoadBridges} from './world-water.js';
 import {nwBridgeJunctionFollowers} from './world-geometry.js';
 import {nwVerifyMovingBridges} from './world-transaction-delta.js';
 import { nwMoveBentStation } from './world-transformation.js';
@@ -235,8 +236,8 @@ export function nwVerifyGroupDelta(base,after,request,plan,reported,m=nwCreateSt
   if(i.allowAccessLoss===true||!nwGroupDeltaEqual(plan,{strategy:'dynamic-crossroads'},m))nwGroupDeltaFail('invalid crossroads root or plan');
   for(const id of i.targetIds){m.spend();if(!['road','junction'].includes(s.old.get(id)?.kind))nwGroupDeltaFail('crossroads requires network-only group');}
   const staged={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return s.after.get(e.id);})}};
-  const root=nwVerifyGroupMovementRecords(base,staged,i,{strategy:'direct'},s.inventory.mandatoryEffects,m,base,true);
-  return nwVerifyComposedCrossroads(base,staged,after,root,reported,m);
+  const root=nwVerifyGroupMovementRecords(base,staged,i,{strategy:'direct'},s.inventory.mandatoryEffects,m,base,true),c=s.hasBridges?nwRepairMovedRoadBridges(base,staged,m,i):{project:staged,effects:[]},effects=[...root,...c.effects.map(e=>({...e,actor:'automated'}))];
+  return nwVerifyComposedCrossroads(base,c.project,after,effects,reported,m);
  }
  if(!plan.strategy.startsWith('clearance-'))return nwVerifyGroupMovementDelta(base,after,request,plan,reported,m);
  if(!allowClearance)nwGroupDeltaFail('group clearance not authorized');

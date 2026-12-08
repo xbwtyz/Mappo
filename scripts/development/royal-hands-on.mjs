@@ -38,3 +38,5 @@ export function buildMovedCrossingBaseline(){return buildFrozenBaseline('6990fca
 export function buildBridgeWidgetsBaseline(){return buildFrozenBaseline('2e347bf4c448861003c039d9532c862c54fb5244','e6475891f6de427396b08c04b612d59d68820d9c556a68bc6174cd97aeadb0cd');}
 
 export function buildBridgeMiddleBaseline(){return buildFrozenBaseline('5a7e73f5604e60aa0f1a22a6bf1714969eedaebe','ab0affb774d35b90a55cb6554334f23c28947c3d9057ae41253efbe14f15ab1e');}
+
+export function buildWatersLifecycleBaseline(){return buildFrozenBaseline('bfe2a32b2248f41682323c1ee48c1f897166e375','0297e6d9ac015ebf7f40e75dfad33673ab857f24b68fe43f63956cb2c451194e');}

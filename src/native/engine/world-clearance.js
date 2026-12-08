@@ -13,10 +13,10 @@ function nwClearFail(s,code='CANDIDATE_UNAVAILABLE',evidence={}){throw new NwDia
 function nwClearSorted(items){return [...items].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);}
 function nwClearEqual(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
 function nwClearIndex(w,m){
- const es=new Map(),bindings=new Map(),consumers=new Map();
- for(const e of w.entities){m.spend();es.set(e.id,e);}
+ const es=new Map(),bindings=new Map(),consumers=new Map(),bridges=[];
+ for(const e of w.entities){m.spend();es.set(e.id,e);if(e.kind==='bridgeSpan')bridges.push(e);}
  for(const r of w.relations){m.spend();if(r.kind==='access-binding'){bindings.set(r.sourceId,r);const list=consumers.get(r.targetId)||[];list.push(r.sourceId);consumers.set(r.targetId,list);}}
- return {es,bindings,consumers};
+ return {es,bindings,consumers,bridges};
 }
 export function nwNormalizeClearance(q){
  if(q?.operation==='group-retire'){
@@ -181,6 +181,7 @@ function nwClearRetirement(w,index,roots,adaptive,m,roadClearance=false,protecte
    remove.set(path.id,{id:path.id,kind:path.kind,action:'retire',actor:'automated'});
   }
  }
+ if(!adaptive)for(const b of index.bridges){m.spend();const ids=b.geometry.intervals.map(a=>a.carrierId);if(!ids.some(id=>remove.has(id)))continue;if(!ids.every(id=>remove.has(id)))nwClearFail('bridge has surviving carriers; retire one road with its supported span trim or select the complete route','RELATIONSHIP_CONFLICT',{affectedRecordIds:[b.id,...ids].slice(0,32)});nwRequireAuthority(nwCreateAuthority(w,m),{id:b.id,actor:'automated',action:'retire'},{defaultAllowed:true,guard:true});remove.set(b.id,{id:b.id,kind:'bridgeSpan',action:'retire',actor:'automated'});}
  for(const r of w.relations){
   m.spend();const source=remove.get(r.sourceId),dest=remove.get(r.targetId);
   if(!source&&!dest)continue;

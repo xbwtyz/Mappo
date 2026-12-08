@@ -1,3 +1,4 @@
+import {nwRepairMovedRoadBridges} from './world-water.js';
 import {nwBridgeJunctionFollowers} from './world-geometry.js';
 import {nwLedgerMeasure,nwLedgerAttempt} from './world-ledger.js';
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
@@ -106,17 +107,17 @@ function nwCoordForgeRoot(base,i,m){
  if(intent.allowAccessLoss===true)nwCoordFail('permissive crossroads not yet supported','CANDIDATE_UNSUPPORTED');
  const target=base.world.entities.find(e=>{m.spend();return e.id===intent.targetId;});
  if(!target||!['road','junction'].includes(target.kind))nwCoordFail('crossroads requires network root','CANDIDATE_UNSUPPORTED');
- const moved=new Set(target.kind==='road'?[target.payload.startId,target.payload.endId]:[target.id]),effects=[];
+ const moved=new Set(target.kind==='road'?[target.payload.startId,target.payload.endId]:[target.id]),effects=[];let waters=false;
  const followers=nwBridgeJunctionFollowers(base.world,moved,new Set([target.id]),m),followerRoads=new Set(followers.map(f=>f.roadId));for(const f of followers){m.spend();moved.add(f.junctionId);}
  for(const e of base.world.entities){
-  m.spend();
+  m.spend();if(e.kind==='bridgeSpan'||e.kind==='waterBody')waters=true;
   if(moved.has(e.id))effects.push({id:e.id,kind:'junction',action:'translate'});
   else if(e.kind==='road'&&(moved.has(e.payload.startId)||moved.has(e.payload.endId)))effects.push({id:e.id,kind:'road',action:e.id===target.id||followerRoads.has(e.id)?'translate':'reshape'});
  }
  effects.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
- const staged=nwCoordStageAccessRecovery(intent)(base,m);
+ const raw=nwCoordStageAccessRecovery(intent)(base,m),c=waters?nwRepairMovedRoadBridges(base,raw,m,intent):{project:raw,effects:[]},staged=c.project;effects.push(...c.effects);effects.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
  nwVerifyTranslationDelta(base,staged,intent,effects,m);
- nwMovePolicy(base.world,effects,intent.targetId,m);
+ nwMovePolicy(staged.world,effects,intent.targetId,m);
  return {intent,staged,effects:effects.map(e=>{m.spend();return {...e,actor:e.id===target.id?'manual':'automated'};})};
 }
 function nwCoordGroupForge(base,intent,m){
@@ -128,9 +129,9 @@ function nwCoordGroupForge(base,intent,m){
  for(const id of s.intent.targetIds){m.spend();const e=s.old.get(id);if(e.kind==='road'&&e.geometry.interior.length)nwRequireAuthority(authority,{id,actor:'manual',action:'reshape'},{defaultAllowed:true});}
  for(const e of list){m.spend();nwRequireAuthority(authority,e,{defaultAllowed:true});}
  for(const e of s.inventory.relationGuards){m.spend();nwRequireAuthority(authority,e,{defaultAllowed:true,guard:true});}
- const staged={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return s.after.get(e.id);})}};
+ const raw={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return s.after.get(e.id);})}},c=s.hasBridges?nwRepairMovedRoadBridges(base,raw,m,intent):{project:raw,effects:[]},staged=c.project,rootEffects=[...list,...c.effects.map(e=>({...e,actor:'automated'}))];
  const out=nwBuildStagedCrossroads(base,staged,m);
- return {...out,intent:s.intent,effects:nwComposeCrossroadsEffects(list,out.effects,m)};
+ return {...out,intent:s.intent,effects:nwComposeCrossroadsEffects(rootEffects,out.effects,m)};
 }
 export function nwBuildCoordinated(base,i,plan,m=nwCreateStructureMeter()){
  if(plan.strategy==='dynamic-crossroads'){

@@ -18,7 +18,7 @@ export function nwVerifyTranslationDelta(before,after,intent,reported,m=nwCreate
 function nwVerifyTranslationCore(before,after,intent,reported,m,bridgeProof){
  const a=before.world,b=after.world;
  if(before.schemaVersion!==after.schemaVersion||a.id!==b.id||a.name!==b.name||a.units!==b.units||a.coordinateSystem!==b.coordinateSystem)nwDeltaFail('world metadata changed');
- if(bridgeProof&&['road','junction'].includes(a.entities.find(e=>{m.spend();return e.id===intent.targetId;})?.kind)&&(a.entities.some(e=>{m.spend();return e.kind==='bridgeSpan';})||reported.some(e=>{m.spend();return e.kind==='bridgeSpan';}))){const bridges=new Map();for(const e of a.entities){m.spend();if(e.kind==='bridgeSpan')bridges.set(e.id,e);}return nwVerifyMovingBridges(before,after,intent,reported,m,bridges,false,(root,rows)=>nwVerifyTranslationCore(before,root,intent,rows,m,false));}
+ if(bridgeProof&&['road','junction','building'].includes(a.entities.find(e=>{m.spend();return e.id===intent.targetId;})?.kind)&&(a.entities.some(e=>{m.spend();return e.kind==='bridgeSpan';})||reported.some(e=>{m.spend();return e.kind==='bridgeSpan';}))){const bridges=new Map();for(const e of a.entities){m.spend();if(e.kind==='bridgeSpan')bridges.set(e.id,e);}return nwVerifyMovingBridges(before,after,intent,reported,m,bridges,false,(root,rows)=>nwVerifyTranslationCore(before,root,intent,rows,m,false));}
  nwAssertMonotoneAllocation(a.allocation,b.allocation,m);
  if(!nwDeltaEqual(a.allocation,b.allocation,m)||!nwDeltaEqual(a.policies,b.policies,m))nwDeltaFail('allocation or policy changed');
  if(a.entities.length!==b.entities.length||a.relations.length!==b.relations.length)nwDeltaFail('unexpected lifecycle changes');

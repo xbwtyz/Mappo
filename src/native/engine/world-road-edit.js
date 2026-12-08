@@ -1,3 +1,4 @@
+import {nwCompleteCarrierEdit} from './world-water.js';
 import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFailure } from './world-diagnostic.js';
 import {nwChooseTransformAccessLifecycle,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection} from './world-access-recovery.js';
 import { nwInspectCrossroads,nwSurveyStagedCrossroads,nwSurveyDrawCrossroads,nwBuildStagedCrossroads,nwComposeCrossroadsEffects,nwVerifyComposedCrossroads,nwPlanJunctionWeld,nwBuildJunctionWeld,nwVerifyJunctionWeld } from './world-crossroads.js';
@@ -153,8 +154,8 @@ function nwRoadEditScope(base,i,m,drawContact=false,inventory=null){
 // untouched interior vertex. Existing vertices are promoted exactly; new
 // points use the existing bounded binary64 construction on one segment.
 function nwRoadSplitPlan(base,i,m){
- const w=base.world,es=new Map(),scopes=new Set();
- for(const e of w.entities){m.spend();es.set(e.id,e);if(['region','settlement'].includes(e.kind))scopes.add(e.id);}
+ const w=base.world,es=new Map(),scopes=new Set();let waters=false;
+ for(const e of w.entities){m.spend();es.set(e.id,e);if(e.kind==='waterBody'||e.kind==='bridgeSpan')waters=true;if(['region','settlement'].includes(e.kind))scopes.add(e.id);}
  const road=es.get(i.targetId);
  if(road?.kind!=='road')nwRoadEditFail('select a road','INVALID_INPUT');
  const points=nwRoadCentreline(road,es),lengths=[];
@@ -196,7 +197,7 @@ function nwRoadSplitPlan(base,i,m){
    changed.set(rel.id,station-cut);
   }
  }
- return {road,p,cut,firstInterior,secondInterior,changed};
+ return {road,p,cut,firstInterior,secondInterior,changed,waters};
 }
 function nwRoadSplitEffects(plan,junctionId,roadId){
  return [{id:plan.road.id,kind:'road',action:'reshape',actor:'manual'},{id:junctionId,kind:'junction',action:'create',actor:'manual'},{id:roadId,kind:'road',action:'create',actor:'manual'},...[...plan.changed.keys()].sort().map(id=>({id,kind:'connection',action:'rebind',actor:'manual'}))];
@@ -290,8 +291,8 @@ function nwVerifyCrossroads(base,after,i,res,plan,reported,m){
 // Preserve the straight centreline within the split construction budget,
 // retained direction and physical stations. No real bend or branch merging.
 function nwRoadMergePlan(base,i,m){
- const w=base.world,es=new Map(),incident=[];
- for(const e of w.entities){m.spend();es.set(e.id,e);if(e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(i.targetId))incident.push(e);}
+ const w=base.world,es=new Map(),incident=[];let waters=false;
+ for(const e of w.entities){m.spend();es.set(e.id,e);if(e.kind==='waterBody'||e.kind==='bridgeSpan')waters=true;if(e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(i.targetId))incident.push(e);}
  const junction=es.get(i.targetId);
  if(junction?.kind!=='junction')nwRoadEditFail('select a junction');
  if(incident.length!==2)nwRoadEditFail('merge requires exactly two incident roads','RELATIONSHIP_CONFLICT',{affectedRecordIds:[junction.id]});
@@ -325,16 +326,18 @@ function nwRoadMergePlan(base,i,m){
  }
  const retained={...keep,payload:{...keep.payload,startId,endId}};
  const effects=[{id:keep.id,kind:'road',action:'reshape',actor:'manual'},{id:drop.id,kind:'road',action:'retire',actor:'manual'},{id:j,kind:'junction',action:'retire',actor:'manual'},...[...changes.keys()].sort((a,b)=>{m.spend();return a<b?-1:a>b?1:0;}).map(id=>({id,kind:'connection',action:'rebind',actor:'manual'}))];
- return {keep,drop,j,retained,changes,effects,reservation:nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,[],m)};
+ return {keep,drop,j,retained,changes,effects,waters,bridgeRemap:{kind:'merge',keepId:keep.id,dropId:drop.id,keepLength,dropLength,prepend,reverseDrop},reservation:nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,[],m)};
 }
 function nwBuildRoadMerge(base,i,res,plan,m){
  const w=base.world,entities=[];
  for(const e of w.entities){m.spend();if(e.id!==plan.drop.id&&e.id!==plan.j)entities.push(e.id===plan.keep.id?plan.retained:e);}
  const relations=w.relations.map(r=>{m.spend();return plan.changes.get(r.id)||r;});
- const project={...base,world:{...w,entities,relations,allocation:res.allocation}},evidence=nwValidateRelationships(project,m);
- return {project,intent:i,effects:plan.effects,evidence};
+ const root={...base,world:{...w,entities,relations,allocation:res.allocation}},completion=plan.waters?nwCompleteCarrierEdit(base,root,m,plan.bridgeRemap):{project:root,effects:[]},project=completion.project,evidence=nwValidateRelationships(project,m);
+ return {project,intent:i,effects:[...plan.effects,...completion.effects],evidence};
 }
 function nwVerifyRoadMerge(base,after,plan,reported,m){
+ if(plan.waters){const entities=base.world.entities.filter(e=>{m.spend();return e.id!==plan.drop.id&&e.id!==plan.j;}).map(e=>{m.spend();return e.id===plan.keep.id?plan.retained:e;}),relations=base.world.relations.map(r=>{m.spend();return plan.changes.get(r.id)||r;}),root={...base,world:{...base.world,entities,relations,allocation:plan.reservation.allocation}},c=nwCompleteCarrierEdit(base,root,m,plan.bridgeRemap);if(!nwRoadEditEq(c.project,after,m)||!nwRoadEditEq([...plan.effects,...c.effects],reported,m))nwRoadEditFail('merge bridge complete delta differs','INTERNAL_VERIFICATION_DEFECT');nwValidateRelationships(after,m);return reported;}
+
  const a=base.world,b=after.world,eq=(x,y)=>nwRoadEditEq(x,y,m);
  if(!eq({...base,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null,allocation:null},{...b,entities:null,relations:null,allocation:null}))nwRoadEditFail('merge unrelated metadata changed','INTERNAL_VERIFICATION_DEFECT');
  const remaining=new Map();for(const e of b.entities){m.spend();if(remaining.has(e.id))nwRoadEditFail('duplicate merge entity','INTERNAL_VERIFICATION_DEFECT');remaining.set(e.id,e);}
@@ -354,8 +357,8 @@ function nwVerifyRoadMerge(base,after,plan,reported,m){
 // access repair. Endpoints, width, identity and allocation stay fixed.
 // The detached helper preserves/rebuilds eligible stations and paths only.
 function nwRoadReshapePlan(base,i,m){
- const w=base.world;let target=null;
- for(const e of w.entities){m.spend();if(e.id===i.targetId)target=e;}
+ const w=base.world;let target=null,waters=false;
+ for(const e of w.entities){m.spend();if(e.kind==='waterBody'||e.kind==='bridgeSpan')waters=true;if(e.id===i.targetId)target=e;}
  if(target?.kind!=='road')nwRoadEditFail('select a road');
  const authority=nwCreateAuthority(w,m);
  nwRequireAuthority(authority,{id:target.id,actor:'manual',action:'reshape'},{guard:true});
@@ -370,7 +373,7 @@ function nwRoadReshapePlan(base,i,m){
   if(['admin-owner','member-of'].includes(r.kind)&&r.sourceId===target.id)continue;
   nwRoadEditFail('unsupported road reshape relationship','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[target.id,r.id]});
  }
- return {target,record:{...target,geometry:{...target.geometry,interior}},effects:[{id:target.id,kind:'road',action:'reshape',actor:'manual'}],reservation:nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,[],m)};
+ return {target,waters,record:{...target,geometry:{...target.geometry,interior}},effects:[{id:target.id,kind:'road',action:'reshape',actor:'manual'}],reservation:nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,[],m)};
 }
 function nwRoadReshapeEffects(plan,repair,m){
  return [...plan.effects,...repair.effects].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
@@ -380,9 +383,11 @@ function nwBuildRoadReshape(base,i,res,plan,m){
  const entities=w.entities.map(e=>{m.spend();return e.id===plan.target.id?plan.record:repair.entityChanges.get(e.id)||e;});
  const relations=w.relations.map(r=>{m.spend();return repair.relationChanges.get(r.id)||r;});
  const project={...base,world:{...w,entities,relations,allocation:res.allocation}};
- return {project,intent:i,effects:nwRoadReshapeEffects(plan,repair,m),evidence:nwValidateRelationships(project,m)};
+ const c=plan.waters?nwCompleteCarrierEdit(base,project,m):{project,effects:[]};return {project:c.project,intent:i,effects:[...nwRoadReshapeEffects(plan,repair,m),...c.effects],evidence:nwValidateRelationships(c.project,m)};
 }
 function nwVerifyRoadReshape(base,after,plan,reported,m){
+ if(plan.waters){const repair=nwRepairReshapedRoadDependents(base,plan.target,plan.record,m),entities=base.world.entities.map(e=>{m.spend();return e.id===plan.target.id?plan.record:repair.entityChanges.get(e.id)||e;}),relations=base.world.relations.map(r=>{m.spend();return repair.relationChanges.get(r.id)||r;}),root={...base,world:{...base.world,entities,relations,allocation:plan.reservation.allocation}},c=nwCompleteCarrierEdit(base,root,m);if(!nwRoadEditEq(c.project,after,m)||!nwRoadEditEq([...nwRoadReshapeEffects(plan,repair,m),...c.effects],reported,m))nwRoadEditFail('road reshape bridge complete delta differs','INTERNAL_VERIFICATION_DEFECT');nwValidateRelationships(after,m);return reported;}
+
  const a=base.world,b=after.world,eq=(x,y)=>nwRoadEditEq(x,y,m);
  if(!eq({...base,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null,allocation:null},{...b,entities:null,relations:null,allocation:null})||a.entities.length!==b.entities.length||a.relations.length!==b.relations.length)nwRoadEditFail('road reshape unrelated metadata changed','INTERNAL_VERIFICATION_DEFECT');
  // Derive the bounded repair from original records and exact root intent,
@@ -403,8 +408,8 @@ function nwVerifyRoadReshape(base,after,plan,reported,m){
 
 // CW-2: independent width with bounded junction contact and strict access.
 function nwRoadWidthPlan(base,i,m){
- const w=base.world,es=new Map();
- for(const e of w.entities){m.spend();es.set(e.id,e);}
+ const w=base.world,es=new Map();let waters=false;
+ for(const e of w.entities){m.spend();es.set(e.id,e);if(e.kind==='waterBody'||e.kind==='bridgeSpan')waters=true;}
  const target=es.get(i.targetId);
  if(target?.kind!=='road')nwRoadEditFail('select a road');
  if(i.width===target.payload.width)nwRoadEditFail('no actual road width change');
@@ -433,16 +438,18 @@ function nwRoadWidthPlan(base,i,m){
    }
   }
  }
- return {target,record,effects:[{id:target.id,kind:'road',action:'reshape',actor:'manual'}],reservation:nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,[],m)};
+ return {target,record,waters,effects:[{id:target.id,kind:'road',action:'reshape',actor:'manual'}],reservation:nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,[],m)};
 }
 function nwBuildRoadWidth(base,i,res,plan,m){
  const w=base.world,repair=nwRepairReshapedRoadDependents(base,plan.target,plan.record,m,false,true);
  const entities=w.entities.map(e=>{m.spend();return e.id===plan.target.id?plan.record:repair.entityChanges.get(e.id)||e;});
  const relations=w.relations.map(r=>{m.spend();return repair.relationChanges.get(r.id)||r;});
  const project={...base,world:{...w,entities,relations,allocation:res.allocation}};
- return {project,intent:i,effects:nwRoadReshapeEffects(plan,repair,m),evidence:nwValidateRelationships(project,m)};
+ const c=plan.waters?nwCompleteCarrierEdit(base,project,m):{project,effects:[]};return {project:c.project,intent:i,effects:[...nwRoadReshapeEffects(plan,repair,m),...c.effects],evidence:nwValidateRelationships(c.project,m)};
 }
 function nwVerifyRoadWidth(base,after,plan,reported,m){
+ if(plan.waters){const repair=nwRepairReshapedRoadDependents(base,plan.target,plan.record,m,false,true),entities=base.world.entities.map(e=>{m.spend();return e.id===plan.target.id?plan.record:repair.entityChanges.get(e.id)||e;}),relations=base.world.relations.map(r=>{m.spend();return repair.relationChanges.get(r.id)||r;}),root={...base,world:{...base.world,entities,relations,allocation:plan.reservation.allocation}},c=nwCompleteCarrierEdit(base,root,m);if(!nwRoadEditEq(c.project,after,m)||!nwRoadEditEq([...nwRoadReshapeEffects(plan,repair,m),...c.effects],reported,m))nwRoadEditFail('road width bridge complete delta differs','INTERNAL_VERIFICATION_DEFECT');nwValidateRelationships(after,m);return reported;}
+
  const a=base.world,b=after.world,eq=(x,y)=>nwRoadEditEq(x,y,m);
  if(!eq({...base,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null,allocation:null},{...b,entities:null,relations:null,allocation:null})||a.entities.length!==b.entities.length||a.relations.length!==b.relations.length)nwRoadEditFail('road width unrelated metadata changed','INTERNAL_VERIFICATION_DEFECT');
  const repair=nwRepairReshapedRoadDependents(base,plan.target,plan.record,m,false,true);
@@ -693,8 +700,8 @@ export function nwBuildRoadEdit(base,i,res,m=nwCreateStructureMeter()){
   entities.push({id:j.id,kind:'junction',origin:'authored',geometry:{kind:'point',position:p},payload:{}},{...road,id:r.id,origin:'authored',geometry:{...road.geometry,interior:secondInterior},payload:{...road.payload,startId:j.id}});
   const relations=w.relations.map(x=>{m.spend();return changed.has(x.id)?{...x,targetId:r.id,payload:{...x.payload,targetPort:{...x.payload.targetPort,distance:changed.get(x.id)}}}:x;});
   const project={...base,world:{...w,entities,relations,allocation:res.allocation}};
-  const evidence=nwValidateRelationships(project,m);
-  return {project,intent:i,effects:nwRoadSplitEffects(plan,j.id,r.id),evidence};
+  const completion=plan.waters?nwCompleteCarrierEdit(base,project,m,{kind:'split',roadId:road.id,cut:plan.cut,tailId:r.id}):{project,effects:[]},evidence=nwValidateRelationships(completion.project,m);
+  return {project:completion.project,intent:i,effects:[...nwRoadSplitEffects(plan,j.id,r.id),...completion.effects],evidence};
  }
  const create=nwRoadEditCreating(i),addition=create?nwRoadEditNew(i,res):null;
  const entities=w.entities.filter(e=>{m.spend();return create||e.id!==i.targetId;});
@@ -745,11 +752,12 @@ export function nwVerifyRoadEditDelta(base,after,i,res,reported,m=nwCreateStruct
  if(plan)return nwVerifyCrossroads(base,after,i,res,plan,reported,m);
  if(i.operation==='road-split'){
   const plan=nwRoadSplitPlan(base,i,m),[j,r]=expected.addresses,old=plan.road;
+  const originals=new Map();if(plan.waters)for(const e of a.entities){m.spend();if(e.kind==='bridgeSpan')originals.set(e.id,e);}const restored=plan.waters?{...after,world:{...after.world,entities:after.world.entities.map(e=>{m.spend();return originals.get(e.id)??e;})}}:after,completion=plan.waters?nwCompleteCarrierEdit(base,restored,m,{kind:'split',roadId:old.id,cut:plan.cut,tailId:r.id}):{project:after,effects:[]},bridges=new Map();if(plan.waters)for(const e of completion.project.world.entities){m.spend();if(e.kind==='bridgeSpan')bridges.set(e.id,e);}
   if(!eq({...base,world:null},{...after,world:null})||!eq({...a,allocation:null,entities:null,relations:null},{...b,allocation:null,entities:null,relations:null}))nwRoadEditFail('unrelated metadata changed','INTERNAL_VERIFICATION_DEFECT');
   const remaining=new Map();
   for(const e of b.entities){m.spend();if(remaining.has(e.id))nwRoadEditFail('duplicate entity','INTERNAL_VERIFICATION_DEFECT');remaining.set(e.id,e);}
   const take=(id,record)=>{m.spend();if(!eq(remaining.get(id),record))nwRoadEditFail('split entity delta differs: '+id,'INTERNAL_VERIFICATION_DEFECT');remaining.delete(id);};
-  for(const e of a.entities)take(e.id,e.id===i.targetId?{...e,geometry:{...e.geometry,interior:plan.firstInterior},payload:{...e.payload,endId:j.id}}:e);
+  for(const e of a.entities)take(e.id,e.id===i.targetId?{...e,geometry:{...e.geometry,interior:plan.firstInterior},payload:{...e.payload,endId:j.id}}:bridges.get(e.id)??e);
   take(j.id,{id:j.id,kind:'junction',origin:'authored',geometry:{kind:'point',position:plan.p},payload:{}});
   // Independently require exactly the reviewed partition and preserved fields.
   take(r.id,{...old,id:r.id,origin:'authored',geometry:{...old.geometry,interior:plan.secondInterior},payload:{...old.payload,startId:j.id}});
@@ -763,7 +771,7 @@ export function nwVerifyRoadEditDelta(base,after,i,res,reported,m=nwCreateStruct
     relationEffects.push({id:x.id,kind:'connection',action:'rebind',actor:'manual'});
    }else if(!eq(x,y))nwRoadEditFail('unrelated relation changed','INTERNAL_VERIFICATION_DEFECT');
   }
-  actual.push(...relationEffects.sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0));
+  actual.push(...relationEffects.sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0),...completion.effects);
   if(!eq(actual,reported))nwRoadEditFail('split effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
   nwValidateRelationships(after,m);return actual;
  }

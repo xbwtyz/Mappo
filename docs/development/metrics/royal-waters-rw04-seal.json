@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Royal Waters RW-04 supported carrier lifecycle integration",
+  "baseline": {
+    "source": "bfe2a32b2248f41682323c1ee48c1f897166e375",
+    "sha256": "0297e6d9ac015ebf7f40e75dfad33673ab857f24b68fe43f63956cb2c451194e",
+    "bytes": 1299178
+  },
+  "candidate": {
+    "sha256": "55f1e7e37027e985bf44fa473b04c1321357608531d9600ccca2a2248f9d4455",
+    "bytes": 1314435
+  },
+  "schema": 12,
+  "apiVersion": "0.48.0",
+  "limitsChanged": false,
+  "status": "implemented-local-focused-hosted-pending"
+}

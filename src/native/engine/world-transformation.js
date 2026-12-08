@@ -271,7 +271,7 @@ export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repai
  const entities=w.entities.map(e=>{m.spend();return changed.get(e.id)||e;});
  const edges=w.relations.map(e=>{m.spend();return relations.get(e.id)||e;});
  let project={...base,world:{...w,entities,relations:edges}},actual=list;
- if(hasBridges&&['road','junction'].includes(target.kind)){
+ if(hasBridges&&['road','junction','building'].includes(target.kind)){
   const completion=nwRepairMovedRoadBridges(base,project,m,intent);project=completion.project;
   if(completion.effects.length){nwMovePolicy(project.world,completion.effects,intent.targetId,m);actual=nwMoveSorted([...list,...completion.effects.map(e=>repairRoadAccess?{...e,actor:'automated'}:e)]);}
  }
