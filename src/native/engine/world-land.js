@@ -1,3 +1,4 @@
+import {nwIsBridgeIntent,nwNormalizeBridgeIntent,nwReserveBridge,nwBuildBridge,nwVerifyBridgeDelta} from './world-water.js';
 import { NwDiagnosticError,nwIsEngineRefusal } from './world-diagnostic.js';
 import { nwChooseAccessService,nwBuildAccessService,nwVerifyAccessServiceDelta } from './world-access-service.js';
 import { nwAccessProviderRows } from './world-access.js';
@@ -118,7 +119,7 @@ function nwLandContainerReserve(base,i,m){
  nwLandContainerScope(base.world,i,m);
  return nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,nwLandIsCreation(i)?[nwLandCreationKey(i)]:[],m);
 }
-function nwLandContainerBuild(base,i,res,m){
+function nwLandContainerBuild(base,i,res,m,complete=true){
  const w=base.world,{target,incident}=nwLandContainerScope(w,i,m),create=nwLandIsCreation(i),retire=i.operation==='container-retire',effects=[],entities=[],relations=[],removed=new Set(incident.map(r=>r.id));
  const addition=create?nwLandNewArea(i,nwLandId(res,nwLandCreationKey(i))):null;
  const continuation=!create&&!retire?{...target,geometry:nwLandGeometry(i)}:null;
@@ -129,7 +130,12 @@ function nwLandContainerBuild(base,i,res,m){
  effects.push({id:(addition||target).id,kind:(addition||target).kind,action:create?'create':retire?'retire':'reshape',actor:'manual'});
  effects.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
  const project={...base,world:{...w,entities,relations,allocation:create?res.allocation:w.allocation}};
- return {project,intent:i,effects,evidence:nwValidateRelationships(project,m)};
+ return {project,intent:i,effects,...(complete?{evidence:nwValidateRelationships(project,m)}:{})};
+}
+export function nwStageBridgeWater(base,request,m){
+ const i=nwNormalizeLandIntent(request,m);
+ if(!['container-create','container-reshape'].includes(i.operation)||i.operation==='container-create'&&i.containerKind!=='waterBody'||i.operation==='container-reshape'&&!base.world.entities.some(e=>{m.spend();return e.id===i.targetId&&e.kind==='waterBody';}))nwLandFail('combined construction requires water create or reshape');
+ const reservation=nwLandContainerReserve(base,i,m);return {...nwLandContainerBuild(base,i,reservation,m,false),reservation};
 }
 function nwLandContainerVerify(before,after,i,res,reported,m){
  const a=before.world,b=after.world,fail=s=>nwLandFail('container delta '+s,'INTERNAL_VERIFICATION_DEFECT');
@@ -289,7 +295,8 @@ function nwLandPairVerify(before,after,i,res,reported,m){
  const effects=nwLandPairEffects(p,m);if(!eq(effects,reported))fail('effect inventory differs');
  if(!i.policyLineage)nwValidateRelationships(after,m);return effects;
 }
-export function nwNormalizeLandIntent(q){
+export function nwNormalizeLandIntent(q,m=nwCreateStructureMeter()){
+ if(nwIsBridgeIntent(q))return nwNormalizeBridgeIntent(q,m);
  if(q&&Object.hasOwn(q,'policyLineage')){
   const d=Object.getOwnPropertyDescriptor(q,'policyLineage');if(!d.enumerable||!Object.hasOwn(d,'value')||d.value!=='preserve'||!['split','land-merge','container-retire'].includes(q.operation))nwLandFail('unsupported policy lineage request');
   const copy={};for(const key of Reflect.ownKeys(q)){const value=Object.getOwnPropertyDescriptor(q,key);if(typeof key!=='string'||!value.enumerable||!Object.hasOwn(value,'value'))nwLandFail('invalid lineage descriptor');if(key!=='policyLineage')copy[key]=value.value;}
@@ -310,6 +317,7 @@ export function nwNormalizeLandIntent(q){
 }
 // Reservation is computed only by the trusted host against its exact base.
 export function nwReserveLand(base,intent,m){
+ if(nwIsBridgeIntent(intent))return nwReserveBridge(base,intent,m);
  if(NW_LAND_PAIR_OPERATIONS.includes(intent.operation))return nwLandPairReserve(base,intent,m);
  if(NW_ADMIN_OPERATIONS.includes(intent.operation))return nwAdminReserve(base,intent,m);
  if(NW_CONTAINER_OPERATIONS.includes(intent.operation))return nwLandContainerReserve(base,intent,m);
@@ -459,12 +467,14 @@ function nwPolicyLineage(base,i,res,m){
  return {policies:{...w.policies,rules},transfers};
 }
 export function nwBuildLand(base,i,res,m=nwCreateStructureMeter()){
+ if(nwIsBridgeIntent(i))return nwBuildBridge(base,i,res,m);
  const result=nwBuildLandCore(base,i,res,m);if(!i.policyLineage)return result;
  const lineage=nwPolicyLineage(base,i,res,m),project={...result.project,world:{...result.project.world,policies:lineage.policies}};
  if(!nwAuthorityImpact(base,project,m).authorityPreserved)nwLandFail('lifecycle changes surviving effective permissions','AUTHORITY_RESTRICTION');
  nwValidateRelationships(project,m);return {...result,project,policyTransfers:lineage.transfers};
 }
 export function nwVerifyLandDelta(before,after,i,res,reported,m=nwCreateStructureMeter()){
+ if(nwIsBridgeIntent(i))return nwVerifyBridgeDelta(before,after,i,res,reported,m);
  if(!i.policyLineage)return nwVerifyLandDeltaCore(before,after,i,res,reported,m);
  const neutral={...after,world:{...after.world,policies:before.world.policies}};
  // The core independently checks every geometry, record, relationship and ID.

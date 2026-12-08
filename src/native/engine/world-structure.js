@@ -10,7 +10,7 @@ const NW_ORIGINS=['generated','authored','imported','duplicated','reconstructed'
 // Eligibility only: every effect still requires original authority and independent validation.
 export function nwIsProceduralOrigin(origin){return origin==='generated'||origin==='reconstructed';}
 const NW_ACTIONS=['rotate','translate','reshape','connect','detach','rebind','create','retire','reconstruct'];
-const NW_KINDS=['settlement','region','junction','road','parcel','building','accessPath','waterBody'];
+const NW_KINDS=['settlement','region','junction','road','parcel','building','accessPath','waterBody','bridgeSpan'];
 function nwFail(message,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,('Native world structure: '+message).slice(0,1000),evidence,'structure');}
 const NW_NATIVE_WORK_METERS=new WeakSet();
 // Research proof scopes may authenticate a native root meter without
@@ -127,6 +127,9 @@ function nwOwnedOriginalGeometry(g,kind,m){
  if(['settlement','region','parcel','waterBody'].includes(kind)){
   nwRecord(g,['kind','z','polygons'],'area',m);nwChoice(g.kind,['area'],'area kind');
   nwNumber(g.z,0,0,'area z');nwPolygons(g.polygons,m);
+ }else if(kind==='bridgeSpan'){
+  nwRecord(g,['kind','intervals'],'bridge geometry',m);nwChoice(g.kind,['carrierIntervals'],'bridge geometry kind');
+  for(const i of nwArray(g.intervals,NW_LIMITS.path,'bridge intervals',m,1)){nwRecord(i,['carrierId','fromDistance','toDistance'],'bridge interval',m);nwText(i.carrierId,128,'carrier ID');nwNumber(i.fromDistance,0,NW_LIMITS.coordinate*NW_LIMITS.path,'from station');nwNumber(i.toDistance,0,NW_LIMITS.coordinate*NW_LIMITS.path,'to station');if(i.fromDistance===i.toDistance)nwFail('bridge stations must differ');}
  }else if(kind==='junction'){
   nwRecord(g,['kind','position'],'point',m);nwChoice(g.kind,['point'],'point kind');nwXYZ(g.position,m);
  }else if(kind==='road'){
@@ -146,6 +149,7 @@ function nwOwnedOriginalGeometry(g,kind,m){
 function nwPortKey(k){if(typeof k!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(k))nwFail('port key');return k;}
 function nwOwnedOriginalPayload(p,kind,allocation,m){
  if(kind==='waterBody'){nwRecord(p,['waterKind','name'],'water payload',m);nwChoice(p.waterKind,['river','lake','ocean'],'water kind');nwText(p.name,256,'water name');}
+ else if(kind==='bridgeSpan'){nwRecord(p,['name','deckWidth'],'bridge payload',m);nwText(p.name,256,'bridge name');nwPositive(p.deckWidth,NW_LIMITS.coordinate,'deck width');}
  else if(kind==='settlement'||kind==='junction')nwRecord(p,[],'empty payload',m);
  else if(kind==='region'||kind==='parcel'){nwRecord(p,['role'],'role payload',m);nwChoice(p.role,[kind==='region'?'conceptual':'independent'],'role');}
  else if(kind==='road'||kind==='accessPath'){

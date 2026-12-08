@@ -8,7 +8,7 @@ export const NW_ADMIN_GROUP_LIMIT=32;
 function nwAdminFail(s){throw new NwDiagnosticError('INVALID_INPUT','Royal administration: '+s,{},'inspection');}
 export function nwAdminLayerPlan(plan,hidden){
  if(!hidden.size)return plan;
- return {...plan,areas:plan.areas.filter(a=>!hidden.has(a.kind)),roads:hidden.has('road')?[]:plan.roads,paths:hidden.has('accessPath')?[]:plan.paths,junctions:hidden.has('junction')?[]:plan.junctions};
+ return {...plan,areas:plan.areas.filter(a=>!hidden.has(a.kind)),roads:hidden.has('road')?[]:plan.roads,paths:plan.paths.filter(p=>!hidden.has(p.kind==='bridgeSpan'?'bridgeSpan':'accessPath')),junctions:hidden.has('junction')?[]:plan.junctions};
 }
 export function nwAdminFilter(project,hidden,kind='auto',origin='all'){
  if(!NW_INSPECT_KINDS.includes(kind)||!['all','generated','authored','imported','duplicated','reconstructed'].includes(origin))nwAdminFail('invalid selection filter');

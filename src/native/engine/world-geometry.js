@@ -582,7 +582,7 @@ function nwGeoLocalBuildings(project,boundary,structure,m,counts,indexContext){
  const {changed,unchanged}=boundary,es=project.world.entities,rows=[];
  let pairs=0;
  if(changed.length)for(const [i,e] of es.entries()){
-  m.spend();const g=e.geometry;
+  m.spend();const g=e.geometry;if(e.kind==='bridgeSpan')bridgePresent=true;
   try{
    const ps=nwGeoPrepared(g,m);
    if(!unchanged.has(i)){
@@ -619,12 +619,12 @@ function nwAccelerationOriginalnwValidateGeometry(project,m=nwCreateStructureMet
   previous=NW_GEO_INDEX_CONTEXTS.get(indexContext);NW_GEO_INDEX_CONTEXTS.set(indexContext,null);
  }
  const counts=pairTelemetry?{roadRoad:0,buildingBuilding:0,roadBuilding:0,roadRoadNarrow:0,buildingBuildingNarrow:0,roadBuildingNarrow:0}:null;
- const structure=nwValidateStructure(project,m),entities=new Map(),roads=[],buildings=[],waters=[];
+ const structure=nwValidateStructure(project,m),entities=new Map(),roads=[],buildings=[],waters=[];let bridgePresent=false;
  const boundary=localBase?nwGeoLocalBoundary(localBase,project,m):null;
  if(boundary)return nwGeoLocalBuildings(project,boundary,structure,m,counts,indexContext);
  for(const e of project.world.entities){m.spend();entities.set(e.id,e);}
  for(const e of entities.values()){
-  m.spend();const g=e.geometry;
+  m.spend();const g=e.geometry;if(e.kind==='bridgeSpan')bridgePresent=true;
   try{
   if(g.kind==='area'){nwGeoCheckCached(g.polygons,m);if(e.kind==='waterBody')waters.push(e);}
   else if(g.kind==='localArea'){
@@ -669,7 +669,7 @@ function nwAccelerationOriginalnwValidateGeometry(project,m=nwCreateStructureMet
    }
   }
  }
- if(waters.length)nwValidateWaterPhysical(project,m);
+ if(waters.length||bridgePresent)nwValidateWaterPhysical(project,m);
  if(indexContext!==null)NW_GEO_INDEX_CONTEXTS.set(indexContext,{roads:ri,buildings:bi});
  return Object.freeze({stage:'geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,roads:roads.length,buildings:buildings.length,work:m.snapshot(),...(counts?{pairTelemetry:Object.freeze(counts)}:{}),...(indexContext!==null?{indexLifecycle:Object.freeze({roads:rState.mode,buildings:bState.mode})}:{})});
  });
@@ -689,7 +689,7 @@ function nwAccelerationOriginalnwCreateResearchLocalGeometry(base,m=nwCreateStru
   for(const x of Object.values(v)){m.spend();todo.push(x);}
  }
  const w=base.world,es=new Map(),buildings=[],roads=[],ordinals=new Map();let waterPresent=false;
- for(const e of w.entities){m.spend();es.set(e.id,e);if(e.kind==='waterBody')waterPresent=true;}
+ for(const e of w.entities){m.spend();es.set(e.id,e);if(e.kind==='waterBody'||e.kind==='bridgeSpan')waterPresent=true;}
  for(const e of es.values()){
   m.spend();
   if(e.kind==='building'){

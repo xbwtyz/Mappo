@@ -44,7 +44,8 @@ function nwHostFreeze(v,known=null){
 }
 function nwHostWaterDocument(document,project,m){
  const {requiredDomains,...base}=document;
- return {...base,project,...(project.world.entities.some(e=>{m.spend();return e.kind==='waterBody';})?{formatVersion:2,requiredDomains:['mappo.waters/1']}:{formatVersion:1})};
+ let water=false,bridge=false;for(const e of project.world.entities){m.spend();if(e.kind==='waterBody')water=true;if(e.kind==='bridgeSpan')bridge=true;}
+ return {...base,project,...(water||bridge?{formatVersion:2,requiredDomains:['mappo.waters/1',...(bridge?['mappo.bridges/1']:[])]}:{formatVersion:1})};
 }
 export function nwSecureNamespace(){
  const crypto=globalThis.crypto;
@@ -338,7 +339,7 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
   try{
   const service=kind==='service',vertex=kind==='vertex',frontage=kind==='frontage',scale=kind==='scale',rotation=kind==='rotation',land=kind==='land',clearance=kind==='clearance',access=kind==='access',policy=kind==='policy',coordinated=kind==='coordinated',road=kind==='road',group=kind==='group',formation=kind==='formation',replication=kind==='replication';
   if(group&&(typeof allowGroupClearance!=='boolean'||typeof directOnly!=='boolean'||directOnly&&allowGroupClearance))throw new NwDiagnosticError('INVALID_INPUT','Invalid group recovery permission');
-  const intent=service?nwNormalizeAccessService(request):frontage?nwNormalizeFrontage(request,m):scale?nwNormalizeScaleIntent(request,m):rotation?nwNormalizeRotationIntent(request,m):formation?nwNormalizeFormation(request,m):replication?nwNormalizeReplication(request,m):group?nwNormalizeGroupIntent(request,m):road?nwNormalizeRoadEdit(request):land?nwNormalizeLandIntent(request):clearance?nwNormalizeClearance(request):access?nwNormalizeAccess(request):policy?nwNormalizePolicy(request):coordinated?nwNormalizeCoordinated(request):null;
+  const intent=service?nwNormalizeAccessService(request):frontage?nwNormalizeFrontage(request,m):scale?nwNormalizeScaleIntent(request,m):rotation?nwNormalizeRotationIntent(request,m):formation?nwNormalizeFormation(request,m):replication?nwNormalizeReplication(request,m):group?nwNormalizeGroupIntent(request,m):road?nwNormalizeRoadEdit(request):land?nwNormalizeLandIntent(request,m):clearance?nwNormalizeClearance(request):access?nwNormalizeAccess(request):policy?nwNormalizePolicy(request):coordinated?nwNormalizeCoordinated(request):null;
   const needsDistrict=editorQualifiedProfile&&(lastPreparationBase!==base||jurisdiction?.base===base&&!jurisdiction.district&&!preparationBudget.fullAttempted)&&coordinated&&!intent.allowAccessLoss&&!intent.allowClearance&&!intent.allowReconstruction&&project.world.entities.some(e=>{m.spend();return e.id===intent.targetId&&e.kind==='building'&&e.payload.functionalClass==='access-required';});
   const broadWriter=editorQualifiedProfile&&(transformScopedReview||road&&intent.operation==='road-split');
   const needsPreparation=editorQualifiedProfile&&(broadWriter||(replication&&intent.mode==='copy'||road&&intent.operation==='road-split'||needsDistrict));

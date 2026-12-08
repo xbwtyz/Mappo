@@ -22,7 +22,7 @@ const nwDiagnosticGuidance=Object.freeze({
  OPTIONAL_RECONSTRUCTION_CAP:'The optional reconstruction reached its bounded limit. Try a smaller edit.',
  NO_VERIFIED_CANDIDATE:'None of the attempted strategies passed validation. Inspect the individual causes; another position or shape may work.'
 });
-export function nwDiagnosticAdvice(d){if(d?.message?.startsWith('Royal Waters:'))return 'Reshape the shoreline or move the highlighted object clear of water, then review again. Unbridged crossings and wet junctions are refused. Cancel preserves the accepted city.';return d?nwDiagnosticGuidance[d.code]??'Inspect the technical details before retrying.':'Review the proposed retirements before applying.';}
+export function nwDiagnosticAdvice(d){if(d?.message?.startsWith('Royal Waters:'))return 'Use Bridges to declare or adjust an explicit span with dry ends and sufficient deck width, or reshape the shoreline / move the highlighted object. Wet junctions remain unsupported. Review again; Cancel preserves the accepted city.';return d?nwDiagnosticGuidance[d.code]??'Inspect the technical details before retrying.':'Review the proposed retirements before applying.';}
 export function nwDiagnosticEvidence(view,diagnostic,causes=[],retired=[]){
  const ids=[...new Set([...(diagnostic?.affectedRecordIds??[]),...retired.map(e=>e.id)])],wanted=new Set(ids),world=view.document.project.world,found=new Map();
  for(const e of [...world.entities,...world.relations])if(wanted.has(e.id))found.set(e.id,e);

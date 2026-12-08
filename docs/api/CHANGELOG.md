@@ -1,5 +1,17 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.46.0 — Royal Waters RW-03 (candidate)
+
+Adds explicit bridgeSpan records, metre-station bridge create/reshape/retire and atomic road/path+bridge and water+bridge commands. Required bridge domain `mappo.bridges/1` accompanies `mappo.waters/1` in format2. No automatic bridges, wet junctions or older-save migration. Schema12, all limits and previous version directories stay unchanged. Local focused/browser evidence and exact-head hosted status are recorded in the RW-03 checkpoint.
+
+## 0.45.0 — Royal Waters RW-02
+
+WaterBody creation/shoreline editing through container commands; required water domain and format2 admission. Retains format1 Schema12 admission.
+
+## 0.44.0 — Royal Law II
+
+Authority-preserving administrative and policy-lineage operations. Historical contract retained in its version directory.
+
 ## 0.43.0 — Royal Lands acceptance improvements (candidate)
 
 - RL-A3 candidate: optional `building-create.frontage` creates a functional building and verified access in one transaction; omission retains decorative behavior.

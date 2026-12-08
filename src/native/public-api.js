@@ -22,7 +22,8 @@ import {nwNormalizeClearance} from './world-clearance.js';
 import {NW_ARCHIVE_LIMITS} from './world-archive.js';
 import {nwLandCensus} from './world-geometry.js';
 import {NW_PUBLIC_API_VERSION,NW_SCHEMA_VERSION} from './version.js';
-const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath','waterBody']);
+import {nwIsBridgeIntent,nwNormalizeBridgeIntent} from './world-water.js';
+const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath','waterBody','bridgeSpan']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}
  return value;
@@ -179,7 +180,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   schemaVersion:NW_SCHEMA_VERSION,
   diagnosticVersion:NW_DIAGNOSTIC_VERSION,
   diagnosticCodes:NW_DIAGNOSTIC_CODES,
-  capabilities:Object.freeze(['world.read','world.landCensus','world.authorityAudit','world.administrativeImpact','edit.law','edit.recoveryPresets','world.generate','world.reset','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.land','edit.buildingCreate','edit.containers','edit.landPolygons','edit.administration','edit.landConsolidation','edit.retire','edit.policy','edit.translationModes','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadDraw','edit.roadSplit','edit.roadCrossroads','edit.dynamicCrossroads','edit.roadMerge','edit.junctionWeld','edit.roadReshape','edit.roadWidth','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.nonuniformScale','edit.localAxisScale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.accessService','edit.connectivityPolicy','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
+  capabilities:Object.freeze(['world.read','world.landCensus','world.authorityAudit','world.administrativeImpact','edit.law','edit.recoveryPresets','world.generate','world.reset','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.land','edit.bridges','edit.atomicCrossings','edit.buildingCreate','edit.containers','edit.landPolygons','edit.administration','edit.landConsolidation','edit.retire','edit.policy','edit.translationModes','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadDraw','edit.roadSplit','edit.roadCrossroads','edit.dynamicCrossroads','edit.roadMerge','edit.junctionWeld','edit.roadReshape','edit.roadWidth','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.nonuniformScale','edit.localAxisScale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.accessService','edit.connectivityPolicy','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
   world:guard({
    generate(q){return generatePublic(q);},
    reset(q){return generatePublic(q,true);},
@@ -213,6 +214,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
    clearDiagnosticJournal(){journal.clear();},
    preview(q,reference){
     nwValidatePublicConnectivityRequest(q);
+    if(nwIsBridgeIntent(q))return startReview(nwNormalizeBridgeIntent(q));
     if(q&&['translate-direct','translate-access','translate-adaptive'].includes(Object.getOwnPropertyDescriptor(q,'operation')?.value)){
      const i=nwPublicExactFields(q,['operation','targetId','dx','dy']);
      if(typeof i.targetId!=='string'||!Number.isFinite(i.dx)||!Number.isFinite(i.dy)||Math.abs(i.dx)>NW_TRANSLATION_MAX||Math.abs(i.dy)>NW_TRANSLATION_MAX||(!i.dx&&!i.dy))nwPublicFail('invalid translation intent');

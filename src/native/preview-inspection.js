@@ -5,7 +5,7 @@ import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwGeometryPointLocation } from './world-geometry.js';
 import { nwScreenToWorld } from './preview-renderer.js';
-export const NW_INSPECT_KINDS=Object.freeze(['auto','junction','building','accessPath','road','parcel','region','settlement','waterBody']);
+export const NW_INSPECT_KINDS=Object.freeze(['auto','junction','building','bridgeSpan','accessPath','road','parcel','region','settlement','waterBody']);
 const nwInspectClamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 function nwInspectCamera(c){
  return {x:nwInspectClamp(c.x,-NW_LIMITS.coordinate,NW_LIMITS.coordinate),y:nwInspectClamp(c.y,-NW_LIMITS.coordinate,NW_LIMITS.coordinate),zoom:nwInspectClamp(c.zoom,NW_ARCHIVE_LIMITS.zoomMin,NW_ARCHIVE_LIMITS.zoomMax)};
@@ -29,8 +29,8 @@ function nwInspectHits(plan,p,camera,kind,m,firstOnly){
  for(const k of kinds){
   const candidates=[];
   if(k==='junction')for(const j of plan.junctions){m.spend();const d=Math.hypot(p.x-j.position.x,p.y-j.position.y);if(d<=(kind==='junction'?12:9)/camera.zoom)candidates.push({id:j.id,d});}
-  else if(k==='road'||k==='accessPath')for(const l of k==='road'?plan.roads:plan.paths){
-   m.spend();let d=Infinity;for(let i=0;i<l.points.length-1;i++){m.spend();d=Math.min(d,nwInspectDistance(p,l.points[i],l.points[i+1]));}
+  else if(k==='road'||k==='accessPath'||k==='bridgeSpan')for(const l of k==='road'?plan.roads:plan.paths){
+   m.spend();if((l.kind==='bridgeSpan')!==(k==='bridgeSpan'))continue;let d=Infinity;for(let i=0;i<l.points.length-1;i++){m.spend();d=Math.min(d,nwInspectDistance(p,l.points[i],l.points[i+1]));}
    if(d<=Math.max(l.width/2,tolerance))candidates.push({id:l.id,d});
   }else if(Math.abs(p.x)<=NW_LIMITS.coordinate&&Math.abs(p.y)<=NW_LIMITS.coordinate){
    for(const a of plan.areas){m.spend();if(a.kind===k&&nwGeometryPointLocation(p,a.polygons,m)!=='outside')candidates.push({id:a.id,d:0});}
@@ -58,7 +58,7 @@ export function nwBoxNativeCandidates(plan,a,b,kind='auto',m=nwCreateStructureMe
  const kinds=kind==='auto'?['junction','building','road','parcel']:[kind],hits=[];
  for(const k of kinds){
   if(k==='junction'){for(const j of plan.junctions){m.spend();if(inside(j.position))hits.push({id:j.id,kind:k});}}
-  else if(k==='road'||k==='accessPath'){for(const l of k==='road'?plan.roads:plan.paths){m.spend();if(l.points.length&&l.points.every(p=>inside(p,l.width/2)))hits.push({id:l.id,kind:k});}}
+  else if(k==='road'||k==='accessPath'||k==='bridgeSpan'){for(const l of k==='road'?plan.roads:plan.paths){m.spend();if((l.kind==='bridgeSpan')!==(k==='bridgeSpan'))continue;if(l.points.length&&l.points.every(p=>inside(p,l.width/2)))hits.push({id:l.id,kind:k});}}
   else for(const a of plan.areas){m.spend();if(a.kind===k&&a.polygons.length&&a.polygons.every(p=>p.outer.length&&p.outer.every(v=>inside(v))))hits.push({id:a.id,kind:k});}
  }
  return hits.sort((a,b)=>{m.spend();return kinds.indexOf(a.kind)-kinds.indexOf(b.kind)||(a.id<b.id?-1:a.id>b.id?1:0);});

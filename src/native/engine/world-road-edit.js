@@ -784,3 +784,14 @@ export function nwVerifyRoadEditDelta(base,after,i,res,reported,m=nwCreateStruct
  if(!eq(actual,reported))nwRoadEditFail('effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
  nwValidateRelationships(after,m);return actual;
 }
+
+// RW-03: trusted detached two-approach construction. Never an accepted city.
+// No crossing solver or access repair runs before the complete bridge proposal.
+export function nwStageBridgeRoad(base,request,m){
+ const i=nwNormalizeRoadEdit(request);
+ if(i.operation!=='road-draw'||i.nodes.length!==2)nwRoadEditFail('a bridged road requires two explicit dry approaches','UNSUPPORTED_CAPABILITY');
+ return nwRoadDrawPlan(base,i,m);
+}
+export function nwValidateBridgeRoad(project,created,m){
+ return nwRoadDrawValidate({project,created},m);
+}
