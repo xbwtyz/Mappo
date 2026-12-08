@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Royal Waters dependent bridge movement repair",
+  "baseline": {
+    "source": "126a81d6a7aa7d302434f08b465608088ef406b4",
+    "sha256": "6a252bac6699818348c627c6ab440f678972b1603aa9f42d58093e0251ba27f9",
+    "bytes": 1254525
+  },
+  "candidate": {
+    "sha256": "8f023ba448101f87bf415cb844bd2782174f0c094b30883c68328fd70dbd01e8",
+    "bytes": 1258746
+  },
+  "schema": 12,
+  "apiVersion": "0.47.0",
+  "limitsChanged": false,
+  "status": "local-focused-hosted-pending"
+}
