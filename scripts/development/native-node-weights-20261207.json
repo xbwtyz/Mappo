@@ -80,6 +80,12 @@
       "basis": "conservative targeted local estimate for7new Hands-On tests; hosted weight pending"
     },
     {
+      "file": "tests/native-law-ii.test.js",
+      "ms": 10000,
+      "tests": 9,
+      "basis": "conservative scheduling estimate for Royal Law II; not hosted timing"
+    },
+    {
       "file": "tests/native-preview-diagnostics.test.js",
       "ms": 97.435293,
       "tests": 5,
