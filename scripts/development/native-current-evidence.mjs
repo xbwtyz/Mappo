@@ -1,3 +1,4 @@
+import {qualifyGroupBridgeBrowser,verifyGroupBridgeReceipt,groupBridgeInputs} from './royal-group-bridge-browser.mjs';
 import {qualifyUsefulDiagnosticsBrowser,verifyUsefulDiagnosticsReceipt,usefulDiagnosticsInputs} from './royal-useful-diagnostics-browser.mjs';
 import {qualifyWaterMovementBrowser,verifyWaterMovementReceipt,waterMovementInputs} from './royal-water-movement-browser.mjs';
 import {qualifyAutomaticBridgesBrowser,verifyAutomaticBridgesReceipt,automaticBridgesInputs} from './royal-automatic-bridges-browser.mjs';
@@ -37,6 +38,7 @@ const bridgesInput=bridgesBrowserInputs();for(const engine of ['chromium','firef
 for(const engine of ['chromium','firefox'])verifyAutomaticBridgesReceipt(JSON.parse(await readFile(resolve(directory,prefix+'current-law-'+engine,'royal-automatic-bridges-'+engine+'.json'))),{...identity,sha256:manifest.sha256,engine,inputSha256:automaticBridgesInputs().inputSha256});
 for(const engine of ['chromium','firefox'])verifyWaterMovementReceipt(JSON.parse(await readFile(resolve(directory,prefix+'current-law-'+engine,'royal-water-movement-'+engine+'.json'))),{...identity,sha256:manifest.sha256,engine,inputSha256:waterMovementInputs().inputSha256});
 for(const engine of ['chromium','firefox'])verifyUsefulDiagnosticsReceipt(JSON.parse(await readFile(resolve(directory,prefix+'current-law-'+engine,'royal-useful-diagnostics-'+engine+'.json'))),{...identity,sha256:manifest.sha256,engine,inputSha256:usefulDiagnosticsInputs().inputSha256});
+for(const engine of ['chromium','firefox'])verifyGroupBridgeReceipt(JSON.parse(await readFile(resolve(directory,prefix+'current-law-'+engine,'royal-group-bridge-'+engine+'.json'))),{...identity,sha256:manifest.sha256,engine,inputSha256:groupBridgeInputs().inputSha256});
 await writeFile('artifacts/native-preview/browser-scout-evidence.json',JSON.stringify(core,null,2)+'\n');console.log('CURRENT_F_COMBINED '+JSON.stringify({...identity,sha256:manifest.sha256,active:true,workers:expected.length,apiPerEngine:30,mixedPerEngine:2,controlsPerEngine:2,blockersPerEngine:2}));return core;}
 export async function runCurrentWorker(lane){
  assert(currentBrowserLanes().includes(lane)&&lane!=='scout');assert.equal(process.env.MAPPO_BROWSER_LANE,lane);
@@ -54,7 +56,7 @@ export async function runCurrentWorker(lane){
  console.log('CURRENT_WORKER_FIXTURE_READY '+lane);
  const browser=await engines[engine].launch({headless:true});
  try{
-  if(lane.startsWith('current-law-')){const r=await qualifyRoyalLawBrowser(browser,engine,directory);await qualifyWatersBrowser(browser,engine,directory);await qualifyBridgesBrowser(browser,engine,directory);await qualifyAutomaticBridgesBrowser(browser,engine,directory);await qualifyWaterMovementBrowser(browser,engine,directory);await qualifyUsefulDiagnosticsBrowser(browser,engine,directory);return r;}
+  if(lane.startsWith('current-law-')){const r=await qualifyRoyalLawBrowser(browser,engine,directory);await qualifyWatersBrowser(browser,engine,directory);await qualifyBridgesBrowser(browser,engine,directory);await qualifyAutomaticBridgesBrowser(browser,engine,directory);await qualifyWaterMovementBrowser(browser,engine,directory);await qualifyUsefulDiagnosticsBrowser(browser,engine,directory);await qualifyGroupBridgeBrowser(browser,engine,directory);return r;}
   if(lane.startsWith('current-api-')){const r=await qualifyCurrentApi(browser,engine,dir,null,preparedMixed);await qualifyResponsivenessBrowser(browser,engine,directory);return r;}
   const r=await qualifyCurrentBlockers(browser,engine,dir);await qualifyHandsOnBrowser(browser,engine,directory,{part:'editing'});return r;
  }finally{await browser.close();}

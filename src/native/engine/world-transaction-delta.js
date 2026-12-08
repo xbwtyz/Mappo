@@ -158,11 +158,11 @@ function nwVerifyRoadRepairCore(before,after,i,reported,m,reassignments,allowNoR
  return actual;
 }
 
-function nwVerifyMovingBridges(before,after,i,reported,m,bridges,actors,verifyRoot){
+export function nwVerifyMovingBridges(before,after,i,reported,m,bridges,actors,verifyRoot){
  // Prove the original exact road/access delta with original bridge records
  // restored in a detached root. Then reconstruct the only allowed bridge
  // completion and compare the actual complete proposal and effect inventory.
- const root={...after,world:{...after.world,entities:after.world.entities.map(e=>{m.spend();return bridges.get(e.id)??e;})}},rows=reported.filter(e=>{m.spend();return !bridges.has(e.id);}),actualRoot=verifyRoot(root,rows),completion=nwRepairMovedRoadBridges(before,root,m);
+ const root={...after,world:{...after.world,entities:after.world.entities.map(e=>{m.spend();return bridges.get(e.id)??e;})}},rows=reported.filter(e=>{m.spend();return !bridges.has(e.id);}),actualRoot=verifyRoot(root,rows),completion=nwRepairMovedRoadBridges(before,root,m,i);
  if(!nwDeltaEqual(completion.project,after,m))nwDeltaFail('exact dependent bridge completion differs');
  const actual=[...actualRoot,...completion.effects.map(e=>actors?{...e,actor:'automated'}:e)].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
  if(!nwDeltaEqual(actual,reported,m))nwDeltaFail('dependent bridge effect inventory differs');

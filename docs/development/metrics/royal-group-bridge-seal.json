@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Royal grouped bridge movement",
+  "baseline": {
+    "source": "ccf9502133e6a4b39cc3036fd0a191cca7337ef4",
+    "sha256": "8a40707701e9790dd420338009aab1d30744c6ea37c29f8cfc52d1153a1b4f62",
+    "bytes": 1275181
+  },
+  "candidate": {
+    "sha256": "518f3ca9d029c5b31d43fbae90908e7da8dfc4b09cee5c7da70901549b609743",
+    "bytes": 1277350
+  },
+  "schema": 12,
+  "apiVersion": "0.48.0",
+  "limitsChanged": false,
+  "status": "local-focused-hosted-pending"
+}

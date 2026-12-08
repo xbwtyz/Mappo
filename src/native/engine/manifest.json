@@ -156,8 +156,8 @@
     },
     {
       "name": "world-group-delta.js",
-      "sha256": "11743b37569e2abd05817eb07bfe4f162f2557dec4c3c4912755f9c6ae75862d",
-      "bytes": 25331
+      "sha256": "6a5b580d257a1113ac1b0c7796ddadcff829817db373c23295490cced8af8a5c",
+      "bytes": 25742
     },
     {
       "name": "world-group-intent.js",
@@ -166,8 +166,8 @@
     },
     {
       "name": "world-group-translation.js",
-      "sha256": "678ec92da55949c012640f912f460e67e270ed069ad3811d89372df3811b324c",
-      "bytes": 9909
+      "sha256": "8c5fa20ffab8201bd9d4e0f1083acfada83a588fd43aafa0ac77689c3e9cdf1d",
+      "bytes": 10307
     },
     {
       "name": "world-history-bytes.js",
@@ -246,13 +246,13 @@
     },
     {
       "name": "world-transaction-delta.js",
-      "sha256": "330db604b2ea82d6fd49e9ccd95529d69138f8a47243a8f516ddebac437bf6fb",
-      "bytes": 14910
+      "sha256": "43c7636732d2d23eeef11666b2947b2a7e3295061b50ca2590f44f927652ef71",
+      "bytes": 14919
     },
     {
       "name": "world-transformation.js",
-      "sha256": "f5453733139472a565e9ba110c4cc7671e67ceba44ca3e46344fb30247bc17a0",
-      "bytes": 20237
+      "sha256": "f4287d0465953bc5edda6a5c56bef9084166d124d18f5b236853eb4079936dd6",
+      "bytes": 20244
     },
     {
       "name": "world-vertex-edit.js",
@@ -266,8 +266,8 @@
     },
     {
       "name": "world-water.js",
-      "sha256": "6024504bdfd36d41608025d5c109cae65e5bfc638c46158e138214d44b1936e3",
-      "bytes": 39077
+      "sha256": "5d1fae20b8b4306e0e0b225913f818f6dd99f43e2cae2e20907d61de2a835818",
+      "bytes": 40553
     }
   ],
   "fluency": {

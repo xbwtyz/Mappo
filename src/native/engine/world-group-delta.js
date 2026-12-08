@@ -1,3 +1,4 @@
+import {nwVerifyMovingBridges} from './world-transaction-delta.js';
 import { nwMoveBentStation } from './world-transformation.js';
 import { nwPosePoint } from './world-pose.js';
 import {nwVerifyAccessRecoveryCollection} from './world-access-recovery.js';
@@ -210,6 +211,7 @@ function nwVerifyGroupMovementRecords(base,after,request,plan,reported,m,authori
  return actual;
 }
 export function nwVerifyGroupMovementDelta(base,after,request,plan,reported,m=nwCreateStructureMeter(),authorityBase=base){
+ if(reported.some(e=>{m.spend();return e.kind==='bridgeSpan';})){const bridges=new Map();for(const e of base.world.entities){m.spend();if(e.kind==='bridgeSpan')bridges.set(e.id,e);}return nwVerifyMovingBridges(base,after,request,reported,m,bridges,true,(root,rows)=>nwVerifyGroupMovementRecords(base,root,request,plan,rows,m,authorityBase));}
  const actual=nwVerifyGroupMovementRecords(base,after,request,plan,reported,m,authorityBase);
  nwValidateRelationships(after,m);return actual;
 }

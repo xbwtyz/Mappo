@@ -269,7 +269,7 @@ export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repai
  const edges=w.relations.map(e=>{m.spend();return relations.get(e.id)||e;});
  let project={...base,world:{...w,entities,relations:edges}},actual=list;
  if(hasBridges&&['road','junction'].includes(target.kind)){
-  const completion=nwRepairMovedRoadBridges(base,project,m);project=completion.project;
+  const completion=nwRepairMovedRoadBridges(base,project,m,intent);project=completion.project;
   if(completion.effects.length){nwMovePolicy(w,completion.effects,intent.targetId,m);actual=nwMoveSorted([...list,...completion.effects.map(e=>repairRoadAccess?{...e,actor:'automated'}:e)]);}
  }
  const evidence=nwValidateRelationships(project,m);

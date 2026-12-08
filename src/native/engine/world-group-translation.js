@@ -1,3 +1,4 @@
+import {nwRepairMovedRoadBridges} from './world-water.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 import { nwPosePoint } from './world-pose.js';
 // RE-7C/D: simultaneous detached group candidate; no host or Apply authority.
@@ -10,8 +11,8 @@ import { nwValidateRelationships } from './world-relationships.js';
 function nwGroupDirectFail(s,code='CANDIDATE_UNAVAILABLE',evidence={}){throw new NwDiagnosticError(code,('Native group direct: '+s).slice(0,1000),evidence,'group');}
 export function nwStageGroupRoots(base,request,m){
  const inventory=nwInventoryGroupTranslation(base,request,m),{intent}=inventory,{dx,dy}=intent,w=base.world;
- const old=new Map(),after=new Map(),edges=new Map(),changedEdges=new Map(),effects=new Map();
- for(const e of w.entities){m.spend();old.set(e.id,e);after.set(e.id,e);}
+ const old=new Map(),after=new Map(),edges=new Map(),changedEdges=new Map(),effects=new Map();let hasBridges=false;
+ for(const e of w.entities){m.spend();old.set(e.id,e);after.set(e.id,e);if(e.kind==='bridgeSpan')hasBridges=true;}
  for(const r of w.relations){m.spend();edges.set(r.id,r);}
  const mark=e=>{m.spend();effects.set(e.id,e);};
  const movedPoint=p=>{
@@ -34,7 +35,7 @@ export function nwStageGroupRoots(base,request,m){
    replace(original,{...original.geometry,polygons:original.geometry.polygons.map(p=>{m.spend();return {outer:ring(p.outer),holes:p.holes.map(ring)};})});
   }
  }
- return {inventory,intent,old,after,edges,changedEdges,effects,mark,movedPoint,replace};
+ return {inventory,intent,old,after,edges,changedEdges,effects,mark,movedPoint,replace,hasBridges};
 }
 export function nwStageGroupAccessRecovery(base,request,m){
  const s=nwStageGroupRoots(base,request,m);
@@ -42,7 +43,7 @@ export function nwStageGroupAccessRecovery(base,request,m){
 }
 export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),strategy='direct',authorityBase=base,reviewed=null,preferBetter=false){
  if(!['direct','same-provider','alternate-provider'].includes(strategy))nwGroupDirectFail('unsupported candidate strategy','INTERNAL_VERIFICATION_DEFECT');
- const {inventory,intent,old,after,edges,changedEdges,effects,mark,movedPoint,replace}=nwStageGroupRoots(base,request,m),{dx,dy}=intent,w=base.world;
+ const {inventory,intent,old,after,edges,changedEdges,effects,mark,movedPoint,replace,hasBridges}=nwStageGroupRoots(base,request,m),{dx,dy}=intent,w=base.world;
  const repairGuards=new Set(),reassignments=[],reviewedRows=new Map();let repairs=0;
  if(reviewed!==null){
   if(strategy!=='alternate-provider'||!Array.isArray(reviewed)||!reviewed.length)nwGroupDirectFail('invalid reviewed alternate plan','INTERNAL_VERIFICATION_DEFECT');
@@ -115,7 +116,8 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
   if(effects.has(r.id)||!effects.has(r.sourceId)&&!effects.has(r.targetId))continue;
   nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
  }
- const project={...base,world:{...w,entities:w.entities.map(e=>{m.spend();return after.get(e.id);}),relations:w.relations.map(r=>{m.spend();return changedEdges.get(r.id)||r;})}};
+ let project={...base,world:{...w,entities:w.entities.map(e=>{m.spend();return after.get(e.id);}),relations:w.relations.map(r=>{m.spend();return changedEdges.get(r.id)||r;})}};
+ if(hasBridges){const completion=nwRepairMovedRoadBridges(base,project,m,intent);project=completion.project;for(const e of completion.effects){m.spend();list.push({...e,actor:'automated'});}list.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});}
  // Exactly one final-state structural, geometry and relationship validation.
  const evidence=nwValidateRelationships(project,m);
  return {project,intent,effects:list,evidence,...(strategy==='alternate-provider'?{reassignments}: {})};

@@ -338,11 +338,26 @@ function nwCompleteAutomaticBridges(root,i,m,onlyExistingRoads=null,waterBase=nu
 
 // Movement completion only reshapes existing spans on actually changed roads.
 // No new identities, topology, carrier changes or unrelated bridge writes.
-export function nwRepairMovedRoadBridges(before,staged,m){
+export function nwRepairMovedRoadBridges(before,staged,m,translation=null){
  const old=new Map(),next=new Map(),roads=new Set();for(const e of before.world.entities){m.spend();old.set(e.id,e);}for(const e of staged.world.entities){m.spend();next.set(e.id,e);}
  for(const e of old.values()){m.spend();if(e.kind!=='road')continue;const n=next.get(e.id);if(n?.kind==='road'&&!nwBridgeEq(nwRoadCentreline(e,old),nwRoadCentreline(n,next),m))roads.add(e.id);}
  if(!roads.size)return {project:staged,effects:[]};
- const r=nwCompleteAutomaticBridges({project:staged,effects:[],reservation:null},null,m,roads),authority=nwCreateAuthority(before.world,m);
+ let project=staged;const terminalLengths=new Map(),canonicalEffects=[];
+ // Exact old terminal stations denote the shared endpoint. For a proven
+ // whole-carrier translation, derive its new canonical terminal length.
+ // Interior metre anchors remain exact: no epsilon, clamp or rescaling.
+ if(translation)for(const id of roads){
+  m.spend();const a=nwRoadCentreline(old.get(id),old),b=nwRoadCentreline(next.get(id),next);
+  if(a.length!==b.length||!a.every((p,k)=>{m.spend();return b[k].x===(p.x+translation.dx||0)&&b[k].y===(p.y+translation.dy||0);}))continue;
+  const from=nwWaterLength(a,m),to=nwWaterLength(b,m);if(from!==to)terminalLengths.set(id,{from,to});
+ }
+ for(const e of old.values()){
+  m.spend();if(e.kind!=='bridgeSpan'||!terminalLengths.size)continue;let changed=false;
+  const intervals=e.geometry.intervals.map(a=>{m.spend();const length=terminalLengths.get(a.carrierId);if(!length)return a;const fromDistance=a.fromDistance===length.from?length.to:a.fromDistance,toDistance=a.toDistance===length.from?length.to:a.toDistance;if(fromDistance!==a.fromDistance||toDistance!==a.toDistance)changed=true;return {...a,fromDistance,toDistance};});
+  if(changed){const r=nwBridgeStage(project,{operation:'bridge-reshape',targetId:e.id,intervals,name:e.payload.name,deckWidth:e.payload.deckWidth},m);project=r.project;canonicalEffects.push(...r.effects);}
+ }
+ const r=nwCompleteAutomaticBridges({project,effects:canonicalEffects,reservation:null},null,m,roads),authority=nwCreateAuthority(before.world,m);
+ r.effects=[...new Map(r.effects.map(e=>{m.spend();return [e.id,e];})).values()];
  for(const e of r.effects){m.spend();if(e.kind!=='bridgeSpan'||e.action!=='reshape')nwBridgeFail('movement bridge lifecycle unsupported','UNSUPPORTED_CAPABILITY',[e.id]);nwRequireAuthority(authority,{id:e.id,actor:'automated',action:'reshape'},{defaultAllowed:true,guard:true});}
  return {project:r.project,effects:r.effects.map(e=>{m.spend();return {id:e.id,kind:e.kind,action:e.action};})};
 }
