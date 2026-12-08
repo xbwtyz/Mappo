@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Royal Waters connected bridge approach correction",
+  "baseline": {
+    "source": "a206532c81afdc3711c97fe0f1cad009ed8b1a87",
+    "sha256": "33626148be54d4110b237c2161a9e7ab1c5a49c9a2c00923916a8058bca5018f",
+    "bytes": 1253383
+  },
+  "candidate": {
+    "sha256": "1848ac23deba0e5acfb34d2c624eae8f7e4f02600c000bbf84cc44af0dc0ff30",
+    "bytes": 1254328
+  },
+  "schema": 12,
+  "apiVersion": "0.47.0",
+  "limitsChanged": false,
+  "status": "local-focused-hosted-pending"
+}

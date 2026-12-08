@@ -2,7 +2,7 @@
 import {NW_LIMITS,nwCreateStructureMeter,nwIsNativeWorkMeter} from './world-structure.js';
 import {NW_ARCHIVE_LIMITS} from './world-archive.js';
 import {NwDiagnosticError} from './world-diagnostic.js';
-import {nwAccelerationExactNumber,nwGeometryPointLocation,nwGeometryWorldPolygons,nwClassifyOccupiedArea,nwSegmentRelation,nwRoadCentreline,nwRoadSegmentLength,nwConstructRoadSplitPoint,nwValidateAreaShape,NW_GEOMETRY_LIMITS} from './world-geometry.js';
+import {nwAccelerationExactNumber,nwGeometryPointLocation,nwGeometryWorldPolygons,nwClassifyOccupiedArea,nwSegmentRelation,nwRoadCentreline,nwValidateRoadCorridorContact,nwRoadTerminalDegrees,nwRoadSegmentLength,nwConstructRoadSplitPoint,nwValidateAreaShape,NW_GEOMETRY_LIMITS} from './world-geometry.js';
 const NW_WATER_BAD_KEYS=new Set(['__proto__','constructor','prototype']);
 function nwWaterDataFail(message,code='INVALID_INPUT'){throw new NwDiagnosticError(code,'Water data: '+message,{},'waters');}
 function nwWaterUnicode(s){
@@ -76,6 +76,7 @@ export function nwValidateWaterPhysical(project,m){
    const p=e.geometry.position;if(nwWaterLocation(p,[body],m)==='wet'||radius>0&&nwWaterCorridorOverlaps([p,p],radius,body.geometry.polygons,m))nwWaterFail('wet junction unsupported',[e.id,body.id]);
   }
  }
+ const approachDegrees=bridges.length?nwRoadTerminalDegrees(es,m):null;
  for(const bridge of bridges){
   let prior=null;const width=bridge.payload.deckWidth;if(width<NW_GEOMETRY_LIMITS.edge)nwWaterFail('deck width below numerical floor',[bridge.id]);
   const declared=new Set();for(const i of bridge.geometry.intervals){m.spend();if(declared.has(i.carrierId))nwWaterFail('bridge chain repeats a carrier',[bridge.id,i.carrierId]);declared.add(i.carrierId);}
@@ -96,8 +97,20 @@ export function nwValidateWaterPhysical(project,m){
    for(const building of buildings){m.spend();if(nwWaterCorridorOverlaps(pts,width/2,nwGeometryWorldPolygons(building,m),m))nwWaterFail('bridge deck overlaps building',[bridge.id,building.id]);}
    // A deck cannot borrow the carrier's narrower collision envelope. Exact
    // swept-corridor checks protect unrelated roads and pedestrian infrastructure.
+   // Dry degree-two road continuations require the original exact contact proof.
    // Branch joins outside the declared chain remain an explicit refusal.
-   for(const other of carriers.values()){m.spend();if(declared.has(other.entity.id))continue;for(let a=1;a<pts.length;a++)for(let b=1;b<other.points.length;b++){m.spend();if(nwWaterSegmentsNear(pts[a-1],pts[a],other.points[b-1],other.points[b],(width+other.entity.payload.width)/2,m))nwWaterFail('bridge deck conflicts with unrelated carrier; declare only a supported continuous route',[bridge.id,other.entity.id]);}}
+   for(const other of carriers.values()){
+    m.spend();if(declared.has(other.entity.id))continue;let contact=false;
+    for(let a=1;a<pts.length&&!contact;a++)for(let b=1;b<other.points.length;b++){m.spend();if(nwWaterSegmentsNear(pts[a-1],pts[a],other.points[b-1],other.points[b],(width+other.entity.payload.width)/2,m)){contact=true;break;}}
+    if(!contact)continue;
+    // A dry degree-two junction can continue the actual carrier route. Prove
+    // the complete widened carrier against its neighbor with the original
+    // exact road-contact law; coordinate coincidence or a nearby deck is not
+    // a connection, and disconnected recontact/acute overlap still refuses.
+    const shared=c.entity.kind==='road'&&other.entity.kind==='road'?[c.entity.payload.startId,c.entity.payload.endId].filter(id=>id===other.entity.payload.startId||id===other.entity.payload.endId):[];
+    if(shared.length===1&&approachDegrees.get(shared[0])===2){nwValidateRoadCorridorContact({...c.entity,payload:{...c.entity.payload,width}},other.entity,es,m,approachDegrees);continue;}
+    nwWaterFail('bridge deck conflicts with unrelated carrier; declare only a supported continuous route',[bridge.id,other.entity.id]);
+   }
    c.coverage.push([Math.min(from,to),Math.max(from,to)]);prior={point:last,carrier:c.entity,distance:to};
   }
  }
