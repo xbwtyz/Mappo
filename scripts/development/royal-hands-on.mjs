@@ -40,3 +40,5 @@ export function buildBridgeWidgetsBaseline(){return buildFrozenBaseline('2e347bf
 export function buildBridgeMiddleBaseline(){return buildFrozenBaseline('5a7e73f5604e60aa0f1a22a6bf1714969eedaebe','ab0affb774d35b90a55cb6554334f23c28947c3d9057ae41253efbe14f15ab1e');}
 
 export function buildWatersLifecycleBaseline(){return buildFrozenBaseline('bfe2a32b2248f41682323c1ee48c1f897166e375','0297e6d9ac015ebf7f40e75dfad33673ab857f24b68fe43f63956cb2c451194e');}
+
+export function buildWetJunctionBaseline(){return buildFrozenBaseline('85dd7f7d101cdf73b5a7a74e07fe8be31b41e422','55f1e7e37027e985bf44fa473b04c1321357608531d9600ccca2a2248f9d4455');}

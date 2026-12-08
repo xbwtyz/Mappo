@@ -85,7 +85,7 @@ export function nwValidateWaterPhysical(project,m){
   for(const e of es.values())if(e.kind==='junction'){
    // A junction footprint is the union of incident corridor endpoint discs.
    m.spend();const radius=junctionRadii.get(e.id)??0;
-   const p=e.geometry.position;if(nwWaterLocation(p,[body],m)==='wet'||radius>0&&nwWaterCorridorOverlaps([p,p],radius,body.geometry.polygons,m))nwWaterFail('wet junction unsupported',[e.id,body.id]);
+   const p=e.geometry.position;if(radius===0&&nwWaterLocation(p,[body],m)==='wet')nwWaterFail('wet junction requires an incident bridge-covered road',[e.id,body.id]);
   }
  }
  const approachDegrees=bridges.length?nwRoadTerminalDegrees(es,m):null;
@@ -104,8 +104,9 @@ export function nwValidateWaterPhysical(project,m){
     const previous=endpoint(prior.carrier,prior.distance),next=endpoint(c.entity,from);
     if(!previous||previous!==next)nwWaterFail('bridge chain lacks an explicit shared junction',[bridge.id]);
    }
-   // Each supported chain join is dry; wet junctions are deferred.
-   for(const body of waters){m.spend();if(nwWaterCorridorOverlaps([first,first],width/2,body.geometry.polygons,m)||nwWaterCorridorOverlaps([last,last],width/2,body.geometry.polygons,m))nwWaterFail('wet bridge abutment or join',[bridge.id,body.id]);}
+   // A wet interval end is legal only at the actual carrier terminal.
+   // Every incident road/path still proves its own complete wet coverage.
+   for(const body of waters){m.spend();if(from!==0&&!nwWaterTerminal(c.points,from,m)&&nwWaterCorridorOverlaps([first,first],width/2,body.geometry.polygons,m)||to!==0&&!nwWaterTerminal(c.points,to,m)&&nwWaterCorridorOverlaps([last,last],width/2,body.geometry.polygons,m))nwWaterFail('wet bridge abutment inside carrier; extend to its endpoint or dry land',[bridge.id,c.entity.id,body.id]);}
    for(const building of buildings){m.spend();if(nwWaterCorridorOverlaps(pts,width/2,nwGeometryWorldPolygons(building,m),m))nwWaterFail('bridge deck overlaps building',[bridge.id,building.id]);}
    // A deck cannot borrow the carrier's narrower collision envelope. Exact
    // swept-corridor checks protect unrelated roads and pedestrian infrastructure.
@@ -159,7 +160,7 @@ export function nwConstructRiverBanks(route,width,m=nwCreateStructureMeter()){
 import {nwPlanAddresses} from './world-structure.js';
 import {nwCreateAuthority,nwRequireAuthority} from './world-authority.js';
 import {nwValidateRelationships} from './world-relationships.js';
-import {nwStageBridgeRoad,nwStageAutomaticRoad,nwValidateBridgeRoad,nwReserveRoadEdit,nwBuildRoadEdit} from './world-road-edit.js';
+import {nwStageBridgeRoad,nwStageAutomaticRoad,nwStageAutomaticRoadCrossroads,nwValidateBridgeRoad,nwReserveRoadEdit,nwBuildRoadEdit} from './world-road-edit.js';
 import {nwStageBridgeWater} from './world-land.js';
 const NW_BRIDGE_OPERATIONS=['bridge-create','bridge-reshape','bridge-retire','crossing-create','water-crossing','automatic-crossing','bridge-customize','water-translate','bridge-end-adjust','bridge-carrier-retire'];
 export function nwIsBridgeIntent(q){return NW_BRIDGE_OPERATIONS.includes(Object.getOwnPropertyDescriptor(q??{},'operation')?.value);}
@@ -304,7 +305,7 @@ function nwAutoBridgeExtent(points,width,waters,m,carrierId){
   }distance+=len;
  }
  if(!Number.isFinite(lo))return null;candidates.push(length);candidates.sort((a,b)=>{m.spend();return a-b;});let from=null,to=null;
- const dry=d=>{const p=nwWaterStation(points,d,m);return !nwAutoBridgeWet([p,p],width,waters,m);};
+ const dry=d=>{if(d===0||d===length)return true;const p=nwWaterStation(points,d,m);return !nwAutoBridgeWet([p,p],width,waters,m);};
  for(const d of candidates){m.spend();if(d<=lo&&dry(d))from=d;if(d>=hi&&to===null&&dry(d))to=d;}
  if(from===null||to===null||from>=to)nwBridgeFail('no supported dry bridge approaches across this water; reshape the shoreline or carrier','GEOMETRIC_CONFLICT',[...implicated]);return {fromDistance:from,toDistance:to};
 }
@@ -314,6 +315,7 @@ function nwAutomaticBridgeStage(base,i,m){
   root=nwStageAutomaticRoad(base,q,m);
   const es=new Map(root.project.world.entities.map(e=>{m.spend();return [e.id,e];})),waters=root.project.world.entities.filter(e=>{m.spend();return e.kind==='waterBody';});
   if(!root.created.some(e=>{m.spend();return e.kind==='road'&&nwAutoBridgeWet(nwAutoBridgePoints(e,es),e.payload.width,waters,m);})){const res=nwReserveRoadEdit(base,q,m),r=nwBuildRoadEdit(base,q,res,m);return {...r,intent:i,reservation:{root:res,steps:[]}};}
+  root=nwStageAutomaticRoadCrossroads(root,m);
  }else if(q.operation==='path-create'){
   const res=nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,['path'],m),e={id:res.addresses[0].id,kind:'accessPath',origin:'authored',geometry:{kind:'freePath',points:q.points.map(p=>{m.spend();return {...p,z:0};})},payload:{width:q.width,rights:'public'}};
   root={project:{...base,world:{...base.world,entities:[...base.world.entities,e],allocation:res.allocation}},effects:[{id:e.id,kind:e.kind,action:'create',actor:'manual'}],reservation:res};
@@ -326,8 +328,8 @@ function nwCompleteAutomaticBridges(root,i,m,onlyExistingRoads=null,waterBase=nu
  for(const e of project.world.entities){m.spend();es.set(e.id,e);if(e.kind==='waterBody')waters.push(e);if(e.kind==='bridgeSpan')bridges.push(e);}
  // Report original physical blockers before attempting to construct crossings.
  // These are preflight refusals, never substitutes for complete final validation.
- const junctionRadii=new Map(),buildings=[],junctions=[];for(const e of es.values()){m.spend();if(e.kind==='building')buildings.push(e);if(e.kind==='junction')junctions.push(e);if(e.kind==='road')for(const id of [e.payload.startId,e.payload.endId]){m.spend();junctionRadii.set(id,Math.max(junctionRadii.get(id)??0,e.payload.width/2));}}
- for(const body of waters){for(const e of buildings){m.spend();const loc=nwClassifyOccupiedArea(nwGeometryWorldPolygons(e,m),body.geometry.polygons,m);if(loc==='contained'||loc==='partial-overlap')nwWaterFail('building overlaps water',[e.id,body.id]);}for(const e of junctions){m.spend();const p=e.geometry.position,r=junctionRadii.get(e.id)??0;if(nwWaterLocation(p,[body],m)==='wet'||r>0&&nwWaterCorridorOverlaps([p,p],r,body.geometry.polygons,m))nwWaterFail('wet junction unsupported',[e.id,body.id]);}}
+ const buildings=[],junctions=[],incident=new Set();for(const e of es.values()){m.spend();if(e.kind==='building')buildings.push(e);if(e.kind==='junction')junctions.push(e);if(e.kind==='road'){m.spend(2);incident.add(e.payload.startId);incident.add(e.payload.endId);}}
+ for(const body of waters){for(const e of buildings){m.spend();const loc=nwClassifyOccupiedArea(nwGeometryWorldPolygons(e,m),body.geometry.polygons,m);if(loc==='contained'||loc==='partial-overlap')nwWaterFail('building overlaps water',[e.id,body.id]);}for(const e of junctions){m.spend();if(!incident.has(e.id)&&nwWaterLocation(e.geometry.position,[body],m)==='wet')nwWaterFail('wet junction requires an incident bridge-covered road',[e.id,body.id]);}}
  // A water edit may retire a crossing only when its previously wet deck and
  // every complete carrier are now dry. Unrelated dry authored decks survive.
  // Use normal retirement authority, reservation and complete-delta validation;
@@ -353,7 +355,7 @@ function nwCompleteAutomaticBridges(root,i,m,onlyExistingRoads=null,waterBase=nu
   for(const b of bridges){m.spend();if(!retired.has(b.id)&&b.geometry.intervals.some(a=>{m.spend();return a.carrierId===carrier.id;}))related.push(b);}
 
   let needs=false;const coverage=[],length=nwWaterLength(points,m);
-  for(const b of related)for(const a of b.geometry.intervals){m.spend();if(a.carrierId!==carrier.id)continue;if(a.fromDistance<=length&&a.toDistance<=length)coverage.push([Math.min(a.fromDistance,a.toDistance),Math.max(a.fromDistance,a.toDistance)]);else needs=true;for(const d of [a.fromDistance,a.toDistance]){if(d>length){needs=true;continue;}const p=nwWaterStation(points,d,m);if(nwAutoBridgeWet([p,p],b.payload.deckWidth,waters,m))needs=true;}}
+  for(const b of related)for(const a of b.geometry.intervals){m.spend();if(a.carrierId!==carrier.id)continue;if(a.fromDistance<=length&&a.toDistance<=length)coverage.push([Math.min(a.fromDistance,a.toDistance),Math.max(a.fromDistance,a.toDistance)]);else needs=true;for(const d of [a.fromDistance,a.toDistance]){if(d>length){needs=true;continue;}const p=nwWaterStation(points,d,m);if(d!==0&&!nwWaterTerminal(points,d,m)&&nwAutoBridgeWet([p,p],b.payload.deckWidth,waters,m))needs=true;}}
   coverage.sort((a,b)=>{m.spend();return a[0]-b[0];});let start=0;for(const [a,b]of coverage){m.spend();if(a>start&&nwAutoBridgeWet(nwWaterSlice(points,start,a,m),width,waters,m))needs=true;start=Math.max(start,b);}if(start<length&&nwAutoBridgeWet(nwWaterSlice(points,start,length,m),width,waters,m))needs=true;
   if(!needs)continue;if(related.length>1||related[0]?.geometry.intervals.length>1)nwBridgeFail('automatic repair of this multi-span route is unsupported','UNSUPPORTED_CAPABILITY',[carrier.id]);
   const prior=related[0],deckWidth=prior?.payload.deckWidth??width,extent=nwAutoBridgeExtent(points,deckWidth,waters,m,carrier.id);if(!extent)continue;

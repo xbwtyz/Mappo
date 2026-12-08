@@ -469,13 +469,22 @@ function nwForgeValidate(project,plan,m){
  for(const rows of incident.values())for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){m.spend();nwValidateRoadCorridorContact(rows[i],rows[j],es,m,degrees);}
  return evidence;
 }
-export function nwBuildStagedCrossroads(base,staged,m=nwCreateStructureMeter(),drawingIds=null){
+// Detached composition for automatic water crossings. This constructs the same
+// exact guarded topology but grants no adoption/validation receipt. Its caller
+// must complete all decks and independently validate the actual complete city.
+export function nwStageDrawingCrossroads(staged,drawingIds,m){
+ return nwStageDrawingCrossroadsRoot(staged,staged,m,drawingIds);
+}
+function nwStageDrawingCrossroadsRoot(base,staged,m,drawingIds){
  const plan=nwForgePlan(base,staged,m,drawingIds),w=staged.world,entities=w.entities.map(e=>{m.spend();return plan.replacements.get(e.id)||e;});
  entities.push(...plan.created);
  const relations=w.relations.map(r=>{m.spend();return plan.relationChanges.get(r.id)||r;});
  const project={...staged,world:{...w,entities,relations,allocation:plan.reservation.allocation}};
- const evidence=nwForgeValidate(project,plan,m);
- return {project,effects:plan.effects,junctionId:plan.junctionId,junctionIds:plan.junctionIds,evidence};
+ return {project,effects:plan.effects,junctionId:plan.junctionId,junctionIds:plan.junctionIds,reservation:plan.reservation,plan};
+}
+export function nwBuildStagedCrossroads(base,staged,m=nwCreateStructureMeter(),drawingIds=null){
+ const {plan,reservation,...r}=nwStageDrawingCrossroadsRoot(base,staged,m,drawingIds);
+ const evidence=nwForgeValidate(r.project,plan,m);return {...r,evidence};
 }
 // Re-derive survey, permissions, reservation and exact delta from trusted
 // base/staged inputs, never from the candidate or caller-supplied contacts.

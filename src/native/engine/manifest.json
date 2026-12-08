@@ -126,8 +126,8 @@
     },
     {
       "name": "world-crossroads.js",
-      "sha256": "c4200abdec5f3b96876a597bb1ec41938329576f2030029b31458b075c4ef479",
-      "bytes": 39538
+      "sha256": "7a63adcda68c082946e6d386daf0c5010b54dd63e18734d4724d9df062924688",
+      "bytes": 40113
     },
     {
       "name": "world-diagnostic.js",
@@ -216,8 +216,8 @@
     },
     {
       "name": "world-road-edit.js",
-      "sha256": "f338f0fcedb12e3242a7a75d4667f2377b8166c6e17af9dd3e61322561db10c4",
-      "bytes": 68732
+      "sha256": "1a514340d57e7fe8d50f40425d995d4555926c3529168bdc90f88a35c05daf54",
+      "bytes": 69102
     },
     {
       "name": "world-rotation-edit.js",
@@ -266,8 +266,8 @@
     },
     {
       "name": "world-water.js",
-      "sha256": "75cd5fa4d6011e495247211bc748d5e64bf8005f451fe6decf1a11c0754fc34b",
-      "bytes": 53141
+      "sha256": "be474da402ffb8e3cb4283388c0ededdbf8b6428ff1d243ce4f3abdb21d814a6",
+      "bytes": 53353
     }
   ],
   "fluency": {

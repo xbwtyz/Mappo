@@ -1,7 +1,7 @@
 import {nwCompleteCarrierEdit} from './world-water.js';
 import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFailure } from './world-diagnostic.js';
 import {nwChooseTransformAccessLifecycle,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection} from './world-access-recovery.js';
-import { nwInspectCrossroads,nwSurveyStagedCrossroads,nwSurveyDrawCrossroads,nwBuildStagedCrossroads,nwComposeCrossroadsEffects,nwVerifyComposedCrossroads,nwPlanJunctionWeld,nwBuildJunctionWeld,nwVerifyJunctionWeld } from './world-crossroads.js';
+import { nwStageDrawingCrossroads,nwInspectCrossroads,nwSurveyStagedCrossroads,nwSurveyDrawCrossroads,nwBuildStagedCrossroads,nwComposeCrossroadsEffects,nwVerifyComposedCrossroads,nwPlanJunctionWeld,nwBuildJunctionWeld,nwVerifyJunctionWeld } from './world-crossroads.js';
 // RD-1: explicit creation between existing junctions and unserved road retirement.
 // No implied land deletion, new junctions, or provider retirement cascade.
 import { nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-structure.js';
@@ -805,3 +805,9 @@ export function nwValidateBridgeRoad(project,created,m){
 }
 
 export function nwStageAutomaticRoad(base,request,m){return nwRoadDrawPlan(base,request,m);}
+
+export function nwStageAutomaticRoadCrossroads(root,m){
+ const ids=nwRoadDrawCrossing(root,m);if(!ids)return root;
+ const {plan,...r}=nwStageDrawingCrossroads(root.project,ids,m);
+ return {...root,project:r.project,effects:nwComposeCrossroadsEffects(root.effects,r.effects,m),reservation:{drawing:root.reservation,crossroads:r.reservation}};
+}

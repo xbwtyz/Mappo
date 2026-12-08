@@ -42,7 +42,7 @@ export function nwValidateWaterPhysical(project,m){
   for(const e of es.values())if(e.kind==='junction'){
    // A junction footprint is the union of incident corridor endpoint discs.
    m.spend();const radius=junctionRadii.get(e.id)??0;
-   const p=e.geometry.position;if(nwWaterLocation(p,[body],m)==='wet'||radius>0&&nwWaterCorridorOverlaps([p,p],radius,body.geometry.polygons,m))fail('wet junction unsupported',[e.id,body.id]);
+   const p=e.geometry.position;if(radius===0&&nwWaterLocation(p,[body],m)==='wet')fail('wet junction requires an incident bridge-covered road',[e.id,body.id]);
   }
  }
  for(const bridge of bridges){
@@ -59,8 +59,8 @@ export function nwValidateWaterPhysical(project,m){
     const previous=endpoint(prior.carrier,prior.distance),next=endpoint(c.entity,from);
     if(!previous||previous!==next)fail('bridge chain lacks an explicit shared junction',[bridge.id]);
    }
-   // Each supported chain join is dry; wet junctions are deferred.
-   for(const body of waters){m.spend();if(nwWaterCorridorOverlaps([first,first],width/2,body.geometry.polygons,m)||nwWaterCorridorOverlaps([last,last],width/2,body.geometry.polygons,m))fail('wet bridge abutment or join',[bridge.id,body.id]);}
+   // Wet ends require the actual carrier terminal; every arm proves coverage.
+   for(const body of waters){m.spend();if(from!==0&&from!==c.length&&nwWaterCorridorOverlaps([first,first],width/2,body.geometry.polygons,m)||to!==0&&to!==c.length&&nwWaterCorridorOverlaps([last,last],width/2,body.geometry.polygons,m))fail('wet bridge abutment inside carrier',[bridge.id,body.id]);}
    for(const building of buildings){m.spend();if(nwWaterCorridorOverlaps(pts,width/2,nwGeometryWorldPolygons(building,m),m))fail('bridge deck overlaps building',[bridge.id,building.id]);}
    c.coverage.push([Math.min(from,to),Math.max(from,to)]);prior={point:last,carrier:c.entity,distance:to};
   }
