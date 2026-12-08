@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Royal Waters bridge adjustment widgets",
+  "baseline": {
+    "source": "2e347bf4c448861003c039d9532c862c54fb5244",
+    "sha256": "e6475891f6de427396b08c04b612d59d68820d9c556a68bc6174cd97aeadb0cd",
+    "bytes": 1289486
+  },
+  "candidate": {
+    "sha256": "ab0affb774d35b90a55cb6554334f23c28947c3d9057ae41253efbe14f15ab1e",
+    "bytes": 1295027
+  },
+  "schema": 12,
+  "apiVersion": "0.48.0",
+  "limitsChanged": false,
+  "status": "local-focused-hosted-pending"
+}
