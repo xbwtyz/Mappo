@@ -65,7 +65,7 @@ const NW_CONTAINER_OPERATIONS=['container-create','container-reshape','container
 function nwLandIsCreation(i){return i.operation==='container-create'||i.operation==='building-create';}
 function nwLandCreationKey(i){return i.operation==='building-create'?'building':'container';}
 function nwLandNewArea(i,id){
- if(i.operation!=='building-create')return {id,kind:i.containerKind,origin:'authored',geometry:nwLandGeometry(i),payload:i.containerKind==='region'?{role:'conceptual'}:{}};
+ if(i.operation!=='building-create')return {id,kind:i.containerKind,origin:'authored',geometry:nwLandGeometry(i),payload:i.containerKind==='waterBody'?{waterKind:i.waterKind,name:i.name}:i.containerKind==='region'?{role:'conceptual'}:{}};
  const b=nwLandBounds(i),w=b.maxX-b.minX,h=b.maxY-b.minY;
  return {id,kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}],holes:[]}],transform:nwBuildingPlacementPose(b,i.angleDegrees??0)},payload:{functionalClass:i.frontage?'access-required':'decorative',height:i.height,ports:i.frontage?[{key:'entry',point:nwConstructionPort(i.frontage,w,h),role:'entrance'}]:[]}};
 }
@@ -86,15 +86,17 @@ function nwLandContainerIntent(q){
   if(angle===null)nwLandFail('initial orientation must be finite and within one revolution');
   return Object.freeze({operation:op,...nwLandBounds(q),height:q.height,...(Object.hasOwn(q,'frontage')?{frontage:q.frontage}:{}),...(angle!==0?{angleDegrees:angle}:{})});
  }
- const keys=['operation',...(create?['containerKind']:['targetId']),...(!retire?(Object.hasOwn(q,'polygons')?['polygons']:['minX','minY','maxX','maxY']):[])];
+ const water=create&&Object.getOwnPropertyDescriptor(q,'containerKind')?.value==='waterBody';
+ const keys=['operation',...(create?['containerKind']:['targetId']),...(water?['waterKind','name']:[]),...(!retire?(Object.hasOwn(q,'polygons')?['polygons']:['minX','minY','maxX','maxY']):[])];
  if(![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d?.enumerable||!Object.hasOwn(d,'value');}))nwLandFail('invalid container request fields');
- if(create&&!['settlement','region'].includes(q.containerKind)||!create&&(typeof q.targetId!=='string'||!q.targetId))nwLandFail('invalid container target or kind');
- return Object.freeze({operation:op,...(create?{containerKind:q.containerKind}:{targetId:q.targetId}),...(!retire?nwLandShape(q):{})});
+ if(water&&(!['river','lake','ocean'].includes(q.waterKind)||typeof q.name!=='string'||!q.name.trim()||q.name.length>256))nwLandFail('water type and name required');
+ if(create&&!['settlement','region','waterBody'].includes(q.containerKind)||!create&&(typeof q.targetId!=='string'||!q.targetId))nwLandFail('invalid container target or kind');
+ return Object.freeze({operation:op,...(create?{containerKind:q.containerKind,...(water?{waterKind:q.waterKind,name:q.name}:{})}:{targetId:q.targetId}),...(!retire?nwLandShape(q):{})});
 }
 function nwLandContainerScope(w,i,m){
  if(nwLandIsCreation(i)){nwLandScope(w,null,false,m);return {target:null,incident:[]};}
  let target=null;const records=new Map(),scopes=new Set();
- for(const e of w.entities){m.spend();records.set(e.id,e);if(['settlement','region'].includes(e.kind))scopes.add(e.id);if(e.id===i.targetId)target=e;}
+ for(const e of w.entities){m.spend();records.set(e.id,e);if(['settlement','region','waterBody'].includes(e.kind))scopes.add(e.id);if(e.id===i.targetId)target=e;}
  if(!target||!scopes.has(target.id))nwLandFail('select a settlement or region');
  const authority=nwCreateAuthority(w,m),retire=i.operation==='container-retire',incident=[];
  nwRequireAuthority(authority,{id:target.id,actor:'manual',action:retire?'retire':'reshape'});

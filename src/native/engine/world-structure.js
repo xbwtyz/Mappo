@@ -10,7 +10,7 @@ const NW_ORIGINS=['generated','authored','imported','duplicated','reconstructed'
 // Eligibility only: every effect still requires original authority and independent validation.
 export function nwIsProceduralOrigin(origin){return origin==='generated'||origin==='reconstructed';}
 const NW_ACTIONS=['rotate','translate','reshape','connect','detach','rebind','create','retire','reconstruct'];
-const NW_KINDS=['settlement','region','junction','road','parcel','building','accessPath'];
+const NW_KINDS=['settlement','region','junction','road','parcel','building','accessPath','waterBody'];
 function nwFail(message,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,('Native world structure: '+message).slice(0,1000),evidence,'structure');}
 const NW_NATIVE_WORK_METERS=new WeakSet();
 // Research proof scopes may authenticate a native root meter without
@@ -124,7 +124,7 @@ function nwPolygons(ps,m){
  }
 }
 function nwOwnedOriginalGeometry(g,kind,m){
- if(['settlement','region','parcel'].includes(kind)){
+ if(['settlement','region','parcel','waterBody'].includes(kind)){
   nwRecord(g,['kind','z','polygons'],'area',m);nwChoice(g.kind,['area'],'area kind');
   nwNumber(g.z,0,0,'area z');nwPolygons(g.polygons,m);
  }else if(kind==='junction'){
@@ -145,7 +145,8 @@ function nwOwnedOriginalGeometry(g,kind,m){
 }
 function nwPortKey(k){if(typeof k!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(k))nwFail('port key');return k;}
 function nwOwnedOriginalPayload(p,kind,allocation,m){
- if(kind==='settlement'||kind==='junction')nwRecord(p,[],'empty payload',m);
+ if(kind==='waterBody'){nwRecord(p,['waterKind','name'],'water payload',m);nwChoice(p.waterKind,['river','lake','ocean'],'water kind');nwText(p.name,256,'water name');}
+ else if(kind==='settlement'||kind==='junction')nwRecord(p,[],'empty payload',m);
  else if(kind==='region'||kind==='parcel'){nwRecord(p,['role'],'role payload',m);nwChoice(p.role,[kind==='region'?'conceptual':'independent'],'role');}
  else if(kind==='road'||kind==='accessPath'){
   nwRecord(p,kind==='road'?['startId','endId','width','class','rights']:['width','rights'],'path payload',m);

@@ -50,14 +50,16 @@ function nwArchiveWorkspace(w,m){
  if(Math.abs(c.x)>NW_LIMITS.coordinate||Math.abs(c.y)>NW_LIMITS.coordinate||c.zoom<NW_ARCHIVE_LIMITS.zoomMin||c.zoom>NW_ARCHIVE_LIMITS.zoomMax)nwArchiveFail('camera range');
 }
 function nwArchiveEnvelope(document,m){
- const d=nwArchiveRecord(document,NW_ARCHIVE_KEYS,['workspace'],m,'envelope');
- if(d.format!=='mappo-project'||d.formatVersion!==1)nwArchiveFail('unsupported portable format','UNSUPPORTED_CAPABILITY');
+ const d=nwArchiveRecord(document,NW_ARCHIVE_KEYS,['workspace','requiredDomains'],m,'envelope');
+ if(d.format!=='mappo-project'||![1,2].includes(d.formatVersion))nwArchiveFail('unsupported portable format','UNSUPPORTED_CAPABILITY');
+ if(d.formatVersion===1&&Object.hasOwn(d,'requiredDomains')||d.formatVersion===2&&(!Array.isArray(d.requiredDomains)||d.requiredDomains.length!==1||d.requiredDomains[0]!=='mappo.waters/1'))nwArchiveFail('unsupported portable format: required domain missing or unsupported','UNSUPPORTED_CAPABILITY');
  nwArchiveText(d.documentId,200,'document identity');
  if(!/^d:[a-f0-9]{32}$/.test(d.documentId))nwArchiveFail('native document identity');
  nwArchiveText(d.appVersion,100,'saving app version');
  if(!/^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/.test(d.appVersion))nwArchiveFail('saving app version');
  nwArchiveTimestamp(d.createdAt);nwArchiveTimestamp(d.savedAt);
  const evidence=nwValidateRelationships(d.project,m);
+ if(d.formatVersion===1&&d.project.world.entities.some(e=>{m.spend();return e.kind==='waterBody';}))nwArchiveFail('water requires portable format2','UNSUPPORTED_CAPABILITY');
  const suffix=d.documentId.slice(2);
  if(d.project.world.id==='w:'+suffix||d.project.world.allocation.namespaces.some(n=>n.namespace===suffix))nwArchiveFail('document and world/allocator identity must be distinct');
  if(Object.hasOwn(d,'workspace'))nwArchiveWorkspace(d.workspace,m);

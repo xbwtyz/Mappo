@@ -22,7 +22,7 @@ import {nwNormalizeClearance} from './world-clearance.js';
 import {NW_ARCHIVE_LIMITS} from './world-archive.js';
 import {nwLandCensus} from './world-geometry.js';
 import {NW_PUBLIC_API_VERSION,NW_SCHEMA_VERSION} from './version.js';
-const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath']);
+const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath','waterBody']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}
  return value;
@@ -47,18 +47,24 @@ function nwPublicLawRequest(q,impact=false){
  if(op.startsWith('admin-')&&!impact)fields.push('preserveAuthority');
  const out=nwPublicExactFields(q,fields);if(op==='land-split')out.operation='split';return out;
 }
+function nwPublicWaterContainer(q){
+ if(q.containerKind!=='waterBody')return nwNormalizeLandIntent(q);
+ if(!['river','lake','ocean'].includes(q.waterKind)||typeof q.name!=='string'||!q.name.trim()||q.name.length>256)nwPublicFail('water type and name required');
+ const {waterKind,name,...shape}=q,normalized=nwNormalizeLandIntent({...shape,containerKind:'region'});
+ return Object.freeze({...normalized,containerKind:'waterBody',waterKind,name});
+}
 function nwPublicLandPolicyIntent(q){
  const op=q.operation;
  if(op==='building-create')return nwNormalizeLandIntent(nwPublicExactFields(q,['operation','minX','minY','maxX','maxY','height',...(Object.hasOwn(q,'frontage')?['frontage']:[]),...(Object.hasOwn(q,'angleDegrees')?['angleDegrees']:[])]));
  if(['admin-attach','admin-detach','admin-reassign','land-merge','land-shared-edge'].includes(op))return nwNormalizeLandIntent(q);
  if(['land-create-polygon','land-reshape-polygon','container-create-polygon','container-reshape-polygon'].includes(op)){
   const create=op.includes('-create-'),container=op.startsWith('container-');
-  const fields=['operation',...(create?(container?['containerKind']:[]):['targetId']),'polygons'];
-  return nwNormalizeLandIntent({...nwPublicExactFields(q,fields),operation:container?op.slice(0,-8):op.slice(5,-8)});
+  const fields=['operation',...(create?(container?['containerKind']:[]):['targetId']),...(create&&container&&Object.getOwnPropertyDescriptor(q,'containerKind')?.value==='waterBody'?['waterKind','name']:[]),'polygons'];
+  return nwPublicWaterContainer({...nwPublicExactFields(q,fields),operation:container?op.slice(0,-8):op.slice(5,-8)});
  }
  if(['container-create','container-reshape','container-retire'].includes(op)){
-  const fields=['operation',...(op==='container-create'?['containerKind']:['targetId']),...(op==='container-retire'?[]:['minX','minY','maxX','maxY'])];
-  return nwNormalizeLandIntent(nwPublicExactFields(q,fields));
+  const fields=['operation',...(op==='container-create'?['containerKind']:['targetId']),...(op==='container-create'&&Object.getOwnPropertyDescriptor(q,'containerKind')?.value==='waterBody'?['waterKind','name']:[]),...(op==='container-retire'?[]:['minX','minY','maxX','maxY'])];
+  return nwPublicWaterContainer(nwPublicExactFields(q,fields));
  }
  if(op==='land-create'||op==='land-reshape'||op==='land-split'){
   const operation=op.slice(5),fields=operation==='split'?['operation','targetId','axis','cut']:['operation',...(operation==='reshape'?['targetId']:[]),'minX','minY','maxX','maxY'];

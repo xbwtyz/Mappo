@@ -42,6 +42,10 @@ function nwHostFreeze(v,known=null){
  // invocation, or authenticated by this meter's owned structure traversal.
  if(v&&typeof v==='object'){if(v===known)return v;for(const x of Object.values(v))nwHostFreeze(x,known);Object.freeze(v);}return v;
 }
+function nwHostWaterDocument(document,project,m){
+ const {requiredDomains,...base}=document;
+ return {...base,project,...(project.world.entities.some(e=>{m.spend();return e.kind==='waterBody';})?{formatVersion:2,requiredDomains:['mappo.waters/1']}:{formatVersion:1})};
+}
 export function nwSecureNamespace(){
  const crypto=globalThis.crypto;
  if(!crypto||typeof crypto.getRandomValues!=='function')throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Secure entropy unavailable');
@@ -288,7 +292,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   if(!exact&&!sameBytes(liveBytes,canonical('expected-live',expectedLive),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
   }
   historyLaw('target-law',targetLive);
-  return {document:nwHostFreeze({...base.document,project:targetLive},nwOwnedStructureKnown(targetLive,m)?targetLive:null),plan:nwHostFreeze(nwRenderPlan(targetLive,m))};
+  return {document:nwHostFreeze(nwHostWaterDocument(base.document,targetLive,m),nwOwnedStructureKnown(targetLive,m)?targetLive:null),plan:nwHostFreeze(nwRenderPlan(targetLive,m))};
   });
   const staged=Object.freeze({document,plan,session:base.session,revision:revision+1});
   const remaining=from.slice(0,-1),destination=[...to,entry];
@@ -529,7 +533,7 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
    // The raw representation keeps its original full-buffer retention charge.
    m.spend(packedHistory?1:Math.ceil((bytes.length+beforeBytes.length)/64));
    if(!packedHistory&&beforeBytes.length+bytes.length+historyCacheBytes>HISTORY_BYTES)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','History capacity exceeded');
-   const document=nwHostFreeze({...p.base.document,project:next.project},nwOwnedStructureKnown(next.project,m)||sealEligible?next.project:null),plan=nwRequireIndependentVerification(()=>nwHostFreeze(nwRenderPlan(document.project,m)));
+   const document=nwHostFreeze(nwHostWaterDocument(p.base.document,next.project,m),nwOwnedStructureKnown(next.project,m)||sealEligible?next.project:null),plan=nwRequireIndependentVerification(()=>nwHostFreeze(nwRenderPlan(document.project,m)));
    const staged=Object.freeze({document,plan,session:p.base.session,revision:revision+1});
    // Private immutable snapshots and exact bytes; discard redo only after
    // successful new commit. Evict oldest undo entries at explicit limits.

@@ -31,7 +31,7 @@ function nwVertexEntity(project,id,m){
  nwVertexFail('unknown selected entity','INVALID_INPUT',id);
 }
 function nwVertexRing(entity,address){
- if(!['parcel','building'].includes(entity.kind))nwVertexFail('polygon vertex selection requires a parcel or building','UNSUPPORTED_CAPABILITY',entity.id);
+ if(!['parcel','building','waterBody'].includes(entity.kind))nwVertexFail('polygon vertex selection requires a parcel or building','UNSUPPORTED_CAPABILITY',entity.id);
  const poly=entity.geometry.polygons[address.polygonIndex],ring=address.ringIndex===0?poly?.outer:poly?.holes[address.ringIndex-1];
  if(!ring||address.vertexIndex>=ring.length)nwVertexFail('polygon, ring or vertex does not exist','INVALID_INPUT',entity.id);
  return ring;

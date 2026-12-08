@@ -1,3 +1,4 @@
+import {nwConstructRiverBanks} from './world-water.js';
 import {nwCreateEditorCommands} from './preview-editor-commands.js';
 import {nwCreateApiPlayground} from './preview-api-playground.js';
 import {nwCreateAuthority} from './world-authority.js';
@@ -325,7 +326,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function vertexIntent(op,dx=0,dy=0){
   if(vertexBase!==host.view()||!vertexGuide||!vertexKeys.length)throw new NwDiagnosticError('STALE_REVIEW','Select current control points first',{},'editor');
   const guide=vertexGuide,keys=new Set(vertexKeys),points=guide.points.filter(p=>keys.has(p.key)&&p.editable),edges=guide.edges.filter(e=>keys.has(e.key)),edge=edges[0],movingPoints=op==='move'&&vertexMode()==='edges'?nwVertexMovementPoints(guide,vertexKeys):points;let q;
-  if(['region','settlement'].includes(guide.kind)){
+  if(['region','settlement','waterBody'].includes(guide.kind)){
    const original=vertexBase.document.project.world.entities.find(e=>e.id===guide.id),polygons=original.geometry.polygons;
    const moved=new Set(movingPoints.map(p=>p.key));
    if(op==='move'&&vertexMode()==='edges'&&!edges.length)throw new NwDiagnosticError('INVALID_INPUT','Choose boundary edges',{},'editor');
@@ -628,15 +629,17 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function startLandDraft(modeOverride=null,indexOverride=null){
   if(review||gesture||roadDraft||landDraft||insertionDraft||stampDraft){blocked();return;}
   const mode=modeOverride??el('nw-land-draw-kind').value,append=mode==='append-hole'||mode==='append-part',reshape=mode==='reshape'||append,view=host.view(),target=reshape?view.document.project.world.entities.find(e=>e.id===selectedId):null;
-  if(reshape&&(selectedIds.length!==1||!['parcel','region','settlement',...(append?['building']:[])].includes(target?.kind))){status('Select one eligible area to edit its boundary',true);return;}
+  if(reshape&&(selectedIds.length!==1||!['parcel','region','settlement','waterBody',...(append?['building']:[])].includes(target?.kind))){status('Select one eligible area to edit its boundary',true);return;}
   const building=target?.kind==='building',polygons=append?(building?view.plan.areas.find(e=>e.id===target.id).polygons:target.geometry.polygons):[],hole=mode==='append-hole',index=hole?(indexOverride??Number(el('nw-land-draw-polygon').value)-1):null;
   if(hole&&(!Number.isInteger(index)||index<0||index>=polygons.length||polygons[index].holes.length>=NW_LIMITS.rings-1)){status('Choose an existing polygon number with room for a hole',true);return;}
   if(mode==='append-part'&&polygons.length>=NW_LIMITS.polygons){status('Polygon part limit reached',true);return;}
   clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();moveKey=false;
-  landDraft={base:view,kind:target?.kind||mode,targetId:target?.id||null,polygons,ring:hole?'hole':'outer',append,holePolygonIndex:index,pose:building?target.geometry.transform:null,points:[],hover:null};
+  landDraft={base:view,waterReshape:target?.kind==='waterBody'&&mode==='reshape',originalWaterPolygons:target?.kind==='waterBody'?target.geometry.polygons:null,kind:target?.kind||(mode==='river-route'?'waterBody':mode),river:mode==='river-route',waterKind:el('nw-water-kind').value,waterName:el('nw-water-name').value,width:Number(el('nw-water-width').value),targetId:target?.id||null,polygons,ring:hole?'hole':'outer',append,holePolygonIndex:index,pose:building?target.geometry.transform:null,points:[],hover:null};
   canvas.focus({preventScroll:true});status(append?'Draw one new '+(hole?'hole in polygon '+(index+1):'separate polygon part')+' · E reviews · Esc cancels':'Land drawing: click vertices · E reviews · Esc cancels');paint();
  }
  function landDraftRing(d){
+  if(d.river)return nwConstructRiverBanks(d.points,d.width).polygons;
+  if(d.waterReshape){const outer=nwLandRingAddition([],d.points,'outer')[0].outer;return d.originalWaterPolygons.map((p,i)=>i===0?{outer,holes:p.holes}:p);}
   return nwLandRingAddition(d.polygons,d.points,d.ring,d.holePolygonIndex??d.polygons.length-1);
  }
  function nextLandRing(ring){
@@ -660,7 +663,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     q={operation:'building-ring-add',targetId:d.targetId,polygonIndex:d.ring==='hole'?d.holePolygonIndex:null,points};
    }else{
     const operation=d.kind==='parcel'?(d.targetId?'land-reshape-polygon':'land-create-polygon'):(d.targetId?'container-reshape-polygon':'container-create-polygon');
-    q={operation,polygons,...(d.targetId?{targetId:d.targetId}:d.kind==='parcel'?{}:{containerKind:d.kind})};
+    q={operation,polygons,...(d.targetId?{targetId:d.targetId}:d.kind==='parcel'?{}:{containerKind:d.kind,...(d.kind==='waterBody'?{waterKind:d.river?'river':d.waterKind,name:d.waterName}:{})})};
    }
    previewEditorRequest(q,d.kind==='building'?{session:d.base.session,revision:d.base.revision}:undefined);el('nw-preview-label').textContent='REVIEW — land drawing · E applies';paint();
   }catch(error){if(d.base===host.view()&&!review){landDraft=d;d.hover=null;}reportError(error);paint();}
@@ -709,7 +712,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const xy=p=>nwWorldToScreen(p,camera,width,height),trace=(points,close)=>{if(!points.length)return;const first=xy(points[0]);ctx.moveTo(first.x,first.y);for(const v of points.slice(1)){const q=xy(v);ctx.lineTo(q.x,q.y);}if(close)ctx.closePath();};
   ctx.save();ctx.strokeStyle='#087b83';ctx.fillStyle='rgba(8,123,131,.15)';ctx.lineWidth=2;
   for(const p of d.polygons){ctx.beginPath();trace(p.outer,true);for(const h of p.holes)trace(h,true);ctx.fill('evenodd');ctx.stroke();}
-  const points=[...d.points,...(d.hover?[d.hover.point]:[])];ctx.beginPath();trace(points,points.length>=3);ctx.setLineDash([5,3]);ctx.stroke();ctx.setLineDash([]);
+  const points=[...d.points,...(d.hover?[d.hover.point]:[])];if(d.river&&points.length>=2){try{const banks=nwConstructRiverBanks(points,d.width);ctx.beginPath();for(const p of banks.polygons)trace(p.outer,true);ctx.fillStyle='rgba(70,157,200,.3)';ctx.fill('evenodd');ctx.stroke();}catch{ctx.strokeStyle='#ac3f35';}}ctx.beginPath();trace(points,points.length>=3);ctx.setLineDash([5,3]);ctx.stroke();ctx.setLineDash([]);
   for(const v of d.points){const p=xy(v);ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();ctx.stroke();}
   ctx.restore();if(d.hover?.hit)nwDrawSnap(ctx,d.hover.hit,camera,width,height);
   el('nw-preview-label').textContent='LIVE — land drawing · E reviews';
@@ -934,7 +937,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-selected-id').textContent=info?.id||'';
   showDetails(info);if(group)el('nw-details').textContent='Multiple selection · select one object to inspect its individual properties.';
   el('nw-preview').disabled=group?!groupMovable:!info||!['parcel','building','road','junction','region','settlement'].includes(info.kind);
-  el('nw-rotate').disabled=!roots.length||roots.some(e=>!['parcel','building','road','junction','region','settlement'].includes(e.kind))||roots.length===1&&roots[0].kind==='junction';
+  el('nw-rotate').disabled=!roots.length||roots.some(e=>!['parcel','building','road','junction','region','settlement','waterBody'].includes(e.kind))||roots.length===1&&roots[0].kind==='junction';
   el('nw-rotation-clearance').checked=false;
    const areaOnly=roots.length>0&&roots.every(e=>['parcel','building'].includes(e.kind)),scalable=roots.length>0&&roots.every(e=>['parcel','building','region','settlement'].includes(e.kind));
    el('nw-formation-preview').disabled=!areaOnly||roots.length<2||roots.length>12;
@@ -1358,6 +1361,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-survey-selection').addEventListener('click',()=>{if(gesture||!host.view())return;const result=nwSurveySelection(host.view().plan,selectedIds);el('nw-survey-selection-result').textContent=selectedIds.length?result.areas+' area(s) · '+result.paths+' path(s) · '+result.junctions+' junction(s) · '+nwSurveyText(result)+' (individual totals, not union area)':'Select entities first';});
  el('nw-kind').addEventListener('change',()=>{filterCache=null;cancelGesture();if(clearHover())paint();});
  el('nw-origin-filter').addEventListener('change',()=>{filterCache=null;cancelGesture();if(clearHover())paint();});
+ const waterOption=doc.createElement('option');waterOption.value='waterBody';waterOption.textContent='Water';el('nw-kind').append(waterOption);const waterLayerLabel=doc.createElement('label'),waterLayer=doc.createElement('input');waterLayer.type='checkbox';waterLayer.id='nw-layer-waterBody';waterLayer.checked=true;waterLayerLabel.append(waterLayer,doc.createTextNode('Water'));el('nw-layers-all').before(waterLayerLabel);
  for(const kind of NW_ADMIN_LAYERS)el('nw-layer-'+kind).addEventListener('change',()=>{
   const field=el('nw-layer-'+kind);
   if(!adminIdle()||vertexMode()!=='off'&&inspectorInfo?.kind===kind&&!field.checked){field.checked=!hiddenLayers.has(kind);return;}
@@ -1730,6 +1734,18 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }catch(e){reportError(e);}
  }
  el('nw-land-preview').addEventListener('click',previewLand);
+ const waterPanel=doc.createElement('details');waterPanel.id='nw-water-tools';
+ const waterSummary=doc.createElement('summary');waterSummary.textContent='Royal Waters — draw and edit';waterPanel.append(waterSummary);
+ const waterField=(id,title,tag='input')=>{const label=doc.createElement('label'),field=doc.createElement(tag);label.textContent=title;field.id=id;label.append(field);waterPanel.append(label);return field;};
+ const waterKind=waterField('nw-water-kind','New water type','select');for(const kind of ['river','lake','ocean']){const option=doc.createElement('option');option.value=kind;option.textContent=kind[0].toUpperCase()+kind.slice(1);waterKind.append(option);}waterKind.value='lake';
+ const waterName=waterField('nw-water-name','New water name');waterName.value='New water';waterName.maxLength=256;
+ const waterWidth=waterField('nw-water-width','River width (m)');waterWidth.type='number';waterWidth.min='.01';waterWidth.step='any';waterWidth.value='8';
+ const waterButton=(id,title,run)=>{const button=doc.createElement('button');button.id=id;button.type='button';button.textContent=title;button.addEventListener('click',run);waterPanel.append(button);};
+ waterButton('nw-water-route','Draw river route',()=>startLandDraft('river-route'));
+ waterButton('nw-water-outline','Draw shoreline',()=>startLandDraft('waterBody'));
+ waterButton('nw-water-reshape','Redraw selected shoreline',()=>startLandDraft('reshape'));
+ waterButton('nw-water-island','Add island to selected water',()=>startLandDraft('append-hole'));
+ const waterHelp=doc.createElement('p');waterHelp.textContent='Click route or shoreline points. E reviews, E applies; Esc cancels. Water blocks buildings and unbridged roads. Use the Water selection filter to pick beneath other objects. Islands are dry holes; another overlapping water body can still cover them.';waterPanel.append(waterHelp);doc.querySelector('aside').append(waterPanel);const waterToggle=doc.createElement('button');waterToggle.id='nw-water-toggle';waterToggle.type='button';waterToggle.textContent='Water';waterToggle.addEventListener('click',()=>{if(el('nw-inspector-toggle').getAttribute('aria-expanded')!=='true')el('nw-inspector-toggle').click();waterPanel.open=true;waterPanel.scrollIntoView({block:'nearest'});});doc.querySelector('header').append(waterToggle);
  el('nw-land-draw-start').addEventListener('click',()=>startLandDraft());
  el('nw-land-draw-hole').addEventListener('click',()=>nextLandRing('hole'));
  el('nw-land-draw-part').addEventListener('click',()=>nextLandRing('outer'));
@@ -1837,7 +1853,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!review||gesture){if(propagate)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture or request a review first',{},'editor');return;}
   const id=selectedId;
   try{
-   const service=['access-disconnect','access-reconnect','access-regenerate'].includes(review.intent.operation),replication=review.intent.operation==='replicate',formation=review.intent.operation==='formation',vertex=NW_VERTEX_OPERATIONS.includes(review.intent.operation),frontage=review.intent.operation==='frontage',scale=review.intent.operation==='scale',rotation=review.intent.operation==='rotate',clearance=['retire','group-retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape','road-width','junction-weld','road-draw'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group&&!rotation&&!scale&&!frontage&&!vertex&&!formation&&!replication&&!service,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>['parcel','building','region','settlement'].includes(e.kind)&&e.action==='create')?.id;
+   const service=['access-disconnect','access-reconnect','access-regenerate'].includes(review.intent.operation),replication=review.intent.operation==='replicate',formation=review.intent.operation==='formation',vertex=NW_VERTEX_OPERATIONS.includes(review.intent.operation),frontage=review.intent.operation==='frontage',scale=review.intent.operation==='scale',rotation=review.intent.operation==='rotate',clearance=['retire','group-retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape','road-width','junction-weld','road-draw'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group&&!rotation&&!scale&&!frontage&&!vertex&&!formation&&!replication&&!service,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>['parcel','building','region','settlement','waterBody'].includes(e.kind)&&e.action==='create')?.id;
    const reviewIntentOperation=review.intent.operation,groupRetire=reviewIntentOperation==='group-retire';
    const weldedTarget=review.intent.operation==='junction-weld'?review.intent.targetId:null;
    const replicationCopies=replication?review.effects.filter(e=>e.action==='create'&&['parcel','building','region','settlement'].includes(e.kind)).map(e=>e.id):[];
@@ -2090,8 +2106,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'duplicate',label:'Preview duplicate',visible:area,reason:()=>structural('nw-duplicate','Select eligible area objects'),run:()=>previewReplication(el('nw-copy-mode').value,selectedIds)},
    {id:'related',label:'Select related',visible:selected,reason:()=>vertexMode()!=='off'?'Exit vertex mode first':structural('nw-select-related','No related selection available'),run:()=>{if(selectionUnlocked()&&adminIdle())inspectSelection(nwAdminRelated(host.view().document.project,selectedIds));}},
    {id:'clear',label:'Clear selection',visible:selected,reviewSafe:true,reason:()=>vertexMode()!=='off'?'Exit vertex mode first':'',run:()=>{if(selectionUnlocked())inspect(null)}},
-   {id:'retire',label:'Review deletion',visible:selected,reason:()=>!selectedIds.length?'Select objects':selectedIds.length>1&&inspectorRoots.some(e=>['region','settlement'].includes(e.kind))?'Delete territories individually; their members are preserved':inspectorRoots.some(e=>!['parcel','building','road','junction','region','settlement'].includes(e.kind))?'No supported deletion operation':permissionReason('retire'),run:()=>{try{
-    const kind=el('nw-selected-kind').textContent,territory=['region','settlement'].includes(kind),request=selectedIds.length>1?{operation:'group-retire',targetIds:[...selectedIds]}:{operation:territory?'container-retire':kind==='road'?'road-retire':kind==='junction'?'junction-retire':'retire',targetId:selectedId};
+   {id:'retire',label:'Review deletion',visible:selected,reason:()=>!selectedIds.length?'Select objects':selectedIds.length>1&&inspectorRoots.some(e=>['region','settlement'].includes(e.kind))?'Delete territories individually; their members are preserved':inspectorRoots.some(e=>!['parcel','building','road','junction','region','settlement','waterBody'].includes(e.kind))?'No supported deletion operation':permissionReason('retire'),run:()=>{try{
+    const kind=el('nw-selected-kind').textContent,territory=['region','settlement','waterBody'].includes(kind),request=selectedIds.length>1?{operation:'group-retire',targetIds:[...selectedIds]}:{operation:territory?'container-retire':kind==='road'?'road-retire':kind==='junction'?'junction-retire':'retire',targetId:selectedId};
     previewEditorRequest(request);
     if(territory&&review){el('nw-preview-label').textContent='REVIEW — delete territory · preserve members';status('Review territory and administrative links to remove; member objects remain');}
    }catch(error){reportError(error);}}},

@@ -1,3 +1,4 @@
+import {nwValidateWaterPhysical} from './world-water.js';
 import {nwPreparationFrozenSeen} from './acceleration-clock.js';
 import {accelerationClock} from './acceleration-clock.js';
 import {nwLedgerMeasure} from './world-ledger.js';
@@ -618,14 +619,14 @@ function nwAccelerationOriginalnwValidateGeometry(project,m=nwCreateStructureMet
   previous=NW_GEO_INDEX_CONTEXTS.get(indexContext);NW_GEO_INDEX_CONTEXTS.set(indexContext,null);
  }
  const counts=pairTelemetry?{roadRoad:0,buildingBuilding:0,roadBuilding:0,roadRoadNarrow:0,buildingBuildingNarrow:0,roadBuildingNarrow:0}:null;
- const structure=nwValidateStructure(project,m),entities=new Map(),roads=[],buildings=[];
+ const structure=nwValidateStructure(project,m),entities=new Map(),roads=[],buildings=[],waters=[];
  const boundary=localBase?nwGeoLocalBoundary(localBase,project,m):null;
  if(boundary)return nwGeoLocalBuildings(project,boundary,structure,m,counts,indexContext);
  for(const e of project.world.entities){m.spend();entities.set(e.id,e);}
  for(const e of entities.values()){
   m.spend();const g=e.geometry;
   try{
-  if(g.kind==='area')nwGeoCheckCached(g.polygons,m);
+  if(g.kind==='area'){nwGeoCheckCached(g.polygons,m);if(e.kind==='waterBody')waters.push(e);}
   else if(g.kind==='localArea'){
    const ps=nwTwoKPreparedShape(g,m);
    if(e.payload.height<NW_GEOMETRY_LIMITS.edge)nwGeoFail('height below numerical floor');
@@ -668,6 +669,7 @@ function nwAccelerationOriginalnwValidateGeometry(project,m=nwCreateStructureMet
    }
   }
  }
+ if(waters.length)nwValidateWaterPhysical(project,m);
  if(indexContext!==null)NW_GEO_INDEX_CONTEXTS.set(indexContext,{roads:ri,buildings:bi});
  return Object.freeze({stage:'geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,roads:roads.length,buildings:buildings.length,work:m.snapshot(),...(counts?{pairTelemetry:Object.freeze(counts)}:{}),...(indexContext!==null?{indexLifecycle:Object.freeze({roads:rState.mode,buildings:bState.mode})}:{})});
  });
@@ -686,8 +688,8 @@ function nwAccelerationOriginalnwCreateResearchLocalGeometry(base,m=nwCreateStru
   seen.add(v);
   for(const x of Object.values(v)){m.spend();todo.push(x);}
  }
- const w=base.world,es=new Map(),buildings=[],roads=[],ordinals=new Map();
- for(const e of w.entities){m.spend();es.set(e.id,e);}
+ const w=base.world,es=new Map(),buildings=[],roads=[],ordinals=new Map();let waterPresent=false;
+ for(const e of w.entities){m.spend();es.set(e.id,e);if(e.kind==='waterBody')waterPresent=true;}
  for(const e of es.values()){
   m.spend();
   if(e.kind==='building'){
@@ -705,6 +707,7 @@ function nwAccelerationOriginalnwCreateResearchLocalGeometry(base,m=nwCreateStru
   // No changes are written to the baseline, index, or accepted world.
   // Null is a deliberate unsupported-scope refusal, not successful proof.
   validate(project,q=nwCreateStructureMeter(),capture=null){
+   if(waterPresent)return null;
    const n=project.world;
    if(project.schemaVersion!==base.schemaVersion||n.id!==w.id||n.name!==w.name||n.units!==w.units||n.coordinateSystem!==w.coordinateSystem||n.policies!==w.policies)return null;
    let building=null,path=null,changedConnection=null,copy=false,copyStructure=null;const bindings=[];

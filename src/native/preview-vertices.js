@@ -3,7 +3,7 @@
 import { nwWorldToScreen } from './preview-renderer.js';
 export function nwVertexGuide(plan,id){
  if(!id)return null;
- const area=plan.areas.find(a=>a.id===id&&['parcel','building','region','settlement'].includes(a.kind));
+ const area=plan.areas.find(a=>a.id===id&&['parcel','building','region','settlement','waterBody'].includes(a.kind));
  const path=plan.roads.find(a=>a.id===id)||plan.paths.find(a=>a.id===id);
  if(!area&&!path)return null;
  const points=[],edges=[];
@@ -158,7 +158,7 @@ export function nwBoundaryDisplacement(side,dx,dy){
 }
 export function nwBoundaryIntent(entity,side,dx,dy,frontage){
  const address=side.edge.address,ring=entity.geometry.polygons[address.polygonIndex].outer,indices=side.vertices?side.vertices.map(v=>v.vertexIndex):[address.vertexIndex,(address.vertexIndex+1)%ring.length],selected=new Set(indices);
- if(['region','settlement'].includes(entity.kind)){
+ if(['region','settlement','waterBody'].includes(entity.kind)){
   const {polygonIndex}=address;
   return {operation:'container-reshape-polygon',targetId:entity.id,polygons:entity.geometry.polygons.map((p,i)=>i!==polygonIndex?p:{...p,outer:p.outer.map((v,j)=>selected.has(j)?{x:v.x+dx||0,y:v.y+dy||0}:v)})};
  }
@@ -194,7 +194,7 @@ export function nwCornerVisual(plan,guide,corner,dx,dy){
  return {...plan,areas:plan.areas.map(a=>a.id===guide.id?{...a,polygons:nwCornerPolygons(a.polygons,corner,dx,dy)}:a)};
 }
 export function nwCornerIntent(entity,corner,dx,dy,frontage){
- if(['region','settlement'].includes(entity.kind))return {operation:'container-reshape-polygon',targetId:entity.id,polygons:nwCornerPolygons(entity.geometry.polygons,corner,dx,dy)};
+ if(['region','settlement','waterBody'].includes(entity.kind))return {operation:'container-reshape-polygon',targetId:entity.id,polygons:nwCornerPolygons(entity.geometry.polygons,corner,dx,dy)};
  const q={operation:'corner-move',edges:corner.sides.map(s=>s.edge.address),dx,dy};
  if(entity.kind==='building'&&frontage&&entity.geometry.polygons.length===1&&!entity.geometry.polygons[0].holes.length){
   const n=entity.geometry.polygons[0].outer.length,keys=nwCornerDeltas(corner,dx,dy);

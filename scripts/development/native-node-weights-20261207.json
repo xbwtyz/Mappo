@@ -292,8 +292,8 @@
     {
       "file": "tests/native-waters.test.js",
       "ms": 10000,
-      "tests": 14,
-      "basis": "conservative scheduling estimate for staged RW-01 water laws; not hosted timing"
+      "tests": 17,
+      "basis": "conservative scheduling estimate for RW-01 laws and RW-02 integration; not hosted timing"
     },
     {
       "file": "tests/native-workbench.test.js",

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "campaign": "Royal Waters RW-02",
+  "baseline": {
+    "source": "e2a15428b27275ffa5f27e5effe5e727da457bfb",
+    "sha256": "d5ad48f7db4be38825ab3924858fb433d045b7d32a3e19e43895ac9b588aed7c",
+    "bytes": 1192964
+  },
+  "candidate": {
+    "sha256": "2e5c8555568880478677ef29003f5642440191d4fdeecb3d05a878b3fdcebea9",
+    "bytes": 1211075
+  },
+  "status": "local-focused-passed-hosted-pending",
+  "schema": 12,
+  "apiVersion": "0.45.0",
+  "limitsChanged": false,
+  "maintainedEngine": "F",
+  "browserWitnesses": {
+    "chromium": "local-passed",
+    "firefox": "local-passed",
+    "appliesPerEngine": 5
+  }
+}

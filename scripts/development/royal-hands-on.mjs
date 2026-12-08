@@ -10,6 +10,7 @@ export const PLAYABILITY_BASELINE='ba173ca9367adc40ea7d26d5e6d0a473f4ae83d6';
 export function buildHandsOnBaseline(){return buildFrozenBaseline(HANDS_ON_BASELINE,'d0588683fea4a1288431ae68a57ffd234d610cbabf7fb80c56d4d6334cf4241e');}
 export function buildPlayabilityBaseline(){return buildFrozenBaseline(PLAYABILITY_BASELINE,'e5199ab7f154aa193eae5b4b2584a5fed66468275d1e0f8369b1de670ac5389e');}
 export function buildRoyalLawBaseline(){return buildFrozenBaseline('af8920a29110a4662a720836c8121acea8505638','a9adf030185e70dfa4787d9e5d89ee6cd101c1f9159cc36ddb804354cd07dcce');}
+export function buildWatersBaseline(){return buildFrozenBaseline('e2a15428b27275ffa5f27e5effe5e727da457bfb','d5ad48f7db4be38825ab3924858fb433d045b7d32a3e19e43895ac9b588aed7c');}
 async function buildFrozenBaseline(revision,expected){
  const root=resolve(fileURLToPath(new URL('../../src/native/',import.meta.url))),overlay=resolve(root,'engine'),cache=new Map(),hash=x=>createHash('sha256').update(x).digest('hex'),source=p=>{if(!cache.has(p))cache.set(p,execFileSync('git',['show',revision+':src/native/'+p],{encoding:'utf8',maxBuffer:8*1024*1024}));return cache.get(p);};
  const m=JSON.parse(source('engine/manifest.json')),names=new Set(m.modules.map(x=>x.name));for(const row of m.modules)assert.equal(hash(source('engine/'+row.name)),row.sha256);

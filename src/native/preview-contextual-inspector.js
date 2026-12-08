@@ -9,6 +9,7 @@ export function nwInspectorFacts(info,roots,world){
  if(info.kind==='road')rows.push(['Width',number(p.width)+' m'],['Interior controls',String(g.interior.length)],['Endpoints','2 junctions']);
  if(info.kind==='junction')rows.push(['Incident roads',String(world.entities.filter(e=>e.kind==='road'&&(e.payload.startId===info.id||e.payload.endId===info.id)).length)]);
  if(g.polygons)rows.push(['Footprint',g.polygons.length+' part(s) · '+g.polygons.reduce((n,q)=>n+q.outer.length,0)+' exterior vertices']);
+ if(info.kind==='waterBody')rows.push(['Water type',p.waterKind],['Name',p.name]);
  if(p.height!==undefined)rows.push(['Height',number(p.height)+' m']);
  if(p.functionalClass)rows.push(['Function',p.functionalClass]);
  rows.push(['Relationships',String(info.relations.length)],['Direct locks',info.locks.length?info.locks.join(', '):'None']);

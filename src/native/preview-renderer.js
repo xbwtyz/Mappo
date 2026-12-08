@@ -47,6 +47,7 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
   if(kind==='region')area(a,'#c4ccb2','#a2ad92');
   if(kind==='parcel')area(a,'#dbe0ca','#9ca88d');
  }
+ for(const a of plan.areas)if(a.kind==='waterBody')area(a,'#8ec8df','#367f9d');
  for(const r of plan.roads)line(r,'#f8f4e9');
  for(const r of plan.paths)line(r,'#a89a80');
  for(const a of plan.areas)if(a.kind==='building')area(a,a.disconnected?'#e5af68':'#ad8b65',a.disconnected?'#b85a21':'#765e45');

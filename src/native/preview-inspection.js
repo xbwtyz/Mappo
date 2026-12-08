@@ -5,7 +5,7 @@ import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwGeometryPointLocation } from './world-geometry.js';
 import { nwScreenToWorld } from './preview-renderer.js';
-export const NW_INSPECT_KINDS=Object.freeze(['auto','junction','building','accessPath','road','parcel','region','settlement']);
+export const NW_INSPECT_KINDS=Object.freeze(['auto','junction','building','accessPath','road','parcel','region','settlement','waterBody']);
 const nwInspectClamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 function nwInspectCamera(c){
  return {x:nwInspectClamp(c.x,-NW_LIMITS.coordinate,NW_LIMITS.coordinate),y:nwInspectClamp(c.y,-NW_LIMITS.coordinate,NW_LIMITS.coordinate),zoom:nwInspectClamp(c.zoom,NW_ARCHIVE_LIMITS.zoomMin,NW_ARCHIVE_LIMITS.zoomMax)};
