@@ -101,7 +101,7 @@
     },
     {
       "name": "world-archive.js",
-      "sha256": "e0419257acf2d39513e0e9110ad4dea59d1df97fbaff7ef023d5f4a33148cc4b",
+      "sha256": "a7a8a96a6020a01191e598898f71da2b5bd1612d173508749faa2566754000d2",
       "bytes": 17825
     },
     {
@@ -176,7 +176,7 @@
     },
     {
       "name": "world-land.js",
-      "sha256": "8537b46ba1e50d528a1a0641d7b35e6a64430f681ae4323495eb2033b152a624",
+      "sha256": "e0b1dc7def7c07be9993fe3bb8586348f6778ec5982fffefc4fe674be706277d",
       "bytes": 43528
     },
     {

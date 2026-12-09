@@ -1,3 +1,4 @@
+import {nwValidateGeometry} from './world-geometry.js';
 import {nwPreparationFrozenSeen} from './acceleration-clock.js';
 import {accelerationClock} from './acceleration-clock.js';
 import {nwLedgerMeasure} from './world-ledger.js';
@@ -254,3 +255,34 @@ function nwOrderedRecords(w,m){
 export function nwTwoKWriter(value,m,cache=null,details=false){return nwArchiveWrite(value,m,cache,details); }
 
 export function nwCreateResearchCanonicalScribe(...args){return accelerationClock("preparation-scribe",args[1],()=>nwAccelerationOriginalnwCreateResearchCanonicalScribe(...args));}
+
+// RA-03 declarative packs share the exact native scanner/writer and limits.
+function nwAssetPackValidate(pack,m){
+ nwArchiveRecord(pack,['format','formatVersion','requiredDomains','definitions'],[],m,'asset pack');
+ if(pack.format!=='mappo-asset-pack'||pack.formatVersion!==1)nwArchiveFail('unsupported asset pack format','UNSUPPORTED_CAPABILITY');
+ if(!Array.isArray(pack.requiredDomains)||pack.requiredDomains.length!==1||pack.requiredDomains[0]!=='mappo.assets/1')nwArchiveFail('unsupported required asset pack domain','UNSUPPORTED_CAPABILITY');
+ const rows=pack.definitions;if(!Array.isArray(rows)||Object.getPrototypeOf(rows)!==Array.prototype||rows.length<1||rows.length>NW_LIMITS.entities||Reflect.ownKeys(rows).length!==rows.length+1)nwArchiveFail('asset pack definition count');
+ const keys=new Set(),entities=[];
+ for(let k=0;k<rows.length;k++){
+  m.spend();const descriptor=Object.getOwnPropertyDescriptor(rows,String(k));if(!descriptor?.enumerable||!Object.hasOwn(descriptor,'value'))nwArchiveFail('asset pack sparse or accessor definition');const row=descriptor.value;
+  nwArchiveRecord(row,['key','name','assetKind','height','polygons'],[],m,'asset template');nwArchiveText(row.key,128,'pack-local key');if(!/^[A-Za-z0-9:._-]+$/.test(row.key)||keys.has(row.key))nwArchiveFail('invalid or duplicate pack-local key');keys.add(row.key);
+  nwArchiveText(row.name,256,'asset name');if(row.assetKind!=='decorative-building')nwArchiveFail('unsupported asset kind','UNSUPPORTED_CAPABILITY');
+  entities.push({id:'e:'+'1'.repeat(32)+':'+(k+1),kind:'assetDefinition',origin:'imported',geometry:{kind:'localArea',polygons:row.polygons,transform:{x:0,y:0,z:0,rotation:0}},payload:{name:row.name,assetKind:row.assetKind,height:row.height}});
+ }
+ // Synthetic addresses validate templates only; none are adopted or exposed as
+ // destination identities. Non-spatial definitions still undergo full geometry.
+ const project={schemaVersion:12,world:{id:'w:'+'0'.repeat(32),name:'Asset pack validation',units:'m',coordinateSystem:'cartesian-xyz',allocation:{version:1,namespaces:[{namespace:'1'.repeat(32),highWater:rows.length}]},entities,relations:[],policies:{profile:'adaptive-clearance',rules:[],locks:[]}}};
+ nwValidateGeometry(project,m);return pack;
+}
+export function nwDecodeAssetPackText(text,m=nwCreateStructureMeter()){
+ if(typeof text!=='string'||!text.length||text.length>NW_ARCHIVE_LIMITS.bytes)nwArchiveFail('asset pack text/byte limit','RESOURCE_EXHAUSTED');
+ m.spend(1+Math.ceil(text.length/64));nwArchiveUnicode(text);const bytes=new TextEncoder().encode(text);return nwAssetPackValidate(nwArchiveParse(bytes,m),m);
+}
+export function nwExportAssetPack(project,definitionIds,m=nwCreateStructureMeter(2000000)){
+ if(!Array.isArray(definitionIds)||Object.getPrototypeOf(definitionIds)!==Array.prototype||!definitionIds.length||definitionIds.length>NW_LIMITS.entities||Reflect.ownKeys(definitionIds).length!==definitionIds.length+1)nwArchiveFail('select one or more definitions');
+ const wanted=new Set();for(let k=0;k<definitionIds.length;k++){m.spend();const d=Object.getOwnPropertyDescriptor(definitionIds,String(k));if(!d?.enumerable||!Object.hasOwn(d,'value')||typeof d.value!=='string'||d.value.length>128||wanted.has(d.value))nwArchiveFail('invalid or duplicate definition selection');wanted.add(d.value);}
+ const rows=[];for(const e of project.world.entities){m.spend();if(wanted.has(e.id)){if(e.kind!=='assetDefinition')nwArchiveFail('select stored stamp definitions');rows.push(e);}}
+ if(rows.length!==wanted.size)nwArchiveFail('missing selected definition');rows.sort((a,b)=>nwArchiveOrder(a.id,b.id,m));
+ const pack={format:'mappo-asset-pack',formatVersion:1,requiredDomains:['mappo.assets/1'],definitions:rows.map((e,k)=>{m.spend();return {key:'stamp-'+(k+1),name:e.payload.name,assetKind:e.payload.assetKind,height:e.payload.height,polygons:e.geometry.polygons};})};
+ nwAssetPackValidate(pack,m);return new TextDecoder().decode(nwArchiveWrite(pack,m));
+}

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "RA-03 Across Kingdoms",
+  "baseline": {
+    "source": "d463eef29e80e6a8e1a8561967be02e880d6f411",
+    "sha256": "3c95180d350a4329c3219422284176ad1f27885103f86eff49efcdf7d26e5d13",
+    "bytes": 1353225
+  },
+  "candidate": {
+    "sha256": "81a3485a6032307b12caa35a3337e8fe49985ca2b4efe88f7496d1fabe8425c4",
+    "bytes": 1363742
+  },
+  "schema": 12,
+  "apiVersion": "0.51.0",
+  "limitsChanged": false,
+  "status": "local-focused-and-browser-qualification-passed-hosted-pending"
+}

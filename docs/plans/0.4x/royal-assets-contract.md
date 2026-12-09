@@ -1,6 +1,6 @@
 # Royal Assets — RA-0 contract for owner review
 
-Status: RA-01 Royal Collection approved by the owner on 2026-12-08 Pacific; RA-02 Independent Creation is owner approved; RA-03 remains a later batch. Owner authorized Royal Law II01–05 and requested this contract afterwards; asset implementation is not authorized by the Law II approval. Governing obligations: D40, D41, D87, D90 and D94 in the ratified Schema12 constitution. Preserve F as the maintained engine, offline single-file distribution, every existing test and all current limits. No executable plugins, marketplace, remote dependency, terrain or functional-access redesign.
+Status: RA-01 Royal Collection approved by the owner on 2026-12-08 Pacific; RA-02 Independent Creation is owner approved; RA-03 Across Kingdoms is owner approved. Owner authorized Royal Law II01–05 and requested this contract afterwards; asset implementation is not authorized by the Law II approval. Governing obligations: D40, D41, D87, D90 and D94 in the ratified Schema12 constitution. Preserve F as the maintained engine, offline single-file distribution, every existing test and all current limits. No executable plugins, marketplace, remote dependency, terrain or functional-access redesign.
 
 ## 1. Combined three-batch deliverable
 
@@ -31,7 +31,7 @@ Materialized instance geometry remains authoritative for existing validation and
 
 ## 4. Proposed public API and mounted controls
 
-API0.49.0 finalizes `world.getAssetDefinitions`, `asset-capture` and `asset-instantiate` for RA-01. Other operations below remain proposed for subsequent batches.
+API0.51.0 includes the RA-01/02 definition and lifecycle operations, plus `world.exportAssetPack` and `asset-import` for RA-03. `asset-define` remains proposed; generic extension metadata and functional/image resources remain separate.
 
 | Operation | Input / result |
 | --- | --- |
@@ -91,7 +91,7 @@ Namespaces are unique; versions are bounded positive integers; required is a rea
 
 ## 8. Authorization and remaining decisions
 
-RA-01 capture/naming/stamping, including the right-side visual Collection and exact history/persistence, is owner approved. The combined contract continues to propose: (1) decorative-building demonstration first; (2) immutable non-spatial definition records counted within the existing entity cap, with authoritative materialized instances; (3) explicit same-ID detach for customization; (4) format2 Schema12 portability and inert required/optional extension metadata; (5) standalone native asset capture/import/export feeding the same stamping system. Image-file use is a recorded future product direction in Royal Imagery, with a separate resource contract before implementation. RA-02 implementation is approved; RA-03 requires the next bounded batch approval. Generic extension metadata and image resources remain future contract decisions. No merge, release, deployment or paid service is authorized.
+RA-01 capture/naming/stamping, including the right-side visual Collection and exact history/persistence, is owner approved. The combined contract continues to propose: (1) decorative-building demonstration first; (2) immutable non-spatial definition records counted within the existing entity cap, with authoritative materialized instances; (3) explicit same-ID detach for customization; (4) format2 Schema12 portability and inert required/optional extension metadata; (5) standalone native asset capture/import/export feeding the same stamping system. Image-file use is a recorded future product direction in Royal Imagery, with a separate resource contract before implementation. RA-02 implementation is approved; RA-03 standalone exchange and combined stamp-workflow qualification are now owner approved. Generic extension metadata and image resources remain future contract decisions. No merge, release, deployment or paid service is authorized.
 
 ## Approved RA-01 boundary — Royal Collection
 
@@ -148,3 +148,11 @@ Add contextual **Create Stamp** on a single building, using the same capture act
 ## Approved RA-02 — Independent Creation
 
 Deliver same-ID explicit detach, independent footprint/height customization through existing geometry tools plus a reviewed height edit, and safe retirement of unused definitions. The Inspector and building context menu expose **Detach to edit**. The Collection shows linked-copy counts and **Remove stamp**; surviving references block removal with a useful explanation. Detach preserves every existing building field except its definition reference; retirement preserves every other record and cannot silently remove policies. Exact consent, original authority, independent actual-delta verification, atomic Apply, Cancel, Undo/Redo and offline Save/Open apply to every operation. Definitions stay immutable; no automatic propagation, forced detach, image resource, functional stamp implementation or standalone pack exchange is introduced. API0.50.0 finalizes the three added operations; Schema12/format/domain vocabulary and all limits remain unchanged.
+
+## Approved RA-03 — Across Kingdoms
+
+Implement the standalone file contract with format `mappo-asset-pack`, formatVersion1, requiredDomains `["mappo.assets/1"]`, and a nonempty definitions array. Each closed row has `key`, `name`, `assetKind:decorative-building`, `height`, and `polygons`. Keys are unique bounded pack-local tokens; every imported definition receives a freshly reserved local ID and origin `imported`. IDs, city geometry, instance/road/access dependencies, permissions, executable content and arbitrary external resources are excluded. Unknown versions/required domains/kinds/fields, duplicate keys and malformed geometry refuse before adoption.
+
+The Collection supports per-stamp Export, export-selection checkboxes, Select all/Export selected and Import stamps. Export is read-only and bounded. Import previews the entire pack and commits all definitions in one atomic reviewed transaction; Cancel/refusal preserves accepted objects/allocation/history. Existing names/definitions are never overwritten or silently deduplicated. Repeated imports are independent. Source city A is preserved; destination B may contain overlapping source IDs. Import and subsequent ordinary stamping/detach/customization, exact history and offline city Save/Open must pass independent admission in Chromium and Firefox, including malformed-file and stale asynchronous read refusal. Use the existing scanner/writer/structure/geometry laws and all existing byte, token, depth, inventory and work allowances. A maximum archive-size bound is not a guarantee of fitting every maximum-size pack in Review work.
+
+This completes the agreed three-batch decorative stamp workflow. Functional building stamps, image resources, generic extension metadata and the optional direct-definition editor remain separately scoped follow-ups; this completion grants no merge, release or deployment authority.

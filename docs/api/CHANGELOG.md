@@ -171,3 +171,8 @@ Adds `world.getAssetDefinitions`, strict `asset-capture` and `asset-instantiate`
 ## 0.50.0 — RA-02 Independent Creation
 
 Adds reviewed `asset-detach`, `asset-retire-definition` and `building-height` requests and capability descriptors. Detach removes only the instance reference, retaining identity, pose, geometry, height, origin and policies. Unused definitions may be retired explicitly under original authority; referenced or policy-bearing definitions refuse. Detached decorative buildings can change height under ordinary validated Review/Apply. Existing materialized geometry editing provides footprint customization. Project/schema/domain representation is unchanged; all limits and previous tests remain.
+
+
+## 0.51.0 — RA-03 Across Kingdoms
+
+Adds read-only `world.exportAssetPack(definitionIds)` and reviewed `asset-import` text requests, with capability descriptors. Standalone format1 `mappo-asset-pack` files contain only supported named local decorative templates and pack-local keys; fresh destination IDs are reserved for every import. Strict parsing shares native archive bounds. Single/multi export, atomic import, repeat-import preservation and offline cross-city recovery join all previous evidence. F, Schema12, project domains, runtime/CI limits and all prior tests remain unchanged.

@@ -62,3 +62,5 @@ export function buildRoyalAssetsBaseline(){return buildFrozenBaseline('ec9668722
 export function buildStampWorkflowBaseline(){return buildFrozenBaseline('52788abbc24e8718ba947d3429c8743e819bbb18','3657bc6fad9359f99fcc29826031c914aa01bd0dc5dd199ca350de7f287e8c94');}
 
 export function buildIndependentCreationBaseline(){return buildFrozenBaseline('494e196773075ca9ee27150d52c2fe366c115d8b','6c861fdf6555877c71c71a715f0c7c8f849fc01ff09e8b0dbc1a032bf0383485');}
+
+export function buildAcrossKingdomsBaseline(){return buildFrozenBaseline('d463eef29e80e6a8e1a8561967be02e880d6f411','3c95180d350a4329c3219422284176ad1f27885103f86eff49efcdf7d26e5d13');}
