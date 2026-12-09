@@ -156,7 +156,7 @@ export const IMAGERY_2K_LANES=Object.freeze([
  {lane:'current-law-chromium',engine:'firefox',layout:'connected'},
  {lane:'current-api-firefox',engine:'firefox',layout:'sparse'},
  {lane:'current-blockers-chromium',engine:'chromium',layout:'sparse'},
- {lane:'current-playability-chromium-sparse',engine:'chromium',layout:'irregular'},
+ {lane:'current-law-firefox',engine:'chromium',layout:'irregular'},
  {lane:'current-playability-firefox-sparse',engine:'firefox',layout:'irregular'}
 ].map(Object.freeze));
 export const IMAGERY_2K_FLAGS=Object.freeze(['originalsPreserved','exactPixels','sharedOnce','freshIds','destinationAccess','independentCopy','fixedArtwork','renderedArtwork','physicalPicking','cancel','invalidAtomic','staleRead','liveOwnerRefusal','history','saveOpen','deliveredCoordinates','nodeMirrorExact']);
