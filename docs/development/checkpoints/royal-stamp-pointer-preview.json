@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "campaign": "Stamp pointer preview",
+  "date": "2026-12-08 Pacific",
+  "approval": "Owner requested live mouse-pointer preview of the stamp about to be placed",
+  "baselineSource": "04121624d867c889bd68e1e0438c5ea50941f49f",
+  "apiVersion": "0.54.0",
+  "schema": 12,
+  "candidate": {
+    "sha256": "76506b20a1d32d0a462183cefb413ad32896c9f0c996ce5bf71ea426e4926bfc",
+    "bytes": 1381464
+  },
+  "behavior": [
+    "actual-size translucent dashed footprint follows browser-delivered pointer coordinates",
+    "holes and multipart footprints preserved at mounted camera scale",
+    "selected placement orientation and functional entrance marker shown",
+    "zoom and high-DPI transforms use the existing scene render pass",
+    "Escape, pointer leave, view replacement and placement review hide the ghost",
+    "click still runs ordinary engine Review/Apply; ghost is explicitly unvalidated"
+  ],
+  "preservation": [
+    "no engine/API/schema/limit changes",
+    "no hover-side provider search, allocation, revision, history or acceptance",
+    "every retained test and frozen build reference preserved"
+  ],
+  "coverage": {
+    "node": {
+      "passed": 92,
+      "scope": "88 asset/preview checks plus 4 frozen/current-engine controls"
+    },
+    "browser": {
+      "chromium": {
+        "retainedActions": 38,
+        "pointerWitness": "passed DPR2, actual coordinates, zoom, holes/parts, entrance/orientation, read-only state/history/attempt, cancellation/review and connected placement"
+      },
+      "firefox": {
+        "retainedActions": 38,
+        "pointerWitness": "same checks passed with actual browser-delivered coordinates"
+      }
+    }
+  },
+  "ci": "Route to verify before push; routine UI update, no completed-campaign marker and no full qualification credit"
+}
