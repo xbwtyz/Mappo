@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "campaign": "Two-click functional stamp frontage",
+  "date": "2026-12-08 Pacific",
+  "approval": "Owner explicitly requested position click then frontage click to commit, and chose functional stamps only",
+  "baselineSource": "3d5f4b933e7f111083d0a84c12eb5bfdc6838e42",
+  "apiVersion": "0.56.0",
+  "schema": 12,
+  "features": [
+    "functional first click fixes a draft anchor with no Review/accepted allocation/history",
+    "exterior-wall hover highlight and midpoint entrance preview",
+    "second wall click runs exact-consent verified Review/Apply and commits complete access with no E",
+    "failed wall preserves anchor and permits another wall; Escape clears draft/error",
+    "decorative stamps retain ordinary simple Review/Apply",
+    "per-copy assetFrontage independently derived from immutable scaled template",
+    "new required city domain mappo.asset-frontage/1 and safe older-reader refusal",
+    "explicit detach/removal drops reference metadata while preserving actual geometry and access"
+  ],
+  "preservation": [
+    "all retained tests and limits",
+    "source template entrance and every existing copy",
+    "original geometry/access/authority laws, complete consent and actual delta verification",
+    "existing meters, history/archive/inventory caps, Schema12, F44 and offline single-file distribution",
+    "every frozen source/hash and earlier browser action"
+  ],
+  "coverage": {
+    "node": "343 focused Node checks passed:41 assets,60 public API/tutorial,23 routing/timing,4 frozen/current-engine controls and215 compatibility/retained2K cases.",
+    "browser": {
+      "chromium": {
+        "actions": 43,
+        "elapsedMs": 12288,
+        "status": "final two-click/recovery, Escape cleanup and all retained journeys passed"
+      },
+      "firefox": {
+        "actions": 43,
+        "elapsedMs": 19655,
+        "status": "final two-click/recovery, Escape cleanup and all retained journeys passed"
+      }
+    },
+    "witnesses": [
+      "real first click read-only and second wall click immediate committed access",
+      "blocked south wall then successful north wall at exact same draft anchor",
+      "source/copy preservation, no partial adopted building/path and no E",
+      "scaled/rotated copies, typing guards, Undo/Redo, Save/Open and native independent admission",
+      "invalid/hostile/missing edge, decorative conversion, forged metadata/port, missing domain and consent refusals"
+    ]
+  },
+  "ci": "Ready for completed engine/API feature push; existing full qualification required. Hosted outcome pending; do not wait.",
+  "remainingScope": [
+    "RFS-03 functional stamp exchange and representative functional2K campaign qualification"
+  ]
+}

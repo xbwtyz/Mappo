@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Two-click functional stamp frontage",
+  "baseline": {
+    "source": "3d5f4b933e7f111083d0a84c12eb5bfdc6838e42",
+    "sha256": "b099ded4e67e2daac6e4032bb2d164c0a8c7115272568e644b19672552f06464",
+    "bytes": 1384757
+  },
+  "candidate": {
+    "sha256": "5f2e90ee34f1d8fe2984b178da8a0251b1d47a1dcf233bc051157aa1a615932f",
+    "bytes": 1390467
+  },
+  "apiVersion": "0.56.0",
+  "schema": 12,
+  "limitsChanged": false,
+  "status": "local-focused-and-both-browser-qualification-passed-hosted-pending"
+}

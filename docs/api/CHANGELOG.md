@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.56.0 — Functional copy frontage (candidate)
+
+Adds optional asset-instantiate frontage and edit.assetFrontage. A functional copy may choose a validated exterior wall; assetFrontage records that choice and its port is the actual scaled wall midpoint. Source template and other copies stay unchanged. New city domain mappo.asset-frontage/1 protects older readers. Mounted functional placement positions on the first click and chooses frontage/commits on the second, retaining the pending anchor after a refusal. Decorative placement and default API requests remain unchanged. Every test and limit is preserved.
+
 ## 0.55.0 — Stamp preview controls (candidate)
 
 Adds optional asset-instantiate scale and edit.assetScale. Non-unit linked instances materialize scaled polygons/entrance points and carry assetScale under required city domain mappo.asset-scale/1. Source template and height remain unchanged. Exact scaled-reference validation, original access/authority laws and all limits remain authoritative. Explicit detach drops reference/scale metadata while preserving materialized geometry and access. A/D rotate10degrees; W/S and buttons size in5percentage-point notches. No older-save migration or change to default unscaled request/record behavior.

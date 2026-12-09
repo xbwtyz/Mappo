@@ -24,3 +24,7 @@ export async function functionalAssetsFixture(){
 export async function entranceAssetsFixture(){
  const {nwCreateEditorHost}=await import('../../src/native/engine/preview-host.js');const h=nwCreateEditorHost();h.open(new TextEncoder().encode(JSON.stringify(royalAssetsFixture())));const r=h.previewRoad({operation:'road-draw',nodes:[{x:0,y:0},{x:240,y:0}],width:6});h.applyMove(r,r.effects.map(e=>e.id));return JSON.parse(new TextDecoder().decode(h.save()));
 }
+
+export async function frontageAssetsFixture(){
+ const {nwCreateEditorHost}=await import('../../src/native/engine/preview-host.js');const h=nwCreateEditorHost();h.open(new TextEncoder().encode(JSON.stringify(await functionalAssetsFixture())));const r=h.previewLand({operation:'building-create',minX:112,minY:-34,maxX:120,maxY:-30.5,height:4});h.applyMove(r,r.effects.map(e=>e.id));return JSON.parse(new TextDecoder().decode(h.save()));
+}
