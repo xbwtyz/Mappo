@@ -11,7 +11,7 @@ export function nwRenderPlan(project,m=nwCreateStructureMeter()){
  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
  const add=p=>{m.spend();minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);};
  for(const e of entities.values()){
-  m.spend();const g=e.geometry;
+  m.spend();if(e.kind==='assetDefinition')continue;const g=e.geometry;
   if(g.kind==='area'||g.kind==='localArea'){
    const polygons=nwGeometryWorldPolygons(e,m);
    for(const p of polygons){for(const v of p.outer)add(v);for(const h of p.holes)for(const v of h)add(v);}

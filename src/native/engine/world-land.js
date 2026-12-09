@@ -305,6 +305,7 @@ function nwLandPairVerify(before,after,i,res,reported,m){
  if(!i.policyLineage)nwValidateRelationships(after,m);return effects;
 }
 export function nwNormalizeLandIntent(q,m=nwCreateStructureMeter()){
+ if(nwIsAssetIntent(q))return nwAssetIntent(q);
  if(nwIsBridgeIntent(q))return nwNormalizeBridgeIntent(q,m);
  if(q&&Object.hasOwn(q,'policyLineage')){
   const d=Object.getOwnPropertyDescriptor(q,'policyLineage');if(!d.enumerable||!Object.hasOwn(d,'value')||d.value!=='preserve'||!['split','land-merge','container-retire'].includes(q.operation))nwLandFail('unsupported policy lineage request');
@@ -326,6 +327,7 @@ export function nwNormalizeLandIntent(q,m=nwCreateStructureMeter()){
 }
 // Reservation is computed only by the trusted host against its exact base.
 export function nwReserveLand(base,intent,m){
+ if(nwIsAssetIntent(intent))return nwAssetReserve(base,intent,m);
  if(nwIsBridgeIntent(intent))return nwReserveBridge(base,intent,m);
  if(NW_LAND_PAIR_OPERATIONS.includes(intent.operation))return nwLandPairReserve(base,intent,m);
  if(NW_ADMIN_OPERATIONS.includes(intent.operation))return nwAdminReserve(base,intent,m);
@@ -476,6 +478,7 @@ function nwPolicyLineage(base,i,res,m){
  return {policies:{...w.policies,rules},transfers};
 }
 export function nwBuildLand(base,i,res,m=nwCreateStructureMeter()){
+ if(nwIsAssetIntent(i))return nwAssetBuild(base,i,res,m);
  if(nwIsBridgeIntent(i))return nwBuildBridge(base,i,res,m);
  const result=nwBuildLandCore(base,i,res,m);if(!i.policyLineage)return result;
  const lineage=nwPolicyLineage(base,i,res,m),project={...result.project,world:{...result.project.world,policies:lineage.policies}};
@@ -483,6 +486,7 @@ export function nwBuildLand(base,i,res,m=nwCreateStructureMeter()){
  nwValidateRelationships(project,m);return {...result,project,policyTransfers:lineage.transfers};
 }
 export function nwVerifyLandDelta(before,after,i,res,reported,m=nwCreateStructureMeter()){
+ if(nwIsAssetIntent(i))return nwAssetVerify(before,after,i,res,reported,m);
  if(nwIsBridgeIntent(i))return nwVerifyBridgeDelta(before,after,i,res,reported,m);
  if(!i.policyLineage)return nwVerifyLandDeltaCore(before,after,i,res,reported,m);
  const neutral={...after,world:{...after.world,policies:before.world.policies}};
@@ -491,4 +495,44 @@ export function nwVerifyLandDelta(before,after,i,res,reported,m=nwCreateStructur
  const verified=nwVerifyLandDeltaCore(before,neutral,i,res,reported,m),lineage=nwPolicyLineage(before,i,res,m);
  const x=JSON.stringify(lineage.policies),y=JSON.stringify(after.world.policies);m.spend(1+Math.ceil((x.length+y.length)/32));if(x!==y)nwLandFail('lineage policy delta differs','INTERNAL_VERIFICATION_DEFECT');
  if(!nwAuthorityImpact(before,after,m).authorityPreserved)nwLandFail('lineage changes surviving permissions','INTERNAL_VERIFICATION_DEFECT');nwValidateRelationships(after,m);return verified;
+}
+
+// RA-01: immutable decorative definitions use the ordinary detached land
+// transaction, allocator, original authority, replay and independent admission.
+export function nwIsAssetIntent(q){return ['asset-capture','asset-instantiate'].includes(Object.getOwnPropertyDescriptor(q??{},'operation')?.value);}
+function nwAssetIntent(q){
+ const op=Object.getOwnPropertyDescriptor(q??{},'operation')?.value,capture=op==='asset-capture';
+ nwLandFields(q,capture?['operation','targetId','name']:['operation','definitionId','x','y','angleDegrees']);
+ const id=capture?q.targetId:q.definitionId;if(typeof id!=='string'||!id||id.length>128)nwLandFail('select a supported stamp source');
+ if(capture){if(typeof q.name!=='string'||!q.name.trim()||q.name.length>256)nwLandFail('stamp name required (up to 256 characters)');return Object.freeze({operation:op,targetId:id,name:q.name});}
+ const angle=nwPlacementAngle(q.angleDegrees);if(angle===null)nwLandFail('stamp angle must be finite and within one revolution');
+ return Object.freeze({operation:op,definitionId:id,x:nwLandNumber(q.x),y:nwLandNumber(q.y),angleDegrees:angle});
+}
+function nwAssetSource(base,i,m){
+ let source=null;const id=i.operation==='asset-capture'?i.targetId:i.definitionId;
+ for(const e of base.world.entities){m.spend();if(e.id===id)source=e;}
+ if(i.operation==='asset-capture'?(source?.kind!=='building'||source.payload.functionalClass!=='decorative'||source.payload.ports.length):source?.kind!=='assetDefinition')nwLandFail('choose a decorative building to capture or a stored stamp to place','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[id]});
+ nwLandScope(base.world,null,false,m);
+ nwRequireAuthority(nwCreateAuthority(base.world,m),{id,actor:'manual',action:'create'},{guard:true});return source;
+}
+function nwAssetReserve(base,i,m){nwAssetSource(base,i,m);return nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,['asset'],m);}
+function nwAssetBuild(base,i,res,m,validate=true){
+ const source=nwAssetSource(base,i,m),capture=i.operation==='asset-capture',id=nwLandId(res,'asset');if(!id)nwLandFail('missing asset reservation','INTERNAL_VERIFICATION_DEFECT');
+ // Walk/copy every template coordinate under the operation meter.
+ const polygons=source.geometry.polygons.map(p=>{m.spend();const ring=r=>r.map(v=>{m.spend();return {x:v.x,y:v.y};});return {outer:ring(p.outer),holes:p.holes.map(ring)};});
+ const transform=capture?{x:0,y:0,z:0,rotation:0}:{x:i.x,y:i.y,z:0,rotation:(i.angleDegrees*Math.PI/180)||0};
+ const entity={id,kind:capture?'assetDefinition':'building',origin:'authored',geometry:{kind:'localArea',polygons,transform},payload:capture?{name:i.name,assetKind:'decorative-building',height:source.payload.height}:{functionalClass:'decorative',height:source.payload.height,ports:[],assetDefinitionId:source.id}};
+ const entities=[];for(const e of base.world.entities){m.spend();entities.push(e);}entities.push(entity);
+ const project={...base,world:{...base.world,entities,allocation:res.allocation}},effects=[{id,kind:entity.kind,action:'create',actor:'manual'}];
+ return {project,intent:i,effects,evidence:validate?nwValidateRelationships(project,m):null};
+}
+function nwAssetVerify(before,after,i,res,reported,m){
+ const expected=nwAssetReserve(before,i,m),eq=(a,b)=>{if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;};
+ const fail=()=>nwLandFail('asset actual delta differs','INTERNAL_VERIFICATION_DEFECT');
+ if(!eq(expected,res))fail();
+ const actual=nwAssetBuild(before,i,expected,m,false),a=before.world,b=after.world;
+ if(!eq({...before,world:null},{...after,world:null})||!eq({...a,entities:null,allocation:null},{...b,entities:null,allocation:null})||!eq(expected.allocation,b.allocation)||b.entities.length!==a.entities.length+1)fail();
+ for(let k=0;k<a.entities.length;k++){m.spend();if(!eq(a.entities[k],b.entities[k]))fail();}
+ if(!eq(actual.project.world.entities.at(-1),b.entities.at(-1))||!eq(actual.effects,reported))fail();
+ nwValidateRelationships(after,m);return actual.effects;
 }

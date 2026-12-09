@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "RA-01 Royal Collection",
+  "baseline": {
+    "source": "ec9668722844d146d1c23c6c78c955cd7fb60127",
+    "sha256": "ca8148fe7278282d2370f30223f5b9e506ee439ad6e06049554bdb022f23d053",
+    "bytes": 1332788
+  },
+  "candidate": {
+    "sha256": "3657bc6fad9359f99fcc29826031c914aa01bd0dc5dd199ca350de7f287e8c94",
+    "bytes": 1347039
+  },
+  "schema": 12,
+  "apiVersion": "0.49.0",
+  "limitsChanged": false,
+  "status": "local-feature-and-focused-regression-passed-hosted-pending"
+}

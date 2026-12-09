@@ -161,3 +161,8 @@ Qualified Royal Decree source f1a4dd78f2bde3264eda91876070931e7d28ebf4 (Scout 46
 
 ### 0.43.0 development reconciliation — Royal Codex
 Qualified through Royal Courtyard (`9c651f670470d998216cc2d127947faef1b87188`). Documented existing indexed corner-move and building-ring-add, nested corner frontage, optional initial building orientation, territorial/disconnected replication semantics and strict createdDisconnectedIds evidence. This reconciles an unreleased contract; no runtime version bump or public release. Canonical admission probes cover the new variants.
+
+
+## 0.49.0 — Royal Collection (RA-01)
+
+Adds `world.getAssetDefinitions`, strict `asset-capture` and `asset-instantiate` reviewed requests, and their capability descriptors. Definitions are immutable non-spatial entity records; materialized decorative instances carry exact validated references. Portable format2 adds `mappo.assets/1` beside existing Waters domains; project Schema12 and every existing limit remain unchanged. Right-side visual Collection, exact history and offline city Save/Open. Detach and standalone pack exchange remain RA-02/03.

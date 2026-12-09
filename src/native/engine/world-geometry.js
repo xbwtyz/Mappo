@@ -630,7 +630,7 @@ function nwAccelerationOriginalnwValidateGeometry(project,m=nwCreateStructureMet
   else if(g.kind==='localArea'){
    const ps=nwTwoKPreparedShape(g,m);
    if(e.payload.height<NW_GEOMETRY_LIMITS.edge)nwGeoFail('height below numerical floor');
-   buildings.push({id:e.id,polygons:ps,box:nwGeoPolyBox(ps,m)});
+   if(e.kind!=='assetDefinition')buildings.push({id:e.id,polygons:ps,box:nwGeoPolyBox(ps,m)});
   }else if(g.kind==='path'||g.kind==='freePath'){
    if(e.payload.width<NW_GEOMETRY_LIMITS.edge)nwGeoFail('width below numerical floor');
    const points=g.kind==='path'?nwRoadCentreline(e,entities):g.points;

@@ -23,7 +23,7 @@ import {NW_ARCHIVE_LIMITS} from './world-archive.js';
 import {nwLandCensus} from './world-geometry.js';
 import {NW_PUBLIC_API_VERSION,NW_SCHEMA_VERSION} from './version.js';
 import {nwIsBridgeIntent,nwNormalizeBridgeIntent} from './world-water.js';
-const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath','waterBody','bridgeSpan']);
+const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath','waterBody','bridgeSpan','assetDefinition']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}
  return value;
@@ -180,7 +180,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   schemaVersion:NW_SCHEMA_VERSION,
   diagnosticVersion:NW_DIAGNOSTIC_VERSION,
   diagnosticCodes:NW_DIAGNOSTIC_CODES,
-  capabilities:Object.freeze(['world.read','world.landCensus','world.authorityAudit','world.administrativeImpact','edit.law','edit.recoveryPresets','world.generate','world.reset','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.land','edit.waterMove','edit.bridges','edit.atomicCrossings','edit.automaticBridges','edit.bridgeAppearance','edit.buildingCreate','edit.containers','edit.landPolygons','edit.administration','edit.landConsolidation','edit.retire','edit.policy','edit.translationModes','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadDraw','edit.roadSplit','edit.roadCrossroads','edit.dynamicCrossroads','edit.roadMerge','edit.junctionWeld','edit.roadReshape','edit.roadWidth','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.nonuniformScale','edit.localAxisScale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.accessService','edit.connectivityPolicy','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
+  capabilities:Object.freeze(['world.read','world.assetDefinitions','edit.assetCapture','edit.assetInstantiate','world.landCensus','world.authorityAudit','world.administrativeImpact','edit.law','edit.recoveryPresets','world.generate','world.reset','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.land','edit.waterMove','edit.bridges','edit.atomicCrossings','edit.automaticBridges','edit.bridgeAppearance','edit.buildingCreate','edit.containers','edit.landPolygons','edit.administration','edit.landConsolidation','edit.retire','edit.policy','edit.translationModes','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadDraw','edit.roadSplit','edit.roadCrossroads','edit.dynamicCrossroads','edit.roadMerge','edit.junctionWeld','edit.roadReshape','edit.roadWidth','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.nonuniformScale','edit.localAxisScale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.accessService','edit.connectivityPolicy','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
   world:guard({
    generate(q){return generatePublic(q);},
    reset(q){return generatePublic(q,true);},
@@ -198,6 +198,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
     return receipt(result,base.revision,'open');
    },
    getSnapshot(){const v=current();return nwPublicCopy({revision:v.revision,project:v.document.project});},
+   getAssetDefinitions(){return nwPublicCopy(current().document.project.world.entities.filter(e=>e.kind==='assetDefinition'));},
    getVertexSnapshot(){const v=current();return nwPublicCopy({reference:vertexReference(v),project:v.document.project});},
    getEntities(kind){if(kind!==undefined&&!NW_PUBLIC_KINDS.includes(kind))nwPublicFail('unknown entity kind');return nwPublicCopy(current().document.project.world.entities.filter(e=>kind===undefined||e.kind===kind));},
    getAuthorityAudit(id){if(typeof id!=='string'||!id||id.length>128)nwPublicFail('authority target ID required');const v=current();return nwPublicCopy(requestAuthorityAudit?requestAuthorityAudit(id):nwAuthorityAudit(v.document.project,id,v.revision));},
@@ -214,6 +215,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
    clearDiagnosticJournal(){journal.clear();},
    preview(q,reference){
     nwValidatePublicConnectivityRequest(q);
+    if(['asset-capture','asset-instantiate'].includes(Object.getOwnPropertyDescriptor(q??{},'operation')?.value))return startReview(nwPublicExactFields(q,q.operation==='asset-capture'?['operation','targetId','name']:['operation','definitionId','x','y','angleDegrees']));
     if(nwIsBridgeIntent(q))return startReview(nwNormalizeBridgeIntent(q));
     if(q&&['translate-direct','translate-access','translate-adaptive'].includes(Object.getOwnPropertyDescriptor(q,'operation')?.value)){
      const i=nwPublicExactFields(q,['operation','targetId','dx','dy']);
