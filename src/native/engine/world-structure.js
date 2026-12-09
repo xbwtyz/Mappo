@@ -159,7 +159,8 @@ function nwOwnedOriginalPayload(p,kind,allocation,m){
   nwPositive(p.width,NW_LIMITS.coordinate,'width');nwChoice(p.rights,['public','closed'],'rights');
   if(kind==='road'){nwChoice(p.class,['ordinary'],'road class');nwAddressIn(p.startId,allocation);nwAddressIn(p.endId,allocation);if(p.startId===p.endId)nwFail('same road endpoints');}
  }else{
-  nwRecord(p,['functionalClass','height','ports',...(Object.hasOwn(p,'assetDefinitionId')?['assetDefinitionId']:[])],'building payload',m);
+  nwRecord(p,['functionalClass','height','ports',...(Object.hasOwn(p,'assetDefinitionId')?['assetDefinitionId']:[]),...(Object.hasOwn(p,'assetScale')?['assetScale']:[])],'building payload',m);
+  if(Object.hasOwn(p,'assetScale')){nwPositive(p.assetScale,NW_LIMITS.coordinate,'asset scale');if(!Object.hasOwn(p,'assetDefinitionId'))nwFail('asset scale requires a template reference');}
   if(Object.hasOwn(p,'assetDefinitionId')){nwAddressIn(p.assetDefinitionId,allocation);if(p.functionalClass==='decorative'?p.ports.length!==0:p.functionalClass!=='access-required'||p.ports.length!==1)nwFail('unsupported asset instance function or entrance');}
   nwChoice(p.functionalClass,['access-required','decorative'],'building function');
   nwPositive(p.height,NW_LIMITS.coordinate,'height');
@@ -234,9 +235,12 @@ function nwAccelerationOriginalnwValidateStructure(project,m=nwCreateStructureMe
   m.spend();
   if(e.kind==='building'&&Object.hasOwn(e.payload,'assetDefinitionId')){
    const d=entities.get(e.payload.assetDefinitionId);if(d?.kind!=='assetDefinition')nwFail('missing or wrong-kind asset definition');
-   const a=JSON.stringify(e.geometry.polygons),b=JSON.stringify(d.geometry.polygons);m.spend(1+Math.ceil((a.length+b.length)/32));
-   const functional=d.payload.assetKind==='functional-building',ports=JSON.stringify(e.payload.ports),templatePorts=JSON.stringify(functional?d.payload.ports:[]);m.spend(1+Math.ceil((ports.length+templatePorts.length)/32));
-   if(a!==b||e.payload.height!==d.payload.height||e.payload.functionalClass!==(functional?'access-required':'decorative')||ports!==templatePorts)nwFail('attached stamp shape is immutable; detach before customization','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[e.id,d.id]});
+   const scale=e.payload.assetScale??1,functional=d.payload.assetKind==='functional-building';
+   let matches=e.geometry.polygons.length===d.geometry.polygons.length;
+   const ringMatches=(actual,template)=>{m.spend();if(actual.length!==template.length)return false;for(let k=0;k<actual.length;k++){m.spend();if(actual[k].x!==((template[k].x*scale)||0)||actual[k].y!==((template[k].y*scale)||0))return false;}return true;};
+   if(matches)for(let k=0;k<e.geometry.polygons.length;k++){m.spend();const actual=e.geometry.polygons[k],template=d.geometry.polygons[k];if(actual.holes.length!==template.holes.length||!ringMatches(actual.outer,template.outer)){matches=false;break;}for(let j=0;j<actual.holes.length;j++)if(!ringMatches(actual.holes[j],template.holes[j])){matches=false;break;}if(!matches)break;}
+   const expectedPorts=functional?d.payload.ports:[];if(e.payload.ports.length!==expectedPorts.length)matches=false;else for(let k=0;k<expectedPorts.length;k++){m.spend();const actual=e.payload.ports[k],template=expectedPorts[k];if(actual.key!==template.key||actual.role!==template.role||actual.point.x!==((template.point.x*scale)||0)||actual.point.y!==((template.point.y*scale)||0))matches=false;}
+   if(!matches||e.payload.height!==d.payload.height||e.payload.functionalClass!==(functional?'access-required':'decorative'))nwFail('attached stamp shape is immutable; detach before customization','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[e.id,d.id]});
   }
   if(e.kind==='road'&&(entities.get(e.payload.startId)?.kind!=='junction'||entities.get(e.payload.endId)?.kind!=='junction'))nwFail('road endpoint kind or missing');
  }

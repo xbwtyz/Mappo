@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "campaign": "Stamp preview controls",
+  "date": "2026-12-08 Pacific",
+  "approval": "Owner approved A/D10degree notches and requested W/S sizing, explicitly choosing5% steps with height unchanged",
+  "baselineSource": "d7c02fdbadc59638fe34a684bce003b787ce4cc4",
+  "apiVersion": "0.55.0",
+  "schema": 12,
+  "features": [
+    "A/D rotate10degrees while an armed stamp has map focus",
+    "W/S and buttons size in5percentage-point notches with explicit percentage readout",
+    "typing/modifier shortcuts and ordinary movement outside placement preserved",
+    "preview footprint and functional entrance scale together; height unchanged",
+    "non-unit linked instances carry assetScale with exact materialized geometry validation",
+    "scaled city domain mappo.asset-scale/1; old readers refuse safely",
+    "same-size persistence through move/rotate, explicit detach and template removal"
+  ],
+  "preservation": [
+    "every retained test and limit",
+    "immutable source template and unrelated copies",
+    "original-law geometry/access/authority and independent actual delta verification",
+    "existing shared meters and inventory/history/archive caps",
+    "offline Schema12 distribution, F44 and frozen references"
+  ],
+  "coverage": {
+    "node": "340 focused Node checks passed:38 asset cases,60 public API/tutorial cases,23 routing/timing cases,4 frozen/current-engine controls and215 compatibility/retained2K cases.",
+    "browser": {
+      "chromium": {
+        "actions": 41,
+        "elapsedMs": 11911,
+        "scaledPlacement": true,
+        "ghostKeyboard": "additional DPR2 actual-coordinate witness passed sizing, rotation, repeat/typing guards, Escape and restored normal movement"
+      },
+      "firefox": {
+        "actions": 41,
+        "elapsedMs": 19294,
+        "scaledPlacement": true,
+        "ghostKeyboard": "additional DPR2 actual-coordinate witness passed sizing, rotation, repeat/typing guards, Escape and restored normal movement"
+      }
+    },
+    "negativeCases": [
+      "invalid, hostile, extreme scale and extra fields",
+      "inconsistent geometry/scale or missing scale domain in saved data",
+      "insufficient consent, cancellation/stale review and forged actual delta",
+      "unchanged original small-edge, authority, search/work and inventory refusals"
+    ]
+  },
+  "ci": "Ready for combined controls completed engine/API batch push; existing complete qualification required. Hosted outcome pending; do not wait after push.",
+  "remainingScope": [
+    "RFS-03 functional pack exchange and representative functional2K campaign qualification"
+  ]
+}

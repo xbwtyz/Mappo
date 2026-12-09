@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.55.0 — Stamp preview controls (candidate)
+
+Adds optional asset-instantiate scale and edit.assetScale. Non-unit linked instances materialize scaled polygons/entrance points and carry assetScale under required city domain mappo.asset-scale/1. Source template and height remain unchanged. Exact scaled-reference validation, original access/authority laws and all limits remain authoritative. Explicit detach drops reference/scale metadata while preserving materialized geometry and access. A/D rotate10degrees; W/S and buttons size in5percentage-point notches. No older-save migration or change to default unscaled request/record behavior.
+
 ## 0.54.0 — Entrance choice and functional lifecycle RFS-02 (candidate)
 
 Adds asset-functionalize and edit.assetFunctionalize to create a new functional definition from a decorative definition plus explicit exterior entrance. Extends explicit detach/independent height editing to functional copies while preserving access; adds wall-picking and armed orientation controls. Source definitions/copies and all limits stay unchanged. City domains remain as RFS-01; functional standalone exchange is still RFS-03.

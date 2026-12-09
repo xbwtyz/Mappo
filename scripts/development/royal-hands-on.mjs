@@ -70,3 +70,5 @@ export function buildCollectionManagementBaseline(){return buildFrozenBaseline('
 export function buildFunctionalStampsBaseline(){return buildFrozenBaseline('4aa577fb754e69c1fa5235bdb3dc6641eb1424b4','37155ac960493dc494c5d84785462506be091dcd307c1646d398d0e28fc2b5b6');}
 
 export function buildEntranceStampsBaseline(){return buildFrozenBaseline('faf9483fd9bd593ff2ba79a244394c31878d5dce','5f79b88c6ecc2eea6c5a9f6ffc19343be8aa11662c6bbcc10901cfb0de8cac4f');}
+
+export function buildStampPreviewControlsBaseline(){return buildFrozenBaseline('d7c02fdbadc59638fe34a684bce003b787ce4cc4','76506b20a1d32d0a462183cefb413ad32896c9f0c996ce5bf71ea426e4926bfc');}

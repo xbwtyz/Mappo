@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Stamp preview controls",
+  "baseline": {
+    "source": "d7c02fdbadc59638fe34a684bce003b787ce4cc4",
+    "sha256": "76506b20a1d32d0a462183cefb413ad32896c9f0c996ce5bf71ea426e4926bfc",
+    "bytes": 1381464
+  },
+  "candidate": {
+    "sha256": "b099ded4e67e2daac6e4032bb2d164c0a8c7115272568e644b19672552f06464",
+    "bytes": 1384757
+  },
+  "apiVersion": "0.55.0",
+  "schema": 12,
+  "limitsChanged": false,
+  "status": "local-focused-and-both-browser-qualification-passed-hosted-pending"
+}

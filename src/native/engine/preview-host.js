@@ -44,8 +44,8 @@ function nwHostFreeze(v,known=null){
 }
 function nwHostWaterDocument(document,project,m){
  const {requiredDomains,...base}=document;
- let water=false,bridge=false,appearance=false,assets=false,functionalAssets=false;for(const e of project.world.entities){m.spend();if(e.kind==='assetDefinition'||Object.hasOwn(e.payload,'assetDefinitionId'))assets=true;if(e.kind==='assetDefinition'&&e.payload.assetKind==='functional-building')functionalAssets=true;if(e.kind==='waterBody')water=true;if(e.kind==='bridgeSpan'){bridge=true;if(Object.hasOwn(e.payload,'appearance'))appearance=true;}}
- return {...base,project,...(water||bridge||assets?{formatVersion:2,requiredDomains:[...(water||bridge?['mappo.waters/1']:[]),...(bridge?['mappo.bridges/1']:[]),...(appearance?['mappo.bridge-appearance/1']:[]),...(assets?['mappo.assets/1']:[]),...(functionalAssets?['mappo.functional-assets/1']:[])]}:{formatVersion:1})};
+ let water=false,bridge=false,appearance=false,assets=false,functionalAssets=false,scaledAssets=false;for(const e of project.world.entities){m.spend();if(e.kind==='assetDefinition'||Object.hasOwn(e.payload,'assetDefinitionId'))assets=true;if(e.kind==='assetDefinition'&&e.payload.assetKind==='functional-building')functionalAssets=true;if(Object.hasOwn(e.payload,'assetScale'))scaledAssets=true;if(e.kind==='waterBody')water=true;if(e.kind==='bridgeSpan'){bridge=true;if(Object.hasOwn(e.payload,'appearance'))appearance=true;}}
+ return {...base,project,...(water||bridge||assets?{formatVersion:2,requiredDomains:[...(water||bridge?['mappo.waters/1']:[]),...(bridge?['mappo.bridges/1']:[]),...(appearance?['mappo.bridge-appearance/1']:[]),...(assets?['mappo.assets/1']:[]),...(functionalAssets?['mappo.functional-assets/1']:[]),...(scaledAssets?['mappo.asset-scale/1']:[])]}:{formatVersion:1})};
 }
 export function nwSecureNamespace(){
  const crypto=globalThis.crypto;
