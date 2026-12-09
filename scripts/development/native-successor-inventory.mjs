@@ -18,6 +18,7 @@ export const SUCCESSOR_NATIVE=Object.freeze([
   'tests/native-fluency-matrix.test.js',
   'tests/native-fluency-session.test.js',
   'tests/native-fluency.test.js',
+  'tests/native-functional-assets-2k.test.js',
   'tests/native-hands-on.test.js',
   'tests/native-law-ii.test.js',
   'tests/native-preview-diagnostics.test.js',

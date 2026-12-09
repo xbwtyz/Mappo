@@ -49,6 +49,55 @@
       "deferred": []
     },
     {
+      "file": "tests/native-assets.test.js",
+      "fast": [
+        "Royal Collection captures multipart courtyard source exactly and three stamped identities remain independent through history and archive",
+        "Royal Collection cancellation stale review and exact consent cannot mutate or allocate accepted records",
+        "Royal Collection placement preserves occupancy water conflicts and atomic refusal",
+        "Royal Collection source creation permissions and protected scopes remain original-law guarded",
+        "Royal Collection independent verifier rejects forged allocation effects source edits and instances",
+        "Royal Collection archive rejects missing wrong-kind malformed definition graph and unsupported required domains",
+        "Royal Collection attached shape changes refuse but move rotate and ordinary deletion preserve siblings and definition",
+        "Royal Collection hostile fields exhausted work and unchanged fixed limits refuse safely",
+        "Royal Collection public API inventory and preview use current accepted references without exposing mutable records",
+        "Royal Collection capture placement and exact history fit the unchanged limits in an admitted 2K city",
+        "Royal Collection browser receipts reject missing steps foreign builds false recovery and exceeded work",
+        "Royal Collection definitions consume the existing entity allowance and cannot form an unmetered inventory",
+        "Royal Collection automatic names are deterministic collision-free and derived from saved definitions",
+        "RA-02 detach preserves exact identity geometry pose policies and siblings then enables independent shape and height edits",
+        "RA-02 used definition removal refuses and unused retirement preserves every building with exact recovery",
+        "RA-02 authority locks stale consent forged lifecycle deltas and exhaustion cannot detach or retire protected work",
+        "RA-02 height and lifecycle request normalization reject attached edits hostile fields wrong kinds and no-ops",
+        "RA-02 reopened canonical archives preserve allocation exactly through detach height and unused retirement",
+        "RA-03 standalone export is deterministic read-only and contains only selected declarative templates",
+        "RA-03 cross-city import reserves fresh identities preserves source and supports cumulative stamping detach customization and repeat import",
+        "RA-03 malformed unsupported hostile and duplicate-key packs refuse atomically before adopting definitions",
+        "RA-03 original creation authority exhaustion capacity and exact-delta checks remain binding",
+        "RA-03 export selectors and pack text retain descriptor Unicode byte depth and token safeguards",
+        "RA-03 public export and import share the reviewed host and never expose a mutation shortcut",
+        "Collection rename and preserve-buildings removal retain identity geometry siblings and exact whole-action recovery",
+        "Collection compound removal guards every linked copy and definition policies without partial changes",
+        "Collection management closed requests reject hostile names wrong targets and unchanged rename",
+        "RFS-01 functional capture and three connected copies preserve source and allocate exclusive destination access atomically",
+        "RFS-01 functional placement cancellation stale insufficient consent obstruction closed roads and authority refusals preserve accepted city",
+        "RFS-01 functional templates reject wrong entrance geometry missing domain inconsistent ports and premature standalone exchange",
+        "RFS-01 independent construction verifier rejects missing companions forged references changed source and exhausted work",
+        "RFS-02 decorative conversion creates a separate immutable entrance template and preserves every source record",
+        "RFS-02 functional courtyard copies move rotate detach resize and retire their template without changing source or access function",
+        "RFS-02 conversion rejects hostile requests forged deltas wrong kinds missing edges and protected sources atomically",
+        "RFS-02 conversion supports multipart exterior entrance selection while protected functional detach and template removal preserve full access",
+        "Stamp preview scale materializes exact decorative geometry without changing source and survives transforms detach history and archive",
+        "Scaled functional stamping scales entrance and verified destination access together with unchanged height source and sibling",
+        "Stamp scale rejects hostile invalid mismatched geometry domains and forged actual deltas atomically",
+        "Functional stamp frontage choice changes only the new copy and commits its actual scaled entrance and complete access together",
+        "Functional frontage blocked wall refuses atomically and another wall succeeds without relocating the pending copy",
+        "Functional frontage rejects invalid or hostile choices decorative conversion forged metadata and missing domain",
+        "RFS-03 mixed standalone packs preserve functional entrances without city identities permissions paths or instance variants",
+        "RFS-03 malformed functional pack domains ports geometry extra fields and keys refuse the entire import atomically"
+      ],
+      "deferred": []
+    },
+    {
       "file": "tests/native-browser-tiers.test.js",
       "fast": [
         "Swift Preview defaults to Scout; explicit tiers are distinct and invalid markers fail closed",
@@ -71,6 +120,18 @@
       "deferred": []
     },
     {
+      "file": "tests/native-current-engine.test.js",
+      "fast": [
+        "Default F is the exact qualified candidate, with frozen rollback and substitution rejection",
+        "Current browser gate retains five core workers and requires all thirteen isolated lanes without omissions or duplicates",
+        "Current aggregate binds all five active receipts and rejects false green substitutions",
+        "Archived E keeps exact source paths, shared fault scope and its own trusted diagnostic identity"
+      ],
+      "deferred": [
+        "Default F HTML completes both former blockers through the full browser producer protocol"
+      ]
+    },
+    {
       "file": "tests/native-editor-commands.test.js",
       "fast": [
         "all command surfaces recheck availability and reject stale selection/revision tokens",
@@ -91,6 +152,17 @@
         "Fireproof current camera capture resamples after layout and maps screen positions"
       ],
       "deferred": []
+    },
+    {
+      "file": "tests/native-functional-assets-2k.test.js",
+      "fast": [
+        "RFS-03 same-run browser receipts reject omitted layouts actions laws source identities input timing and history evidence"
+      ],
+      "deferred": [
+        "RFS-03 admitted 2K connected cumulative functional exchange placement transforms and exact history stay within unchanged limits",
+        "RFS-03 admitted 2K sparse cumulative functional exchange placement transforms and exact history stay within unchanged limits",
+        "RFS-03 admitted 2K irregular cumulative functional exchange placement transforms and exact history stay within unchanged limits"
+      ]
     },
     {
       "file": "tests/native-preview-diagnostics.test.js",
@@ -780,65 +852,6 @@
         "U-08D3: disconnected frontage root can obstruct another corridor without reconnecting itself"
       ],
       "deferred": []
-    },
-    {
-      "file": "tests/native-assets.test.js",
-      "fast": [
-        "Royal Collection captures multipart courtyard source exactly and three stamped identities remain independent through history and archive",
-        "Royal Collection cancellation stale review and exact consent cannot mutate or allocate accepted records",
-        "Royal Collection placement preserves occupancy water conflicts and atomic refusal",
-        "Royal Collection source creation permissions and protected scopes remain original-law guarded",
-        "Royal Collection independent verifier rejects forged allocation effects source edits and instances",
-        "Royal Collection archive rejects missing wrong-kind malformed definition graph and unsupported required domains",
-        "Royal Collection attached shape changes refuse but move rotate and ordinary deletion preserve siblings and definition",
-        "Royal Collection hostile fields exhausted work and unchanged fixed limits refuse safely",
-        "Royal Collection public API inventory and preview use current accepted references without exposing mutable records",
-        "Royal Collection capture placement and exact history fit the unchanged limits in an admitted 2K city",
-        "Royal Collection browser receipts reject missing steps foreign builds false recovery and exceeded work",
-        "Royal Collection definitions consume the existing entity allowance and cannot form an unmetered inventory",
-        "Royal Collection automatic names are deterministic collision-free and derived from saved definitions",
-        "RA-02 detach preserves exact identity geometry pose policies and siblings then enables independent shape and height edits",
-        "RA-02 used definition removal refuses and unused retirement preserves every building with exact recovery",
-        "RA-02 authority locks stale consent forged lifecycle deltas and exhaustion cannot detach or retire protected work",
-        "RA-02 height and lifecycle request normalization reject attached edits hostile fields wrong kinds and no-ops",
-        "RA-02 reopened canonical archives preserve allocation exactly through detach height and unused retirement",
-        "RA-03 standalone export is deterministic read-only and contains only selected declarative templates",
-        "RA-03 cross-city import reserves fresh identities preserves source and supports cumulative stamping detach customization and repeat import",
-        "RA-03 malformed unsupported hostile and duplicate-key packs refuse atomically before adopting definitions",
-        "RA-03 original creation authority exhaustion capacity and exact-delta checks remain binding",
-        "RA-03 export selectors and pack text retain descriptor Unicode byte depth and token safeguards",
-        "RA-03 public export and import share the reviewed host and never expose a mutation shortcut",
-        "Collection rename and preserve-buildings removal retain identity geometry siblings and exact whole-action recovery",
-        "Collection compound removal guards every linked copy and definition policies without partial changes",
-        "Collection management closed requests reject hostile names wrong targets and unchanged rename",
-        "RFS-01 functional capture and three connected copies preserve source and allocate exclusive destination access atomically",
-        "RFS-01 functional placement cancellation stale insufficient consent obstruction closed roads and authority refusals preserve accepted city",
-        "RFS-01 functional templates reject wrong entrance geometry missing domain inconsistent ports and premature standalone exchange",
-        "RFS-01 independent construction verifier rejects missing companions forged references changed source and exhausted work",
-        "RFS-02 decorative conversion creates a separate immutable entrance template and preserves every source record",
-        "RFS-02 functional courtyard copies move rotate detach resize and retire their template without changing source or access function",
-        "RFS-02 conversion rejects hostile requests forged deltas wrong kinds missing edges and protected sources atomically",
-        "RFS-02 conversion supports multipart exterior entrance selection while protected functional detach and template removal preserve full access",
-        "Stamp preview scale materializes exact decorative geometry without changing source and survives transforms detach history and archive",
-        "Scaled functional stamping scales entrance and verified destination access together with unchanged height source and sibling",
-        "Stamp scale rejects hostile invalid mismatched geometry domains and forged actual deltas atomically",
-        "Functional stamp frontage choice changes only the new copy and commits its actual scaled entrance and complete access together",
-        "Functional frontage blocked wall refuses atomically and another wall succeeds without relocating the pending copy",
-        "Functional frontage rejects invalid or hostile choices decorative conversion forged metadata and missing domain"
-      ],
-      "deferred": []
-    },
-    {
-      "file": "tests/native-current-engine.test.js",
-      "fast": [
-        "Default F is the exact qualified candidate, with frozen rollback and substitution rejection",
-        "Current browser gate retains five core workers and requires all thirteen isolated lanes without omissions or duplicates",
-        "Current aggregate binds all five active receipts and rejects false green substitutions",
-        "Archived E keeps exact source paths, shared fault scope and its own trusted diagnostic identity"
-      ],
-      "deferred": [
-        "Default F HTML completes both former blockers through the full browser producer protocol"
-      ]
     }
   ]
 }

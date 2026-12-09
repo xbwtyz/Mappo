@@ -263,15 +263,16 @@ export function nwCreateResearchCanonicalScribe(...args){return accelerationCloc
 function nwAssetPackValidate(pack,m){
  nwArchiveRecord(pack,['format','formatVersion','requiredDomains','definitions'],[],m,'asset pack');
  if(pack.format!=='mappo-asset-pack'||pack.formatVersion!==1)nwArchiveFail('unsupported asset pack format','UNSUPPORTED_CAPABILITY');
- if(!Array.isArray(pack.requiredDomains)||pack.requiredDomains.length!==1||pack.requiredDomains[0]!=='mappo.assets/1')nwArchiveFail('unsupported required asset pack domain','UNSUPPORTED_CAPABILITY');
+ if(!Array.isArray(pack.requiredDomains)||![1,2].includes(pack.requiredDomains.length)||pack.requiredDomains[0]!=='mappo.assets/1'||pack.requiredDomains.length===2&&pack.requiredDomains[1]!=='mappo.functional-assets/1')nwArchiveFail('unsupported required asset pack domain','UNSUPPORTED_CAPABILITY');
  const rows=pack.definitions;if(!Array.isArray(rows)||Object.getPrototypeOf(rows)!==Array.prototype||rows.length<1||rows.length>NW_LIMITS.entities||Reflect.ownKeys(rows).length!==rows.length+1)nwArchiveFail('asset pack definition count');
- const keys=new Set(),entities=[];
+ const keys=new Set(),entities=[];let hasFunctional=false;
  for(let k=0;k<rows.length;k++){
   m.spend();const descriptor=Object.getOwnPropertyDescriptor(rows,String(k));if(!descriptor?.enumerable||!Object.hasOwn(descriptor,'value'))nwArchiveFail('asset pack sparse or accessor definition');const row=descriptor.value;
-  nwArchiveRecord(row,['key','name','assetKind','height','polygons'],[],m,'asset template');nwArchiveText(row.key,128,'pack-local key');if(!/^[A-Za-z0-9:._-]+$/.test(row.key)||keys.has(row.key))nwArchiveFail('invalid or duplicate pack-local key');keys.add(row.key);
-  nwArchiveText(row.name,256,'asset name');if(row.assetKind!=='decorative-building')nwArchiveFail('unsupported asset kind','UNSUPPORTED_CAPABILITY');
-  entities.push({id:'e:'+'1'.repeat(32)+':'+(k+1),kind:'assetDefinition',origin:'imported',geometry:{kind:'localArea',polygons:row.polygons,transform:{x:0,y:0,z:0,rotation:0}},payload:{name:row.name,assetKind:row.assetKind,height:row.height}});
+  const functional=Object.getOwnPropertyDescriptor(row??{},'assetKind')?.value==='functional-building';hasFunctional ||= functional;nwArchiveRecord(row,['key','name','assetKind','height','polygons',...(functional?['ports']:[])],[],m,'asset template');nwArchiveText(row.key,128,'pack-local key');if(!/^[A-Za-z0-9:._-]+$/.test(row.key)||keys.has(row.key))nwArchiveFail('invalid or duplicate pack-local key');keys.add(row.key);
+  nwArchiveText(row.name,256,'asset name');if(!['decorative-building','functional-building'].includes(row.assetKind))nwArchiveFail('unsupported asset kind','UNSUPPORTED_CAPABILITY');
+  entities.push({id:'e:'+'1'.repeat(32)+':'+(k+1),kind:'assetDefinition',origin:'imported',geometry:{kind:'localArea',polygons:row.polygons,transform:{x:0,y:0,z:0,rotation:0}},payload:{name:row.name,assetKind:row.assetKind,height:row.height,...(functional?{ports:row.ports}:{})}});
  }
+ if(hasFunctional!==(pack.requiredDomains.length===2))nwArchiveFail('functional asset pack domain does not match its templates','UNSUPPORTED_CAPABILITY');
  // Synthetic addresses validate templates only; none are adopted or exposed as
  // destination identities. Non-spatial definitions still undergo full geometry.
  const project={schemaVersion:12,world:{id:'w:'+'0'.repeat(32),name:'Asset pack validation',units:'m',coordinateSystem:'cartesian-xyz',allocation:{version:1,namespaces:[{namespace:'1'.repeat(32),highWater:rows.length}]},entities,relations:[],policies:{profile:'adaptive-clearance',rules:[],locks:[]}}};
@@ -286,6 +287,6 @@ export function nwExportAssetPack(project,definitionIds,m=nwCreateStructureMeter
  const wanted=new Set();for(let k=0;k<definitionIds.length;k++){m.spend();const d=Object.getOwnPropertyDescriptor(definitionIds,String(k));if(!d?.enumerable||!Object.hasOwn(d,'value')||typeof d.value!=='string'||d.value.length>128||wanted.has(d.value))nwArchiveFail('invalid or duplicate definition selection');wanted.add(d.value);}
  const rows=[];for(const e of project.world.entities){m.spend();if(wanted.has(e.id)){if(e.kind!=='assetDefinition')nwArchiveFail('select stored stamp definitions');rows.push(e);}}
  if(rows.length!==wanted.size)nwArchiveFail('missing selected definition');rows.sort((a,b)=>nwArchiveOrder(a.id,b.id,m));
- const pack={format:'mappo-asset-pack',formatVersion:1,requiredDomains:['mappo.assets/1'],definitions:rows.map((e,k)=>{m.spend();return {key:'stamp-'+(k+1),name:e.payload.name,assetKind:e.payload.assetKind,height:e.payload.height,polygons:e.geometry.polygons};})};
+ const pack={format:'mappo-asset-pack',formatVersion:1,requiredDomains:['mappo.assets/1',...(rows.some(e=>{m.spend();return e.payload.assetKind==='functional-building';})?['mappo.functional-assets/1']:[])],definitions:rows.map((e,k)=>{m.spend();return {key:'stamp-'+(k+1),name:e.payload.name,assetKind:e.payload.assetKind,height:e.payload.height,polygons:e.geometry.polygons,...(e.payload.assetKind==='functional-building'?{ports:e.payload.ports}:{})};})};
  nwAssetPackValidate(pack,m);return new TextDecoder().decode(nwArchiveWrite(pack,m));
 }

@@ -1,0 +1,1571 @@
+{
+  "version": 1,
+  "campaign": "RFS-03 Across Connected Kingdoms",
+  "environment": "Local shared Work Mode executor; timings are observations, not new enforced limits or an isolated benchmark",
+  "node": [
+    {
+      "layout": "connected",
+      "initialAdmission": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 2310860,
+        "remaining": 3689140
+      },
+      "counts": {
+        "components": 1,
+        "reachableJunctions": 768,
+        "servedBuildings": 2048,
+        "entities": 8191,
+        "relations": 8448,
+        "buildings": 2048,
+        "roads": 767,
+        "junctions": 768,
+        "accessPaths": 2048
+      },
+      "rows": [
+        {
+          "operation": "asset-capture",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1423501,
+            "remaining": 576499,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3453931,
+            "remaining": 546069,
+            "scribe": {
+              "calls": 2,
+              "reused": 33278,
+              "bytes": 8792366
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 677.9411230000001,
+          "applyMs": 648.8915229999998
+        },
+        {
+          "operation": "asset-import",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1313566,
+            "remaining": 686434,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3327835,
+            "remaining": 672165,
+            "scribe": {
+              "calls": 2,
+              "reused": 33280,
+              "bytes": 8793190
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 487.4243760000004,
+          "applyMs": 592.0999249999995
+        },
+        {
+          "operation": "asset-import",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1317920,
+            "remaining": 682080,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3331740,
+            "remaining": 668260,
+            "scribe": {
+              "calls": 2,
+              "reused": 33282,
+              "bytes": 8794500
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 389.0425690000002,
+          "applyMs": 493.2022729999999
+        },
+        {
+          "operation": "asset-instantiate",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1656980,
+            "remaining": 343020,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3626566,
+            "remaining": 373434,
+            "scribe": {
+              "calls": 2,
+              "reused": 33286,
+              "bytes": 8796861
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 380.2343410000003,
+          "applyMs": 563.8734290000002
+        },
+        {
+          "operation": "asset-instantiate",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1657086,
+            "remaining": 342914,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3627712,
+            "remaining": 372288,
+            "scribe": {
+              "calls": 2,
+              "reused": 33294,
+              "bytes": 8799787
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 445.3793519999999,
+          "applyMs": 683.2178800000002
+        },
+        {
+          "operation": "asset-instantiate",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1657528,
+            "remaining": 342472,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3628808,
+            "remaining": 371192,
+            "scribe": {
+              "calls": 2,
+              "reused": 33302,
+              "bytes": 8802700
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 560.2092139999995,
+          "applyMs": 630.6940089999989
+        },
+        {
+          "operation": "move",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1327395,
+            "remaining": 672605
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3317259,
+            "remaining": 682741,
+            "scribe": {
+              "calls": 2,
+              "reused": 33307,
+              "bytes": 8804150
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 521.5243859999991,
+          "applyMs": 524.3845020000008
+        },
+        {
+          "operation": "rotate",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1688777,
+            "remaining": 311223,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3595676,
+            "remaining": 404324,
+            "scribe": {
+              "calls": 2,
+              "reused": 33307,
+              "bytes": 8804288
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 428.4579680000006,
+          "applyMs": 592.6062409999995
+        },
+        {
+          "operation": "asset-detach",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1312607,
+            "remaining": 687393,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3330805,
+            "remaining": 669195,
+            "scribe": {
+              "calls": 2,
+              "reused": 33309,
+              "bytes": 8804296
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 402.10871099999895,
+          "applyMs": 577.398564000001
+        },
+        {
+          "operation": "building-height",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1312477,
+            "remaining": 687523,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3315392,
+            "remaining": 684608,
+            "scribe": {
+              "calls": 2,
+              "reused": 33309,
+              "bytes": 8804166
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 413.4159230000005,
+          "applyMs": 618.8468990000001
+        },
+        {
+          "operation": "resize",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1229499,
+            "remaining": 770501,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3272752,
+            "remaining": 727248,
+            "scribe": {
+              "calls": 2,
+              "reused": 33308,
+              "bytes": 8804168
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 351.0288900000014,
+          "applyMs": 502.8790430000008
+        },
+        {
+          "operation": "asset-import",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1319635,
+            "remaining": 680365,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3336406,
+            "remaining": 663594,
+            "scribe": {
+              "calls": 2,
+              "reused": 33310,
+              "bytes": 8805068
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 332.11701000000176,
+          "applyMs": 472.29788499999995
+        }
+      ],
+      "timings": {
+        "reviewMs": {
+          "samples": 12,
+          "median": 413.4159230000005,
+          "p95": 677.9411230000001,
+          "worst": 677.9411230000001
+        },
+        "applyMs": {
+          "samples": 12,
+          "median": 577.398564000001,
+          "p95": 683.2178800000002,
+          "worst": 683.2178800000002
+        }
+      }
+    },
+    {
+      "layout": "sparse",
+      "initialAdmission": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 2386464,
+        "remaining": 3613536
+      },
+      "counts": {
+        "components": 1,
+        "reachableJunctions": 768,
+        "servedBuildings": 2048,
+        "entities": 8191,
+        "relations": 8448,
+        "buildings": 2048,
+        "roads": 767,
+        "junctions": 768,
+        "accessPaths": 2048
+      },
+      "rows": [
+        {
+          "operation": "asset-capture",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1498896,
+            "remaining": 501104,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3608455,
+            "remaining": 391545,
+            "scribe": {
+              "calls": 2,
+              "reused": 33278,
+              "bytes": 8819059
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 599.1866350000018,
+          "applyMs": 706.928817
+        },
+        {
+          "operation": "asset-import",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1387941,
+            "remaining": 612059,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3482169,
+            "remaining": 517831,
+            "scribe": {
+              "calls": 2,
+              "reused": 33280,
+              "bytes": 8819877
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 392.01728199999343,
+          "applyMs": 583.5965910000014
+        },
+        {
+          "operation": "asset-import",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1392295,
+            "remaining": 607705,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3483268,
+            "remaining": 516732,
+            "scribe": {
+              "calls": 2,
+              "reused": 33282,
+              "bytes": 8821184
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 344.3774640000047,
+          "applyMs": 579.7575220000072
+        },
+        {
+          "operation": "asset-instantiate",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1733047,
+            "remaining": 266953,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3778292,
+            "remaining": 221708,
+            "scribe": {
+              "calls": 2,
+              "reused": 33286,
+              "bytes": 8823545
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 459.4629339999956,
+          "applyMs": 615.4049549999982
+        },
+        {
+          "operation": "asset-instantiate",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1733140,
+            "remaining": 266860,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3779447,
+            "remaining": 220553,
+            "scribe": {
+              "calls": 2,
+              "reused": 33294,
+              "bytes": 8826471
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 424.8350780000037,
+          "applyMs": 661.6811249999955
+        },
+        {
+          "operation": "asset-instantiate",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1733616,
+            "remaining": 266384,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3780543,
+            "remaining": 219457,
+            "scribe": {
+              "calls": 2,
+              "reused": 33302,
+              "bytes": 8829384
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 429.23221800000465,
+          "applyMs": 669.2476989999996
+        },
+        {
+          "operation": "move",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1327078,
+            "remaining": 672922
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3467888,
+            "remaining": 532112,
+            "scribe": {
+              "calls": 2,
+              "reused": 33307,
+              "bytes": 8830834
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 558.6676739999966,
+          "applyMs": 545.0726619999987
+        },
+        {
+          "operation": "rotate",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1763164,
+            "remaining": 236836,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3747430,
+            "remaining": 252570,
+            "scribe": {
+              "calls": 2,
+              "reused": 33307,
+              "bytes": 8830972
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 476.40010600000096,
+          "applyMs": 654.6585989999949
+        },
+        {
+          "operation": "asset-detach",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1386994,
+            "remaining": 613006,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3482445,
+            "remaining": 517555,
+            "scribe": {
+              "calls": 2,
+              "reused": 33309,
+              "bytes": 8830980
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 335.4889689999982,
+          "applyMs": 527.2429520000005
+        },
+        {
+          "operation": "building-height",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1386864,
+            "remaining": 613136,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3467032,
+            "remaining": 532968,
+            "scribe": {
+              "calls": 2,
+              "reused": 33309,
+              "bytes": 8830850
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 343.52202200000465,
+          "applyMs": 525.3840980000023
+        },
+        {
+          "operation": "resize",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1303886,
+            "remaining": 696114,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3424392,
+            "remaining": 575608,
+            "scribe": {
+              "calls": 2,
+              "reused": 33308,
+              "bytes": 8830852
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 469.1835180000053,
+          "applyMs": 579.0019019999963
+        },
+        {
+          "operation": "asset-import",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1394022,
+            "remaining": 605978,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3487957,
+            "remaining": 512043,
+            "scribe": {
+              "calls": 2,
+              "reused": 33310,
+              "bytes": 8831752
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 349.61529300000257,
+          "applyMs": 615.082140999999
+        }
+      ],
+      "timings": {
+        "reviewMs": {
+          "samples": 12,
+          "median": 424.8350780000037,
+          "p95": 599.1866350000018,
+          "worst": 599.1866350000018
+        },
+        "applyMs": {
+          "samples": 12,
+          "median": 583.5965910000014,
+          "p95": 706.928817,
+          "worst": 706.928817
+        }
+      }
+    },
+    {
+      "layout": "irregular",
+      "initialAdmission": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 2311291,
+        "remaining": 3688709
+      },
+      "counts": {
+        "components": 1,
+        "reachableJunctions": 768,
+        "servedBuildings": 2048,
+        "entities": 8191,
+        "relations": 8448,
+        "buildings": 2048,
+        "roads": 767,
+        "junctions": 768,
+        "accessPaths": 2048
+      },
+      "rows": [
+        {
+          "operation": "asset-capture",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1423946,
+            "remaining": 576054,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3454660,
+            "remaining": 545340,
+            "scribe": {
+              "calls": 2,
+              "reused": 33278,
+              "bytes": 8792579
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 550.2073549999986,
+          "applyMs": 630.7140500000023
+        },
+        {
+          "operation": "asset-import",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1315663,
+            "remaining": 684337,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3329900,
+            "remaining": 670100,
+            "scribe": {
+              "calls": 2,
+              "reused": 33280,
+              "bytes": 8793545
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 325.84778599999845,
+          "applyMs": 474.59654800000135
+        },
+        {
+          "operation": "asset-import",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1318315,
+            "remaining": 681685,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3332856,
+            "remaining": 667144,
+            "scribe": {
+              "calls": 2,
+              "reused": 33282,
+              "bytes": 8794926
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 309.03595199999836,
+          "applyMs": 440.613906999999
+        },
+        {
+          "operation": "asset-instantiate",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1657782,
+            "remaining": 342218,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3628222,
+            "remaining": 371778,
+            "scribe": {
+              "calls": 2,
+              "reused": 33286,
+              "bytes": 8797373
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 387.67663499999617,
+          "applyMs": 516.0849920000037
+        },
+        {
+          "operation": "asset-instantiate",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1658317,
+            "remaining": 341683,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3629825,
+            "remaining": 370175,
+            "scribe": {
+              "calls": 2,
+              "reused": 33294,
+              "bytes": 8800471
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 390.1904510000022,
+          "applyMs": 573.9572980000012
+        },
+        {
+          "operation": "asset-instantiate",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1658835,
+            "remaining": 341165,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3631453,
+            "remaining": 368547,
+            "scribe": {
+              "calls": 2,
+              "reused": 33302,
+              "bytes": 8803569
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 381.50085299999773,
+          "applyMs": 495.616409000002
+        },
+        {
+          "operation": "move",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1329400,
+            "remaining": 670600
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3320501,
+            "remaining": 679499,
+            "scribe": {
+              "calls": 2,
+              "reused": 33307,
+              "bytes": 8805118
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 448.98763699999836,
+          "applyMs": 486.5517949999921
+        },
+        {
+          "operation": "rotate",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1689855,
+            "remaining": 310145,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3598897,
+            "remaining": 401103,
+            "scribe": {
+              "calls": 2,
+              "reused": 33307,
+              "bytes": 8805267
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 383.78736200000276,
+          "applyMs": 604.5143819999939
+        },
+        {
+          "operation": "asset-detach",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1313349,
+            "remaining": 686651,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3333481,
+            "remaining": 666519,
+            "scribe": {
+              "calls": 2,
+              "reused": 33309,
+              "bytes": 8805286
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 334.7107709999982,
+          "applyMs": 544.857542999991
+        },
+        {
+          "operation": "building-height",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1312939,
+            "remaining": 687061,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3318068,
+            "remaining": 681932,
+            "scribe": {
+              "calls": 2,
+              "reused": 33309,
+              "bytes": 8805156
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 350.5093449999986,
+          "applyMs": 562.0579839999991
+        },
+        {
+          "operation": "resize",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1913123,
+            "remaining": 86877,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3450496,
+            "remaining": 549504,
+            "scribe": {
+              "calls": 2,
+              "reused": 33307,
+              "bytes": 8805175
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 459.6321500000049,
+          "applyMs": 577.0849429999944
+        },
+        {
+          "operation": "asset-import",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1320319,
+            "remaining": 679681,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3338906,
+            "remaining": 661094,
+            "scribe": {
+              "calls": 2,
+              "reused": 33310,
+              "bytes": 8806092
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          },
+          "reviewMs": 321.68638299999293,
+          "applyMs": 473.9958980000083
+        }
+      ],
+      "timings": {
+        "reviewMs": {
+          "samples": 12,
+          "median": 381.50085299999773,
+          "p95": 550.2073549999986,
+          "worst": 550.2073549999986
+        },
+        "applyMs": {
+          "samples": 12,
+          "median": 516.0849920000037,
+          "p95": 630.7140500000023,
+          "worst": 630.7140500000023
+        }
+      }
+    }
+  ],
+  "browser": {
+    "chromium": {
+      "receiptSha256": "d0b4b68be85eae11d4c5a4806e661bfd2129361327a962d7cef0ce78d4cdc460",
+      "artifactSha256": "edcd61473b57db0441b0abc6ef4d50a0e4b107abadfc6b860d58c7c4b26a6707",
+      "elapsedMs": 431013.608193,
+      "sessions": [
+        {
+          "layout": "connected",
+          "inputSha256": "f0507ad7580f25f4b3e5305d14c8a7022fd8ccc586a62e5ecaf147ca16c21125",
+          "counts": {
+            "components": 1,
+            "reachableJunctions": 768,
+            "servedBuildings": 2048,
+            "entities": 8191,
+            "relations": 8448,
+            "buildings": 2048,
+            "roads": 767,
+            "junctions": 768,
+            "accessPaths": 2048
+          },
+          "buildings": 2051,
+          "presentation": {
+            "samples": 3,
+            "median": 1526.300000000745,
+            "p95": 1684.8999999985099,
+            "worst": 1684.8999999985099
+          },
+          "frameIntervals": {
+            "samples": 3308,
+            "median": 16.69999999999709,
+            "p95": 50,
+            "worst": 1850
+          },
+          "stallsOver50Ms": 158,
+          "actions": 12,
+          "maxReview": 1700286,
+          "maxApply": 3627234,
+          "history": true,
+          "saveOpen": true,
+          "sourcePreserved": true,
+          "freshIds": true,
+          "destinationAccess": true
+        },
+        {
+          "layout": "sparse",
+          "inputSha256": "4a9f66793046d40a947d61e0229fbf02131e7fefbe0e7c858d571dab6717a20f",
+          "counts": {
+            "components": 1,
+            "reachableJunctions": 768,
+            "servedBuildings": 2048,
+            "entities": 8191,
+            "relations": 8448,
+            "buildings": 2048,
+            "roads": 767,
+            "junctions": 768,
+            "accessPaths": 2048
+          },
+          "buildings": 2051,
+          "presentation": {
+            "samples": 3,
+            "median": 1412.5,
+            "p95": 1783.300000000745,
+            "worst": 1783.300000000745
+          },
+          "frameIntervals": {
+            "samples": 3487,
+            "median": 16.69999999999709,
+            "p95": 50,
+            "worst": 1766.5999999999985
+          },
+          "stallsOver50Ms": 162,
+          "actions": 12,
+          "maxReview": 1777157,
+          "maxApply": 3782654,
+          "history": true,
+          "saveOpen": true,
+          "sourcePreserved": true,
+          "freshIds": true,
+          "destinationAccess": true
+        },
+        {
+          "layout": "irregular",
+          "inputSha256": "c0db64f129ceddcc445f39bc866e8a23fe7ad57c57ca835420dcd8b684fa1b5c",
+          "counts": {
+            "components": 1,
+            "reachableJunctions": 768,
+            "servedBuildings": 2048,
+            "entities": 8191,
+            "relations": 8448,
+            "buildings": 2048,
+            "roads": 767,
+            "junctions": 768,
+            "accessPaths": 2048
+          },
+          "buildings": 2051,
+          "presentation": {
+            "samples": 3,
+            "median": 1553.1000000014901,
+            "p95": 2272.10000000149,
+            "worst": 2272.10000000149
+          },
+          "frameIntervals": {
+            "samples": 3298,
+            "median": 16.69999999999709,
+            "p95": 50,
+            "worst": 2249.9000000000015
+          },
+          "stallsOver50Ms": 153,
+          "actions": 12,
+          "maxReview": 1923801,
+          "maxApply": 3629782,
+          "history": true,
+          "saveOpen": true,
+          "sourcePreserved": true,
+          "freshIds": true,
+          "destinationAccess": true
+        }
+      ]
+    },
+    "firefox": {
+      "receiptSha256": "8a72b06fea408c458964af4fd63b5d1fd9b76fd47b4d7a06cc4d46846473a47b",
+      "artifactSha256": "edcd61473b57db0441b0abc6ef4d50a0e4b107abadfc6b860d58c7c4b26a6707",
+      "elapsedMs": 461590.109676,
+      "sessions": [
+        {
+          "layout": "connected",
+          "inputSha256": "f0507ad7580f25f4b3e5305d14c8a7022fd8ccc586a62e5ecaf147ca16c21125",
+          "counts": {
+            "components": 1,
+            "reachableJunctions": 768,
+            "servedBuildings": 2048,
+            "entities": 8191,
+            "relations": 8448,
+            "buildings": 2048,
+            "roads": 767,
+            "junctions": 768,
+            "accessPaths": 2048
+          },
+          "buildings": 2051,
+          "presentation": {
+            "samples": 3,
+            "median": 1503,
+            "p95": 1567,
+            "worst": 1567
+          },
+          "frameIntervals": {
+            "samples": 3849,
+            "median": 16.680000000007567,
+            "p95": 33.69999999999709,
+            "worst": 2066.66
+          },
+          "stallsOver50Ms": 173,
+          "actions": 12,
+          "maxReview": 1699788,
+          "maxApply": 3626281,
+          "history": true,
+          "saveOpen": true,
+          "sourcePreserved": true,
+          "freshIds": true,
+          "destinationAccess": true
+        },
+        {
+          "layout": "sparse",
+          "inputSha256": "4a9f66793046d40a947d61e0229fbf02131e7fefbe0e7c858d571dab6717a20f",
+          "counts": {
+            "components": 1,
+            "reachableJunctions": 768,
+            "servedBuildings": 2048,
+            "entities": 8191,
+            "relations": 8448,
+            "buildings": 2048,
+            "roads": 767,
+            "junctions": 768,
+            "accessPaths": 2048
+          },
+          "buildings": 2051,
+          "presentation": {
+            "samples": 3,
+            "median": 1650,
+            "p95": 1704,
+            "worst": 1704
+          },
+          "frameIntervals": {
+            "samples": 4064,
+            "median": 16.68000000000029,
+            "p95": 33.34000000000378,
+            "worst": 1833.6400000000003
+          },
+          "stallsOver50Ms": 173,
+          "actions": 12,
+          "maxReview": 1775209,
+          "maxApply": 3778180,
+          "history": true,
+          "saveOpen": true,
+          "sourcePreserved": true,
+          "freshIds": true,
+          "destinationAccess": true
+        },
+        {
+          "layout": "irregular",
+          "inputSha256": "c0db64f129ceddcc445f39bc866e8a23fe7ad57c57ca835420dcd8b684fa1b5c",
+          "counts": {
+            "components": 1,
+            "reachableJunctions": 768,
+            "servedBuildings": 2048,
+            "entities": 8191,
+            "relations": 8448,
+            "buildings": 2048,
+            "roads": 767,
+            "junctions": 768,
+            "accessPaths": 2048
+          },
+          "buildings": 2051,
+          "presentation": {
+            "samples": 3,
+            "median": 1687,
+            "p95": 1805,
+            "worst": 1805
+          },
+          "frameIntervals": {
+            "samples": 4096,
+            "median": 16.69999999999709,
+            "p95": 33.33999999999651,
+            "worst": 1833.3799999999974
+          },
+          "stallsOver50Ms": 175,
+          "actions": 12,
+          "maxReview": 1922802,
+          "maxApply": 3628781,
+          "history": true,
+          "saveOpen": true,
+          "sourcePreserved": true,
+          "freshIds": true,
+          "destinationAccess": true
+        }
+      ]
+    }
+  },
+  "retainedCollection": {
+    "chromium": {
+      "actions": 49,
+      "elapsedMs": 14613.608066,
+      "sha256": "edcd61473b57db0441b0abc6ef4d50a0e4b107abadfc6b860d58c7c4b26a6707"
+    },
+    "firefox": {
+      "actions": 49,
+      "elapsedMs": 24066.91318,
+      "sha256": "edcd61473b57db0441b0abc6ef4d50a0e4b107abadfc6b860d58c7c4b26a6707"
+    }
+  }
+}

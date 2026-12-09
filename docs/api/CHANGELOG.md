@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.57.0 — Functional stamp exchange (candidate)
+
+Standalone asset packs support decorative, functional and mixed templates. Functional rows include the exact named local entrance and require mappo.functional-assets/1 alongside mappo.assets/1. Imports allocate fresh destination identities and carry no source roads, paths, permissions, instance size or frontage. Placement discovers and verifies destination access through the existing atomic construction transaction. New capability labels world.functionalAssetExport and edit.functionalAssetImport advertise support; existing methods and requests are unchanged. All prior API directories, Schema12 and limits remain unchanged.
+
 ## 0.56.0 — Functional copy frontage (candidate)
 
 Adds optional asset-instantiate frontage and edit.assetFrontage. A functional copy may choose a validated exterior wall; assetFrontage records that choice and its port is the actual scaled wall midpoint. Source template and other copies stay unchanged. New city domain mappo.asset-frontage/1 protects older readers. Mounted functional placement positions on the first click and chooses frontage/commits on the second, retaining the pending anchor after a refusal. Decorative placement and default API requests remain unchanged. Every test and limit is preserved.

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "RFS-03 Across Connected Kingdoms",
+  "baseline": {
+    "source": "ab3924da4db40dd2439c66030a20b338321338f8",
+    "sha256": "5f2e90ee34f1d8fe2984b178da8a0251b1d47a1dcf233bc051157aa1a615932f",
+    "bytes": 1390467
+  },
+  "candidate": {
+    "sha256": "edcd61473b57db0441b0abc6ef4d50a0e4b107abadfc6b860d58c7c4b26a6707",
+    "bytes": 1391383
+  },
+  "apiVersion": "0.57.0",
+  "schema": 12,
+  "limitsChanged": false,
+  "status": "local-focused-and-both-browser-2k-qualification-passed-hosted-pending"
+}

@@ -448,7 +448,7 @@ export function nwBuildFunctionalConstruction(base,i,plan,m){
 export function nwVerifyFunctionalConstruction(base,after,i,plan,reported,m){
  if(!plan||Object.keys(plan).sort().join(',')!=='access,face,land')nwLandFail('invalid construction plan','INTERNAL_VERIFICATION_DEFECT');
  const {resolved,stage,accessIntent}=nwConstructionStage(base,i,plan.face,plan.land,m);
- const creation=i.operation==='asset-instantiate'?nwAssetVerify(base,stage.project,resolved,plan.land,stage.effects,m):nwLandContainerVerify(base,stage.project,resolved,plan.land,stage.effects,m);
+ const creation=i.operation==='asset-instantiate'?nwAssetVerifyDelta(base,stage.project,resolved,plan.land,stage.effects,m):nwLandContainerVerify(base,stage.project,resolved,plan.land,stage.effects,m);
  const id=accessIntent.targetId;
  const serviceEffects=[{id,kind:'building',action:'connect',actor:'manual'},...reported.filter(e=>{m.spend();return e.id!==id;})].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
  const connection=nwVerifyAccessServiceDelta(stage.project,after,accessIntent,plan.access,serviceEffects,m);
@@ -541,7 +541,11 @@ function nwAssetBuild(base,i,res,m,validate=true){
  const project={...base,world:{...base.world,entities,allocation:res.allocation}},effects=[{id,kind:entity.kind,action:'create',actor:'manual'}];
  return {project,intent:i,effects,evidence:validate?nwValidateRelationships(project,m):null};
 }
-function nwAssetVerify(before,after,i,res,reported,m){
+// Standalone asset edits always admit their actual final city. Atomic functional
+// construction composes the exact creation delta with access verification below;
+// its unadopted disconnected stage is never a separate admission target.
+function nwAssetVerify(before,after,i,res,reported,m){const effects=nwAssetVerifyDelta(before,after,i,res,reported,m);nwValidateRelationships(after,m);return effects;}
+function nwAssetVerifyDelta(before,after,i,res,reported,m){
  const expected=nwAssetReserve(before,i,m),eq=(a,b)=>{if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;};
  const fail=()=>nwLandFail('asset actual delta differs','INTERNAL_VERIFICATION_DEFECT');
  if(!eq(expected,res))fail();
@@ -549,7 +553,7 @@ function nwAssetVerify(before,after,i,res,reported,m){
  if(!eq({...before,world:null},{...after,world:null})||!eq({...a,entities:null,allocation:null},{...b,entities:null,allocation:null})||!eq(nwAssetLifecycle(i)?a.allocation:expected.allocation,b.allocation)||b.entities.length!==actual.project.world.entities.length)fail();
  for(let k=0;k<b.entities.length;k++){m.spend();if(!eq(actual.project.world.entities[k],b.entities[k]))fail();}
  if(!eq(actual.effects,reported))fail();
- nwValidateRelationships(after,m);return actual.effects;
+ return actual.effects;
 }
 
 function nwAssetLifecycleSource(base,i,m){
@@ -573,6 +577,6 @@ function nwAssetLifecycleBuild(base,i,m,validate){
 
 function nwAssetImportBuild(base,i,res,m,validate){
  const pack=nwDecodeAssetPackText(i.text,m);nwLandScope(base.world,null,false,m);const addresses=new Map();for(const a of res.addresses){m.spend();addresses.set(a.key,a.id);}const entities=[],effects=[];for(const e of base.world.entities){m.spend();entities.push(e);}
- for(const r of pack.definitions){m.spend();const id=addresses.get(r.key);if(!id)nwLandFail('missing imported definition reservation','INTERNAL_VERIFICATION_DEFECT');const polygons=r.polygons.map(p=>{m.spend();const ring=a=>a.map(v=>{m.spend();return {x:v.x,y:v.y};});return {outer:ring(p.outer),holes:p.holes.map(ring)};});entities.push({id,kind:'assetDefinition',origin:'imported',geometry:{kind:'localArea',polygons,transform:{x:0,y:0,z:0,rotation:0}},payload:{name:r.name,assetKind:r.assetKind,height:r.height}});effects.push({id,kind:'assetDefinition',action:'create',actor:'manual'});}
+ for(const r of pack.definitions){m.spend();const id=addresses.get(r.key);if(!id)nwLandFail('missing imported definition reservation','INTERNAL_VERIFICATION_DEFECT');const polygons=r.polygons.map(p=>{m.spend();const ring=a=>a.map(v=>{m.spend();return {x:v.x,y:v.y};});return {outer:ring(p.outer),holes:p.holes.map(ring)};});entities.push({id,kind:'assetDefinition',origin:'imported',geometry:{kind:'localArea',polygons,transform:{x:0,y:0,z:0,rotation:0}},payload:{name:r.name,assetKind:r.assetKind,height:r.height,...(r.assetKind==='functional-building'?{ports:r.ports.map(p=>{m.spend();return {key:p.key,point:{x:p.point.x,y:p.point.y},role:p.role};})}:{})}});effects.push({id,kind:'assetDefinition',action:'create',actor:'manual'});}
  const project={...base,world:{...base.world,entities,allocation:res.allocation}};return {project,intent:i,effects,evidence:validate?nwValidateRelationships(project,m):null};
 }

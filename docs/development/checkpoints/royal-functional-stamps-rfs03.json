@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "campaign": "RFS-03 Across Connected Kingdoms",
+  "date": "2026-12-08 Pacific",
+  "approval": "Owner explicitly approved RFS-03, preserving all tests/limits and launching CI without waiting",
+  "baselineSource": "ab3924da4db40dd2439c66030a20b338321338f8",
+  "baselineQualificationRun": "48235275869",
+  "apiVersion": "0.57.0",
+  "schema": 12,
+  "features": [
+    "Functional and mixed standalone stamp packs with exact local entrance contract",
+    "Fresh destination identities on repeated imports, no source access/authority/instance variants",
+    "Enabled individual/selected functional export and Requires road access import summary",
+    "Cumulative connected/sparse/irregular 2048-building engine and actual mounted browser journeys",
+    "Two reproduced 2K budget defects corrected with exact stage verification and existing fresh immutable structural checks"
+  ],
+  "preservation": [
+    "Every prior test registration, all49 Collection actions and all law/waters/matrix evidence retained",
+    "Review2M Apply/replay4M shared preparation6M search1.4M plus600k verification reserve",
+    "History32entries/16MiB archive20MiB entities9216 relations10240 and all geometry/authority laws",
+    "Schema12 F44 offline singleHTML prior API directories and all frozen hashes",
+    "Same16 Node shards and13 browser lanes, max-parallel4 and ten-minute browser timeouts"
+  ],
+  "coverage": {
+    "node": "295 unique focused Node checks passed:43 assets,4 new2K/receipt cases,127 API,7 timing,16 CI controls,40 affected original-law cases and58 frozen/build/preview controls. Five clean-checkout inventory checks run after commit.",
+    "browser": {
+      "eachEngine": {
+        "collectionActions": 49,
+        "twoKActions": 36,
+        "layouts": [
+          "connected",
+          "sparse",
+          "irregular"
+        ],
+        "totalEditActions": 85
+      },
+      "flags": "All source/fresh-ID/destination-access/cancel/refusal/history/SaveOpen witnesses passed; offline with no browser errors or network requests.",
+      "timing": "Measured observations in metrics/royal-functional-stamps-rfs03-local.json; shared local executor, no new latency guarantees."
+    }
+  },
+  "ci": "Completed campaign [native-batch] push; exact-head hosted qualification pending. Do not wait for outcome.",
+  "remaining": "Hosted full exact same-run aggregate must pass before qualified campaign credit"
+}

@@ -1,3 +1,4 @@
+import {qualifyFunctional2kBrowser,verifyFunctional2kReceipt,functional2kIdentity} from './royal-functional-assets-2k-browser.mjs';
 import {qualifyAssetsBrowser,verifyAssetsBrowserReceipt,assetsBrowserIdentity} from './royal-assets-browser.mjs';
 import {qualifyBridgeMatrixBrowser,verifyBridgeMatrixBrowserReceipt,bridgeMatrixBrowserIdentity} from './royal-bridge-matrix-browser.mjs';
 import {qualifyWaterUsabilityBrowser,verifyWaterUsabilityReceipt,waterUsabilityInputs} from './royal-water-usability-browser.mjs';
@@ -51,6 +52,7 @@ const waters2k=waters2kInputs();for(const engine of ['chromium','firefox'])verif
 for(const engine of ['chromium','firefox'])verifyWaterUsabilityReceipt(JSON.parse(await readFile(resolve(directory,prefix+'current-law-'+engine,'royal-water-usability-'+engine+'.json'))),{...identity,sha256:manifest.sha256,engine,inputSha256:waterUsabilityInputs().inputSha256});
 for(const engine of ['chromium','firefox'])verifyBridgeMatrixBrowserReceipt(JSON.parse(await readFile(resolve(directory,prefix+'current-law-'+engine,'bridge-lifecycle-matrix-'+engine+'.json'))),{...identity,...bridgeMatrixBrowserIdentity(),sha256:manifest.sha256,engine});
 for(const engine of ['chromium','firefox'])verifyAssetsBrowserReceipt(JSON.parse(await readFile(resolve(directory,prefix+'current-law-'+engine,'royal-assets-'+engine+'.json'))),{...identity,...assetsBrowserIdentity(),sha256:manifest.sha256,engine});
+for(const engine of ['chromium','firefox'])for(const [scene,layout]of [['connected','connected'],['sparse','sparse'],['edited-courtyard','irregular']])verifyFunctional2kReceipt(JSON.parse(await readFile(resolve(directory,prefix+'current-playability-'+engine+'-'+scene,'royal-functional-assets-2k-'+engine+'-'+layout+'.json'))),{...identity,...functional2kIdentity(),sha256:manifest.sha256,engine,layouts:[layout]});
  await writeFile('artifacts/native-preview/browser-scout-evidence.json',JSON.stringify(core,null,2)+'\n');console.log('CURRENT_F_COMBINED '+JSON.stringify({...identity,sha256:manifest.sha256,active:true,workers:expected.length,apiPerEngine:30,mixedPerEngine:2,controlsPerEngine:2,blockersPerEngine:2}));return core;}
 export async function runCurrentWorker(lane){
  assert(currentBrowserLanes().includes(lane)&&lane!=='scout');assert.equal(process.env.MAPPO_BROWSER_LANE,lane);
@@ -59,7 +61,7 @@ export async function runCurrentWorker(lane){
  const {chromium,firefox}=await import('playwright'),engines={chromium,firefox},dir=new URL('../../artifacts/native-preview/',import.meta.url),directory=fileURLToPath(dir);
  if(lane.startsWith('current-playability-')){
   const engine=lane.split('-')[2],scene=lane.slice(('current-playability-'+engine+'-').length);
-  assert(PLAYABILITY_SCENES.includes(scene));return runPlayabilityScenes(engines[engine],engine,[scene],directory);
+  assert(PLAYABILITY_SCENES.includes(scene));const result=await runPlayabilityScenes(engines[engine],engine,[scene],directory),browser=await engines[engine].launch({headless:true});try{await qualifyFunctional2kBrowser(browser,engine,directory,[scene==='edited-courtyard'?'irregular':scene]);}finally{await browser.close();}return result;
  }
  const engine=lane.endsWith('chromium')?'chromium':'firefox';
  // Prepare the deterministic prefix before launching a browser; each cumulative
