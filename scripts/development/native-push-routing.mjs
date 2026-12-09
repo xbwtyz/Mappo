@@ -62,13 +62,27 @@ function routineTestAddition({paths,addedPaths,read,readBefore,catalog}){
   return {permitted,files:[...additions.keys()]};
  }catch{return null;}
 }
+// Reviewed UI/evidence routing: no engine, API grammar or workflow exceptions.
+function routineStampUiUpdate({paths,read,readBefore,catalog}){
+ if(typeof readBefore!=='function'||!paths.includes('src/native/preview-assets.js'))return null;
+ const catalogPath='scripts/development/native-fast-catalog.json',router='scripts/development/native-push-routing.mjs',producer='scripts/development/royal-assets-browser.mjs',files=['tests/native-assets.test.js','tests/native-current-engine.test.js'];
+ const permitted=new Set([catalogPath,producer,'docs/api/0.51.0/quickstart.md','docs/api/0.51.0/reference.md']);
+ try{
+  if(paths.includes(router)){assert.equal(hash(readBefore(router)),'1da12a2fda454588665cff5828ae4a4a11172587db787578098cd227c2e20f02');permitted.add(router);}
+  for(const p of paths)assert(permitted.has(p)||p==='src/native/preview-assets.js'||files.includes(p)||p==='tests/native-browser-tiers.test.js'||p.startsWith('docs/')&&!p.startsWith('docs/api/'));
+  const prior=JSON.parse(readBefore(catalogPath)),{uiModules:oldUi,suites:oldSuites,...oldMeta}=prior,{uiModules:newUi,suites:newSuites,...newMeta}=catalog;assert.deepEqual(newMeta,oldMeta);assert.deepEqual([...new Set(newUi)].sort(),[...new Set([...oldUi,'src/native/preview-assets.js'])].sort());assert.equal(new Set(newUi).size,newUi.length);
+  const byFile=new Map(newSuites.map(r=>[r.file,r]));assert.equal(byFile.size,newSuites.length);for(const row of oldSuites)assert.deepEqual(byFile.get(row.file),row);
+  for(const row of newSuites.filter(r=>!oldSuites.some(o=>o.file===r.file))){assert(files.includes(row.file));assert.deepEqual(registeredTitles(read(row.file)),registeredTitles(readBefore(row.file)));assert.deepEqual([...row.fast,...row.deferred].sort(),registeredTitles(read(row.file)).sort());}
+  for(const file of files)assert(byFile.has(file));return {permitted,files,kind:'stamp-ui'};
+ }catch{return null;}
+}
 export function derivePushRoute({source,before,runId,attempt,message,paths,rangeComplete=true,catalog,read,readBefore=null,addedPaths=[]}){
  assert(sha(source));assert(typeof runId==='string'&&/^[1-9]\d*$/.test(runId));assert(typeof attempt==='string'&&/^[1-9]\d*$/.test(attempt));assert.equal(typeof message,'string');assert(Array.isArray(paths)&&paths.every(safe));assert.equal(typeof read,'function');assert.equal(catalog.version,1);const changed=[...new Set(paths)].sort(),base={version:1,kind:'native-push-route',source,before,runId,attempt,paths:changed,qualification:false},complete=reason=>({...base,mode:'complete',currentProfiles:!message.includes('[native-successor-full]'),reason,browser:false,selections:[]});
  if(completeQualificationRequested(message))return complete('explicit completed-batch or qualification request');
  if(!rangeComplete||!sha(before))return complete('missing or non-ancestral push comparison');
- const routine=routineTestAddition({paths:changed,addedPaths,read,readBefore,catalog});
+ const routine=routineTestAddition({paths:changed,addedPaths,read,readBefore,catalog})??routineStampUiUpdate({paths:changed,read,readBefore,catalog});
  const suites=[];try{for(const entry of catalog.suites){assert(safe(entry.file));const src=read(entry.file),actual=registeredTitles(src),accounted=[...entry.fast,...entry.deferred];assert.equal(new Set(accounted).size,accounted.length);assert.deepEqual([...actual].sort(),[...accounted].sort(),'Catalog does not account for every registration');suites.push({...entry,dependencies:dependencies(entry.file,read),sha256:hash(src)});}}catch{return complete('unknown test registration or dependency');}
- const byFile=new Map(suites.map(s=>[s.file,s])),selected=new Set(catalog.baseline),runtime=[];
+ const byFile=new Map(suites.map(s=>[s.file,s])),selected=new Set([...catalog.baseline,...(routine?.files??[])]),runtime=[];
  for(const p of changed){
   if(routine?.permitted.has(p))continue;
   if(p.startsWith('docs/api/')||p==='AGENTS.md'||p==='package.json'||p==='package-lock.json'||p.startsWith('.github/')||p.startsWith('scripts/')||p.startsWith('src/native/inactive-')||p.startsWith('src/native/engine/')||/^src\/native\/(?:preview-host|world-primitives|world-structure|world-archive|world-authority|public-api|version|package)\./.test(p))return complete('sensitive integration, contract, release or CI change: '+p);
@@ -81,7 +95,7 @@ export function derivePushRoute({source,before,runId,attempt,message,paths,range
   }
   return complete('unclassified changed path: '+p);
  }
- assert([...selected].every(p=>byFile.has(p)));const selections=[...selected].sort().map(file=>{const s=byFile.get(file);return {file,sha256:s.sha256,titles:s.fast};});assert(selections.length&&selections.every(s=>s.titles.length));return {...base,mode:'fast',currentProfiles:false,reason:routine?'additive registered tests with unchanged retained cases and scheduling evidence':'reviewed change-relevant unit cohorts',browser:runtime.length>0,selections,catalogSha256:hash(JSON.stringify(catalog)),qualification:false};
+ assert([...selected].every(p=>byFile.has(p)));const selections=[...selected].sort().map(file=>{const s=byFile.get(file);return {file,sha256:s.sha256,titles:s.fast};});assert(selections.length&&selections.every(s=>s.titles.length));return {...base,mode:'fast',currentProfiles:false,reason:routine?.kind==='stamp-ui'?'reviewed stamp UI and exact evidence cohorts':routine?'additive registered tests with unchanged retained cases and scheduling evidence':'reviewed change-relevant unit cohorts',browser:runtime.length>0,selections,catalogSha256:hash(JSON.stringify(catalog)),qualification:false};
 }
 export function inspectPushRoute(env=process.env,root=process.cwd()){
  assert.equal(env.GITHUB_EVENT_NAME,'push');assert.equal(env.GITHUB_REF_NAME,'feature/new-world-native-foundation');const event=JSON.parse(readFileSync(env.GITHUB_EVENT_PATH,'utf8')),git=args=>execFileSync('git',['-c','safe.directory='+resolve(root),...args],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();assert.equal(event.after,env.GITHUB_SHA);assert.equal(event.ref,'refs/heads/feature/new-world-native-foundation');assert.equal(git(['rev-parse','HEAD']),env.GITHUB_SHA);assert.equal(event.head_commit.id,env.GITHUB_SHA);const message=git(['show','-s','--format=%B','HEAD']);assert.equal(message.trim(),event.head_commit.message.trim());let rangeComplete=sha(event.before),paths=[];

@@ -4,6 +4,7 @@
     "src/native/preview-administration.js",
     "src/native/preview-api-playground.js",
     "src/native/preview-app.js",
+    "src/native/preview-assets.js",
     "src/native/preview-contextual-inspector.js",
     "src/native/preview-diagnostics.js",
     "src/native/preview-editor-commands.js",
@@ -779,6 +780,48 @@
         "U-08D3: disconnected frontage root can obstruct another corridor without reconnecting itself"
       ],
       "deferred": []
+    },
+    {
+      "file": "tests/native-assets.test.js",
+      "fast": [
+        "Royal Collection captures multipart courtyard source exactly and three stamped identities remain independent through history and archive",
+        "Royal Collection cancellation stale review and exact consent cannot mutate or allocate accepted records",
+        "Royal Collection placement preserves occupancy water conflicts and atomic refusal",
+        "Royal Collection source creation permissions and protected scopes remain original-law guarded",
+        "Royal Collection independent verifier rejects forged allocation effects source edits and instances",
+        "Royal Collection archive rejects missing wrong-kind malformed definition graph and unsupported required domains",
+        "Royal Collection attached shape changes refuse but move rotate and ordinary deletion preserve siblings and definition",
+        "Royal Collection hostile fields exhausted work and unchanged fixed limits refuse safely",
+        "Royal Collection public API inventory and preview use current accepted references without exposing mutable records",
+        "Royal Collection capture placement and exact history fit the unchanged limits in an admitted 2K city",
+        "Royal Collection browser receipts reject missing steps foreign builds false recovery and exceeded work",
+        "Royal Collection definitions consume the existing entity allowance and cannot form an unmetered inventory",
+        "Royal Collection automatic names are deterministic collision-free and derived from saved definitions",
+        "RA-02 detach preserves exact identity geometry pose policies and siblings then enables independent shape and height edits",
+        "RA-02 used definition removal refuses and unused retirement preserves every building with exact recovery",
+        "RA-02 authority locks stale consent forged lifecycle deltas and exhaustion cannot detach or retire protected work",
+        "RA-02 height and lifecycle request normalization reject attached edits hostile fields wrong kinds and no-ops",
+        "RA-02 reopened canonical archives preserve allocation exactly through detach height and unused retirement",
+        "RA-03 standalone export is deterministic read-only and contains only selected declarative templates",
+        "RA-03 cross-city import reserves fresh identities preserves source and supports cumulative stamping detach customization and repeat import",
+        "RA-03 malformed unsupported hostile and duplicate-key packs refuse atomically before adopting definitions",
+        "RA-03 original creation authority exhaustion capacity and exact-delta checks remain binding",
+        "RA-03 export selectors and pack text retain descriptor Unicode byte depth and token safeguards",
+        "RA-03 public export and import share the reviewed host and never expose a mutation shortcut"
+      ],
+      "deferred": []
+    },
+    {
+      "file": "tests/native-current-engine.test.js",
+      "fast": [
+        "Default F is the exact qualified candidate, with frozen rollback and substitution rejection",
+        "Current browser gate retains five core workers and requires all thirteen isolated lanes without omissions or duplicates",
+        "Current aggregate binds all five active receipts and rejects false green substitutions",
+        "Archived E keeps exact source paths, shared fault scope and its own trusted diagnostic identity"
+      ],
+      "deferred": [
+        "Default F HTML completes both former blockers through the full browser producer protocol"
+      ]
     }
   ]
 }

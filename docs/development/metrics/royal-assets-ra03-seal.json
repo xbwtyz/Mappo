@@ -13,5 +13,12 @@
   "schema": 12,
   "apiVersion": "0.51.0",
   "limitsChanged": false,
-  "status": "local-focused-and-browser-qualification-passed-hosted-pending"
+  "status": "local-focused-and-browser-qualification-passed-hosted-pending",
+  "currentUiCandidate": {
+    "baselineSource": "7a1e11a1baef67f903a5b2972a0daed9e652596a",
+    "baselineSha256": "81a3485a6032307b12caa35a3337e8fe49985ca2b4efe88f7496d1fabe8425c4",
+    "sha256": "d4e8d74eb5ba4302f25a6f3cada1c9e3753d58ddb33769d901d1e2cabc8039f0",
+    "bytes": 1363761,
+    "status": "focused-local-checks-passed-hosted-fast-pending"
+  }
 }
