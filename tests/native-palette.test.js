@@ -47,3 +47,55 @@ test('RP-01 same-run receipts reject missing reads foreign identities changed bu
 test('RP-01 local recipe overrides preserve immutable installed base and clearing restores inherited base values',()=>{const s=state(),p=context().project,base=structuredClone(s.libraries[0].pack),override={...color(),opacity:.35};s.libraries[0].overrides=[override];const q={slot:'ground.fill',point:{x:0,y:0},targetId:null};assert.equal(nwResolvePaletteStyle(s,p,q).recipe.opacity,.35);assert.deepEqual(s.libraries[0].pack,base);assert.equal(nwValidatePaletteState(s,p).summary.plannedRecords,4);const t=nwEncodePaletteState(s,p);assert.deepEqual(nwDecodePaletteStateText(t,p).state,s);for(const mutate of [x=>x.libraries[0].overrides.push(override),x=>x.libraries[0].overrides[0]={...override,key:'missing'},x=>x.libraries[0].overrides[0]=color('grass','road.surface')]){const x=structuredClone(s);mutate(x);assert.throws(()=>nwValidatePaletteState(x,p));}s.libraries[0].overrides=[];assert.equal(nwResolvePaletteStyle(s,p,q).recipe.opacity,1);});
 
 test('RP-01 standalone HTML foundation compiles without concatenated module identifier collisions',async()=>{const {buildPlayable}=await import('../scripts/development/native-playable.mjs'),html=await buildPlayable(),script=html.match(/<script>([\s\S]*)<\/script>/)[1];assert.doesNotThrow(()=>new Function(script));});
+
+test('RP-02 city recipes review atomically and share chronological history with physical edits',()=>{
+ const host=source(),base=host.view(),before=host.save(),text=JSON.stringify(state());
+ const review=host.previewPalette(text,base);
+ assert.equal(host.view(),base);
+ assert.deepEqual(host.save(),before);
+ host.cancelMove();
+ assert.throws(()=>host.applyPalette(review),code('STALE_REVIEW'));
+ const styled=host.applyPalette(host.previewPalette(text,base));
+ assert.equal(styled.document.project,base.document.project);
+ assert.equal(styled.document.palette.city[0].recipeKey,'grass');
+ const road=host.previewRoad({operation:'road-width',targetId:id(6),width:6});
+ const edited=host.applyMove(road,road.effects.map(row=>row.id));
+ assert.equal(edited.document.palette,styled.document.palette);
+ assert.equal(host.undo().document.palette,styled.document.palette);
+ assert.deepEqual(host.undo().document.project,base.document.project);
+ assert.deepEqual(host.save(),before);
+ host.redo();host.redo();
+ const saved=host.save(),reopened=source();
+ assert.deepEqual(reopened.open(saved).document.palette,edited.document.palette);
+ assert.deepEqual(reopened.save(),saved);
+});
+
+test('RP-02 archives require the city palette feature and refuse future scopes without adoption',()=>{
+ const host=source(),base=host.view(),text=JSON.stringify(state());
+ const before=host.save();
+ assert.throws(()=>host.previewPalette(JSON.stringify(painted()),base),code('UNSUPPORTED_CAPABILITY'));
+ assert.throws(()=>host.previewPalette(text.replace('"grass","slot"','"absent","slot"'),{...base}),code('STALE_REVIEW'));
+ assert.deepEqual(host.save(),before);
+ const document=host.applyPalette(host.previewPalette(text,base)).document;
+ for(const bad of [{...document,requiredDomains:['mappo.palette/1']},{...document,palette:painted()}]){
+  assert.throws(()=>host.open(new TextEncoder().encode(JSON.stringify(bad))),code('UNSUPPORTED_CAPABILITY'));
+  assert.equal(host.view().document,document);
+ }
+ const cleared=structuredClone(document.palette);cleared.city=[];
+ host.applyPalette(host.previewPalette(JSON.stringify(cleared),host.view()));
+ assert.equal(host.view().document.palette.libraries.length,1);
+ assert.equal(host.view().document.palette.city.length,0);
+});
+
+test('RP-02 a styled actual 2048-building city still supports physical Apply and history',async()=>{
+ const {functionalAssets2kInput}=await import('../scripts/development/royal-functional-assets-2k.mjs');
+ const {document}=functionalAssets2kInput('connected'),host=nwCreateEditorHost();
+ const base=host.open(new TextEncoder().encode(JSON.stringify(document)));
+ const styled=host.applyPalette(host.previewPalette(JSON.stringify(state()),base));
+ const road=document.project.world.entities.find(e=>e.kind==='road');
+ const request=host.previewRoad({operation:'road-width',targetId:road.id,width:road.payload.width+.1});
+ const moved=host.applyMove(request,request.effects.map(effect=>effect.id));
+ assert.deepEqual(host.undo().document.project,styled.document.project);
+ assert.deepEqual(host.redo().document.project,moved.document.project);
+ assert.deepEqual(host.open(host.save()).document.palette,styled.document.palette);
+});

@@ -39,13 +39,60 @@ export function nwWorldToScreen(point,camera,width,height){
 export function nwScreenToWorld(point,camera,width,height){
  return {x:camera.x+(point.x-width/2)/camera.zoom,y:camera.y-(point.y-height/2)/camera.zoom};
 }
-export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null){
+const NW_PALETTE_IMAGES=new WeakMap();
+
+function nwPaletteCanvasImage(image,doc){
+ let canvas=NW_PALETTE_IMAGES.get(image);
+ if(canvas)return canvas;
+ canvas=doc.createElement('canvas');
+ canvas.width=image.width;
+ canvas.height=image.height;
+ const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(image.width,image.height);
+ let offset=0;
+ for(const chunk of image.rgba){
+  const raw=atob(chunk);
+  for(let i=0;i<raw.length;i++)pixels.data[offset++]=raw.charCodeAt(i);
+ }
+ ctx.putImageData(pixels,0,0);
+ NW_PALETTE_IMAGES.set(image,canvas);
+ return canvas;
+}
+
+export function nwCityPaletteMaterial(state,slot){
+ const binding=state?.city.find(row=>row.slot===slot);
+ const library=binding&&state.libraries.find(row=>row.key===binding.libraryKey);
+ const recipe=library&&(library.overrides?.find(row=>row.key===binding.recipeKey)??library.pack.recipes.find(row=>row.key===binding.recipeKey));
+ if(!recipe)return null;
+ return {recipe,image:library.pack.resources.find(row=>row.key===recipe.material.resourceKey)?.imagery};
+}
+
+export function nwDrawPaletteMaterial(ctx,style,x,y,w,h,origin,zoom){
+ if(!style)return;
+ const {recipe,image}=style,{material}=recipe;
+ ctx.save();
+ try{
+  ctx.globalAlpha=recipe.opacity;
+  if(image){
+   const pattern=ctx.createPattern(nwPaletteCanvasImage(image,ctx.canvas.ownerDocument),'repeat');
+   if(!pattern)return;
+   const radians=material.rotationDegrees*Math.PI/180,c=Math.cos(radians),s=Math.sin(radians);
+   const sx=material.size.x*zoom/image.width,sy=material.size.y*zoom/image.height;
+   pattern.setTransform({a:c*sx,b:-s*sx,c:s*sy,d:c*sy,e:origin.x+material.offset.x*zoom,f:origin.y-material.offset.y*zoom});
+   ctx.fillStyle=pattern;
+  }else ctx.fillStyle=material.color;
+  ctx.fillRect(x,y,w,h);
+ }finally{ctx.restore();}
+}
+
+export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null){
  const xy=p=>nwWorldToScreen(p,camera,width,height);
  function ring(points){const p=xy(points[0]);ctx.moveTo(p.x,p.y);for(let i=1;i<points.length;i++){const q=xy(points[i]);ctx.lineTo(q.x,q.y);}ctx.closePath();}
  function area(a,fill,stroke){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.fillStyle=fill;ctx.fill('evenodd');ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
  function line(a,stroke){ctx.beginPath();const p=xy(a.points[0]);ctx.moveTo(p.x,p.y);for(const v of a.points.slice(1)){const q=xy(v);ctx.lineTo(q.x,q.y);}ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(.5,a.width*camera.zoom);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
  function bridgeDeck(a){const colors={wood:['#705444','#d8bc86'],stone:['#666965','#c3c6bf'],iron:['#344751','#8da4ae']}[a.appearance??'wood'];line(a,colors[0]);line({...a,width:Math.max(.01,a.width-Math.min(1,a.width*.3))},colors[1]);}
  ctx.fillStyle='#e6e5d8';ctx.fillRect(0,0,width,height);
+ const ground=nwCityPaletteMaterial(palette,'ground.fill');
+ if(ground)nwDrawPaletteMaterial(ctx,ground,0,0,width,height,xy({x:0,y:0}),camera.zoom);
  for(const kind of ['settlement','region','parcel'])for(const a of plan.areas)if(a.kind===kind){
   if(kind==='settlement')area(a,'#d1d7bf','#7e9078');
   if(kind==='region')area(a,'#c4ccb2','#a2ad92');

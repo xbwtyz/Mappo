@@ -90,3 +90,5 @@ export function buildPortableIllustratedBaseline(){return buildFrozenBaseline('1
 
 // RI-04 runtime and RI-05 infrastructure frozen before the Palette foundation.
 export function buildPaletteFoundationBaseline(){return buildFrozenBaseline('9f820f55d3cf7d7b0e23deeef536154a690fd4d0','9ddf6bff892aed27e464369585a0a346c304f8e7ce98513ac2b312034e13dcfb');}
+
+export function buildArtistsDeskBaseline(){return buildFrozenBaseline('927b5b1c025f3b70e6d689c6ce33517202f431b5','cb0b5d36bcc2bd81c16c71c2e6a715ee6274578ed76ad501359fc450fd324433');}

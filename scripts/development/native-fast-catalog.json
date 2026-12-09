@@ -17,6 +17,7 @@
     "src/native/preview-inspection.js",
     "src/native/preview-intelligence.js",
     "src/native/preview-live.js",
+    "src/native/preview-palette.js",
     "src/native/preview-preferences.js",
     "src/native/preview-renderer.js",
     "src/native/preview-road-controls.js",
@@ -934,9 +935,11 @@
         "RP-01 inspection resolves detached material data in a real 2048 building context within unchanged preparation work",
         "RP-01 same-run receipts reject missing reads foreign identities changed budgets mutations or premature editing credit",
         "RP-01 local recipe overrides preserve immutable installed base and clearing restores inherited base values",
-        "RP-01 standalone HTML foundation compiles without concatenated module identifier collisions"
+        "RP-01 standalone HTML foundation compiles without concatenated module identifier collisions",
+        "RP-02 city recipes review atomically and share chronological history with physical edits",
+        "RP-02 archives require the city palette feature and refuse future scopes without adoption"
       ],
-      "deferred": []
+      "deferred": ["RP-02 a styled actual 2048-building city still supports physical Apply and history"]
     }
   ]
 }

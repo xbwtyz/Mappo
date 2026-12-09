@@ -1,4 +1,4 @@
-import {nwValidatePalettePack,nwValidatePaletteState} from './world-palette.js';
+import {nwValidatePalettePack,nwValidatePaletteState,nwValidateCityPalette} from './world-palette.js';
 import {nwValidateGeometry} from './world-geometry.js';
 import {nwPreparationFrozenSeen} from './acceleration-clock.js';
 import {accelerationClock} from './acceleration-clock.js';
@@ -52,9 +52,9 @@ function nwArchiveWorkspace(w,m){
  if(Math.abs(c.x)>NW_LIMITS.coordinate||Math.abs(c.y)>NW_LIMITS.coordinate||c.zoom<NW_ARCHIVE_LIMITS.zoomMin||c.zoom>NW_ARCHIVE_LIMITS.zoomMax)nwArchiveFail('camera range');
 }
 function nwArchiveEnvelope(document,m){
- const d=nwArchiveRecord(document,NW_ARCHIVE_KEYS,['workspace','requiredDomains'],m,'envelope');
+ const d=nwArchiveRecord(document,NW_ARCHIVE_KEYS,['workspace','requiredDomains','palette'],m,'envelope');
  if(d.format!=='mappo-project'||![1,2].includes(d.formatVersion))nwArchiveFail('unsupported portable format','UNSUPPORTED_CAPABILITY');
- const domains=d.requiredDomains,known=['mappo.waters/1','mappo.bridges/1','mappo.bridge-appearance/1','mappo.assets/1','mappo.functional-assets/1','mappo.asset-scale/1','mappo.asset-frontage/1','mappo.imagery/1','mappo.image-placement/1','mappo.shared-imagery/1'];
+ const domains=d.requiredDomains,known=['mappo.waters/1','mappo.bridges/1','mappo.bridge-appearance/1','mappo.assets/1','mappo.functional-assets/1','mappo.asset-scale/1','mappo.asset-frontage/1','mappo.imagery/1','mappo.image-placement/1','mappo.shared-imagery/1','mappo.palette-city/1'];
  if(d.formatVersion===1&&Object.hasOwn(d,'requiredDomains')||d.formatVersion===2&&(!Array.isArray(domains)||!domains.length||domains.length>known.length||domains.some((v,k)=>!known.includes(v)||k>0&&known.indexOf(v)<=known.indexOf(domains[k-1]))||domains.includes(known[1])&&!domains.includes(known[0])||domains.includes(known[2])&&!domains.includes(known[1])))nwArchiveFail('unsupported portable format: required domain missing or unsupported','UNSUPPORTED_CAPABILITY');
  nwArchiveText(d.documentId,200,'document identity');
  if(!/^d:[a-f0-9]{32}$/.test(d.documentId))nwArchiveFail('native document identity');
@@ -62,6 +62,9 @@ function nwArchiveEnvelope(document,m){
  if(!/^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/.test(d.appVersion))nwArchiveFail('saving app version');
  nwArchiveTimestamp(d.createdAt);nwArchiveTimestamp(d.savedAt);
  const evidence=nwValidateRelationships(d.project,m);
+ const paletteDomain=domains?.includes('mappo.palette-city/1')===true;
+ if(paletteDomain!==Object.hasOwn(d,'palette'))nwArchiveFail('city palette requires its matching portable domain','UNSUPPORTED_CAPABILITY');
+ if(paletteDomain)nwValidateCityPalette(d.palette,d.project,m);
  let hasAppearance=false,hasBridge=false;for(const e of d.project.world.entities){m.spend();if(e.kind==='bridgeSpan'){hasBridge=true;if(Object.hasOwn(e.payload,'appearance'))hasAppearance=true;}}if(hasAppearance&&d.requiredDomains?.[2]!=='mappo.bridge-appearance/1')nwArchiveFail('bridge appearance requires supported format2 appearance domain','UNSUPPORTED_CAPABILITY');
 
  if(d.formatVersion===1&&d.project.world.entities.some(e=>{m.spend();return e.kind==='waterBody'||e.kind==='bridgeSpan';}))nwArchiveFail('water or bridge requires portable format2','UNSUPPORTED_CAPABILITY');
@@ -229,15 +232,39 @@ function nwAccelerationOriginalnwCreateResearchCanonicalScribe(base,m=nwCreateSt
  });
  m.spend();nwOrderedFragmentMaps.add(fragments);NW_SCRIBE_FRAGMENTS.set(scribe,fragments);return scribe;
 }
-export function nwCanonicalWorldBytes(project,m=nwCreateStructureMeter()){
+const NW_PALETTE_PROJECT_BOUNDS=new WeakMap();
+export function nwCanonicalWorldBytes(project,m=nwCreateStructureMeter(),paletteBounds=false){
  return nwLedgerMeasure(m,'canonical',()=>{
  nwCanonicalRelationshipGate(project,m);
  const scope=NW_SCRIBE_SCOPES.get(m);
- if(!scope)return nwArchiveWrite(nwArchiveCanonicalProject(project,m),m);
- const f=nwArchiveWrite(nwArchiveCanonicalProject(project,m),m,scope.fragments,true);
- scope.stats.calls++;scope.stats.reused+=f.reused;scope.stats.bytes+=f.bytes.byteLength;
+ if(!scope&&!paletteBounds)return nwArchiveWrite(nwArchiveCanonicalProject(project,m),m);
+ const f=nwArchiveWrite(nwArchiveCanonicalProject(project,m),m,scope?.fragments??null,true);
+ if(scope){scope.stats.calls++;scope.stats.reused+=f.reused;scope.stats.bytes+=f.bytes.byteLength;}
+ if(paletteBounds)NW_PALETTE_PROJECT_BOUNDS.set(f.bytes,{project,nodes:f.nodes,maxDepth:f.maxDepth});
  return f.bytes;
  });
+}
+
+// Compose bounds from the already independently encoded physical project
+// and the document fields. History may retain a newer allocator high water.
+export function nwCheckCombinedPaletteArchive(document,physicalBytes,m){
+ const bounds=NW_PALETTE_PROJECT_BOUNDS.get(physicalBytes);
+ const original=bounds?.project.world,target=document.project.world;
+ if(!original||original.entities!==target.entities||original.relations!==target.relations||original.policies!==target.policies){
+  nwArchiveFail('missing matching canonical world bounds','INTERNAL_VERIFICATION_DEFECT');
+ }
+ nwValidateCityPalette(document.palette,document.project,m);
+ const envelope=nwArchiveWrite({...document,project:null},m,null,true);
+ let byteLength=physicalBytes.length+envelope.bytes.length-4,nodes=bounds.nodes+envelope.nodes-1;
+ let depth=Math.max(bounds.maxDepth+1,envelope.maxDepth);
+ if(original.allocation!==target.allocation){
+  const from=nwArchiveWrite(original.allocation,m,null,true),to=nwArchiveWrite(target.allocation,m,null,true);
+  byteLength+=to.bytes.length-from.bytes.length;nodes+=to.nodes-from.nodes;
+  depth=Math.max(depth,to.maxDepth+3);
+ }
+ if(byteLength>NW_ARCHIVE_LIMITS.bytes||nodes>NW_ARCHIVE_LIMITS.values||depth>NW_ARCHIVE_LIMITS.depth){
+  nwArchiveFail('combined palette and city archive exceeds output limits','RESOURCE_EXHAUSTED');
+ }
 }
 export function nwEncodeNativeDocument(document,m=nwCreateStructureMeter()){
  nwArchiveEnvelope(document,m);
@@ -317,3 +344,7 @@ export function nwDecodePalettePackText(text,m=nwCreateStructureMeter(2000000)){
 export function nwEncodePalettePack(pack,m=nwCreateStructureMeter(2000000)){return new TextDecoder().decode(nwArchiveWrite(nwValidatePalettePack(pack,m).pack,m));}
 export function nwDecodePaletteStateText(text,project,m=nwCreateStructureMeter()){return nwValidatePaletteState(nwPaletteParseText(text,m),project,m);}
 export function nwEncodePaletteState(state,project,m=nwCreateStructureMeter()){return new TextDecoder().decode(nwArchiveWrite(nwValidatePaletteState(state,project,m).state,m));}
+
+export function nwEncodeCityPaletteValue(value,m){
+ return nwArchiveWrite(value,m);
+}

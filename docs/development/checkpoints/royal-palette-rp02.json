@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "campaign": "RP-02 The Artist’s Desk",
+  "date": "2026-12-09 Pacific",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "baselineSource": "927b5b1c025f3b70e6d689c6ce33517202f431b5",
+  "baselineQualificationRun": 48417013101,
+  "approval": "Owner explicitly approved RP-02 after RP-01 qualification and requested no wait after RP-02 CI launch.",
+  "status": "implemented; exact-head hosted qualification requested with batch push",
+  "candidate": {
+    "source": null,
+    "sha256": "85e8ea13ca6c965139ce915530711a044b97caaf10c71ec612a43c7882f75de9",
+    "bytes": 1470438,
+    "stage": "NW-09 development preview"
+  },
+  "scope": [
+    "City defaults and reusable local styles",
+    "Solid and raster material previews, opacity, world-metre scale and borders",
+    "Ground map rendering, Review/Apply, Cancel, reset, bounded Undo/Redo and offline Save/Open"
+  ],
+  "archiveDomain": "mappo.palette-city/1",
+  "review": "Only the appearance delta is metered in Review. Apply independently parses the reviewed data and validates full archive admission under the existing Apply allowance.",
+  "localEvidence": [
+    "Deterministic standalone build and verify",
+    "Mounted Chromium and Firefox witnesses for solid and image edits, invalid scale, border, reset, Cancel, history and actual download/reopen",
+    "Connected, sparse and irregular actual 2,048-building fixture style Apply, Undo/Redo and Save/Open"
+  ],
+  "qualification": "Existing complete native suite, both existing Palette read witnesses and two mounted Artist’s Desk receipts bound to the exact run.",
+  "remaining": [
+    "RP-03 and later implementation require bounded approval",
+    "Road, water, bridge and regional rendering follow their named batches",
+    "RP-10 requires separate approval"
+  ],
+  "rollback": "Revert this batch. Retain the candidate standalone for supported styled-save recovery. Prior readers refuse the city Palette domain."
+}

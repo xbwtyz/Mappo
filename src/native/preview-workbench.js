@@ -132,7 +132,7 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
    groupControls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture||roadDraft,...groupContext});
    workspaceControls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture||roadDraft,...workspaceContext});
    const live=!!(roadDraft||gesture?.edit||gesture?.vertex),kind=live?'live':review?'review':error?'refused':'accepted';strip.dataset.state=kind;
-   const label=live?'Unvalidated preview':review?'Ready to apply · '+review.effects.length+' affected record(s)':error?'Edit refused · accepted city preserved':'Accepted city';
+   const label=live?'Unvalidated preview':review?(review.intent.operation==='city-palette'?'Ready to apply · City default':'Ready to apply · '+review.effects.length+' affected record(s)'):error?'Edit refused · accepted city preserved':'Accepted city';
    if(state.textContent!==label)state.textContent=label;
    // Keep relevant facts visible; IDs and the API remain the authority.
    contextual.render(inspection,roots,world,doc.body.classList.contains('nw-show-all'));

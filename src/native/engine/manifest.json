@@ -56,12 +56,12 @@
     },
     {
       "name": "preview-host.js",
-      "sha256": "cebdacce2d2e74295801678b898c92613180799d15166b19efe2a0f0b5e74b5f",
+      "sha256": "5e9695853548d2bf4b5039ae664099b7e63ccee6665193ae959e7fbbc7bdd67c",
       "bytes": 64211
     },
     {
       "name": "preview-renderer.js",
-      "sha256": "d8219d0d0cf1a56c8c79da751c0e0e3921273f59f48482d6758e037fa562e09e",
+      "sha256": "6aa4f45efd12a6fac2f19a4051fcd92c9bc52db42ba3cf4cbc4f60f0ae614169",
       "bytes": 8630
     },
     {
@@ -101,7 +101,7 @@
     },
     {
       "name": "world-archive.js",
-      "sha256": "6ca18ab35a04ecd98ef05d5de0656b3bd582df858bfff4fec2ff8f55e9d03e8c",
+      "sha256": "608c04fe97b8e1f6932c9ffcba365403421324c08782d81aa947a98def151bd0",
       "bytes": 17825
     },
     {
@@ -171,7 +171,7 @@
     },
     {
       "name": "world-history-bytes.js",
-      "sha256": "8ad170a2ce54ced55f1e4f58a211069c4b02c1f635f780124cab930068a6237e",
+      "sha256": "d7718b92b9d8d88d526a99cef73a60943c7990c1474ef32d7125acddb23d4f34",
       "bytes": 8156
     },
     {
@@ -186,7 +186,7 @@
     },
     {
       "name": "world-palette.js",
-      "sha256": "9ca4d9c7143229798159fc848c0eca6c33c085db33adaafd50fa0308ea83fdb8"
+      "sha256": "a7bd68f0b15c7c317af3858b17d5a724b5f9c06629431258b6bb00a179a1cf42"
     },
     {
       "name": "world-path-vertices.js",

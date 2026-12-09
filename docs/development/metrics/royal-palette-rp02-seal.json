@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "campaign": "RP-02 The Artist’s Desk",
+  "baselineSource": "927b5b1c025f3b70e6d689c6ce33517202f431b5",
+  "baselineSha256": "cb0b5d36bcc2bd81c16c71c2e6a715ee6274578ed76ad501359fc450fd324433",
+  "candidate": {
+    "source": null,
+    "sha256": "85e8ea13ca6c965139ce915530711a044b97caaf10c71ec612a43c7882f75de9",
+    "bytes": 1470438,
+    "stage": "NW-09 development preview"
+  },
+  "apiVersion": "0.62.0",
+  "schemaVersion": 12,
+  "engineModules": 45,
+  "status": "local browser and build evidence; hosted qualification requested with batch push"
+}

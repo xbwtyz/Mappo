@@ -66,10 +66,14 @@ function nwPaletteShape(x,m){
   nwPaletteRecord(x,['kind','points','radius'],[],m,'stroke mask');nwPaletteNumber(x.radius,0,NW_LIMITS.coordinate,'brush radius',true);const points=nwPaletteArray(x.points,NW_LIMITS.path,m,'stroke points',1);let prior=null;for(const p of points){nwPalettePoint(p,m);if(Math.abs(p.x)+x.radius>NW_LIMITS.coordinate||Math.abs(p.y)+x.radius>NW_LIMITS.coordinate)nwPaletteFail('stroke extent exceeds coordinate envelope');if(prior&&p.x===prior.x&&p.y===prior.y)nwPaletteFail('duplicate consecutive stroke point');prior=p;}
  }else nwPaletteFail('unsupported paint shape','UNSUPPORTED_CAPABILITY');
 }
-function nwPaletteValidateState(state,project,m){
+function nwPaletteValidateState(state,project,m,physicalValidated=false){
  nwPaletteRecord(state,['format','formatVersion','requiredDomains','libraries','city','regions','objects','paintLayers'],[],m,'palette state');if(state.format!=='mappo-palette-state'||state.formatVersion!==1)nwPaletteFail('unsupported palette state','UNSUPPORTED_CAPABILITY');
  // A detached palette never authenticates, modifies or admits its physical context.
- const token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token);try{nwWithResearchRelationshipGrid(m,()=>nwValidateRelationships(project,m));}finally{scope.close();nwResetGeometryIndexContext(token);}const es=new Map(project.world.entities.map(e=>[e.id,e])),libraries=new Map(),regions=[],objects=new Map();let records=0,pixels=0;
+ if(!physicalValidated){
+  const token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token);
+  try{nwWithResearchRelationshipGrid(m,()=>nwValidateRelationships(project,m));}finally{scope.close();nwResetGeometryIndexContext(token);}
+ }
+ const es=new Map(project.world.entities.map(e=>[e.id,e])),libraries=new Map(),regions=[],objects=new Map();let records=0,pixels=0;
  for(const e of project.world.entities){m.spend();if(e.payload.imagery)pixels+=e.payload.imagery.width*e.payload.imagery.height;}
  for(const l of nwPaletteArray(state.libraries,NW_LIMITS.entities,m,'libraries')){nwPaletteRecord(l,['key','pack'],['overrides'],m,'library');nwPaletteKey(l.key);if(libraries.has(l.key))nwPaletteFail('duplicate library key');const p=nwPaletteValidatePack(l.pack,m);const overrides=new Set();if(Object.hasOwn(l,'overrides'))for(const r of nwPaletteArray(l.overrides,NW_LIMITS.entities,m,'local recipe overrides')){nwPaletteValidateRecipe(r,p.resources,new Set(),m);if(overrides.has(r.key)||!p.recipes.has(r.key)||p.recipes.get(r.key).slot!==r.slot)nwPaletteFail('duplicate/missing/wrong-slot local override');overrides.add(r.key);p.recipes.set(r.key,r);}records+=p.records+overrides.size;pixels+=p.pixels;libraries.set(l.key,p);}
  const city=nwPaletteBindings(state.city,libraries,m);if(city.size)records++;
@@ -97,3 +101,11 @@ export function nwResolvePaletteJunction(state,project,query,m=nwCreateStructure
 }
 
 export function nwCreatePaletteReadMeter(limit=6000000){return nwCreateStructureMeter(limit);}
+
+// The portable envelope runs the physical law before calling this gate.
+export function nwValidateCityPalette(state,project,m){
+ nwPaletteValidateState(state,project,m,true);
+ if(!state.libraries.length||state.regions.length||state.objects.length||state.paintLayers.length){
+  nwPaletteFail('only city bindings and style collections are supported in city files','UNSUPPORTED_CAPABILITY');
+ }
+}

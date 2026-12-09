@@ -78,3 +78,31 @@ API0.62.0 exposes:
 Requests are closed; results are deeply frozen. Inspection/resolution report `inspectionOnly:true`. They do not clear a review, allocate accepted IDs, edit accepted pixels/geometry, alter history or publish worldChanged. Diagnostic observations are allowed. Malformed data uses existing diagnostics; unsupported format/domain/material capabilities refuse, and exhausted meters/capacity refuse with `RESOURCE_EXHAUSTED`. No partial installation can occur because no install/edit path exists.
 
 Pure engine helpers provide validated canonical pack/state encoding and decoding. Duplicate/escaped/unsafe JSON keys, invalid UTF-8/surrogates, accessors, sparse arrays and unsupported fields refuse. JSON Schema cannot express every graph/topology/canonical-byte invariant; the full metered validator remains mandatory.
+
+## RP-02 city defaults and portable saves
+
+Open **Palette** in the document toolbar. Select a surface and an existing
+style or **New style**, name the recipe, choose a solid color or a local
+PNG/JPEG/WebP texture, and adjust opacity. Texture scale is specified in
+metres. Border width and side apply to the relevant border recipes.
+Ground fill previews on the map when reviewed. The other surfaces have
+material previews in the Desk, and their map rendering belongs to RP-06
+and RP-07. **Review reset to built-in** clears the city binding while
+keeping the style available in the collection.
+
+The native version-2 city envelope adds an optional `palette` property
+paired with the required `mappo.palette-city/1` domain. The two must occur
+together. The embedded records use the Palette state vocabulary above, with
+a nonempty style collection and empty regional, object and paint arrays.
+Unstyled saves omit both the property and domain. The palette includes the
+normalized pixels for offline recovery, with shared image and entity budgets
+checked against the physical project. API 0.62.0 Palette methods remain
+detached inspection methods.
+
+City styles are manually reviewed document appearance edits. They affect no
+physical entity or permission target. Review binds the canonical palette
+to the current accepted revision and session. Apply re-parses and validates
+the complete portable document before publication and uses the same
+chronological, bounded Undo/Redo log as physical edits. Cancel leaves both
+the accepted document and history untouched. Earlier builds refuse the
+required city Palette domain.

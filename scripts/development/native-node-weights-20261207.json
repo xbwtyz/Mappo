@@ -651,9 +651,9 @@
     },
     {
       "file": "tests/native-palette.test.js",
-      "ms": 5000,
-      "tests": 23,
-      "basis": "conservative estimate for detached palette syntax, resource capacity, image limits, API provenance and indexed actual2K context checks"
+      "ms": 9000,
+      "tests": 26,
+      "basis": "conservative estimate for palette validation, image and capacity bounds, and actual2K styled edit and history checks"
     }
   ],
   "proposal": [

@@ -23,3 +23,117 @@ export async function qualifyPaletteBrowser(browser,engine,directory='artifacts/
   },input);Object.assign(r,result);r.elapsedMs=performance.now()-start;verifyPaletteReceipt(r,{...manifest,...identity,engine,runId:r.runId,attempt:r.attempt});await writeFile(resolve(directory,'royal-palette-'+engine+'.json'),JSON.stringify(r,null,2)+'\n');console.log('ROYAL_PALETTE_FOUNDATION '+JSON.stringify({engine,reads:r.proofs.length,acceptedEdits:0,elapsedMs:r.elapsedMs}));return r;
  }finally{await page.close();}
 }
+
+export function verifyPaletteDeskReceipt(receipt,expected){
+ assert.equal(receipt.version,1);
+ assert.equal(receipt.kind,'royal-palette-rp02');
+ for(const key of ['source','sha256','engine','runId','attempt','inputSha256'])assert.equal(receipt[key],expected[key],key);
+ assert.deepEqual(receipt.acceptedEdits,['solid','texture','border','reset']);
+ assert.equal(receipt.reopened,true);
+ assert.deepEqual(receipt.errors,[]);
+ assert.deepEqual(receipt.network,[]);
+}
+
+export async function qualifyPaletteDesk(browser,engine,directory='artifacts/native-preview'){
+ const {document}=await paletteBrowserInput(),identity=await paletteBrowserIdentity(),manifest=await verifyNativePreview(directory);
+ const page=await browser.newPage({viewport:{width:1600,height:1000},offline:true,acceptDownloads:true});
+ const errors=[],network=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',request=>{if(/^https?:/.test(request.url()))network.push(request.url());});
+ const field=suffix=>page.locator('#nw-palette-'+suffix);
+ const control=id=>page.locator('#nw-'+id);
+ const payload=(name,buffer)=>({name,mimeType:'application/json',buffer});
+ const world=()=>page.evaluate(()=>Mappo.world.getSnapshot());
+ const palette=()=>page.evaluate(()=>JSON.parse(Mappo.world.exportArchive()).palette??null);
+ const pixel=()=>page.locator('#nw-map').evaluate(canvas=>[...canvas.getContext('2d').getImageData(5,5,1,1).data]);
+ const status=text=>page.waitForFunction(value=>document.getElementById('nw-status').textContent===value,text);
+ const review=async()=>{
+  await field('review').click();
+  await status('Review city style, then Apply or Cancel');
+ };
+ const apply=async()=>{
+  await control('apply').click();
+  await status('City style applied');
+ };
+ try{
+  await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);
+  await status('Native city generated');
+  await control('open').setInputFiles(payload('desk-fixture.mappo.json',Buffer.from(JSON.stringify(document))));
+  await status('Native archive opened');
+  const before=await world(),basePixel=await pixel();
+  await field('open').click();
+  await field('name').fill('Moss');
+  await field('color').fill('#225533');
+  await review();
+  assert.deepEqual(await world(),before);
+  assert.equal(await palette(),null);
+  assert.deepEqual(await pixel(),[34,85,51,255]);
+  await control('cancel').click();
+  assert.deepEqual(await world(),before);
+  assert.equal(await palette(),null);
+  assert.deepEqual(await pixel(),basePixel);
+
+  await field('open').click();
+  await field('name').fill('Moss');
+  await field('color').fill('#225533');
+  await review();
+  await apply();
+  const solid=await palette();
+  assert.equal(solid.libraries[0].pack.recipes[0].material.color,'#225533ff');
+  assert.deepEqual((await world()).project,before.project);
+
+  await field('open').click();
+  await field('material').selectOption('image');
+  const png=await page.evaluate(()=>{
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=2;
+   const ctx=canvas.getContext('2d');ctx.fillStyle='#885522';ctx.fillRect(0,0,2,2);
+   return canvas.toDataURL().split(',')[1];
+  });
+  await field('file').setInputFiles({name:'texture.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await page.waitForFunction(()=>document.getElementById('nw-palette-status').textContent==='texture.png');
+  await field('width').fill('0');
+  assert(await field('review').isDisabled());
+  await field('width').fill('6');await field('height').fill('9');
+  await field('rotation').fill('18');await field('opacity').fill('60');
+  await review();await apply();
+  const texture=await palette(),recipe=texture.libraries[0].pack.recipes[0];
+  assert.equal(texture.libraries.length,1);
+  assert.deepEqual(recipe.material.size,{x:6,y:9});
+  assert.equal(recipe.material.rotationDegrees,18);
+  assert.equal(recipe.opacity,.6);
+  assert.notDeepEqual(await pixel(),basePixel);
+
+  await field('open').click();
+  await field('slot').selectOption('road.edge');
+  await field('name').fill('Stone verge');await field('edge-width').fill('2');await field('edge-side').selectOption('outside');
+  await review();await apply();
+  const styled=await palette();
+  assert.deepEqual(styled.libraries[1].pack.recipes[0].edge,{width:2,side:'outside'});
+  await field('open').click();await field('slot').selectOption('ground.fill');
+  await field('reset').click();await apply();
+  const reset=await palette();
+  assert(!reset.city.some(row=>row.slot==='ground.fill'));
+  assert.equal(reset.libraries.length,2);
+  assert.deepEqual(await pixel(),basePixel);
+  await control('undo').click();assert.deepEqual(await palette(),styled);
+  await control('redo').click();assert.deepEqual(await palette(),reset);
+  await control('undo').click();assert.deepEqual(await palette(),styled);
+
+  const download=page.waitForEvent('download');
+  await control('save').click();
+  const archive=await (await download).path();
+  await control('open').setInputFiles(archive);
+  await status('Native archive opened');
+  assert.deepEqual(await palette(),styled);
+  assert.deepEqual((await world()).project,before.project);
+  assert.equal(await page.evaluate(()=>Mappo.edit.history().undo),0);
+  assert.notDeepEqual(await pixel(),basePixel);
+  assert.deepEqual(errors,[]);
+  assert.deepEqual(network,[]);
+  const expected={...identity,...manifest,engine,runId:process.env.GITHUB_RUN_ID??null,attempt:process.env.GITHUB_RUN_ATTEMPT??null};
+  const receipt={version:1,kind:'royal-palette-rp02',...expected,acceptedEdits:['solid','texture','border','reset'],reopened:true,errors,network};
+  verifyPaletteDeskReceipt(receipt,expected);
+  await writeFile(resolve(directory,'royal-palette-desk-'+engine+'.json'),JSON.stringify(receipt,null,2)+'\n');
+  console.log('ROYAL_PALETTE_DESK '+JSON.stringify({engine,acceptedEdits:4,reopened:true}));
+ }finally{await page.close();}
+}

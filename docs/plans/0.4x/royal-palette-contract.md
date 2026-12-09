@@ -174,3 +174,17 @@ Every batch documents affected producers/consumers, its exact grammar/permission
 ## RP-01 implementation checkpoint — December 9, 2026 Pacific
 
 Owner explicitly approved RP-01 with “All green, approved for RP-01! Carry on homie, and don't wait for CI.” The implemented foundation is [Palette format1](../../reference/PALETTE_FORMAT.md), its structural schema/example and API0.62.0. It supplies detached packs/states, retained base recipes with explicit local overrides, bounded paint source, deterministic inheritance/junction resolution and metered read-only inspection. Engine F gains one maintained module (45 total). It does not yet install/apply/render accepted city styles, expose the editor, perform updates, or earn RP-10 credit. These remain their named later batches. Full future accepted-city record integration remains an explicit RP-02/later contract; the detached v1 model is not silently admitted into city files. See [RP-01 checkpoint](../../development/checkpoints/royal-palette-rp01.json).
+
+## RP-02 implementation checkpoint — December 9, 2026 Pacific
+
+Owner approved The Artist’s Desk after exact RP-01 verification. The
+toolbar Palette opens a city-default recipe editor and collection, with
+solid and repeating materials, opacity, metre-scale tiles and border
+settings. Ground fill renders in Review and after Apply. Remaining
+surface materials are visible in the material preview and persist for
+later surface renderer batches. Cancel, resetting a binding to built-in,
+chronological Undo/Redo and offline Save/Open use accepted document state.
+The accepted envelope uses the versioned city Palette domain described
+in the [format reference](../../reference/PALETTE_FORMAT.md). The
+[checkpoint](../../development/checkpoints/royal-palette-rp02.json)
+records scope and qualification evidence.
