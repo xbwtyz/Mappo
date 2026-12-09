@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "RA-02 Independent Creation",
+  "baseline": {
+    "source": "494e196773075ca9ee27150d52c2fe366c115d8b",
+    "sha256": "6c861fdf6555877c71c71a715f0c7c8f849fc01ff09e8b0dbc1a032bf0383485",
+    "bytes": 1346828
+  },
+  "candidate": {
+    "sha256": "3c95180d350a4329c3219422284176ad1f27885103f86eff49efcdf7d26e5d13",
+    "bytes": 1353225
+  },
+  "schema": 12,
+  "apiVersion": "0.50.0",
+  "limitsChanged": false,
+  "status": "local-feature-qualification-passed-hosted-pending"
+}

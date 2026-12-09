@@ -1527,9 +1527,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     if(request.targetIds.length!==selectedIds.length||!request.targetIds.every(id=>selectedIds.includes(id)))inspectSelection(request.targetIds);
     review=host.previewClearance(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — group deletion';return review;
    }
-   if(['asset-capture','asset-instantiate'].includes(request.operation)||nwIsBridgeIntent(request)||['create','reshape','split','building-create','land-merge','land-shared-edge','container-create','container-reshape','container-retire','admin-attach','admin-detach','admin-reassign','retire','policy'].includes(request.operation)){
+   if(['asset-capture','asset-instantiate','asset-detach','asset-retire-definition','building-height'].includes(request.operation)||nwIsBridgeIntent(request)||['create','reshape','split','building-create','land-merge','land-shared-edge','container-create','container-reshape','container-retire','admin-attach','admin-detach','admin-reassign','retire','policy'].includes(request.operation)){
     if(request.operation.startsWith('admin-')){const source=request.sourceId||host.view().document.project.world.relations.find(r=>r.id===request.relationId)?.sourceId;if(source&&selectedId!==source)inspect(source);}
-    else if(request.targetId&&request.operation!=='policy'&&selectedId!==request.targetId)inspect(request.targetId);
+    else if(request.targetId&&!['policy','asset-retire-definition'].includes(request.operation)&&selectedId!==request.targetId)inspect(request.targetId);
     review=request.operation==='policy'?host.previewPolicy(request):request.operation==='retire'?host.previewClearance(request):host.previewLand(request);
     displayRoadReview(true);if(request.operation==='bridge-end-adjust'&&review.effects.some(e=>e.kind==='bridgeSpan'&&e.action==='create')){el('nw-preview-label').textContent='REVIEW — separate bridge sections · E applies · Esc cancels';status('Review separation into two independently editable bridge sections');}return review;
    }
@@ -2242,6 +2242,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'protections',label:'Protections',visible:selected,reviewSafe:true,reason:c=>c.ids.length!==1?'Select one object or its relationship':'',run:()=>workbench.activate('protections')},
    {id:'workspace',label:'Workspace',reviewSafe:true,run:()=>workbench.activate('workspace')},
    {id:'focus',label:'Focus selection',visible:selected,reviewSafe:true,reason:()=>structural('nw-focus-selection','Nothing to focus'),run:adminFocus},
+   {id:'detach-stamp',label:'Detach to edit',visible:()=>selectedIds.length===1&&!!inspectorInfo?.payload.assetDefinitionId,reason:()=>permissionReason('detach'),run:()=>collection.detach()},
    {id:'create-stamp',label:'Create Stamp',visible:()=>selectedIds.length===1&&inspectorInfo?.kind==='building',reason:()=>inspectorInfo?.payload.functionalClass!=='decorative'?'Functional building stamps are planned; currently choose a decorative building':permissionReason('create'),run:()=>collection.capture({reveal:true})},
    {id:'copy',label:'Copy selection',visible:area,reason:()=>structural('nw-copy','Select eligible area objects'),run:copySelection},
    {id:'stamp',label:'Paste on map',visible:()=>!!replicationClipboard,reason:()=>weldPick||surveyMode!=='off'||vertexMode()!=='off'||el('nw-frontage-pick').checked?'Finish current targeting first':structural('nw-paste-map','Copied source changed or missing; copy again'),run:()=>startStamp()},

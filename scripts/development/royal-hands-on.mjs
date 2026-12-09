@@ -60,3 +60,5 @@ export function buildBridgeMatrixBaseline(){return buildFrozenBaseline('ebff0b5d
 export function buildRoyalAssetsBaseline(){return buildFrozenBaseline('ec9668722844d146d1c23c6c78c955cd7fb60127','ca8148fe7278282d2370f30223f5b9e506ee439ad6e06049554bdb022f23d053');}
 
 export function buildStampWorkflowBaseline(){return buildFrozenBaseline('52788abbc24e8718ba947d3429c8743e819bbb18','3657bc6fad9359f99fcc29826031c914aa01bd0dc5dd199ca350de7f287e8c94');}
+
+export function buildIndependentCreationBaseline(){return buildFrozenBaseline('494e196773075ca9ee27150d52c2fe366c115d8b','6c861fdf6555877c71c71a715f0c7c8f849fc01ff09e8b0dbc1a032bf0383485');}

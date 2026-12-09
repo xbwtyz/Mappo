@@ -166,3 +166,8 @@ Qualified through Royal Courtyard (`9c651f670470d998216cc2d127947faef1b87188`). 
 ## 0.49.0 — Royal Collection (RA-01)
 
 Adds `world.getAssetDefinitions`, strict `asset-capture` and `asset-instantiate` reviewed requests, and their capability descriptors. Definitions are immutable non-spatial entity records; materialized decorative instances carry exact validated references. Portable format2 adds `mappo.assets/1` beside existing Waters domains; project Schema12 and every existing limit remain unchanged. Right-side visual Collection, exact history and offline city Save/Open. Detach and standalone pack exchange remain RA-02/03.
+
+
+## 0.50.0 — RA-02 Independent Creation
+
+Adds reviewed `asset-detach`, `asset-retire-definition` and `building-height` requests and capability descriptors. Detach removes only the instance reference, retaining identity, pose, geometry, height, origin and policies. Unused definitions may be retired explicitly under original authority; referenced or policy-bearing definitions refuse. Detached decorative buildings can change height under ordinary validated Review/Apply. Existing materialized geometry editing provides footprint customization. Project/schema/domain representation is unchanged; all limits and previous tests remain.
