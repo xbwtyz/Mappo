@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.58.0 — Painted footprints (candidate)
+
+Adds building-image-attach, building-image-remove and building-image-create, advertised by edit.buildingImagery/world.portableImagery. Static PNG/JPEG/WebP imports normalize to bounded RGBA8 chunks. Image-bearing Schema12 city saves require mappo.imagery/1 and remain self-contained offline. Pixels never change geometry, collision, selection or access. All existing limits and prior API directories remain unchanged.
+
 ## 0.57.0 — Functional stamp exchange (candidate)
 
 Standalone asset packs support decorative, functional and mixed templates. Functional rows include the exact named local entrance and require mappo.functional-assets/1 alongside mappo.assets/1. Imports allocate fresh destination identities and carry no source roads, paths, permissions, instance size or frontage. Placement discovers and verifies destination access through the existing atomic construction transaction. New capability labels world.functionalAssetExport and edit.functionalAssetImport advertise support; existing methods and requests are unchanged. All prior API directories, Schema12 and limits remain unchanged.

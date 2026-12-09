@@ -56,12 +56,12 @@
     },
     {
       "name": "preview-host.js",
-      "sha256": "20454c2649ca5613ca04abe4e9518c5cd9971096915b8270700932bbba978950",
+      "sha256": "207cf811d5255e95fbcdc2ba812b19c635152b5d3592459fbbf97bcc433838ac",
       "bytes": 64211
     },
     {
       "name": "preview-renderer.js",
-      "sha256": "979c9b18d5cef82e8e0c0010caf9bad23dfabb0fbaf808f895f2db7e1a3b056b",
+      "sha256": "6ac3ce69ac3253e7f9bb47e7ffff109876ad8938109b4dd64957b3e987491f13",
       "bytes": 8630
     },
     {
@@ -101,7 +101,7 @@
     },
     {
       "name": "world-archive.js",
-      "sha256": "b802bb845e2b4f418fd15f31c7238facb7630283c39bf668c8169dcc11832c1b",
+      "sha256": "329a813eb7b44ea9f094e1a9676d0a3101c3b1eb1b1f23588c7ddee7812c4aee",
       "bytes": 17825
     },
     {
@@ -176,7 +176,7 @@
     },
     {
       "name": "world-land.js",
-      "sha256": "6a3fc40ef4f54187b5b8c8bde50f8cf4b15b9ea3592e771c5d8a5b3926f42590",
+      "sha256": "6977a4085b19cd3008180d17d4633c5b7a7c3a0ca5388a19ed9c40792178bb23",
       "bytes": 43528
     },
     {
@@ -241,7 +241,7 @@
     },
     {
       "name": "world-structure.js",
-      "sha256": "2f23f6e8e7a12ec39e8754c98170c4583a80bd245f770cdb831584c5bdc31c59",
+      "sha256": "fb3368a81b2097922742115b1790b6eb5499080ced3306a4cbf2dc3d41cd4183",
       "bytes": 21946
     },
     {

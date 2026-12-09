@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "RI-01 The Painted Footprint",
+  "baseline": {
+    "source": "c8a2f9518fd16bfbb37d90dcf6402914596d0543",
+    "sha256": "edcd61473b57db0441b0abc6ef4d50a0e4b107abadfc6b860d58c7c4b26a6707",
+    "bytes": 1391383
+  },
+  "candidate": {
+    "sha256": "ffac85839d332d646a014744507cb92f318dc3c63184aabdaf21627fb1b3c37f",
+    "bytes": 1409603
+  },
+  "apiVersion": "0.58.0",
+  "schema": 12,
+  "limitsChanged": false,
+  "status": "local-focused-and-both-browser-qualification-passed-hosted-pending"
+}

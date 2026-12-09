@@ -13,6 +13,7 @@
     "src/native/preview-group-controls.js",
     "src/native/preview-handles.js",
     "src/native/preview-host.js",
+    "src/native/preview-imagery.js",
     "src/native/preview-inspection.js",
     "src/native/preview-intelligence.js",
     "src/native/preview-live.js",
@@ -163,6 +164,26 @@
         "RFS-03 admitted 2K sparse cumulative functional exchange placement transforms and exact history stay within unchanged limits",
         "RFS-03 admitted 2K irregular cumulative functional exchange placement transforms and exact history stay within unchanged limits"
       ]
+    },
+    {
+      "file": "tests/native-imagery.test.js",
+      "fast": [
+        "RI-01 portable pixel chunks are exact bounded canonical RGBA and preserve all existing limits",
+        "RI-01 attach replace remove retain physical geometry identity function policies and exact history archives",
+        "RI-01 decorative polygon creation has independent exact allocation geometry pixel footprint and one atomic history action",
+        "RI-01 cancel stale exact consent authority malformed input and failed geometry cannot partially attach or allocate",
+        "RI-01 final independent verifier rejects forged pixels geometry source records effects and allocation",
+        "RI-01 image pixels never authorize collision water crossing or access and functional companions remain exact",
+        "RI-01 image-bearing moves rotations resize archive and removal retain materialized pixels without affecting sibling geometry",
+        "RI-01 unsupported missing image domain malformed archive and decoded city total refuse before adoption",
+        "RI-01 predecode headers reject unsupported animated oversized truncated or forged image files",
+        "RI-01 maximum one-megapixel facade fits unchanged archive token work and history allowances",
+        "RI-01 public image requests are closed detached and cannot execute nested accessors or mutate caller pixels after Review",
+        "RI-01 same-run image receipts reject lost gestures limits renderer physical picking history and artifact substitutions",
+        "RI-01 facade compositing is invariant to canonical archive registry ordering",
+        "RI-01 predecode WebP rejects animation and frame dimensions hidden behind a forged extended canvas"
+      ],
+      "deferred": []
     },
     {
       "file": "tests/native-preview-diagnostics.test.js",

@@ -1,30 +1,40 @@
-# Royal Imagery — owner-requested future image-file support
+# Royal Imagery — The Painted Kingdom
 
-Status: explicit roadmap direction, not implemented and not authorization for an image importer or save-format change. Owner request: eventually import image files and use them in the editor; add native asset import/export to the Royal Assets contract now. Recorded after Royal Law II, on the Schema12 development branch.
+Owner approved the four-batch contract and RI-01 after RFS-03. This supersedes the earlier reference-underlay-first proposal. Preserve every existing test and limit, Schema12, F and the offline single-file distribution. No merge, release, deployment, older-save migration or main/archive/history changes.
 
-## Relationship to the existing roadmap
+## Governing promise
 
-Open Kingdom OK-5 already proposes custom assets/style packs with declarative, bounded, validated portable data and offline packaging. Constitution D40/D41/D94 require reusable definitions, independent customization and portable assets; they do not specify a raster-image importer, and D94 does not require an arbitrary binary resource system. Royal Imagery makes image-file use an explicit future feature track instead of treating that broad wording as an implemented or scheduled importer. [Royal Assets](royal-assets-contract.md) remains the immediate native geometry-asset contract.
+The polygon controls world interaction; the image controls appearance. They never have to match. A castle facade can cover a rectangular footprint, and a broad canopy can cover a small physical shape. Collision, water interaction, access/frontage and picking use only physical geometry. Alpha pixels and artwork overhangs grant no physical rights. Selection exposes the actual footprint. Full imagery is visible by default, including across footprint holes; optional clipping is a later explicit appearance setting.
 
-## Proposed feature progression
-
-| Stage | User-facing result | Boundary |
+| Batch | Player result | Qualification |
 | --- | --- | --- |
-| RI-IMG01 — Reference images | Import a local image as an editor reference/underlay; position, rotate, scale, adjust opacity, show/hide and lock it for tracing. Calibrate image scale against metres. | Pixels are a visual reference; they do not automatically create valid roads, buildings or physical boundaries. Decide whether a reference is workspace-only or travels with the project before implementation. |
-| RI-IMG02 — Image stamps | Register a local image as a reusable visual asset and place independently transformed copies, including transparency. | Shared image resource, independent instance IDs/poses; visual appearance is separate from any explicitly authored collision/access footprint. No automatic geometry inference. |
-| RI-IMG03 — Textures and styles | Use imported imagery in approved surface/appearance roles through portable style packs. | Geometry, authority and functional relationships remain authoritative. Each supported mapping/rendering role needs a bounded contract. |
+| RI-01 — The Painted Footprint (approved) | Import a static PNG/JPEG/WebP, review attachment to an existing decorative/functional building or draw a new decorative polygon footprint with the image. Remove/replace artwork. Portable city Save/Open is included now. | Real decoded files, rendered overhang, physical-only picking, transparency, canceled/invalid/stale inputs, original-law refusals, exact history/persistence in Chromium and Firefox. |
+| RI-02 — The Artist's Hand | Independently offset, rotate and size artwork, change opacity, optionally clip it; edit physical footprint separately. Whole-object transforms carry both. | Irregular/courtyard geometry, independent visual/physical edits, visible controls and exact history. |
+| RI-03 — The Illustrated Collection | Image-bearing decorative/functional stamps preserve artwork alignment and building settings, using existing frontage/access workflow. Shared resource storage and independent copies. | No silent image loss, independent copies, verified destination access, safe customization and resource ownership/deletion. |
+| RI-04 — Across Painted Kingdoms | Portable image-bearing stamp packs and completed campaign qualification. | Cross-city/adversarial exchange, offline restoration and cumulative actual2K editing in both browsers, retaining every previous witness. |
 
-These stages are a proposed order for the requested product direction, not approved implementation batches. First candidate file types are PNG, JPEG and WebP. Other formats, animated imagery, SVG and 3D models need explicit separate handling decisions; no executable image/markup loader is implied.
+Only RI-01 implementation is currently authorized. Later batches retain their separate implementation boundaries.
 
-## Resource and persistence contract required before coding
+## RI-01 representation and bounds
 
-- Define supported formats and decoding behavior, dimensions/pixel-memory bounds, total retained bytes, resource identity, duplicate handling and provenance.
-- Retain the existing project/archive/history/entity/work limits unless the owner explicitly approves a separate change. Image bytes and derived resources cannot become an unmetered side store.
-- Define whether resources are embedded in the portable project/asset pack or explicitly referenced locally. Target self-contained offline save/export; no runtime network dependency or broken external resource links hidden behind successful loading.
-- Define the exact relationship between reference layers, reusable image definitions, placed visual instances and optional physical footprints. Do not treat opaque/transparent pixels as building geometry or access authority.
-- Define required/optional resource semantics, unsupported/missing/corrupt resource refusal, preview/cancel/commit/history behavior, and safe format-version compatibility before altering persistent data.
-- Qualify actual file import, transformations, selection, transparency/opacity, deletion, shared-resource preservation, Undo/Redo and portable Save/Open in Chromium and Firefox, alongside all retained tests. Measure rendering and decoded memory instead of promising performance.
+Source files are inspected before browser decoding. Support static PNG, JPEG and WebP only; refuse SVG, executable markup, animated PNG/WebP, unsupported headers, oversized/truncated files and decoding failure. Source files are bounded to2MiB, each dimension to2048 pixels and each image to1,048,576 pixels. These are new conservative image allowances, not increases to any existing limit. Header dimensions are checked against the decoded result (including permitted JPEG orientation swaps).
 
-## Owner decision at the implementation boundary
+Normalize decoded artwork to portable RGBA8 pixels. Persist no browser Blob URL, network URL, compressed file metadata, executable content or external resource reference. Accepted imagery is a closed building payload field `imagery:{format:'rgba8',width,height,rgba:[...]}`. Canonical base64 chunks contain at most4092 characters so quoted tokens remain inside the unchanged4096-token archive bound. Every chunk, padding bit and total pixel byte count is validated. Normalization records the browser-decoded visible pixels and alpha; original compressed file bytes and ancillary metadata are not retained.
 
-Bring a bounded image-resource contract and the first chosen workflow (reference underlay or visual stamp) for review after the native Assets foundation. No image decoder, resource persistence, new numeric cap, runtime feature, executable extension, merge, release or deployment is authorized by recording this roadmap entry.
+Initially pixels belong directly to the building; RI-03 introduces shared image resources. Total accepted decoded pixels, counting every materialized building copy, cannot exceed4,194,304 pixels (16MiB RGBA). The current renderer prunes obsolete decoded canvases and retains at most that accepted total. One pending imported image/thumbnail is separately bounded to the per-image allowance. Source decoding and temporary buffers are bounded; this is not a claim about total browser heap. All bytes still count within the existing20MiB archive and32-entry/16MiB history budgets, and every operation retains its ordinary work allowance. Maximum image dimensions do not guarantee that every maximum-size edit fits every city's remaining allowance.
+
+Schema12 city format2 requires `mappo.imagery/1` whenever a building carries artwork. Missing/unknown required features refuse safely in older readers. Plain saves retain their grammar. Save/Open and history preserve exact accepted pixel chunks. Delete/remove drops the building's live image ownership; retained Undo records continue to count within ordinary history storage. No unmetered persistence side store exists.
+
+## RI-01 workflow and authority
+
+The Collection offers Import image, a decoded thumbnail and dimensions, Review attachment to selected building, Draw new physical footprint, Review image removal and Discard imported image. Importing/decoding alone never changes the city. Drawing records actual visible canvas vertices; E opens one ordinary Review, and Apply commits the building and pixels atomically. Escape cancels drawing. New polygons initially create decorative buildings; use an existing functional building to retain its established access and geometry. RI-03 adds illustrated functional-stamp construction.
+
+Attach/remove use the existing original manual reshape authority and full independent actual-delta verification. New polygon creation uses existing creation scope and geometry/relationship laws. No permission is inferred from pixels or a template. Attached imagery may be a per-copy appearance on a linked building without changing template footprint/function/entrance rules. Existing moves, rotations, resize and duplication preserve materialized pixels; full-scene admission still enforces total resource bounds.
+
+RI-01 fits the full artwork, preserving its aspect ratio and covering the physical footprint's local bounding box. It can overhang arbitrarily and is not clipped to outer rings or courtyard holes. Local placement follows the building pose; ordinary resize refits the artwork to its changed local bounds. RI-02 replaces that initial fit policy with explicit independent alignment controls. Visible image pixels never expand picking, camera/physics bounds, access or collision geometry. Transparent pixels reveal the world rather than the physical building fill. Selected physical outlines/handles render above the artwork.
+
+Image-bearing stamp capture refuses clearly until RI-03, avoiding a stamp that silently drops artwork. Ordinary pre-existing image-free capture/export/import remains intact. Named source files are displayed as text, never interpreted as markup. Delayed reads bind to the accepted view; replacement, cancellation or a changed accepted revision makes the pending completion stale. Failure never partially attaches pixels, allocates a building or consumes accepted history.
+
+## Acceptance and CI
+
+Retain every earlier Collection, functional2K, law, water and bridge witness. Add exact source/build/run/attempt-bound RI-01 receipts to the existing law browser lanes and same-run aggregate. No lanes, shard counts, parallelism, work/search/inventory/history/archive/geometry limits or ten-minute browser timeouts change. Keep all prior API directories and frozen build hashes. API0.58.0 adds three closed requests and imagery capability labels. Launch the completed-batch qualification once and do not wait for hosted CI; local success is distinct from hosted qualification.

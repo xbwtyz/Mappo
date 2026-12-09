@@ -159,7 +159,8 @@ function nwOwnedOriginalPayload(p,kind,allocation,m){
   nwPositive(p.width,NW_LIMITS.coordinate,'width');nwChoice(p.rights,['public','closed'],'rights');
   if(kind==='road'){nwChoice(p.class,['ordinary'],'road class');nwAddressIn(p.startId,allocation);nwAddressIn(p.endId,allocation);if(p.startId===p.endId)nwFail('same road endpoints');}
  }else{
-  nwRecord(p,['functionalClass','height','ports',...(Object.hasOwn(p,'assetDefinitionId')?['assetDefinitionId']:[]),...(Object.hasOwn(p,'assetScale')?['assetScale']:[]),...(Object.hasOwn(p,'assetFrontage')?['assetFrontage']:[])],'building payload',m);
+  nwRecord(p,['functionalClass','height','ports',...(Object.hasOwn(p,'assetDefinitionId')?['assetDefinitionId']:[]),...(Object.hasOwn(p,'assetScale')?['assetScale']:[]),...(Object.hasOwn(p,'assetFrontage')?['assetFrontage']:[]),...(Object.hasOwn(p,'imagery')?['imagery']:[])],'building payload',m);
+  if(Object.hasOwn(p,'imagery'))nwValidateImagery(p.imagery,m);
   if(Object.hasOwn(p,'assetFrontage')){const f=nwRecord(p.assetFrontage,['polygonIndex','edgeIndex'],'asset frontage',m);nwNumber(f.polygonIndex,0,NW_LIMITS.polygons-1,'asset frontage polygon');nwNumber(f.edgeIndex,0,NW_LIMITS.vertices-1,'asset frontage edge');if(!Object.hasOwn(p,'assetDefinitionId')||p.functionalClass!=='access-required'||!Number.isSafeInteger(f.polygonIndex)||f.polygonIndex<0||f.polygonIndex>=NW_LIMITS.polygons||!Number.isSafeInteger(f.edgeIndex)||f.edgeIndex<0||f.edgeIndex>=NW_LIMITS.vertices)nwFail('invalid functional asset frontage');}
   if(Object.hasOwn(p,'assetScale')){nwPositive(p.assetScale,NW_LIMITS.coordinate,'asset scale');if(!Object.hasOwn(p,'assetDefinitionId'))nwFail('asset scale requires a template reference');}
   if(Object.hasOwn(p,'assetDefinitionId')){nwAddressIn(p.assetDefinitionId,allocation);if(p.functionalClass==='decorative'?p.ports.length!==0:p.functionalClass!=='access-required'||p.ports.length!==1)nwFail('unsupported asset instance function or entrance');}
@@ -219,12 +220,12 @@ function nwAccelerationOriginalnwValidateStructure(project,m=nwCreateStructureMe
  const w=nwRecord(project.world,['id','name','units','coordinateSystem','allocation','entities','relations','policies'],'world',m);
  if(typeof w.id!=='string'||!/^w:[a-f0-9]{32}$/.test(w.id))nwFail('world identity');
  nwText(w.name,256,'world name');nwChoice(w.units,['m'],'units');nwChoice(w.coordinateSystem,['cartesian-xyz'],'coordinates');
- const allocation=nwAllocation(w.allocation,m),ids=new Map(),entities=new Map();
+ const allocation=nwAllocation(w.allocation,m),ids=new Map(),entities=new Map();let imagePixels=0;
  for(const e of nwArray(w.entities,NW_LIMITS.entities,'entities',m)){
   nwRecord(e,['id','kind','origin','geometry','payload'],'entity',m);nwAddressIn(e.id,allocation);
   if(ids.has(e.id))nwFail('duplicate address');ids.set(e.id,'entity');entities.set(e.id,e);
   nwChoice(e.kind,NW_KINDS,'entity kind');nwChoice(e.origin,NW_ORIGINS,'origin');
-  nwGeometry(e.geometry,e.kind,m);nwPayload(e.payload,e.kind,allocation,m);
+  nwGeometry(e.geometry,e.kind,m);nwPayload(e.payload,e.kind,allocation,m);if(e.payload.imagery){imagePixels+=e.payload.imagery.width*e.payload.imagery.height;if(imagePixels>NW_IMAGE_LIMITS.worldPixels)nwFail('city decoded imagery exceeds sixteen MiB','RESOURCE_EXHAUSTED');}
  }
  for(const r of nwArray(w.relations,NW_LIMITS.relations,'relations',m)){
   nwRelation(r,allocation,m);
@@ -303,4 +304,18 @@ function nwRelation(r,allocation,m){
  const s=nwOwnedScope(m);if(!s?.infrastructure)return nwOwnedOriginalRelation(r,allocation,m);
  m.spend();if(s.relationShapes.has(r)){nwAddressIn(r.id,allocation);nwAddressIn(r.sourceId,allocation);nwAddressIn(r.targetId,allocation);return;}
  nwOwnedOriginalRelation(r,allocation,m);if(s.active&&Object.isFrozen(r))s.relationShapes.add(r);
+}
+
+// RI-01 stores decoded portable pixels, never a browser URL or executable file.
+// Chunks fit the unchanged archive token bound. These are new, narrower image
+// allowances; none of the existing world/archive/history/work limits change.
+export const NW_IMAGE_LIMITS=Object.freeze({inputBytes:2097152,dimension:2048,pixels:1048576,worldPixels:4194304,chunk:4092});
+export function nwValidateImagery(v,m=nwCreateStructureMeter()){
+ nwRecord(v,['format','width','height','rgba'],'building imagery',m);nwChoice(v.format,['rgba8'],'pixel format');
+ for(const n of [v.width,v.height])if(!Number.isSafeInteger(n)||n<1||n>NW_IMAGE_LIMITS.dimension)nwFail('image dimensions exceed supported bounds','RESOURCE_EXHAUSTED');
+ const bytes=v.width*v.height*4;if(bytes/4>NW_IMAGE_LIMITS.pixels)nwFail('image exceeds one megapixel','RESOURCE_EXHAUSTED');
+ const length=4*Math.ceil(bytes/3),count=Math.ceil(length/NW_IMAGE_LIMITS.chunk),alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+ nwArray(v.rgba,count,'pixel chunks',m,count);
+ for(let k=0;k<count;k++){const s=v.rgba[k],n=Math.min(NW_IMAGE_LIMITS.chunk,length-k*NW_IMAGE_LIMITS.chunk);if(typeof s!=='string'||s.length!==n)nwFail('pixel byte length');m.spend(1+Math.ceil(n/64));if(!/^[A-Za-z0-9+/]*={0,2}$/.test(s)||k<count-1&&s.includes('='))nwFail('pixel encoding');if(k===count-1){const pad=(3-bytes%3)%3;if((s.match(/=+$/)?.[0].length??0)!==pad||pad===2&&(alphabet.indexOf(s.at(-3))&15)!==0||pad===1&&(alphabet.indexOf(s.at(-2))&3)!==0)nwFail('noncanonical pixel encoding');}}
+ return v;
 }

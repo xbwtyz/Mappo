@@ -5,7 +5,7 @@ import { nwChooseAccessService,nwBuildAccessService,nwVerifyAccessServiceDelta }
 import { nwAccessProviderRows } from './world-access.js';
 import { nwPlacementAngle,nwBuildingPlacementPose,nwPosePoint } from './world-pose.js';
 // NW-05 A: explicitly authored rectangular land; no automatic clearance.
-import { nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-structure.js';
+import { NW_IMAGE_LIMITS,nwValidateImagery,nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority,nwAuthorityImpact } from './world-authority.js';
 function nwLandFail(s,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,('Native land: '+s).slice(0,1000),evidence,'land');}
@@ -502,9 +502,17 @@ export function nwVerifyLandDelta(before,after,i,res,reported,m=nwCreateStructur
 
 // RA-01: immutable decorative definitions use the ordinary detached land
 // transaction, allocator, original authority, replay and independent admission.
-export function nwIsAssetIntent(q){return ['asset-import','asset-capture','asset-functionalize','asset-instantiate','asset-detach','asset-retire-definition','asset-remove-preserve','asset-rename','building-height'].includes(Object.getOwnPropertyDescriptor(q??{},'operation')?.value);}
+export function nwIsAssetIntent(q){return ['asset-import','asset-capture','asset-functionalize','asset-instantiate','asset-detach','asset-retire-definition','asset-remove-preserve','asset-rename','building-height','building-image-attach','building-image-remove','building-image-create'].includes(Object.getOwnPropertyDescriptor(q??{},'operation')?.value);}
 function nwAssetIntent(q){
  const op=Object.getOwnPropertyDescriptor(q??{},'operation')?.value,capture=op==='asset-capture';
+ if(['building-image-attach','building-image-create','building-image-remove'].includes(op)){
+  const create=op==='building-image-create',remove=op==='building-image-remove';nwLandFields(q,['operation',...(create?['polygons','height']:['targetId']),...(remove?[]:['imagery'])]);
+  if(!create&&(typeof q.targetId!=='string'||!q.targetId||q.targetId.length>128))nwLandFail('select a building');
+  let imagery;if(!remove){const [format,width,height,rgba]=nwLandFields(q.imagery,['format','width','height','rgba']);if(format!=='rgba8'||![width,height].every(n=>Number.isSafeInteger(n)&&n>0&&n<=NW_IMAGE_LIMITS.dimension)||width*height>NW_IMAGE_LIMITS.pixels)nwLandFail('image dimensions or pixel format unsupported','RESOURCE_EXHAUSTED');imagery=Object.freeze({format,width,height,rgba:nwLandArray(rgba,1,Math.ceil(NW_IMAGE_LIMITS.pixels*4/(NW_IMAGE_LIMITS.chunk/4*3)),s=>{if(typeof s!=='string'||!s.length||s.length>NW_IMAGE_LIMITS.chunk)nwLandFail('invalid pixel chunk');return s;})});}
+  if(create&&(!Number.isFinite(q.height)||q.height<=0||q.height>NW_LIMITS.coordinate))nwLandFail('invalid building height');
+  return Object.freeze({operation:op,...(create?{polygons:nwLandPolygons(q.polygons),height:q.height}:{targetId:q.targetId}),...(imagery?{imagery}:{})});
+ }
+
  if(op==='asset-functionalize'){nwLandFields(q,['operation','definitionId','name','polygonIndex','edgeIndex','fraction']);if(typeof q.definitionId!=='string'||!q.definitionId||q.definitionId.length>128||typeof q.name!=='string'||!q.name.trim()||q.name.length>256)nwLandFail('choose a decorative stamp and a nonblank name (up to 256 characters)');if(!Number.isSafeInteger(q.polygonIndex)||q.polygonIndex<0||q.polygonIndex>=NW_LIMITS.polygons||!Number.isSafeInteger(q.edgeIndex)||q.edgeIndex<0||q.edgeIndex>=NW_LIMITS.vertices||!Number.isFinite(q.fraction)||q.fraction<=0||q.fraction>=1)nwLandFail('choose a point inside one exterior entrance edge');return Object.freeze({operation:op,definitionId:q.definitionId,name:q.name,polygonIndex:q.polygonIndex,edgeIndex:q.edgeIndex,fraction:q.fraction});}
  if(op==='asset-import'){nwLandFields(q,['operation','text']);if(typeof q.text!=='string'||!q.text.length||q.text.length>NW_ARCHIVE_LIMITS.bytes)nwLandFail('asset pack text exceeds the existing archive bound','RESOURCE_EXHAUSTED');return Object.freeze({operation:op,text:q.text});}
  if(['asset-detach','asset-retire-definition','asset-remove-preserve','asset-rename','building-height'].includes(op)){nwLandFields(q,['operation','targetId',...(op==='building-height'?['height']:op==='asset-rename'?['name']:[])]);if(typeof q.targetId!=='string'||!q.targetId||q.targetId.length>128)nwLandFail('select a stamp or building');if(op==='building-height'&&(!Number.isFinite(q.height)||q.height<=0||q.height>NW_LIMITS.coordinate))nwLandFail('height must be positive and within existing bounds');if(op==='asset-rename'&&(typeof q.name!=='string'||!q.name.trim()||q.name.length>256))nwLandFail('stamp name required (up to 256 characters)');return Object.freeze({operation:op,targetId:q.targetId,...(op==='building-height'?{height:q.height}:op==='asset-rename'?{name:q.name}:{})});}
@@ -519,13 +527,15 @@ function nwAssetSource(base,i,m){
  let source=null;const id=i.operation==='asset-capture'?i.targetId:i.definitionId;
  for(const e of base.world.entities){m.spend();if(e.id===id)source=e;}
  if(i.operation==='asset-capture'?(source?.kind!=='building'||(source.payload.functionalClass==='decorative'?source.payload.ports.length:source.payload.functionalClass!=='access-required'||source.payload.ports.length!==1)):source?.kind!=='assetDefinition')nwLandFail('choose a supported building to capture or a stored stamp to place','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[id]});
+ if(i.operation==='asset-capture'&&source.payload.imagery)nwLandFail('Image-bearing stamps are planned for RI-03; the image stays on this building','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[source.id]});
  if(i.operation==='asset-functionalize'&&source.payload.assetKind!=='decorative-building')nwLandFail('choose a decorative definition; functional stamps already have an entrance','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[source.id]});
  nwLandScope(base.world,null,false,m);
  nwRequireAuthority(nwCreateAuthority(base.world,m),{id,actor:'manual',action:'create'},{guard:true});return source;
 }
-function nwAssetLifecycle(i){return ['asset-detach','asset-retire-definition','asset-remove-preserve','asset-rename','building-height'].includes(i.operation);}
-function nwAssetReserve(base,i,m){if(i.operation==='asset-import'){const pack=nwDecodeAssetPackText(i.text,m);nwLandScope(base.world,null,false,m);if(pack.definitions.length>NW_LIMITS.entities-base.world.entities.length)nwLandFail('asset import exceeds existing entity capacity','RESOURCE_EXHAUSTED');return nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,pack.definitions.map(r=>{m.spend();return r.key;}),m);}if(nwAssetLifecycle(i))nwAssetLifecycleSource(base,i,m);else nwAssetSource(base,i,m);return nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,nwAssetLifecycle(i)?[]:['asset'],m);}
+function nwAssetLifecycle(i){return ['asset-detach','asset-retire-definition','asset-remove-preserve','asset-rename','building-height','building-image-attach','building-image-remove'].includes(i.operation);}
+function nwAssetReserve(base,i,m){if(i.operation==='building-image-create'){nwLandScope(base.world,null,false,m);if(base.world.entities.length>=NW_LIMITS.entities)nwLandFail('entity capacity exceeded','RESOURCE_EXHAUSTED');return nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,['asset'],m);}if(i.operation==='asset-import'){const pack=nwDecodeAssetPackText(i.text,m);nwLandScope(base.world,null,false,m);if(pack.definitions.length>NW_LIMITS.entities-base.world.entities.length)nwLandFail('asset import exceeds existing entity capacity','RESOURCE_EXHAUSTED');return nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,pack.definitions.map(r=>{m.spend();return r.key;}),m);}if(nwAssetLifecycle(i))nwAssetLifecycleSource(base,i,m);else nwAssetSource(base,i,m);return nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,nwAssetLifecycle(i)?[]:['asset'],m);}
 function nwAssetBuild(base,i,res,m,validate=true){
+ if(i.operation==='building-image-create'){nwLandScope(base.world,null,false,m);nwValidateImagery(i.imagery,m);const id=nwLandId(res,'asset');if(!id)nwLandFail('missing image building reservation','INTERNAL_VERIFICATION_DEFECT');const e={id,kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:i.polygons,transform:{x:0,y:0,z:0,rotation:0}},payload:{functionalClass:'decorative',height:i.height,ports:[],imagery:i.imagery}},project={...base,world:{...base.world,allocation:res.allocation,entities:[...base.world.entities,e]}},effects=[{id,kind:'building',action:'create',actor:'manual'}];return {project,intent:i,effects,evidence:validate?nwValidateRelationships(project,m):null};}
  if(i.operation==='asset-import')return nwAssetImportBuild(base,i,res,m,validate);
  if(nwAssetLifecycle(i))return nwAssetLifecycleBuild(base,i,m,validate);
  const source=nwAssetSource(base,i,m),capture=i.operation==='asset-capture',convert=i.operation==='asset-functionalize',definition=capture||convert,id=nwLandId(res,'asset');if(!id)nwLandFail('missing asset reservation','INTERNAL_VERIFICATION_DEFECT');
@@ -560,6 +570,7 @@ function nwAssetLifecycleSource(base,i,m){
  let target=null;for(const e of base.world.entities){m.spend();if(e.id===i.targetId)target=e;}
  const retire=['asset-retire-definition','asset-remove-preserve'].includes(i.operation),definition=retire||i.operation==='asset-rename',detach=i.operation==='asset-detach';
  if(definition?target?.kind!=='assetDefinition':target?.kind!=='building'||!['decorative','access-required'].includes(target.payload.functionalClass))nwLandFail('select a supported stamp or building','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[i.targetId]});
+ if(i.operation==='building-image-remove'&&!target.payload.imagery)nwLandFail('this building has no image');
  if(detach&&!Object.hasOwn(target.payload,'assetDefinitionId'))nwLandFail('building is already independent');
  if(i.operation==='building-height'&&Object.hasOwn(target.payload,'assetDefinitionId'))nwLandFail('detach this stamped building before changing its height','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[target.id]});
  nwRequireAuthority(nwCreateAuthority(base.world,m),{id:target.id,actor:'manual',action:retire?'retire':detach?'detach':'reshape'},{guard:true});
@@ -569,7 +580,7 @@ function nwAssetLifecycleSource(base,i,m){
 }
 function nwAssetLifecycleBuild(base,i,m,validate){
  const target=nwAssetLifecycleSource(base,i,m),retire=['asset-retire-definition','asset-remove-preserve'].includes(i.operation);let next=null;
- if(!retire){const payload={...target.payload};if(i.operation==='asset-detach'){delete payload.assetDefinitionId;delete payload.assetScale;delete payload.assetFrontage;}else if(i.operation==='asset-rename')payload.name=i.name;else payload.height=i.height;next={...target,payload};}
+ if(!retire){const payload={...target.payload};if(i.operation==='asset-detach'){delete payload.assetDefinitionId;delete payload.assetScale;delete payload.assetFrontage;}else if(i.operation==='asset-rename')payload.name=i.name;else if(i.operation==='building-image-attach'){nwValidateImagery(i.imagery,m);payload.imagery=i.imagery;}else if(i.operation==='building-image-remove')delete payload.imagery;else payload.height=i.height;next={...target,payload};}
  const effects=[],entities=[];for(const e of base.world.entities){m.spend();if(e.id===target.id){if(next)entities.push(next);}else if(i.operation==='asset-remove-preserve'&&e.payload.assetDefinitionId===target.id){const payload={...e.payload};delete payload.assetDefinitionId;delete payload.assetScale;delete payload.assetFrontage;entities.push({...e,payload});effects.push({id:e.id,kind:e.kind,action:'detach',actor:'manual'});}else entities.push(e);}
  effects.push({id:target.id,kind:target.kind,action:retire?'retire':i.operation==='asset-detach'?'detach':'reshape',actor:'manual'});
  const project={...base,world:{...base.world,entities}};return {project,intent:i,effects,evidence:validate?nwValidateRelationships(project,m):null};

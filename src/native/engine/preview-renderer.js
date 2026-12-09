@@ -15,7 +15,7 @@ export function nwRenderPlan(project,m=nwCreateStructureMeter()){
   if(g.kind==='area'||g.kind==='localArea'){
    const polygons=nwGeometryWorldPolygons(e,m);
    for(const p of polygons){for(const v of p.outer)add(v);for(const h of p.holes)for(const v of h)add(v);}
-   areas.push({id:e.id,kind:e.kind,polygons,...(e.kind==='building'&&e.payload.functionalClass==='access-required'&&!bound.has(e.id)?{disconnected:true}:{})});
+   areas.push({id:e.id,kind:e.kind,polygons,...(e.payload.imagery?{imagery:e.payload.imagery,imageAngle:e.geometry.transform.rotation}:{}),...(e.kind==='building'&&e.payload.functionalClass==='access-required'&&!bound.has(e.id)?{disconnected:true}:{})});
   }else if(g.kind==='point'){add(g.position);junctions.push({id:e.id,position:g.position});}
   else if(e.kind==='bridgeSpan'){for(const deck of nwBridgeDecks(e,entities,m)){for(const p of deck.points){const r=deck.width/2;add({x:p.x-r,y:p.y-r});add({x:p.x+r,y:p.y+r});}paths.push({...deck,kind:'bridgeSpan'});}}
   else{
@@ -54,7 +54,8 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
  for(const r of plan.roads)line(r,'#f8f4e9');
  for(const r of plan.paths)if(r.kind!=='bridgeSpan')line(r,'#a89a80');
  for(const r of plan.paths)if(r.kind==='bridgeSpan')bridgeDeck(r);
- for(const a of plan.areas)if(a.kind==='building')area(a,a.disconnected?'#e5af68':'#ad8b65',a.disconnected?'#b85a21':'#765e45');
+ for(const a of plan.areas)if(a.kind==='building'&&!a.imagery)area(a,a.disconnected?'#e5af68':'#ad8b65',a.disconnected?'#b85a21':'#765e45');
+ nwPaintImagery(ctx,plan,camera,width,height);
  for(const j of plan.junctions){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(4.5,Math.min(6,camera.zoom*.4)),0,2*Math.PI);ctx.fillStyle='#818e79';ctx.fill();ctx.strokeStyle='#46574a';ctx.lineWidth=1;ctx.stroke();}
  function outline(ids,color,inner,weight){
   for(const a of plan.areas)if(ids.has(a.id)){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();}
@@ -102,5 +103,14 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
    ctx.fillStyle='#303b32';ctx.fillText(f.measurement,16,14);ctx.fillStyle=warn?'#96510d':'#455b66';ctx.fillText(f.hint+' · unvalidated',16,30);
   }
   ctx.restore();
+ }
+}
+
+const nwImageCanvases=new Map();
+function nwImageCanvas(image,doc){let c=nwImageCanvases.get(image);if(c)return c;c=doc.createElement('canvas');c.width=image.width;c.height=image.height;const data=new Uint8ClampedArray(image.width*image.height*4);let at=0;for(const chunk of image.rgba){const raw=atob(chunk);for(let i=0;i<raw.length;i++)data[at++]=raw.charCodeAt(i);}c.getContext('2d').putImageData(new ImageData(data,image.width,image.height),0,0);nwImageCanvases.set(image,c);return c;}
+function nwPaintImagery(ctx,plan,camera,width,height){
+ const painted=plan.areas.filter(a=>a.imagery).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),active=new Set(painted.map(a=>a.imagery));for(const [image,c]of nwImageCanvases)if(!active.has(image)){c.width=0;c.height=0;nwImageCanvases.delete(image);}
+ for(const a of painted){const angle=a.imageAngle,cos=Math.cos(angle),sin=Math.sin(angle);let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;for(const p of a.polygons)for(const v of p.outer){const x=v.x*cos+v.y*sin,y=-v.x*sin+v.y*cos;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}const aspect=a.imagery.width/a.imagery.height,w=Math.max(maxX-minX,(maxY-minY)*aspect),h=w/aspect,cx=(minX+maxX)/2,cy=(minY+maxY)/2,x=cx*cos-cy*sin,y=cx*sin+cy*cos;
+  const c=nwImageCanvas(a.imagery,ctx.canvas.ownerDocument);ctx.save();ctx.translate(width/2+(x-camera.x)*camera.zoom,height/2-(y-camera.y)*camera.zoom);ctx.rotate(-angle);ctx.drawImage(c,-w*camera.zoom/2,-h*camera.zoom/2,w*camera.zoom,h*camera.zoom);ctx.restore();
  }
 }

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "campaign": "RI-01 The Painted Footprint",
+  "date": "2026-12-08 Pacific",
+  "approval": "Owner approved the four-batch Royal Imagery contract and RI-01; preserve every test and limit, keep updates, launch CI without waiting",
+  "baselineSource": "c8a2f9518fd16bfbb37d90dcf6402914596d0543",
+  "baselineQualificationRun": "48243359490",
+  "apiVersion": "0.58.0",
+  "schema": 12,
+  "features": [
+    "Static PNG/JPEG/WebP import with predecode dimensions/frame checks",
+    "Portable canonical RGBA8 facade on existing decorative/functional building or newly drawn decorative footprint",
+    "Artwork can overhang an unrelated physical shape; transparent pixels reveal the world",
+    "Physical-only picking collision water interaction and access; selected outlines remain visible",
+    "Review/cancel/exact consent/authority/actual-delta/history/SaveOpen and atomic image removal",
+    "Deterministic facade compositing across canonical archive registry order"
+  ],
+  "preservation": [
+    "All existing tests/limits and every49-action Collection witness",
+    "Original geometry/authority/relationship laws and exact snapshots",
+    "F44 Schema12 offline singleHTML all frozen hashes and prior API directories",
+    "Same16 Node shards13 browser lanes max-parallel4 and ten-minute browser timeouts"
+  ],
+  "coverage": {
+    "node": "211 focused checks passed across retained118 assets/API/structure/land cases,14 new image cases,23 CI/timing controls,53 preview controls and3 frozen/current-engine controls. Five clean-checkout inventory checks run after commit.",
+    "browser": {
+      "chromium": {
+        "imagery": {
+          "actions": 9,
+          "elapsedMs": 4787.539677000001,
+          "receiptSha256": "b7ae02454fe29ea2c68deb583bb2a846b62b92616479f10597f8bb8b05bc2491",
+          "offline": true,
+          "errors": [],
+          "network": []
+        },
+        "retainedCollection": {
+          "actions": 49,
+          "elapsedMs": 14273.888571000001,
+          "receiptSha256": "e220e52018a8a69dc9816821297c94577f5b817435cc1560aa55045ff4e10b09",
+          "offline": true,
+          "errors": [],
+          "network": []
+        }
+      },
+      "firefox": {
+        "imagery": {
+          "actions": 9,
+          "elapsedMs": 6369.801282,
+          "receiptSha256": "9cc2ec2d43e2f059c59dd8a06f014e5632815edaa3d7a483e98e03753fa26b7b",
+          "offline": true,
+          "errors": [],
+          "network": []
+        },
+        "retainedCollection": {
+          "actions": 49,
+          "elapsedMs": 21271.545143,
+          "receiptSha256": "fab45387741938c10ff55c297fbc4e289661e2357d4229a64e47953316d1d380",
+          "offline": true,
+          "errors": [],
+          "network": []
+        }
+      }
+    },
+    "scope": "Local focused evidence only; exact hosted same-run aggregate remains pending. RI-04 owns image-bearing actual2K campaign qualification; retained existing2K witnesses are unchanged."
+  },
+  "remaining": [
+    "RI-02 independent image offset/rotation/size/opacity and optional clipping",
+    "RI-03 image-bearing stamps and shared resource ownership",
+    "RI-04 portable image stamp packs and full actual2K imagery campaign"
+  ],
+  "ci": "Completed-batch push launches full existing native qualification once. Do not wait for hosted results."
+}

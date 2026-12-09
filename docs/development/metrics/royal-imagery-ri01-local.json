@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "campaign": "RI-01 The Painted Footprint",
+  "baselineSource": "c8a2f9518fd16bfbb37d90dcf6402914596d0543",
+  "baselineQualificationRun": "48243359490",
+  "candidate": {
+    "sha256": "ffac85839d332d646a014744507cb92f318dc3c63184aabdaf21627fb1b3c37f",
+    "bytes": 1409603
+  },
+  "apiVersion": "0.58.0",
+  "schema": 12,
+  "existingLimitsChanged": false,
+  "newImageAllowances": {
+    "inputBytes": 2097152,
+    "dimension": 2048,
+    "perImagePixels": 1048576,
+    "worldPixels": 4194304,
+    "base64ChunkCharacters": 4092
+  },
+  "browser": {
+    "chromium": {
+      "imagery": {
+        "actions": 9,
+        "elapsedMs": 4787.539677000001,
+        "receiptSha256": "b7ae02454fe29ea2c68deb583bb2a846b62b92616479f10597f8bb8b05bc2491",
+        "offline": true,
+        "errors": [],
+        "network": []
+      },
+      "retainedCollection": {
+        "actions": 49,
+        "elapsedMs": 14273.888571000001,
+        "receiptSha256": "e220e52018a8a69dc9816821297c94577f5b817435cc1560aa55045ff4e10b09",
+        "offline": true,
+        "errors": [],
+        "network": []
+      }
+    },
+    "firefox": {
+      "imagery": {
+        "actions": 9,
+        "elapsedMs": 6369.801282,
+        "receiptSha256": "9cc2ec2d43e2f059c59dd8a06f014e5632815edaa3d7a483e98e03753fa26b7b",
+        "offline": true,
+        "errors": [],
+        "network": []
+      },
+      "retainedCollection": {
+        "actions": 49,
+        "elapsedMs": 21271.545143,
+        "receiptSha256": "fab45387741938c10ff55c297fbc4e289661e2357d4229a64e47953316d1d380",
+        "offline": true,
+        "errors": [],
+        "network": []
+      }
+    }
+  },
+  "maximumImageProbe": [
+    {
+      "side": 64,
+      "success": true,
+      "archiveBytes": 22981,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 3568,
+        "remaining": 1996432,
+        "proofReuse": {
+          "captured": 1,
+          "reused": 1,
+          "fallbacks": 0,
+          "immutableWork": 1
+        }
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 5977,
+        "remaining": 3994023,
+        "scribe": {
+          "calls": 2,
+          "reused": 1,
+          "bytes": 23547
+        },
+        "proofReuse": {
+          "captured": 1,
+          "reused": 1,
+          "fallbacks": 1,
+          "immutableWork": 1
+        }
+      }
+    },
+    {
+      "side": 256,
+      "success": true,
+      "archiveBytes": 350903,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 45203,
+        "remaining": 1954797,
+        "proofReuse": {
+          "captured": 1,
+          "reused": 1,
+          "fallbacks": 0,
+          "immutableWork": 1
+        }
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 68988,
+        "remaining": 3931012,
+        "scribe": {
+          "calls": 2,
+          "reused": 1,
+          "bytes": 351469
+        },
+        "proofReuse": {
+          "captured": 1,
+          "reused": 1,
+          "fallbacks": 1,
+          "immutableWork": 1
+        }
+      }
+    },
+    {
+      "side": 512,
+      "success": true,
+      "archiveBytes": 1400247,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 178435,
+        "remaining": 1821565,
+        "proofReuse": {
+          "captured": 1,
+          "reused": 1,
+          "fallbacks": 0,
+          "immutableWork": 1
+        }
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 270625,
+        "remaining": 3729375,
+        "scribe": {
+          "calls": 2,
+          "reused": 1,
+          "bytes": 1400813
+        },
+        "proofReuse": {
+          "captured": 1,
+          "reused": 1,
+          "fallbacks": 1,
+          "immutableWork": 1
+        }
+      }
+    },
+    {
+      "side": 1024,
+      "success": true,
+      "archiveBytes": 5597628,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 711371,
+        "remaining": 1288629,
+        "proofReuse": {
+          "captured": 1,
+          "reused": 1,
+          "fallbacks": 0,
+          "immutableWork": 1
+        }
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 1077167,
+        "remaining": 2922833,
+        "scribe": {
+          "calls": 2,
+          "reused": 1,
+          "bytes": 5598194
+        },
+        "proofReuse": {
+          "captured": 1,
+          "reused": 1,
+          "fallbacks": 1,
+          "immutableWork": 1
+        }
+      }
+    }
+  ]
+}
