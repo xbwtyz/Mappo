@@ -2013,7 +2013,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    else if(coordinated){show(result,true);status('Native coordinated move applied');}
    else if(group){show(result,true);status('Native group move applied');}
    else if(road){show(result,true);if(weldedTarget||roadCreated)inspect(weldedTarget||roadCreated);status(weldedTarget?'Junction weld applied':'Native road edit applied');}
-   else if(land){show(result,true);inspect(automaticCreated|| (created&&(['building-create','create','container-create'].includes(reviewIntentOperation)||!id||!result.document.project.world.entities.some(e=>e.id===id))?created:id));status(reviewIntentOperation==='water-translate'?'Water moved':automaticCreated?'Edit and required crossings applied':'Native land edit applied');}
+   else if(land){show(result,true);inspect(automaticCreated|| (created&&(['asset-instantiate','building-create','create','container-create'].includes(reviewIntentOperation)||!id||!result.document.project.world.entities.some(e=>e.id===id))?created:id));status(reviewIntentOperation==='water-translate'?'Water moved':automaticCreated?'Edit and required crossings applied':'Native land edit applied');}
    else{el('nw-revision').textContent=String(result.revision);inspect(id);status('Native move applied');}
    });
   }catch(e){nwObserveFailure(()=>{clearReview();paint();},e,{stage:'cleanup'});reportError(e);if(propagate)throw e;}
@@ -2242,6 +2242,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'protections',label:'Protections',visible:selected,reviewSafe:true,reason:c=>c.ids.length!==1?'Select one object or its relationship':'',run:()=>workbench.activate('protections')},
    {id:'workspace',label:'Workspace',reviewSafe:true,run:()=>workbench.activate('workspace')},
    {id:'focus',label:'Focus selection',visible:selected,reviewSafe:true,reason:()=>structural('nw-focus-selection','Nothing to focus'),run:adminFocus},
+   {id:'create-stamp',label:'Create Stamp',visible:()=>selectedIds.length===1&&inspectorInfo?.kind==='building',reason:()=>inspectorInfo?.payload.functionalClass!=='decorative'?'Functional building stamps are planned; currently choose a decorative building':permissionReason('create'),run:()=>collection.capture({reveal:true})},
    {id:'copy',label:'Copy selection',visible:area,reason:()=>structural('nw-copy','Select eligible area objects'),run:copySelection},
    {id:'stamp',label:'Paste on map',visible:()=>!!replicationClipboard,reason:()=>weldPick||surveyMode!=='off'||vertexMode()!=='off'||el('nw-frontage-pick').checked?'Finish current targeting first':structural('nw-paste-map','Copied source changed or missing; copy again'),run:()=>startStamp()},
    {id:'paste',label:'Preview numeric paste',visible:()=>!!replicationClipboard,reason:()=>structural('nw-paste','Copied source changed or missing; copy again'),run:pasteSelection},
@@ -2258,6 +2259,6 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   ]
  });
  workbench.setCommands(editorCommands);
- collection=nwMountAssetCollection({doc,canvas,getView:()=>host.view(),getSelection:()=>selectedIds.length===1?selectedId:null,getReview:()=>review,busy:()=>!!(review||gesture||insertionDraft||landDraft||roadDraft||stampDraft),clear:()=>{clearReview();el('nw-vertex-mode').value='off';surveyReset();paint();},preview:previewEditorRequest,point:e=>insertionPoint(local(e)),apply:()=>el('nw-apply').click(),cancel:cancelReviewedFromUI,status,onError:reportError});
+ collection=nwMountAssetCollection({doc,canvas,getView:()=>host.view(),getSelection:()=>selectedIds.length===1?selectedId:null,busy:()=>!!(review||gesture||insertionDraft||landDraft||roadDraft||stampDraft),clear:()=>{clearReview();el('nw-vertex-mode').value='off';surveyReset();paint();},preview:previewEditorRequest,point:e=>insertionPoint(local(e)),apply:()=>el('nw-apply').click(),status,onError:reportError});
  generate();
 }

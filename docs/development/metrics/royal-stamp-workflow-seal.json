@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Royal Collection \u2014 simpler capture and contextual stamp creation",
+  "baseline": {
+    "source": "52788abbc24e8718ba947d3429c8743e819bbb18",
+    "sha256": "3657bc6fad9359f99fcc29826031c914aa01bd0dc5dd199ca350de7f287e8c94",
+    "bytes": 1347039
+  },
+  "candidate": {
+    "sha256": "6c861fdf6555877c71c71a715f0c7c8f849fc01ff09e8b0dbc1a032bf0383485",
+    "bytes": 1346828
+  },
+  "schema": 12,
+  "apiVersion": "0.49.0",
+  "limitsChanged": false,
+  "status": "local-focused-qualification-passed-hosted-pending"
+}

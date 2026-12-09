@@ -21,7 +21,7 @@
     {
       "file": "tests/native-assets.test.js",
       "ms": 12000,
-      "tests": 12,
+      "tests": 13,
       "basis": "Conservative local RA-01 estimate including admitted 2049-building history; not a hosted timing measurement."
     },
     {
