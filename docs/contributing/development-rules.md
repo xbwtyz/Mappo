@@ -15,6 +15,14 @@
 
 When any project rule materially limits speed, cost, architecture or capability, raise the issue promptly rather than silently working around it. Explain why the rule exists, whether its original rationale still holds, the expected/measured cost of retaining it, alternatives, risks and safeguards. Ask for a decision before substantial avoidable workaround effort or a policy change; continue only within approved bounds. Preserve preservation, coverage, exact-revision verification, and separate merge/release approvals. This requirement supplements the original 51 development and 48 output selections; it does not automatically turn any existing rule off. The owner explicitly authorized documenting this requirement and investigating 16 Node shards on 2026-11-26. DEV-39 now specifies the owner-approved twenty-runner architecture (16 measured Node shards and four browser suites); implementation must pass the normal exact-candidate qualification before adoption.
 
+## Native CI cadence
+
+Use change-relevant Fast Checks and Security Sentinel for ordinary pushes. Include the existing browser smoke checks when routing calls for them.
+
+When CI configuration changes, run the affected planner locally before pushing. Use the actual checked-in planner with the proposed revision, push range and relevant event inputs. For changes to shard weights or inventory, regenerate the stored proposal with the repository balancer and verify that the resulting plan assigns every required test file exactly once. Fix planner failures before launching hosted CI.
+
+Run full native qualification for completed batches and for changes that affect saved data or archive compatibility, Undo/Redo or history replay, or physical geometry. Keep the existing safeguards for unknown or sensitive changes and the separate activation, review and release gates. See the [Native Coverage Charter](native-coverage-charter.md) for qualification requirements.
+
 ## 1. Development preferences — complete owner selection (51 rules)
 
 The table preserves every item in the original development checklist, with the owner's single subsequent change to legacy-save compatibility reflected as **OFF**. The other two defaults that were already OFF remain OFF.

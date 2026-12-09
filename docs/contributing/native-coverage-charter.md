@@ -4,6 +4,8 @@
 
 The owner approved fast change-relevant ordinary pushes while retaining complete qualification for finished batches and activation/release review. Ordinary fast checks are explicitly non-qualifying: selected positive unit cohorts, deterministic build verification, Security Sentinel, and both-browser Scout smoke when runtime changes. Complete native batches retain every existing Node/browser witness, budget and strict source/run/attempt join; use `[native-batch]`, `[native-activation]` or `[native-release]`. Existing explicit qualification markers remain opt-ins and must not be copied onto incremental pushes. Unknown paths, incomplete comparison history, unclassified tests and sensitive contracts/control-plane changes escalate to complete qualification. The Scout obligations below apply at completed qualification boundaries, not every intermediate push. Full/deeper review-ready/main/release requirements, the separate native release gate and explicit Grand approval remain unchanged. Fast success cannot substitute for completed-batch, activation or release evidence.
 
+The [native CI cadence](development-rules.md#native-ci-cadence) also requires the affected planner to pass locally before pushing CI configuration changes. Changes to saves, history or physical geometry require full qualification even when they occur within an unfinished batch.
+
 Owner-approved Royal Guard scope; applies to New World draft development. This charter governs evidence and milestone completion, not an automatic expansion of CI. It does not alter existing production/review/full/release gates. The complete New World remains the 0.4.0 release gate.
 
 ## 1. Qualification is not a single green light
