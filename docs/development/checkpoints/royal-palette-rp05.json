@@ -10,8 +10,8 @@
   "status": "implemented; exact-head hosted qualification requested with batch push",
   "candidate": {
     "source": null,
-    "sha256": "d80f8cb6f815d297146c5c14702e690167e4f40d2c4ca06b2e55b473f4b1057a",
-    "bytes": 1502406,
+    "sha256": "784b7cd51af0e3fd1c158185fdafbbff35d6fbeec8113325abfa2b18976e61c9",
+    "bytes": 1502407,
     "stage": "NW-09 development preview"
   },
   "scope": [
@@ -30,5 +30,11 @@
     "Road surface and bridge finish work follow in RP-06",
     "RP-10 has separate owner approval"
   ],
-  "rollback": "Revert the batch while retaining the candidate standalone for brush-save recovery. Earlier builds refuse the required brush domain."
+  "rollback": "Revert the batch while retaining the candidate standalone for brush-save recovery. Earlier builds refuse the required brush domain.",
+  "importCorrection": {
+    "failedSource": "9e84c75b3a6bf90383d5675999997bf970be96d3",
+    "runId": 48431113449,
+    "cause": "preview-app imported nwDrawPaintStroke from the root renderer, which lacks that export during direct Node module loading.",
+    "correction": "Import the brush renderer helper directly from the maintained Engine F renderer. Retain all existing regression witnesses."
+  }
 }

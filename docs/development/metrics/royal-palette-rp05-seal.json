@@ -5,12 +5,18 @@
   "baselineSha256": "2099b9908db410b5b9616655276aa24d1ed9f741640e72f412a2ed35a0e05d28",
   "candidate": {
     "source": null,
-    "sha256": "d80f8cb6f815d297146c5c14702e690167e4f40d2c4ca06b2e55b473f4b1057a",
-    "bytes": 1502406,
+    "sha256": "784b7cd51af0e3fd1c158185fdafbbff35d6fbeec8113325abfa2b18976e61c9",
+    "bytes": 1502407,
     "stage": "NW-09 development preview"
   },
   "apiVersion": "0.62.0",
   "schemaVersion": 12,
   "engineModules": 45,
-  "status": "local evidence; exact-head hosted qualification requested with batch push"
+  "status": "local evidence; exact-head hosted qualification requested with batch push",
+  "importCorrection": {
+    "failedSource": "9e84c75b3a6bf90383d5675999997bf970be96d3",
+    "runId": 48431113449,
+    "cause": "preview-app imported nwDrawPaintStroke from the root renderer, which lacks that export during direct Node module loading.",
+    "correction": "Import the brush renderer helper directly from the maintained Engine F renderer. Retain all existing regression witnesses."
+  }
 }

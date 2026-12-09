@@ -1,3 +1,4 @@
+import {nwDrawPaintStroke} from './engine/preview-renderer.js';
 import {nwMountGroundPaint,nwAppendBrushSample} from './preview-ground-paint.js';
 import {nwMountPaletteDesk} from './preview-palette.js';
 import {nwSecureNamespace} from './preview-host.js';
@@ -22,7 +23,7 @@ import { NW_VERTEX_OPERATIONS,nwVertexOperation,nwVertexTarget } from './world-v
 import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay,nwDiagnosticAdvice,nwDiagnosticIssues,nwDiagnosticRecordLabel,nwDiagnosticRecordBounds } from './preview-diagnostics.js';
 import { NwDiagnosticError,nwGetDiagnostic } from './world-diagnostic.js';
 import { nwCreateEditorHost,nwEditorHostWork } from './preview-host.js';
-import { nwFitCamera,nwDrawNative,nwDrawPaintStroke,nwScreenToWorld,nwWorldToScreen } from './preview-renderer.js';
+import { nwFitCamera,nwDrawNative,nwScreenToWorld,nwWorldToScreen } from './preview-renderer.js';
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwContextSelection,nwNextOverlap,nwInspectEntity } from './preview-inspection.js';
 import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
 import { nwInteriorSplitPoint,nwGeometryPointLocation } from './world-geometry.js';
