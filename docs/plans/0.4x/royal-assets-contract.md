@@ -27,7 +27,7 @@ Materialized instance geometry remains authoritative for existing validation and
 - Move/rotate an attached instance through existing reviewed transforms. Shape/height customization requires explicit detach first; never silently detach during an unrelated edit.
 - Detach preserves the instance ID and every current record except its reference field. It does not delete or alter the shared definition.
 - Delete an instance through existing reviewed retirement. Retire a definition only when no instance references it and existing authority allows retirement. No automatic garbage collection or dangling references.
-- First batch supports decorative buildings only. Access-required buildings, composite/multi-object templates, roads, terrain, nested definitions and recursive instances require later contracts.
+- RA-01 supports decorative buildings only. Functional building stamps are now a required follow-up under the amendment below, using existing access machinery. Composite/multi-object templates, roads, terrain, nested definitions and recursive instances remain outside this contract.
 
 ## 4. Proposed public API and mounted controls
 
@@ -98,3 +98,43 @@ RA-01 capture/naming/stamping, including the right-side visual Collection and ex
 Capture supported decorative buildings (including validated irregular/multipart/courtyard footprints), name their immutable definitions and stamp independently posed materialized instances. A right-side Collection panel opens from a toolbar button, showing named SVG thumbnails of every stored definition. Select a thumbnail then click the map to review placement; Apply/Cancel use existing controls. Definitions and references travel with the city; every accepted capture/placement has exact Undo/Redo and independent Save/Open validation. Instance transforms remain independent; shape changes require the later explicit detach workflow. RA-01 refuses those changes clearly rather than silently detaching.
 
 RA-02 delivers explicit detach/customization and definition-management UI. RA-03 delivers standalone pack exchange and final combined qualification. Image resources and generic extension metadata remain separate subsequent scope. All tests, limits, authority and existing independent validation remain unchanged.
+
+## Owner-approved contract amendment — Functional building stamps
+
+Owner requested adding functional building stamps using the existing access system to connect each copy, preserving every test and all limits. This amendment approves the product/acceptance requirement and documentation update; it does not claim implementation or extend the delivered RA-01 runtime. Schedule implementation as a separately bounded follow-up; preserve the agreed RA-02/03 boundaries until that batch is explicitly approved.
+
+### Player workflow
+
+Capture a supported functional building into the same right-side Collection. Its thumbnail and name identify it as **Requires road access**. Select the stamp, choose orientation and click the map as for decorative stamps. Review shows the new building and its proposed access connection together; one Apply creates the complete valid copy. A copy connects at its own destination, independently of the source and other instances. No manual source-path selection, provider-ID entry or silent conversion to a decorative building is required.
+
+If no eligible connection can be verified, preserve the city and history, highlight known blocking records and explain the actual reason and useful next action: move the stamp nearer an eligible road, change its orientation, clear a demonstrated obstruction or explicitly resolve a relevant permission. Distinguish no eligible provider, geometric conflict, authority refusal, unsupported scope and exhausted work; do not present exhaustion as proof that no route exists. Default functional stamping requires a verified connection. It must not silently place a disconnected building or relax connectivity rules.
+
+### Definition and instance contract
+
+| Item | Required behavior |
+| --- | --- |
+| Supported function | Start with the existing `access-required` building model and one named entrance, matching current access construction/reconnection capabilities. Additional functional models or entrance counts require their own bounded support decision. |
+| Functional definition | Extend the versioned asset contract with a functional-building kind, validated local footprint, height and local entrance port key/point/role. Keep the definition immutable, non-spatial and counted inside the existing entity allowance. Exact record/domain/API grammar must be finalized in the implementation batch. |
+| Captured source | Preserve the source ID, geometry, function, ports, access path, binding, road station, relationships and policies exactly. Capture the building template and local entrance; no source path, provider ID, world-space station, administrative ownership link or permission grant becomes reusable template authority. |
+| Placed instance | Reserve a fresh building ID with the same functional class, footprint, height and local entrance contract, transformed to the chosen pose. Each attached instance must agree with its definition, including local port identity/geometry/role; its pose and destination access records remain independent. |
+| Destination access | Reuse existing functional construction, replication and access-service machinery, provider eligibility, frontage/station scoring, route construction and original-law validation. Resolve access for the new pose, rather than copying the source route or its station. Create fresh path/binding/connection identities when the current access model requires them. |
+| Authority and preservation | Definition reads confer no authority. Apply the existing source-copy/create, destination scope, provider, path and relationship permissions and hard locks to every actual effect. Preserve unrelated city records; no automatic demolition, permission transfer, source-route theft or sharing of an exclusive access path. |
+| Transform and detach | Moving/rotating one instance uses existing access recovery for that copy and preserves siblings/source/definition. Shape/height/entrance customization requires explicit same-ID detach; detach preserves functional status and valid access dependencies before later edits use ordinary validation. |
+| Persistence and exchange | City saves carry complete definitions, instance references and actual access dependencies. Later standalone packs carry the supported functional template and entrance contract, never source-city provider/relationship IDs or permissions; import allocates fresh local identities before placement. |
+
+### Atomicity and unchanged budgets
+
+Build the new instance and all required access companions in one detached proposal. Show every companion in Review, require exact consent, independently reconstruct/verify the actual delta and admit the actual final city before one atomic Apply. No accepted intermediate disconnected revision, nested Apply or separate unmetered reconnect is permitted. Cancel/refusal consumes no accepted object or partial relationship; Undo/Redo restores/removes the complete placement exactly, respecting consumed allocation identities.
+
+Existing provider search, ranking, geometry, water/bridge, ownership and relationship laws remain authoritative. Only supported valid routes may be adopted; unsupported water crossings refuse clearly rather than inventing access or bypassing water law. Source geometry, surviving authorship and unrelated connections remain intact.
+
+All allocation, provider discovery, route candidates, independent verification, replay and persistence share the existing applicable allowances. Do not reset a meter between building placement and access construction or allocate a second search allowance. Keep Review2M, Apply/replay4M, shared preparation6M, search1.4M plus600k verification reserve, history32 entries/16MiB, archive20MiB, entities9,216, relations10,240 and every existing structural/geometry limit unchanged. Definitions, instances and access companions all count toward the existing inventories. F, Schema12, offline single-file distribution and all retained tests remain unchanged. No older-save migration or silent lossy downgrade; older readers must safely refuse newly required unsupported functional-asset semantics.
+
+### Required qualification before completion credit
+
+1. Capture a connected supported functional building without changing any source record. Stamp at least three copies at distinct positions/orientations; each has fresh identities and an independently verified destination connection, with no source-ID links or unintended shared exclusive path.
+2. Show direct/short access and nontrivial supported access-route cases. Moving/rotating one copy updates only the necessary companions; source, siblings and definition remain exact. Protect function/entrance consistency while attached and retain valid access through explicit detach.
+3. Refuse obstructed, ineligible/closed-provider, protected-scope, malformed/missing entrance, stale/forged review, insufficient-consent, exhausted-search/work and entity/relation-capacity cases atomically. Require the actual refusal class and useful recovery explanation; preserve snapshot and history.
+4. Exercise cumulative capture/placement, Cancel, exact whole-placement Undo/Redo and offline Save/Open. Independently validate restored definitions, ports, paths, bindings, connections and provider stations. Add standalone export/import/remapped placement evidence when RA-03 supports the functional template.
+5. Perform actual mounted Chromium and Firefox selection, thumbnail placement, orientation, successful access Review/Apply and blocked-placement recovery. Include a representative admitted 2K city, existing water/bridge rules and protected companions. Fixture setup and API-only edits do not count as visible player actions.
+6. Extend the same-run qualification evidence alongside every retained decorative-asset, access, road and water witness. Keep every existing test, CI limit and required gate unchanged; no completion credit from an unrelated green run.
