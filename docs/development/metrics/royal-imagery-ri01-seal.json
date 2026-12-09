@@ -13,5 +13,12 @@
   "apiVersion": "0.58.0",
   "schema": 12,
   "limitsChanged": false,
-  "status": "local-focused-and-both-browser-qualification-passed-hosted-pending"
+  "status": "local-focused-and-both-browser-qualification-passed-hosted-pending",
+  "currentUiCandidate": {
+    "baselineSource": "ad550f212b955e745aec4605b972965d3628b213",
+    "baselineSha256": "ffac85839d332d646a014744507cb92f318dc3c63184aabdaf21627fb1b3c37f",
+    "sha256": "562731afa2571b981bd856f2719efbb9399e902b673e7edf7870b2fcafc59952",
+    "bytes": 1410896,
+    "change": "Live physical-footprint cursor, next edge and closing-area preview; accepted geometry unchanged"
+  }
 }

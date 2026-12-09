@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "change": "Live image physical-footprint drawing preview",
+  "baselineSource": "ad550f212b955e745aec4605b972965d3628b213",
+  "baselineQualifiedRun": "48249848002",
+  "candidate": {
+    "sha256": "562731afa2571b981bd856f2719efbb9399e902b673e7edf7870b2fcafc59952",
+    "bytes": 1410896
+  },
+  "behavior": [
+    "Cursor marker before first click",
+    "Live dashed edge from last vertex to pointer",
+    "Closing edge and translucent candidate area",
+    "Fresh camera projection while zooming without pointer movement",
+    "Pointer leave removes live candidate and retains the fixed polygon outline",
+    "Escape cancels without accepted edits"
+  ],
+  "preservation": [
+    "Accepted snapshot, history, attempt and journal unchanged during pointer-only preview",
+    "Clicked vertices remain the only authoritative geometry",
+    "Every existing test, limit, schema/API, active engine and frozen baseline hash retained"
+  ],
+  "localChecks": {
+    "nativeImagery": 14,
+    "frozenCurrentEngine": 4,
+    "browser": {
+      "chromium": {
+        "hover": {
+          "engine": "chromium",
+          "status": "passed",
+          "firstPointCursor": true,
+          "nextEdge": true,
+          "closingArea": true,
+          "cameraFresh": true,
+          "pointerLeave": true,
+          "cancel": true,
+          "exactAcceptedState": true,
+          "errors": []
+        },
+        "retainedImageryEdits": 9,
+        "errors": [],
+        "network": []
+      },
+      "firefox": {
+        "hover": {
+          "engine": "firefox",
+          "status": "passed",
+          "firstPointCursor": true,
+          "nextEdge": true,
+          "closingArea": true,
+          "cameraFresh": true,
+          "pointerLeave": true,
+          "cancel": true,
+          "exactAcceptedState": true,
+          "errors": []
+        },
+        "retainedImageryEdits": 9,
+        "errors": [],
+        "network": []
+      }
+    }
+  },
+  "ci": "Ordinary fast route verified: relevant Node cohorts and both-browser Scout. No completed-batch marker, full qualification or hosted waiting.",
+  "coverage": "Local actual-pointer regression and retained nine-action Imagery browser journey in each engine. Future RI-02 campaign can incorporate these hover assertions into its expanded mounted producer."
+}
