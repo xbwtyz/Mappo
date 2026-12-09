@@ -214,7 +214,8 @@
         "RI-04 imported resources and templates jointly consume remaining entity capacity without partial adoption",
         "RI-04 portable decoded artwork survives exchange with exact bytes under the unchanged archive and work allowances",
         "RI-04 public illustrated exchange capabilities and closed import requests match the versioned manifest without exposing mutable source state",
-        "RI-04 portable receipts reject omitted downloads pixels sharing identity access preservation refusal recovery or same-run evidence"
+        "RI-04 portable receipts reject omitted downloads pixels sharing identity access preservation refusal recovery or same-run evidence",
+        "RI-05 actual2K receipts reject missing scenes actions provenance budgets mirrors history pixels and unsafe false greens"
       ],
       "deferred": []
     },

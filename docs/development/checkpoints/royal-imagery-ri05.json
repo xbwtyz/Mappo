@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "campaign": "RI-05 The Painted Kingdoms Qualification",
+  "date": "2026-12-09 Pacific",
+  "approval": "Owner separately approved RI-05 tests and requested charts after RI-04 portable exchange. No merge, release, deployment, increased ceilings or Grand authority.",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "baselineSource": "b88ff9df2f7ec36b7a1b42025ec90ecd3a66c990",
+  "baselineQualificationRun": "48393236791",
+  "baselineQualification": "Independently verified completed success, all 31 actual jobs successful, exact-head Fast Checks and Security Sentinel successful.",
+  "apiVersion": "0.61.0",
+  "schema": 12,
+  "runtimeChanged": false,
+  "candidate": {
+    "source": null,
+    "sha256": "9ddf6bff892aed27e464369585a0a346c304f8e7ce98513ac2b312034e13dcfb",
+    "bytes": 1429643
+  },
+  "changeContract": {
+    "problem": "Focused RI-01 through RI-04 witnesses did not qualify cumulative image-bearing editing and portable exchange in actual 2048-building cities.",
+    "implementation": "Add an 18-action cumulative mounted imagery journey for connected, sparse and irregular/courtyard cities in both supported engines. Distribute six additive sessions across existing API/Law/Blocker/sparse-playability lanes using measured spare capacity; every prior playability and functional2K journey remains. Same-run aggregate independently requires all six receipts with exact source/build/input/run/attempt identities.",
+    "audit": "Consumers of royal-imagery-browser.mjs: native-current-evidence producer/aggregate and native-imagery tests; all retained imagery and functional witnesses remain. Add one false-green receipt test and its explicit fast registration/count. No runtime, workflow, lane, parallelism or timeout changes.",
+    "recovery": "Every accepted action receives a separate exact-input Node mirror and fresh full archive admission. Full 18-step Undo/Redo and downloaded Save/Open verified per session. Cancel, malformed packs, delayed stale reads and live resource ownership refusal preserve accepted state."
+  },
+  "preservation": [
+    "Engine F is the sole maintained 44-module graph; API 0.61.0 Schema12 and deterministic offline HTML are unchanged",
+    "Every earlier test, receipt consumer, immutable seal and frozen baseline remains",
+    "All entity relationship image archive history search and computational ceilings are unchanged",
+    "Existing 16 Node shards and 13 browser lanes; browser max-parallel13 and ten-minute timeouts unchanged",
+    "No main/archive migration merge release deployment or Grand"
+  ],
+  "coverage": {
+    "focusedNode": {
+      "imagery": 48,
+      "browserRoutingAndSecurity": 23,
+      "nodeTiming": 7,
+      "frozenAndCurrentGate": 3,
+      "total": 81
+    },
+    "browser": {
+      "status": "running-local",
+      "plannedSessions": 6,
+      "actionsPerSession": 18,
+      "localAtCommit": "Chromium connected and sparse and Firefox connected fully completed; remaining cumulative sessions still running. No final local or hosted acceptance claimed at commit."
+    },
+    "strictEvidence": "Receipts reject missing/reordered scenes and actions, wrong source/build/input/run/attempt, weakened budgets, failed independent admission, missing exact mirror/pixels/physical picking/ownership/history/save flags, bad timings and external network requests."
+  },
+  "localCorrections": [
+    "Mirror initially omitted the explicit alignment supplied by UI attachment; match the actual UI contract, retaining complete-project equality.",
+    "Portable archives order entity registries canonically; locate placed buildings by their definition relationship and fresh identity instead of assuming the final array element is new.",
+    "Full-city zoom made a single-pixel artwork assertion unreliable; focus through the visible Inspector command and zoom out to a useful editing scale before trusted map gestures. Do not force hidden legacy controls or relax pixel assertions."
+  ],
+  "ci": "Completed-batch [native-batch] requests full native qualification once published. This committed checkpoint records pre-CI evidence only; exact candidate hosted result must be independently verified. Local receipts do not earn hosted same-run credit.",
+  "measurementLimits": "One cumulative run per engine/layout and two trusted frontage paint samples per session. Small 32x16 opaque PNG fixture, not maximum image load. Separate Node engine execution; browser host timing includes automation/transport; canvas draw/two-rAF opportunity is not compositor presentation or FPS. No before/after speedup claim.",
+  "rollback": "Reviewable revert of this test/evidence batch. Runtime already identical to qualified RI-04 build.",
+  "mergeReleaseDeployment": false,
+  "status": "test-batch-implemented-local-and-hosted-qualification-pending",
+  "remaining": [
+    "All six local cumulative receipts and charts",
+    "Exact-head full native same-run aggregate and Security Sentinel"
+  ],
+  "report": "The final user-facing acceptance report and raw measured receipts will record completed local and exact-head hosted outcomes; this checkpoint deliberately records the pre-CI publication state."
+}

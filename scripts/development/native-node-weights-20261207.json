@@ -100,8 +100,8 @@
     {
       "file": "tests/native-imagery.test.js",
       "ms": 15000,
-      "tests": 47,
-      "basis": "conservative estimate for pixel/archive/authority/adversarial/maximum-image and receipt cases; RI-02 adds nine alignment/scale/physical-edit/archive/copy/receipt checks within the existing scheduling estimate; RI-03 adds12 shared-resource/stamp/access/ownership/budget and receipt cases; same scheduling estimate; RI-04 adds12 portable exchange/API/budget and receipt cases within the existing conservative estimate"
+      "tests": 48,
+      "basis": "conservative estimate for pixel/archive/authority/adversarial/maximum-image and receipt cases; RI-02 adds nine alignment/scale/physical-edit/archive/copy/receipt checks within the existing scheduling estimate; RI-03 adds12 shared-resource/stamp/access/ownership/budget and receipt cases; same scheduling estimate; RI-04 adds12 portable exchange/API/budget and receipt cases within the existing conservative estimate; RI-05 adds one actual2K strict receipt control within the same scheduling estimate"
     },
     {
       "file": "tests/native-law-ii.test.js",

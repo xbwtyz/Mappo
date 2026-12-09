@@ -1,4 +1,4 @@
-import {qualifyPortableBrowser,verifyPortableReceipt,portableBrowserIdentity,qualifyIllustratedBrowser,verifyIllustratedReceipt,illustratedBrowserIdentity,qualifyArtworkBrowser,verifyArtworkReceipt,artworkBrowserIdentity,qualifyImageryBrowser,verifyImageryReceipt,imageryBrowserIdentity} from './royal-imagery-browser.mjs';
+import {IMAGERY_2K_LANES,qualifyImagery2kBrowser,verifyImagery2kReceipt,imagery2kIdentity,qualifyPortableBrowser,verifyPortableReceipt,portableBrowserIdentity,qualifyIllustratedBrowser,verifyIllustratedReceipt,illustratedBrowserIdentity,qualifyArtworkBrowser,verifyArtworkReceipt,artworkBrowserIdentity,qualifyImageryBrowser,verifyImageryReceipt,imageryBrowserIdentity} from './royal-imagery-browser.mjs';
 import {qualifyFunctional2kBrowser,verifyFunctional2kReceipt,functional2kIdentity} from './royal-functional-assets-2k-browser.mjs';
 import {qualifyAssetsBrowser,verifyAssetsBrowserReceipt,assetsBrowserIdentity} from './royal-assets-browser.mjs';
 import {qualifyBridgeMatrixBrowser,verifyBridgeMatrixBrowserReceipt,bridgeMatrixBrowserIdentity} from './royal-bridge-matrix-browser.mjs';
@@ -58,15 +58,18 @@ const illustratedIdentity=await illustratedBrowserIdentity();for(const engine of
 for(const engine of ['chromium','firefox'])verifyArtworkReceipt(JSON.parse(await readFile(resolve(directory,prefix+'current-law-'+engine,'royal-artwork-'+engine+'.json'))),{...identity,...artworkBrowserIdentity(),sha256:manifest.sha256,engine});
 for(const engine of ['chromium','firefox'])verifyImageryReceipt(JSON.parse(await readFile(resolve(directory,prefix+'current-law-'+engine,'royal-imagery-'+engine+'.json'))),{...identity,...imageryBrowserIdentity(),sha256:manifest.sha256,engine});
 for(const engine of ['chromium','firefox'])for(const [scene,layout]of [['connected','connected'],['sparse','sparse'],['edited-courtyard','irregular']])verifyFunctional2kReceipt(JSON.parse(await readFile(resolve(directory,prefix+'current-playability-'+engine+'-'+scene,'royal-functional-assets-2k-'+engine+'-'+layout+'.json'))),{...identity,...functional2kIdentity(),sha256:manifest.sha256,engine,layouts:[layout]});
+for(const {lane,engine,layout}of IMAGERY_2K_LANES)verifyImagery2kReceipt(JSON.parse(await readFile(resolve(directory,prefix+lane,'royal-imagery-2k-'+engine+'-'+layout+'.json'))),{...identity,...imagery2kIdentity(),sha256:manifest.sha256,engine,layouts:[layout]});
  await writeFile('artifacts/native-preview/browser-scout-evidence.json',JSON.stringify(core,null,2)+'\n');console.log('CURRENT_F_COMBINED '+JSON.stringify({...identity,sha256:manifest.sha256,active:true,workers:expected.length,apiPerEngine:30,mixedPerEngine:2,controlsPerEngine:2,blockersPerEngine:2}));return core;}
 export async function runCurrentWorker(lane){
  assert(currentBrowserLanes().includes(lane)&&lane!=='scout');assert.equal(process.env.MAPPO_BROWSER_LANE,lane);
  const {inspectPushRoute}=await import('./native-push-routing.mjs');assert.equal(inspectPushRoute().mode,'complete');await verifyNativePreview();
  // Reconstruct the long deterministic prefix before any browser timer starts.
  const {chromium,firefox}=await import('playwright'),engines={chromium,firefox},dir=new URL('../../artifacts/native-preview/',import.meta.url),directory=fileURLToPath(dir);
+ // Six additive imagery sessions use measured spare capacity in existing lanes.
+ const imagery=async()=>{const t=IMAGERY_2K_LANES.find(t=>t.lane===lane);if(!t)return;const b=await engines[t.engine].launch({headless:true});try{await qualifyImagery2kBrowser(b,t.engine,directory,[t.layout]);}finally{await b.close();}};
  if(lane.startsWith('current-playability-')){
   const engine=lane.split('-')[2],scene=lane.slice(('current-playability-'+engine+'-').length);
-  assert(PLAYABILITY_SCENES.includes(scene));const result=await runPlayabilityScenes(engines[engine],engine,[scene],directory),browser=await engines[engine].launch({headless:true});try{await qualifyFunctional2kBrowser(browser,engine,directory,[scene==='edited-courtyard'?'irregular':scene]);}finally{await browser.close();}return result;
+  assert(PLAYABILITY_SCENES.includes(scene));const result=await runPlayabilityScenes(engines[engine],engine,[scene],directory),browser=await engines[engine].launch({headless:true});try{await qualifyFunctional2kBrowser(browser,engine,directory,[scene==='edited-courtyard'?'irregular':scene]);}finally{await browser.close();}await imagery();return result;
  }
  const engine=lane.endsWith('chromium')?'chromium':'firefox';
  // Prepare the deterministic prefix before launching a browser; each cumulative
@@ -75,9 +78,11 @@ export async function runCurrentWorker(lane){
  console.log('CURRENT_WORKER_FIXTURE_READY '+lane);
  const browser=await engines[engine].launch({headless:true});
  try{
-  if(lane.startsWith('current-law-')){const r=await qualifyRoyalLawBrowser(browser,engine,directory);await qualifyWatersBrowser(browser,engine,directory);await qualifyBridgesBrowser(browser,engine,directory);await qualifyAutomaticBridgesBrowser(browser,engine,directory);await qualifyWaterMovementBrowser(browser,engine,directory);await qualifyUsefulDiagnosticsBrowser(browser,engine,directory);await qualifyGroupBridgeBrowser(browser,engine,directory);await qualifyWatersLifecycleBrowser(browser,engine,directory);await qualifyWetJunctionBrowser(browser,engine,directory);await qualifyWaters2kBrowser(browser,engine,directory);await qualifyWaterUsabilityBrowser(browser,engine,directory);await qualifyBridgeMatrixBrowser(browser,engine,directory);await qualifyAssetsBrowser(browser,engine,directory);await qualifyImageryBrowser(browser,engine,directory);await qualifyArtworkBrowser(browser,engine,directory);await qualifyIllustratedBrowser(browser,engine,directory);await qualifyPortableBrowser(browser,engine,directory);return r;}
-  if(lane.startsWith('current-api-')){const r=await qualifyCurrentApi(browser,engine,dir,null,preparedMixed);await qualifyResponsivenessBrowser(browser,engine,directory);return r;}
-  const r=await qualifyCurrentBlockers(browser,engine,dir);await qualifyHandsOnBrowser(browser,engine,directory,{part:'editing'});return r;
+  let result;
+  if(lane.startsWith('current-law-')){const r=await qualifyRoyalLawBrowser(browser,engine,directory);await qualifyWatersBrowser(browser,engine,directory);await qualifyBridgesBrowser(browser,engine,directory);await qualifyAutomaticBridgesBrowser(browser,engine,directory);await qualifyWaterMovementBrowser(browser,engine,directory);await qualifyUsefulDiagnosticsBrowser(browser,engine,directory);await qualifyGroupBridgeBrowser(browser,engine,directory);await qualifyWatersLifecycleBrowser(browser,engine,directory);await qualifyWetJunctionBrowser(browser,engine,directory);await qualifyWaters2kBrowser(browser,engine,directory);await qualifyWaterUsabilityBrowser(browser,engine,directory);await qualifyBridgeMatrixBrowser(browser,engine,directory);await qualifyAssetsBrowser(browser,engine,directory);await qualifyImageryBrowser(browser,engine,directory);await qualifyArtworkBrowser(browser,engine,directory);await qualifyIllustratedBrowser(browser,engine,directory);await qualifyPortableBrowser(browser,engine,directory);result=r;}
+  else if(lane.startsWith('current-api-')){const r=await qualifyCurrentApi(browser,engine,dir,null,preparedMixed);await qualifyResponsivenessBrowser(browser,engine,directory);result=r;}
+  else {const r=await qualifyCurrentBlockers(browser,engine,dir);await qualifyHandsOnBrowser(browser,engine,directory,{part:'editing'});result=r;}
+  await browser.close();await imagery();return result;
  }finally{await browser.close();}
 }
 
