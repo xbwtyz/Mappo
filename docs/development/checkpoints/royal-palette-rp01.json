@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "campaign": "RP-01 The Palette Foundation",
+  "date": "2026-12-09 Pacific",
+  "status": "implemented-local-focused-passed-hosted-qualification-pending",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "All green, approved for RP-01! Carry on homie, and do not wait for CI.",
+  "baselineSource": "9f820f55d3cf7d7b0e23deeef536154a690fd4d0",
+  "baselineEvidence": {
+    "headFastAndSentinel": "Verified completed success",
+    "headQualificationRun": "48406899051",
+    "headQualificationScope": "Documentation-only: one plan success, three jobs skipped. No full qualification credit.",
+    "precedingFullRun": "48404718410",
+    "precedingFullResult": "28 successful jobs, two browser workers cancelled before900 seconds, aggregate failed. Branch concurrency cancels earlier in-progress runs on a newer push. No acceptance credit.",
+    "frozenRuntimeSha256": "9ddf6bff892aed27e464369585a0a346c304f8e7ce98513ac2b312034e13dcfb",
+    "qualifiedRuntimeReference": "RI-04 b88ff9df2f7ec36b7a1b42025ec90ecd3a66c990, qualification48393236791; later test/control/docs commits do not promote unfinished RI-05 evidence"
+  },
+  "apiVersion": "0.62.0",
+  "schema": 12,
+  "engine": "Engine F",
+  "engineModules": 45,
+  "candidate": {
+    "source": null,
+    "sha256": "cb0b5d36bcc2bd81c16c71c2e6a715ee6274578ed76ad501359fc450fd324433",
+    "bytes": 1449690,
+    "stage": "NW-09 development preview"
+  },
+  "contract": "docs/reference/PALETTE_FORMAT.md",
+  "productContract": "docs/plans/0.4x/royal-palette-contract.md",
+  "schemaFile": "docs/reference/palette/1/schema.json",
+  "changeContract": {
+    "goal": "Implement RP-01 detached style/pack/paint contracts and validators without accepted-world styling, editor or updater authority.",
+    "producers": [
+      "world-palette.js pure validators and deterministic resolver",
+      "world-archive.js original strict scanner/writer adapters",
+      "five read-only public API methods with versioned0.62 manifest",
+      "two mounted browser producers in retained Law workers"
+    ],
+    "consumers": [
+      "public API and future RP-02 editor",
+      "existing archive/geometry/relationship validation",
+      "versioned documentation and structural schema",
+      "exact same-run aggregate requires both Palette receipts",
+      "native test inventory/catalog/weights and45-module deterministic compiler"
+    ],
+    "preserved": "All existing API methods/capabilities/operations/diagnostics and prior API directories/seals retained. Active tests follow0.62 metadata; module inventory explicitly grows44\u219245 with exact hashes and a new frozen baseline link. No tests removed or skipped.",
+    "scopeBoundary": "Detached data inspection and resolution only. Existing city formats cannot admit Palette state. Accepted-world record/apply integration, rendering, editing, brushes, installation and updates remain RP-02 onward. RP-10 separate approval."
+  },
+  "features": [
+    "16 closed surface slots; solid and normalized shared-raster materials; exact units/anchors/edge sides",
+    "Versioned style-pack and detached-state grammar; immutable installed base plus explicit local recipe overrides",
+    "City \u2192 ordered region \u2192 compatible object resolution with boundary/hole rules and builtin fallback",
+    "Junction inheritance from actual incident roads with stable lexicographic identity order",
+    "Bounded polygon and round stroke/erase source, with exact intrinsic geometry and ordering",
+    "Combined existing/planned entity and decoded-pixel accounting; no separate Palette allowance",
+    "Native2M pack inspection and6M contextual inspection/resolution; exact scanner/writer round trips; immutable read outputs"
+  ],
+  "verification": {
+    "newFoundationCases": 23,
+    "existingApiAndImageryCases": 112,
+    "existingPreviewRoadTerritoryWaterCases": 211,
+    "frozenAndCurrentGateCases": 3,
+    "routingSecurityAndTimingCases": 30,
+    "focusedUniqueTotalBeforeCleanInventory": 379,
+    "postCommitCleanInventoryCasesPlanned": 5,
+    "browser": {
+      "chromium": {
+        "meteredReads": 5,
+        "acceptedEdits": 0,
+        "offline": true,
+        "errors": [],
+        "network": []
+      },
+      "firefox": {
+        "meteredReads": 5,
+        "acceptedEdits": 0,
+        "offline": true,
+        "errors": [],
+        "network": []
+      }
+    },
+    "scope": "Focused local qualification, including one detached indexed actual2048-building context; no cumulative RP-10 or final RI-05 credit. Python JSON Schema/example validation and deterministic build verification passed separately."
+  },
+  "localCorrections": [
+    "Exact-save fixture needed a fixed clock; retained exact byte equality rather than omitting timestamps.",
+    "Single-HTML compiler flattens module scope: new private helpers were namespaced to remove a point identifier collision; removed an unsupported import alias and corrected remaining renamed references. Added a compile-boundary regression and reran both browsers.",
+    "Versioned manifest capability order and new response inventories were aligned with the actual namespace; all prior comparisons retained.",
+    "Timing inventory check initially saw an untracked new test. Staged registration and reran unchanged timing controls; all seven passed."
+  ],
+  "preservation": {
+    "entities": 9216,
+    "relationships": 10240,
+    "reviewWork": 2000000,
+    "applyReplayWork": 4000000,
+    "preparationWork": 6000000,
+    "archiveBytes": 20971520,
+    "history": "32 entries/16MiB",
+    "imagePixels": 1048576,
+    "cityDecodedPixels": 4194304,
+    "nodeShards": 16,
+    "browserWorkers": 13,
+    "browserMaxParallel": 13,
+    "routineBrowserMinutes": 15,
+    "grandBrowserMinutes": 30,
+    "existingSearchGeometryScannerBudgets": "unchanged",
+    "oldSchemaMigration": false
+  },
+  "ci": "Completed-batch native marker requests existing full native gate and both new read receipts with source/build/input/run/attempt joins. Launch without waiting; do not claim hosted success until later verification. No Grand.",
+  "remaining": [
+    "Exact-head native aggregate and Security Sentinel",
+    "RP-02 The Artist\u2019s Desk requires separate approval",
+    "RP-10 final qualification remains separately gated"
+  ],
+  "rollback": "Reviewable revert with prior frozen build/API directories retained. RP-01 created no accepted Palette city data.",
+  "mergeReleaseDeployment": false
+}

@@ -1,0 +1,80 @@
+# Palette format1 — RP-01 reference
+
+Implemented foundation at API0.62.0, Schema12. [Product contract](../plans/0.4x/royal-palette-contract.md), [structural JSON Schema](palette/1/schema.json), [minimal valid style pack](palette/1/example.mappo-style.json).
+
+**Inspection only.** These detached formats are not city envelopes, install instructions, saved accepted Palette entities or permission receipts. No Palette editor, city application, paint renderer, pack updater or final qualification is implemented by RP-01. Existing city and illustrated-asset formats are unchanged; city imports declaring unsupported Palette features refuse. The reference validator is `src/native/engine/world-palette.js`, using the existing archive scanner/writer through `world-archive.js`. The structural JSON Schema is an authoring precheck, not a substitute for full metered validation.
+
+## Style pack
+
+The exact root fields are `format:"mappo-style-pack"`, `formatVersion:1`, `requiredDomains`, `lineage`, `revision`, `name`, `metadata`, `recipes`, `resources`. Unknown fields refuse. Lineage is32 lowercase hexadecimal characters; revision is a positive safe integer. Names are nonblank and at most256 characters. Metadata has exactly `author`, `description`, `license`: plain strings at most1,024 characters, permitted to be empty. No external URL or script loading exists.
+
+Logical entry/library/operation keys have at most128 characters, start with an ASCII letter/digit, and then contain only letters/digits/period/underscore/colon/hyphen. `__proto__`, `constructor`, `prototype` are prohibited keys. Entry display names do not identify installed objects. These keys must never become destination world addresses during later installation.
+
+Resources have exactly `key` and `imagery`. Imagery uses existing canonical `rgba8` width/height/base64 chunks, not compressed source files or file paths. A resource must be referenced by an image recipe. Resource and recipe keys each have a separate unique namespace. A pack can contain multiple recipes for a slot; a binding chooses one explicitly.
+
+Required domains are exactly `["mappo.palette/1"]` for solid-only packs, or `["mappo.palette/1","mappo.imagery/1","mappo.shared-imagery/1"]` when resources are present. Required list order is significant. Empty recipes refuse. Count one planned pack/library record plus every recipe and resource within the unchanged entity allowance.
+
+## Recipes and surface slots
+
+Each recipe has exactly `key`, `name`, `slot`, `material`, `opacity`, `edge`. Opacity is0..1. Colours use canonical lowercase `#rrggbbaa`; CSS colour expressions are not accepted. All numbers must be finite and cannot be negative zero. Coordinate/size magnitudes remain within100,000 metres. No coercion, rounding or unit guessing occurs.
+
+| Slot | Compatible physical context | Edge settings |
+| --- | --- | --- |
+| `ground.fill` | City/region/decorative ground masks | null |
+| `road.surface`, `road.edge` | Road | Edge only on `.edge` |
+| `path.surface`, `path.edge` | Access path | Edge only on `.edge` |
+| `junction.surface` | Actual junction | null |
+| `water.river.fill`, `water.lake.fill`, `water.ocean.fill` | Matching water kind | null |
+| `water.shore` | Any water body | Required |
+| `bridge.wood.deck`, `bridge.wood.edge` | Wood bridge; omitted existing appearance means wood | Edge only on `.edge` |
+| `bridge.stone.deck`, `bridge.stone.edge` | Stone bridge | Edge only on `.edge` |
+| `bridge.iron.deck`, `bridge.iron.edge` | Iron bridge | Edge only on `.edge` |
+
+Solid material: `{kind:"solid",color:"#rrggbbaa"}`. Image material: `{kind:"image",resourceKey,size:{x,y},offset:{x,y},rotationDegrees,anchor}`. Size is the positive repeated tile width/height in metres; offset is metres, rotation is-180..180 degrees, and each referenced pixel resource must exist. Ground/water fills use world anchoring; junctions allow world/object; roads/paths/edges/bridges allow world/surface. Surface means carrier-distance/cross-carrier coordinates, or ordered shoreline ring coordinates for shore treatments. Object anchoring uses the junction's existing point as origin. World anchoring uses world(0,0). Positive rotation is counterclockwise in world XY. Rendering/phase remapping under carrier edits is qualified in RP-06/RP-07, not claimed here.
+
+Edge settings are `{width,side}` with positive visual metres. Road/path/bridge edges allow `inside`, `outside`, `center`; shores allow `land`, `water`, `center`. Width is the full treatment width, placed on the named side (or half each side for center). These extents are visual; physical picking, collision, access and water geometry stay authoritative. Geometry-dependent placement is later renderer work.
+
+## Detached state and resolution
+
+Exact root: `format:"mappo-palette-state"`, `formatVersion:1`, `requiredDomains`, `libraries`, `city`, `regions`, `objects`, `paintLayers`.
+
+A library is `{key,pack}` with optional `overrides:[recipe,...]`. The pack is the retained installed base. Each full local recipe override must match an existing base key and slot; duplicate overrides and missing resources refuse. Resolution uses the local recipe while preserving the base bytes/revision for later three-way update comparison. Clearing that override restores the base. Each override consumes one additional planned record. An override may reference existing base resources; new image content can be authored as a separate local library. Actual update merging is RP-08 work, not an RP-01 command. Distinct library keys are separate planned installations even if their pack lineage/revision match; pixels count separately per library. A binding is `{slot,libraryKey,recipeKey}`; slot and referenced recipe slot must match. A binding list has at most one entry per slot.
+
+- `city` is a binding list.
+- `regions` is an ordered array of `{regionId,bindings}`, lowest priority first. The last matching region defining that slot wins. An actual region can occur only once. Its physical polygon is used unchanged; outer/hole boundaries count as boundary contact, and strictly inside a hole is outside that region.
+- `objects` contains `{targetId,bindings}` with unique actual targets and applicable slots. Empty object bindings refuse; clearing an override means removing its row/binding. Explicit object values win over regional and city values.
+- If no binding resolves, the result has `{source:{scope:"builtin"},binding:null,recipe:null}`. Null means retain the existing built-in renderer; it does not fabricate an implemented neutral style.
+
+Resolution is per slot. Missing entries fall through; a defined slot never implicitly merges arbitrary fields with another recipe. A query provides `slot`, an explicit world `point`, and `targetId` or null. The physical point/object correspondence is an inspection input, not a placement or ownership proof. Region boundaries do not split/recreate physical records.
+
+Junction resolution first tries an explicit resolved `junction.surface` (object/region/city). Otherwise it derives actual incident roads from the physical world's start/end IDs, sorts their full IDs lexicographically, and takes the first resolved explicit `road.surface`. Otherwise use built-in fallback. A caller cannot invent an incident-road list. Reordering the world entity registry cannot change the result.
+
+## Paint source
+
+A paint layer is `{key,name,operations}`. Layer order and operation order are retained. Each operation has `{key,mode,shape,binding}`. Operation keys are unique across the state. `mode:"paint"` requires a single `ground.fill` binding; `mode:"erase"` requires null binding. Erase is ordered subtraction from preceding paint in that same layer; later paint can add coverage again. No operation addresses or erases physical entities.
+
+A shape is either `{kind:"polygon",polygons:[{outer:[{x,y}],holes:[...]}]}` or `{kind:"stroke",points:[{x,y}],radius}`. Reuse existing polygon/ring/vertex limits and exact intrinsic topology checks. Stroke points number1..128, radius is positive metres, consecutive duplicate points refuse, and the full circular stroke extent must remain inside the coordinate envelope. A one-point stroke denotes a round dab. Strokes denote the union of round-capped swept segments; their source is retained, not silently sampled into another accepted form. Polygon holes retain their role. RP-05 implements/qualifies construction, live brush previews, erase evaluation and rendering; this foundation validates source and order only.
+
+State domains are `["mappo.palette/1"]`, followed by imagery/shared-imagery domains if any library contains images, followed by `"mappo.palette-paint/1"` if any paint layer exists. Unknown, missing, duplicate or misordered domains refuse.
+
+## Capacity, authority and admission
+
+The reference validator uses fresh indexed original-law validation for the supplied physical context within the same6M preparation meter. State rows refer only to actual compatible entities. It never authenticates the caller's project as an accepted host world or returns an Apply certificate.
+
+Planned records count: pack/library + recipe + resource records, one city binding record if nonempty, each regional binding row, object binding row, paint layer and paint operation. Existing physical/resource entity count plus planned records cannot exceed9,216. Existing inline/image-resource pixels plus each library's resource pixels cannot exceed4,194,304; shared building/stamp owners do not duplicate their one resource's pixels. Per-image bounds and all archive scanner/writer bounds remain. Resource/record preflight is conservative and is not proof that a later combined city archive or history action will fit; actual candidate archive/history checks remain mandatory when installation is implemented.
+
+Read-only inspection requires no edit consent and grants none. No accepted binding/resource owner exists merely because an inspection succeeded. Later installation must allocate fresh entities, list exact effects, bind session/revision, respect original manual create/reshape/retire authority and applicable locks, independently validate actual deltas/resource ownership, and commit atomically. Pack metadata, region containment and inspection results never supply physical authority. No new permission category or lock bypass is introduced here. Exact accepted-world record layouts and Apply integration remain gated to the approved RP-02/later work.
+
+## Public API and failure semantics
+
+API0.62.0 exposes:
+
+- `world.getPaletteContract()` — deeply frozen version/slots/order/authority metadata.
+- `world.inspectStylePack({text})` — metered summary,2M work, no installation.
+- `world.inspectPaletteState({text})` — contextual metered summary,6M preparation.
+- `world.resolvePaletteStyle({text,slot,point,targetId})` — detached resolved recipe/source,6M preparation.
+- `world.resolvePaletteJunction({text,junctionId})` — actual junction fallback,6M preparation.
+
+Requests are closed; results are deeply frozen. Inspection/resolution report `inspectionOnly:true`. They do not clear a review, allocate accepted IDs, edit accepted pixels/geometry, alter history or publish worldChanged. Diagnostic observations are allowed. Malformed data uses existing diagnostics; unsupported format/domain/material capabilities refuse, and exhausted meters/capacity refuse with `RESOURCE_EXHAUSTED`. No partial installation can occur because no install/edit path exists.
+
+Pure engine helpers provide validated canonical pack/state encoding and decoding. Duplicate/escaped/unsafe JSON keys, invalid UTF-8/surrogates, accessors, sparse arrays and unsupported fields refuse. JSON Schema cannot express every graph/topology/canonical-byte invariant; the full metered validator remains mandatory.

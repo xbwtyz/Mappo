@@ -1,0 +1,29 @@
+{
+  "format": "mappo-style-pack",
+  "formatVersion": 1,
+  "requiredDomains": [
+    "mappo.palette/1"
+  ],
+  "lineage": "11111111111111111111111111111111",
+  "revision": 1,
+  "name": "Neutral example",
+  "metadata": {
+    "author": "MappoStudio",
+    "description": "Minimal original colour-only authoring example",
+    "license": "CC0-1.0"
+  },
+  "recipes": [
+    {
+      "key": "ground",
+      "name": "Neutral ground",
+      "slot": "ground.fill",
+      "material": {
+        "kind": "solid",
+        "color": "#d8decfff"
+      },
+      "opacity": 1,
+      "edge": null
+    }
+  ],
+  "resources": []
+}

@@ -1,3 +1,4 @@
+import {nwValidatePalettePack,nwValidatePaletteState} from './world-palette.js';
 import {nwValidateGeometry} from './world-geometry.js';
 import {nwPreparationFrozenSeen} from './acceleration-clock.js';
 import {accelerationClock} from './acceleration-clock.js';
@@ -304,3 +305,15 @@ export function nwExportAssetPack(project,definitionIds,m=nwCreateStructureMeter
  const illustrated=resources.length>0,pack={format:'mappo-asset-pack',formatVersion:illustrated?2:1,requiredDomains:['mappo.assets/1',...(rows.some(e=>{m.spend();return e.payload.assetKind==='functional-building';})?['mappo.functional-assets/1']:[]),...(illustrated?['mappo.imagery/1','mappo.image-placement/1','mappo.shared-imagery/1']:[])],definitions:rows.map((e,k)=>{m.spend();return {key:'stamp-'+(k+1),name:e.payload.name,assetKind:e.payload.assetKind,height:e.payload.height,polygons:e.geometry.polygons,...(e.payload.assetKind==='functional-building'?{ports:e.payload.ports}:{}),...(e.payload.imageResourceId?{imageKey:imageKeys.get(e.payload.imageResourceId),imagePlacement:e.payload.imagePlacement}:{})};}),...(illustrated?{resources}:{})};
  nwAssetPackValidate(pack,m);return new TextDecoder().decode(nwArchiveWrite(pack,m));
 }
+
+// RP-01 shares the exact bounded duplicate-key scanner/canonical writer.
+// These detached formats are not accepted city envelopes or install authority.
+export function nwPaletteParseText(text,m=nwCreateStructureMeter()){
+ if(!nwIsNativeWorkMeter(m))nwArchiveFail('native palette meter required');
+ if(typeof text!=='string'||!text.length||text.length>NW_ARCHIVE_LIMITS.bytes)nwArchiveFail('palette text/byte limit','RESOURCE_EXHAUSTED');
+ m.spend(1+Math.ceil(text.length/64));nwArchiveUnicode(text);return nwArchiveParse(new TextEncoder().encode(text),m);
+}
+export function nwDecodePalettePackText(text,m=nwCreateStructureMeter(2000000)){return nwValidatePalettePack(nwPaletteParseText(text,m),m);}
+export function nwEncodePalettePack(pack,m=nwCreateStructureMeter(2000000)){return new TextDecoder().decode(nwArchiveWrite(nwValidatePalettePack(pack,m).pack,m));}
+export function nwDecodePaletteStateText(text,project,m=nwCreateStructureMeter()){return nwValidatePaletteState(nwPaletteParseText(text,m),project,m);}
+export function nwEncodePaletteState(state,project,m=nwCreateStructureMeter()){return new TextDecoder().decode(nwArchiveWrite(nwValidatePaletteState(state,project,m).state,m));}

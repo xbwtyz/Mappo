@@ -87,3 +87,6 @@ export function buildIllustratedCollectionBaseline(){return buildFrozenBaseline(
 
 // Qualified illustrated stamps and shared artwork, frozen before portable packs.
 export function buildPortableIllustratedBaseline(){return buildFrozenBaseline('152b24e37ce833219ac7562b4f0972dae498bb79','fc2c325d1e7653424254fd2f108f3a12227c76312826ec450acd70d0d16e515a');}
+
+// RI-04 runtime and RI-05 infrastructure frozen before the Palette foundation.
+export function buildPaletteFoundationBaseline(){return buildFrozenBaseline('9f820f55d3cf7d7b0e23deeef536154a690fd4d0','9ddf6bff892aed27e464369585a0a346c304f8e7ce98513ac2b312034e13dcfb');}

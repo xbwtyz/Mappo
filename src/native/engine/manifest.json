@@ -101,7 +101,7 @@
     },
     {
       "name": "world-archive.js",
-      "sha256": "4c53c97f803288254775e0d3ffa080dd1f53923db72223075c109ebc737730d0",
+      "sha256": "6ca18ab35a04ecd98ef05d5de0656b3bd582df858bfff4fec2ff8f55e9d03e8c",
       "bytes": 17825
     },
     {
@@ -183,6 +183,10 @@
       "name": "world-ledger.js",
       "sha256": "dbf4a842011fa9307d76148ee7ceda770ef3e456f9e3851c79e92dd44113746b",
       "bytes": 4442
+    },
+    {
+      "name": "world-palette.js",
+      "sha256": "9ca4d9c7143229798159fc848c0eca6c33c085db33adaafd50fa0308ea83fdb8"
     },
     {
       "name": "world-path-vertices.js",

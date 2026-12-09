@@ -110,5 +110,6 @@
     "featureTestCredit": false
   },
   "rollback": "Reviewable documentation revert; no accepted user world or runtime changes.",
-  "nextAction": "Review contract and request approval for RP-01; implementation remains unstarted."
+  "nextAction": "RP-01 subsequently approved and implemented; independently verify its follow-up checkpoint and hosted evidence before continuing. RP-02 and RP-10 remain separate approval boundaries.",
+  "followUpCheckpoint": "docs/development/checkpoints/royal-palette-rp01.json"
 }

@@ -907,6 +907,35 @@
         "U-08D3: disconnected frontage root can obstruct another corridor without reconnecting itself"
       ],
       "deferred": []
+    },
+    {
+      "file": "tests/native-palette.test.js",
+      "fast": [
+        "RP-01 closed solid pack round trips canonically without mutating caller data",
+        "RP-01 every surface slot has bounded applicable material and edge grammar",
+        "RP-01 shared raster references preserve exact bytes and enforce closed domains and closure",
+        "RP-01 pack parser rejects duplicate escaped unsafe fields unsupported features and corrupt UTF data",
+        "RP-01 accessors prototypes symbols sparse arrays and executable fields never execute during validation",
+        "RP-01 canonical numbers colours sizes anchors lineage revisions and logical keys reject ambiguous values",
+        "RP-01 region precedence is explicit ordered slot inheritance with included boundaries and physical holes",
+        "RP-01 object overrides win only their compatible slots and clearing them resumes inheritance",
+        "RP-01 junction fallback derives actual incident roads and stable identities never caller ordering",
+        "RP-01 contextual bindings refuse missing targets regions wrong slots duplicate layers and references",
+        "RP-01 polygon and stroke paint masks preserve layer operation order and exact portable source",
+        "RP-01 invalid paint geometry brush extents eraser bindings and duplicate operations refuse atomically",
+        "RP-01 existing world and planned libraries bindings layers and operations share unchanged record capacity",
+        "RP-01 read inspection rejects exhausted or forged work meters without changing data",
+        "RP-01 API exposes frozen contract metered summaries and no city edit or install authority",
+        "RP-01 public context resolution and inspection leave accepted city history save and active work unchanged",
+        "RP-01 detached formats cannot be smuggled into city saves or old asset pack readers",
+        "RP-01 versioned manifest exposes exactly the actual local API with closed new requests",
+        "RP-01 existing decoded city pixels and new libraries use one shared image allowance",
+        "RP-01 inspection resolves detached material data in a real 2048 building context within unchanged preparation work",
+        "RP-01 same-run receipts reject missing reads foreign identities changed budgets mutations or premature editing credit",
+        "RP-01 local recipe overrides preserve immutable installed base and clearing restores inherited base values",
+        "RP-01 standalone HTML foundation compiles without concatenated module identifier collisions"
+      ],
+      "deferred": []
     }
   ]
 }

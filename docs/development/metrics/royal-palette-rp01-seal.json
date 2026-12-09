@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "campaign": "RP-01 The Palette Foundation",
+  "baselineSource": "9f820f55d3cf7d7b0e23deeef536154a690fd4d0",
+  "baselineSha256": "9ddf6bff892aed27e464369585a0a346c304f8e7ce98513ac2b312034e13dcfb",
+  "candidate": {
+    "source": null,
+    "sha256": "cb0b5d36bcc2bd81c16c71c2e6a715ee6274578ed76ad501359fc450fd324433",
+    "bytes": 1449690,
+    "stage": "NW-09 development preview"
+  },
+  "apiVersion": "0.62.0",
+  "schemaVersion": 12,
+  "engineModules": 45,
+  "status": "local-focused-evidence; exact-head hosted qualification pending"
+}
