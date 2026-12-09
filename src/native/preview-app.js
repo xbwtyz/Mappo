@@ -1047,7 +1047,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-revision').textContent=String(view.revision);
   const v=view.document.workspace?.view;
   if(!keep){camera=v&&!v.fitOnLoad?{...v.camera}:null;canvasCenter=null;layoutFitPending=false;}gesture=null;selectedId=null;selectedIds=[];
-  const list=el('nw-entity'),entities=w.entities.filter(e=>e.kind!=='assetDefinition').sort((a,b)=>a.kind<b.kind?-1:a.kind>b.kind?1:a.id<b.id?-1:a.id>b.id?1:0);
+  const list=el('nw-entity'),entities=w.entities.filter(e=>!['assetDefinition','imageResource'].includes(e.kind)).sort((a,b)=>a.kind<b.kind?-1:a.kind>b.kind?1:a.id<b.id?-1:a.id>b.id?1:0);
   syncAcceptedOptions(list,[['','No selection'],...entities.map(e=>[e.id,e.kind+' · '+e.id.slice(e.id.lastIndexOf(':')+1)])]);
   for(const field of ['nw-road-start','nw-road-end']){
    const select=el(field),prior=select.value,rows=[['','Choose junction']];
@@ -1528,9 +1528,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     if(request.targetIds.length!==selectedIds.length||!request.targetIds.every(id=>selectedIds.includes(id)))inspectSelection(request.targetIds);
     review=host.previewClearance(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — group deletion';return review;
    }
-   if(['asset-import','asset-capture','asset-functionalize','asset-instantiate','asset-detach','asset-retire-definition','asset-remove-preserve','asset-rename','building-height','building-image-attach','building-image-remove','building-image-create','building-image-align'].includes(request.operation)||nwIsBridgeIntent(request)||['create','reshape','split','building-create','land-merge','land-shared-edge','container-create','container-reshape','container-retire','admin-attach','admin-detach','admin-reassign','retire','policy'].includes(request.operation)){
+   if(['asset-import','asset-capture','asset-functionalize','asset-instantiate','asset-detach','asset-retire-definition','asset-remove-preserve','asset-rename','building-height','building-image-attach','building-image-remove','building-image-create','building-image-align','image-resource-retire'].includes(request.operation)||nwIsBridgeIntent(request)||['create','reshape','split','building-create','land-merge','land-shared-edge','container-create','container-reshape','container-retire','admin-attach','admin-detach','admin-reassign','retire','policy'].includes(request.operation)){
     if(request.operation.startsWith('admin-')){const source=request.sourceId||host.view().document.project.world.relations.find(r=>r.id===request.relationId)?.sourceId;if(source&&selectedId!==source)inspect(source);}
-    else if(request.targetId&&!['policy','asset-retire-definition','asset-remove-preserve','asset-rename'].includes(request.operation)&&selectedId!==request.targetId)inspect(request.targetId);
+    else if(request.targetId&&!['policy','asset-retire-definition','asset-remove-preserve','asset-rename','image-resource-retire'].includes(request.operation)&&selectedId!==request.targetId)inspect(request.targetId);
     review=request.operation==='policy'?host.previewPolicy(request):request.operation==='retire'?host.previewClearance(request):host.previewLand(request);
     displayRoadReview(true);if(request.operation==='bridge-end-adjust'&&review.effects.some(e=>e.kind==='bridgeSpan'&&e.action==='create')){el('nw-preview-label').textContent='REVIEW — separate bridge sections · E applies · Esc cancels';status('Review separation into two independently editable bridge sections');}return review;
    }

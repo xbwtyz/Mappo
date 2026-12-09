@@ -81,3 +81,6 @@ export function buildPaintedFootprintBaseline(){return buildFrozenBaseline('c8a2
 
 // Qualified RI-01 plus live physical-footprint preview, frozen before RI-02.
 export function buildArtistHandBaseline(){return buildFrozenBaseline('bab85d9f9287b00235a8db29fea85fb2f3b54b9b','562731afa2571b981bd856f2719efbb9399e902b673e7edf7870b2fcafc59952');}
+
+// Qualified independent artwork alignment, frozen before illustrated stamps.
+export function buildIllustratedCollectionBaseline(){return buildFrozenBaseline('4f9221efd4ba27b655746c7e87a11800ee8d8806','0fbc67d30438cf92ac7d76a461b53a839a893d03e02f4264cbb0206f3e8915aa');}

@@ -208,3 +208,7 @@ Adds read-only `world.exportAssetPack(definitionIds)` and reviewed `asset-import
 ## 0.59.0 — The Artist's Hand
 
 Adds `edit.imageAlignment`, the closed `building-image-align` request and optional `placement` on image attach/create. Explicit artwork alignment is a local affine frame with opacity and physical clipping, carried by whole-object transforms and preserved during physical vertex editing. City saves require `mappo.image-placement/1` when alignment is present. Schema12, all existing limits and all previous API directories remain unchanged. Image-bearing stamps remain separately scoped to RI-03.
+
+## 0.60.0 — The Illustrated Collection
+
+Adds illustrated decorative/functional stamp capture and placement, immutable shared `imageResource` entities and the closed `image-resource-retire` request. Per-copy image appearance remains independent; source access is never copied and destination access is independently validated. Resources count toward the same entity and decoded-pixel allowances; city saves require `mappo.shared-imagery/1`. Image-bearing standalone pack export refuses explicitly until RI-04. Schema12, all limits and prior API directories remain preserved.

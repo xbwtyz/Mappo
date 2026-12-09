@@ -53,7 +53,7 @@ function nwArchiveWorkspace(w,m){
 function nwArchiveEnvelope(document,m){
  const d=nwArchiveRecord(document,NW_ARCHIVE_KEYS,['workspace','requiredDomains'],m,'envelope');
  if(d.format!=='mappo-project'||![1,2].includes(d.formatVersion))nwArchiveFail('unsupported portable format','UNSUPPORTED_CAPABILITY');
- const domains=d.requiredDomains,known=['mappo.waters/1','mappo.bridges/1','mappo.bridge-appearance/1','mappo.assets/1','mappo.functional-assets/1','mappo.asset-scale/1','mappo.asset-frontage/1','mappo.imagery/1','mappo.image-placement/1'];
+ const domains=d.requiredDomains,known=['mappo.waters/1','mappo.bridges/1','mappo.bridge-appearance/1','mappo.assets/1','mappo.functional-assets/1','mappo.asset-scale/1','mappo.asset-frontage/1','mappo.imagery/1','mappo.image-placement/1','mappo.shared-imagery/1'];
  if(d.formatVersion===1&&Object.hasOwn(d,'requiredDomains')||d.formatVersion===2&&(!Array.isArray(domains)||!domains.length||domains.length>known.length||domains.some((v,k)=>!known.includes(v)||k>0&&known.indexOf(v)<=known.indexOf(domains[k-1]))||domains.includes(known[1])&&!domains.includes(known[0])||domains.includes(known[2])&&!domains.includes(known[1])))nwArchiveFail('unsupported portable format: required domain missing or unsupported','UNSUPPORTED_CAPABILITY');
  nwArchiveText(d.documentId,200,'document identity');
  if(!/^d:[a-f0-9]{32}$/.test(d.documentId))nwArchiveFail('native document identity');
@@ -71,7 +71,8 @@ function nwArchiveEnvelope(document,m){
  if(d.project.world.entities.some(e=>{m.spend();return Object.hasOwn(e.payload,'assetFrontage');})&&(d.formatVersion!==2||!domains.includes('mappo.asset-frontage/1')))nwArchiveFail('stamp frontage requires supported asset frontage domain','UNSUPPORTED_CAPABILITY');
  // One existing imagery census also checks alignment, preserving the full
  // no-image city work allowance instead of adding a second inventory scan.
- let pixels=false,placement=false;for(const e of d.project.world.entities){m.spend();if(Object.hasOwn(e.payload,'imagery'))pixels=true;if(Object.hasOwn(e.payload,'imagePlacement'))placement=true;if(pixels&&placement)break;}
+ let pixels=false,placement=false,shared=false;for(const e of d.project.world.entities){m.spend();if(Object.hasOwn(e.payload,'imagery'))pixels=true;if(Object.hasOwn(e.payload,'imagePlacement'))placement=true;if(e.kind==='imageResource'||Object.hasOwn(e.payload,'imageResourceId'))shared=true;}
+ if(shared&&(d.formatVersion!==2||!domains.includes('mappo.shared-imagery/1')))nwArchiveFail('shared artwork requires supported shared imagery domain','UNSUPPORTED_CAPABILITY');
  if(placement&&(d.formatVersion!==2||!domains.includes('mappo.image-placement/1')))nwArchiveFail('artwork alignment requires image placement domain','UNSUPPORTED_CAPABILITY');
  if(pixels&&(d.formatVersion!==2||!domains.includes('mappo.imagery/1')))nwArchiveFail('imagery requires supported imagery domain','UNSUPPORTED_CAPABILITY');
  const suffix=d.documentId.slice(2);
@@ -290,7 +291,7 @@ export function nwDecodeAssetPackText(text,m=nwCreateStructureMeter()){
 export function nwExportAssetPack(project,definitionIds,m=nwCreateStructureMeter(2000000)){
  if(!Array.isArray(definitionIds)||Object.getPrototypeOf(definitionIds)!==Array.prototype||!definitionIds.length||definitionIds.length>NW_LIMITS.entities||Reflect.ownKeys(definitionIds).length!==definitionIds.length+1)nwArchiveFail('select one or more definitions');
  const wanted=new Set();for(let k=0;k<definitionIds.length;k++){m.spend();const d=Object.getOwnPropertyDescriptor(definitionIds,String(k));if(!d?.enumerable||!Object.hasOwn(d,'value')||typeof d.value!=='string'||d.value.length>128||wanted.has(d.value))nwArchiveFail('invalid or duplicate definition selection');wanted.add(d.value);}
- const rows=[];for(const e of project.world.entities){m.spend();if(wanted.has(e.id)){if(e.kind!=='assetDefinition')nwArchiveFail('select stored stamp definitions');rows.push(e);}}
+ const rows=[];for(const e of project.world.entities){m.spend();if(wanted.has(e.id)){if(e.kind!=='assetDefinition')nwArchiveFail('select stored stamp definitions');if(e.payload.imageResourceId)nwArchiveFail('Image-bearing stamp packs arrive in RI-04; artwork was not exported','UNSUPPORTED_CAPABILITY');rows.push(e);}}
  if(rows.length!==wanted.size)nwArchiveFail('missing selected definition');rows.sort((a,b)=>nwArchiveOrder(a.id,b.id,m));
  const pack={format:'mappo-asset-pack',formatVersion:1,requiredDomains:['mappo.assets/1',...(rows.some(e=>{m.spend();return e.payload.assetKind==='functional-building';})?['mappo.functional-assets/1']:[])],definitions:rows.map((e,k)=>{m.spend();return {key:'stamp-'+(k+1),name:e.payload.name,assetKind:e.payload.assetKind,height:e.payload.height,polygons:e.geometry.polygons,...(e.payload.assetKind==='functional-building'?{ports:e.payload.ports}:{})};})};
  nwAssetPackValidate(pack,m);return new TextDecoder().decode(nwArchiveWrite(pack,m));

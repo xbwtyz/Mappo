@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "campaign": "RI-03 The Illustrated Collection",
+  "baselineSource": "4f9221efd4ba27b655746c7e87a11800ee8d8806",
+  "baselineSha256": "0fbc67d30438cf92ac7d76a461b53a839a893d03e02f4264cbb0206f3e8915aa",
+  "candidate": {
+    "source": null,
+    "sha256": "fc2c325d1e7653424254fd2f108f3a12227c76312826ec450acd70d0d16e515a",
+    "bytes": 1426830,
+    "stage": "NW-09 development preview"
+  },
+  "scope": "Local source/build seal; hosted qualification pending. Every previous frozen seal is retained."
+}

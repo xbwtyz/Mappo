@@ -1,0 +1,6294 @@
+{
+  "version": 1,
+  "campaign": "RI-03 The Illustrated Collection",
+  "source": null,
+  "baselineSource": "4f9221efd4ba27b655746c7e87a11800ee8d8806",
+  "candidate": {
+    "source": null,
+    "sha256": "fc2c325d1e7653424254fd2f108f3a12227c76312826ec450acd70d0d16e515a",
+    "bytes": 1426830,
+    "stage": "NW-09 development preview"
+  },
+  "coverage": "Local focused evidence; source/run/attempt intentionally null. No hosted or image-bearing actual2K qualification claim.",
+  "node": {
+    "core": 117,
+    "affected": 121,
+    "preview": 83,
+    "frozen": 3,
+    "ciControls": 30,
+    "totalPrecommit": 354,
+    "imageryCases": 35,
+    "newImageryCases": 12,
+    "postcommitInventory": "Run the five existing inventory checks after committing; dirty checkout is not exempted."
+  },
+  "browser": {
+    "chromium": {
+      "collection": {
+        "version": 1,
+        "kind": "royal-assets-collection",
+        "source": null,
+        "sha256": "fc2c325d1e7653424254fd2f108f3a12227c76312826ec450acd70d0d16e515a",
+        "bytes": 1426830,
+        "stage": "NW-09 development preview",
+        "inputSha256": "d2300214cfd387ee54c1deb58f87eb7556126289b58a1084b50165934af7765a",
+        "engine": "chromium",
+        "runId": null,
+        "attempt": null,
+        "offline": true,
+        "errors": [],
+        "network": [],
+        "proofs": [
+          {
+            "label": "capture",
+            "review": {
+              "spent": 1505,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2544,
+              "remaining": 3997456,
+              "scribe": {
+                "calls": 2,
+                "reused": 2,
+                "bytes": 2093
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1757,
+              "remaining": 5998243
+            }
+          },
+          {
+            "label": "capture-second",
+            "review": {
+              "spent": 2241,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3408,
+              "remaining": 3996592,
+              "scribe": {
+                "calls": 2,
+                "reused": 4,
+                "bytes": 3041
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2545,
+              "remaining": 5997455
+            }
+          },
+          {
+            "label": "capture-blank",
+            "review": {
+              "spent": 2405,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 4269,
+              "remaining": 3995731,
+              "scribe": {
+                "calls": 2,
+                "reused": 6,
+                "bytes": 3981
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 3333,
+              "remaining": 5996667
+            }
+          },
+          {
+            "label": "capture-context",
+            "review": {
+              "spent": 2570,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 5131,
+              "remaining": 3994869,
+              "scribe": {
+                "calls": 2,
+                "reused": 8,
+                "bytes": 4911
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4121,
+              "remaining": 5995879
+            }
+          },
+          {
+            "label": "capture-whitespace",
+            "review": {
+              "spent": 2735,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6002,
+              "remaining": 3993998,
+              "scribe": {
+                "calls": 2,
+                "reused": 10,
+                "bytes": 5841
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4910,
+              "remaining": 5995090
+            }
+          },
+          {
+            "label": "place-0",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2982,
+              "remaining": 1997018,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6943,
+              "remaining": 3993057,
+              "scribe": {
+                "calls": 2,
+                "reused": 12,
+                "bytes": 6846
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 5740,
+              "remaining": 5994260
+            }
+          },
+          {
+            "label": "place-37",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3115,
+              "remaining": 1996885,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 7834,
+              "remaining": 3992166,
+              "scribe": {
+                "calls": 2,
+                "reused": 14,
+                "bytes": 7925
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6572,
+              "remaining": 5993428
+            }
+          },
+          {
+            "label": "rotate-37",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2943,
+              "remaining": 1997057,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8927,
+              "remaining": 3991073,
+              "scribe": {
+                "calls": 2,
+                "reused": 15,
+                "bytes": 8480
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6584,
+              "remaining": 5993416
+            }
+          },
+          {
+            "label": "place-minus90",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3347,
+              "remaining": 1996653,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8804,
+              "remaining": 3991196,
+              "scribe": {
+                "calls": 2,
+                "reused": 16,
+                "bytes": 9035
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7416,
+              "remaining": 5992584
+            }
+          },
+          {
+            "label": "rotate-minus90",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3142,
+              "remaining": 1996858,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 9869,
+              "remaining": 3990131,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 9592
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7395,
+              "remaining": 5992605
+            }
+          },
+          {
+            "label": "detach",
+            "review": {
+              "spent": 2069,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8761,
+              "remaining": 3991239,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 9551
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7374,
+              "remaining": 5992626
+            }
+          },
+          {
+            "label": "resize-detached",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3988,
+              "remaining": 1996012,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 10738,
+              "remaining": 3989262,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 9525
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7374,
+              "remaining": 5992626
+            }
+          },
+          {
+            "label": "height-detached",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2644,
+              "remaining": 1997356,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8688,
+              "remaining": 3991312,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 9559
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7374,
+              "remaining": 5992626
+            }
+          },
+          {
+            "label": "remove-unused",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1717,
+              "remaining": 1998283,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8358,
+              "remaining": 3991642,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 9085
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6586,
+              "remaining": 5993414
+            }
+          },
+          {
+            "label": "destination-capture",
+            "review": {
+              "spent": 1506,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2528,
+              "remaining": 3997472,
+              "scribe": {
+                "calls": 2,
+                "reused": 2,
+                "bytes": 2104
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1756,
+              "remaining": 5998244
+            }
+          },
+          {
+            "label": "import-pack",
+            "review": {
+              "spent": 17804,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 16454,
+              "remaining": 3983546,
+              "scribe": {
+                "calls": 2,
+                "reused": 4,
+                "bytes": 4454
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4909,
+              "remaining": 5995091
+            }
+          },
+          {
+            "label": "place-import-1",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 4696,
+              "remaining": 1995304,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6914,
+              "remaining": 3993086,
+              "scribe": {
+                "calls": 2,
+                "reused": 12,
+                "bytes": 6830
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 5739,
+              "remaining": 5994261
+            }
+          },
+          {
+            "label": "place-import-2",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3113,
+              "remaining": 1996887,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 7791,
+              "remaining": 3992209,
+              "scribe": {
+                "calls": 2,
+                "reused": 14,
+                "bytes": 7846
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6570,
+              "remaining": 5993430
+            }
+          },
+          {
+            "label": "place-import-3",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3333,
+              "remaining": 1996667,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8752,
+              "remaining": 3991248,
+              "scribe": {
+                "calls": 2,
+                "reused": 16,
+                "bytes": 8862
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7402,
+              "remaining": 5992598
+            }
+          },
+          {
+            "label": "detach-imported",
+            "review": {
+              "spent": 2648,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8712,
+              "remaining": 3991288,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 9311
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7381,
+              "remaining": 5992619
+            }
+          },
+          {
+            "label": "resize-imported",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 4005,
+              "remaining": 1995995,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 10787,
+              "remaining": 3989213,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 9400
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7383,
+              "remaining": 5992617
+            }
+          },
+          {
+            "label": "height-imported",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2658,
+              "remaining": 1997342,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8736,
+              "remaining": 3991264,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 9549
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7383,
+              "remaining": 5992617
+            }
+          },
+          {
+            "label": "repeat-import",
+            "review": {
+              "spent": 19086,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 22775,
+              "remaining": 3977225,
+              "scribe": {
+                "calls": 2,
+                "reused": 18,
+                "bytes": 11423
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 10537,
+              "remaining": 5989463
+            }
+          },
+          {
+            "label": "rename-stamp",
+            "review": {
+              "spent": 2667,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 12162,
+              "remaining": 3987838,
+              "scribe": {
+                "calls": 2,
+                "reused": 25,
+                "bytes": 13302
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 10537,
+              "remaining": 5989463
+            }
+          },
+          {
+            "label": "remove-used",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3049,
+              "remaining": 1996951,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 12514,
+              "remaining": 3987486,
+              "scribe": {
+                "calls": 2,
+                "reused": 23,
+                "bytes": 12711
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 9706,
+              "remaining": 5990294
+            }
+          },
+          {
+            "label": "capture-functional",
+            "review": {
+              "spent": 1437,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3248,
+              "remaining": 3996752,
+              "scribe": {
+                "calls": 2,
+                "reused": 16,
+                "bytes": 5648
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2243,
+              "remaining": 5997757
+            }
+          },
+          {
+            "label": "place-functional-1",
+            "review": {
+              "spent": 3446,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 4978,
+              "remaining": 3995022,
+              "scribe": {
+                "calls": 2,
+                "reused": 18,
+                "bytes": 7395
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 3107,
+              "remaining": 5996893
+            }
+          },
+          {
+            "label": "place-functional-2",
+            "review": {
+              "spent": 4334,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6290,
+              "remaining": 3993710,
+              "scribe": {
+                "calls": 2,
+                "reused": 26,
+                "bytes": 10064
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4054,
+              "remaining": 5995946
+            }
+          },
+          {
+            "label": "place-functional-3",
+            "review": {
+              "spent": 4975,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 7716,
+              "remaining": 3992284,
+              "scribe": {
+                "calls": 2,
+                "reused": 34,
+                "bytes": 12736
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 5076,
+              "remaining": 5994924
+            }
+          },
+          {
+            "label": "capture-entrance-source",
+            "review": {
+              "spent": 1688,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2867,
+              "remaining": 3997133,
+              "scribe": {
+                "calls": 2,
+                "reused": 8,
+                "bytes": 3274
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1943,
+              "remaining": 5998057
+            }
+          },
+          {
+            "label": "choose-entrance",
+            "review": {
+              "spent": 2525,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3835,
+              "remaining": 3996165,
+              "scribe": {
+                "calls": 2,
+                "reused": 10,
+                "bytes": 4306
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2800,
+              "remaining": 5997200
+            }
+          },
+          {
+            "label": "place-oriented",
+            "review": {
+              "spent": 4788,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6269,
+              "remaining": 3993731,
+              "scribe": {
+                "calls": 2,
+                "reused": 12,
+                "bytes": 6340
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4347,
+              "remaining": 5995653
+            }
+          },
+          {
+            "label": "move-converted",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 8341,
+              "remaining": 1991659
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8118,
+              "remaining": 3991882,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 7816
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4347,
+              "remaining": 5995653
+            }
+          },
+          {
+            "label": "rotate-converted",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 5565,
+              "remaining": 1994435,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 9199,
+              "remaining": 3990801,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 7962
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4515,
+              "remaining": 5995485
+            }
+          },
+          {
+            "label": "detach-converted",
+            "review": {
+              "spent": 2839,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6238,
+              "remaining": 3993762,
+              "scribe": {
+                "calls": 2,
+                "reused": 19,
+                "bytes": 8000
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4479,
+              "remaining": 5995521
+            }
+          },
+          {
+            "label": "height-converted",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2177,
+              "remaining": 1997823,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6211,
+              "remaining": 3993789,
+              "scribe": {
+                "calls": 2,
+                "reused": 19,
+                "bytes": 7893
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4479,
+              "remaining": 5995521
+            }
+          },
+          {
+            "label": "resize-converted",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 9160,
+              "remaining": 1990840,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 11373,
+              "remaining": 3988627,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 8057
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4481,
+              "remaining": 5995519
+            }
+          },
+          {
+            "label": "remove-functional",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2409,
+              "remaining": 1997591,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 5392,
+              "remaining": 3994608,
+              "scribe": {
+                "calls": 2,
+                "reused": 19,
+                "bytes": 7662
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 3625,
+              "remaining": 5996375
+            }
+          },
+          {
+            "label": "place-sized-decorative",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2531,
+              "remaining": 1997469,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6002,
+              "remaining": 3993998,
+              "scribe": {
+                "calls": 2,
+                "reused": 18,
+                "bytes": 7849
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4568,
+              "remaining": 5995432
+            }
+          },
+          {
+            "label": "capture-size-template",
+            "review": {
+              "spent": 1438,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3249,
+              "remaining": 3996751,
+              "scribe": {
+                "calls": 2,
+                "reused": 16,
+                "bytes": 5654
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2243,
+              "remaining": 5997757
+            }
+          },
+          {
+            "label": "place-sized-functional",
+            "review": {
+              "spent": 3465,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 5006,
+              "remaining": 3994994,
+              "scribe": {
+                "calls": 2,
+                "reused": 18,
+                "bytes": 7511
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 3107,
+              "remaining": 5996893
+            }
+          },
+          {
+            "label": "capture-frontage-template",
+            "review": {
+              "spent": 1564,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3645,
+              "remaining": 3996355,
+              "scribe": {
+                "calls": 2,
+                "reused": 18,
+                "bytes": 6312
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2528,
+              "remaining": 5997472
+            }
+          },
+          {
+            "label": "place-frontage-choice",
+            "review": {
+              "spent": 3615,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 5391,
+              "remaining": 3994609,
+              "scribe": {
+                "calls": 2,
+                "reused": 20,
+                "bytes": 8080
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 3399,
+              "remaining": 5996601
+            }
+          },
+          {
+            "label": "capture-mixed-decorative",
+            "review": {
+              "spent": 1995,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3848,
+              "remaining": 3996152,
+              "scribe": {
+                "calls": 2,
+                "reused": 16,
+                "bytes": 5707
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2720,
+              "remaining": 5997280
+            }
+          },
+          {
+            "label": "capture-mixed-functional",
+            "review": {
+              "spent": 2163,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 4074,
+              "remaining": 3995926,
+              "scribe": {
+                "calls": 2,
+                "reused": 18,
+                "bytes": 6593
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 3020,
+              "remaining": 5996980
+            }
+          },
+          {
+            "label": "destination-mixed-capture",
+            "review": {
+              "spent": 1995,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3858,
+              "remaining": 3996142,
+              "scribe": {
+                "calls": 2,
+                "reused": 16,
+                "bytes": 5712
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2720,
+              "remaining": 5997280
+            }
+          },
+          {
+            "label": "import-mixed",
+            "review": {
+              "spent": 7348,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8714,
+              "remaining": 3991286,
+              "scribe": {
+                "calls": 2,
+                "reused": 18,
+                "bytes": 7075
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 3807,
+              "remaining": 5996193
+            }
+          },
+          {
+            "label": "place-mixed-functional",
+            "review": {
+              "spent": 4381,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6743,
+              "remaining": 3993257,
+              "scribe": {
+                "calls": 2,
+                "reused": 22,
+                "bytes": 9424
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4652,
+              "remaining": 5995348
+            }
+          },
+          {
+            "label": "repeat-mixed",
+            "review": {
+              "spent": 8321,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 10946,
+              "remaining": 3989054,
+              "scribe": {
+                "calls": 2,
+                "reused": 30,
+                "bytes": 11772
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 5743,
+              "remaining": 5994257
+            }
+          }
+        ],
+        "minimalPanel": true,
+        "instantCapture": true,
+        "thumbnail": true,
+        "contextCapture": true,
+        "automaticNames": true,
+        "sourcePreserved": true,
+        "independentInstances": true,
+        "cancel": true,
+        "history": true,
+        "panelReopened": true,
+        "saveOpen": true,
+        "detachedCustomization": true,
+        "unusedRetirement": true,
+        "lifecycleHistory": true,
+        "individualExport": true,
+        "multiExport": true,
+        "importCancel": true,
+        "namedImportPreview": true,
+        "crossCity": true,
+        "repeatImport": true,
+        "invalidImport": true,
+        "staleImport": true,
+        "importHistory": true,
+        "importSaveOpen": true,
+        "collectionManagement": true,
+        "functionalAssets": true,
+        "entranceLifecycle": true,
+        "previewSizing": true,
+        "frontagePlacement": true,
+        "functionalExchange": true,
+        "elapsedMs": 12687.121743
+      },
+      "imagery": {
+        "version": 1,
+        "kind": "royal-imagery-ri01",
+        "source": null,
+        "sha256": "fc2c325d1e7653424254fd2f108f3a12227c76312826ec450acd70d0d16e515a",
+        "bytes": 1426830,
+        "stage": "NW-09 development preview",
+        "inputSha256": "d2300214cfd387ee54c1deb58f87eb7556126289b58a1084b50165934af7765a",
+        "engine": "chromium",
+        "runId": null,
+        "attempt": null,
+        "offline": true,
+        "errors": [],
+        "network": [],
+        "proofs": [
+          {
+            "label": "attach-png",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1397,
+              "remaining": 1998603,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2786,
+              "remaining": 3997214,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 6042
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1161,
+              "remaining": 5998839
+            }
+          },
+          {
+            "label": "replace-jpeg",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1397,
+              "remaining": 1998603,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3004,
+              "remaining": 3996996,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10464
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1161,
+              "remaining": 5998839
+            }
+          },
+          {
+            "label": "replace-webp",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1397,
+              "remaining": 1998603,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2958,
+              "remaining": 3997042,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10464
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1161,
+              "remaining": 5998839
+            }
+          },
+          {
+            "label": "create-triangle",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1621,
+              "remaining": 1998379,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3483,
+              "remaining": 3996517,
+              "scribe": {
+                "calls": 2,
+                "reused": 2,
+                "bytes": 15362
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1565,
+              "remaining": 5998435
+            }
+          },
+          {
+            "label": "move-facade",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1625,
+              "remaining": 1998375
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 5840,
+              "remaining": 3994160
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1565,
+              "remaining": 5998435
+            }
+          },
+          {
+            "label": "rotate-facade",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1526,
+              "remaining": 1998474,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3606,
+              "remaining": 3996394,
+              "scribe": {
+                "calls": 2,
+                "reused": 3,
+                "bytes": 20310
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1566,
+              "remaining": 5998434
+            }
+          },
+          {
+            "label": "resize-facade",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2334,
+              "remaining": 1997666,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 4543,
+              "remaining": 3995457,
+              "scribe": {
+                "calls": 2,
+                "reused": 3,
+                "bytes": 20360
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1566,
+              "remaining": 5998434
+            }
+          },
+          {
+            "label": "remove-facade",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 955,
+              "remaining": 1999045,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2733,
+              "remaining": 3997267,
+              "scribe": {
+                "calls": 2,
+                "reused": 3,
+                "bytes": 15876
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1374,
+              "remaining": 5998626
+            }
+          },
+          {
+            "label": "functional-facade",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1967,
+              "remaining": 1998033,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 4170,
+              "remaining": 3995830,
+              "scribe": {
+                "calls": 2,
+                "reused": 15,
+                "bytes": 9657
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2124,
+              "remaining": 5997876
+            }
+          }
+        ],
+        "transparent": true,
+        "png": true,
+        "jpeg": true,
+        "webp": true,
+        "deliveredCoordinates": true,
+        "cancel": true,
+        "renderedFacade": true,
+        "physicalPicking": true,
+        "overhang": true,
+        "history": true,
+        "invalid": true,
+        "stale": true,
+        "saveOpen": true,
+        "functionalAccess": true,
+        "elapsedMs": 3870.049583000002
+      },
+      "artwork": {
+        "version": 1,
+        "kind": "royal-imagery-ri02",
+        "source": null,
+        "sha256": "fc2c325d1e7653424254fd2f108f3a12227c76312826ec450acd70d0d16e515a",
+        "bytes": 1426830,
+        "stage": "NW-09 development preview",
+        "inputSha256": "2a6919d155964acd2e1b331057c4e48d8c194ae78d7826be834d2b49dcb0fc3d",
+        "engine": "chromium",
+        "runId": null,
+        "attempt": null,
+        "offline": true,
+        "errors": [],
+        "network": [],
+        "proofs": [
+          {
+            "label": "attach-aligned",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1396,
+              "remaining": 1998604,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2663,
+              "remaining": 3997337,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 6004
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1148,
+              "remaining": 5998852
+            }
+          },
+          {
+            "label": "clip-courtyard",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1240,
+              "remaining": 1998760,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2615,
+              "remaining": 3997385,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10425
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1148,
+              "remaining": 5998852
+            }
+          },
+          {
+            "label": "unclip-courtyard",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1240,
+              "remaining": 1998760,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2622,
+              "remaining": 3997378,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10425
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1148,
+              "remaining": 5998852
+            }
+          },
+          {
+            "label": "offset-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1240,
+              "remaining": 1998760,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2618,
+              "remaining": 3997382,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10426
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1148,
+              "remaining": 5998852
+            }
+          },
+          {
+            "label": "rotate-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1244,
+              "remaining": 1998756,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2638,
+              "remaining": 3997362,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10492
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1149,
+              "remaining": 5998851
+            }
+          },
+          {
+            "label": "size-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1244,
+              "remaining": 1998756,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2708,
+              "remaining": 3997292,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10558
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1149,
+              "remaining": 5998851
+            }
+          },
+          {
+            "label": "fade-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1244,
+              "remaining": 1998756,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2650,
+              "remaining": 3997350,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10560
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1149,
+              "remaining": 5998851
+            }
+          },
+          {
+            "label": "edit-physical-vertex",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1847,
+              "remaining": 1998153,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3337,
+              "remaining": 3996663,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10562
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1149,
+              "remaining": 5998851
+            }
+          },
+          {
+            "label": "move-whole",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2112,
+              "remaining": 1997888
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 4000,
+              "remaining": 3996000
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1149,
+              "remaining": 5998851
+            }
+          },
+          {
+            "label": "rotate-whole",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1897,
+              "remaining": 1998103,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3261,
+              "remaining": 3996739,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10612
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1162,
+              "remaining": 5998838
+            }
+          },
+          {
+            "label": "scale-whole",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3744,
+              "remaining": 1996256,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 5404,
+              "remaining": 3994596,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 11017
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1148,
+              "remaining": 5998852
+            }
+          },
+          {
+            "label": "refit-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1831,
+              "remaining": 1998169,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2793,
+              "remaining": 3997207,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 11338
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1147,
+              "remaining": 5998853
+            }
+          }
+        ],
+        "holeClipping": true,
+        "physicalPicking": true,
+        "cancel": true,
+        "independentGeometry": true,
+        "renderedOpacity": true,
+        "fixedArtwork": true,
+        "wholeTransforms": true,
+        "invalid": true,
+        "history": true,
+        "hoverPreview": true,
+        "deliveredCoordinates": true,
+        "saveOpen": true,
+        "elapsedMs": 4027.229445000001
+      },
+      "illustrated": {
+        "version": 1,
+        "kind": "royal-imagery-ri03",
+        "source": null,
+        "sha256": "fc2c325d1e7653424254fd2f108f3a12227c76312826ec450acd70d0d16e515a",
+        "bytes": 1426830,
+        "stage": "NW-09 development preview",
+        "inputSha256": "ae42243972551e6d35e8cc755268927d4516dac0832c63a136ca0180eae905f3",
+        "engine": "chromium",
+        "runId": null,
+        "attempt": null,
+        "offline": true,
+        "errors": [],
+        "network": [],
+        "proofs": [
+          {
+            "label": "attach-decorative",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1657,
+              "remaining": 1998343,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3639,
+              "remaining": 3996361,
+              "scribe": {
+                "calls": 2,
+                "reused": 15,
+                "bytes": 8119
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2073,
+              "remaining": 5997927
+            }
+          },
+          {
+            "label": "capture-decorative",
+            "review": {
+              "spent": 2953,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 5101,
+              "remaining": 3994899,
+              "scribe": {
+                "calls": 2,
+                "reused": 15,
+                "bytes": 11812
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2947,
+              "remaining": 5997053
+            }
+          },
+          {
+            "label": "place-decorative-one",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3076,
+              "remaining": 1996924,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 5339,
+              "remaining": 3994661,
+              "scribe": {
+                "calls": 2,
+                "reused": 20,
+                "bytes": 13304
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 3866,
+              "remaining": 5996134
+            }
+          },
+          {
+            "label": "place-decorative-two",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3371,
+              "remaining": 1996629,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6417,
+              "remaining": 3993583,
+              "scribe": {
+                "calls": 2,
+                "reused": 22,
+                "bytes": 14670
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4791,
+              "remaining": 5995209
+            }
+          },
+          {
+            "label": "align-independent-copy",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2652,
+              "remaining": 1997348,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6448,
+              "remaining": 3993552,
+              "scribe": {
+                "calls": 2,
+                "reused": 23,
+                "bytes": 15357
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4791,
+              "remaining": 5995209
+            }
+          },
+          {
+            "label": "detach-illustrated-copy",
+            "review": {
+              "spent": 1969,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6394,
+              "remaining": 3993606,
+              "scribe": {
+                "calls": 2,
+                "reused": 23,
+                "bytes": 15301
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4771,
+              "remaining": 5995229
+            }
+          },
+          {
+            "label": "height-independent-copy",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1969,
+              "remaining": 1998031,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6382,
+              "remaining": 3993618,
+              "scribe": {
+                "calls": 2,
+                "reused": 23,
+                "bytes": 15243
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4771,
+              "remaining": 5995229
+            }
+          },
+          {
+            "label": "attach-functional",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2485,
+              "remaining": 1997515,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 7037,
+              "remaining": 3992963,
+              "scribe": {
+                "calls": 2,
+                "reused": 23,
+                "bytes": 18126
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4910,
+              "remaining": 5995090
+            }
+          },
+          {
+            "label": "capture-functional",
+            "review": {
+              "spent": 3336,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8087,
+              "remaining": 3991913,
+              "scribe": {
+                "calls": 2,
+                "reused": 23,
+                "bytes": 21759
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 5293,
+              "remaining": 5994707
+            }
+          },
+          {
+            "label": "place-functional-one",
+            "review": {
+              "spent": 5006,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 9196,
+              "remaining": 3990804,
+              "scribe": {
+                "calls": 2,
+                "reused": 28,
+                "bytes": 24081
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6292,
+              "remaining": 5993708
+            }
+          },
+          {
+            "label": "place-functional-two",
+            "review": {
+              "spent": 5818,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 10691,
+              "remaining": 3989309,
+              "scribe": {
+                "calls": 2,
+                "reused": 36,
+                "bytes": 27227
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7368,
+              "remaining": 5992632
+            }
+          },
+          {
+            "label": "remove-copy-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3586,
+              "remaining": 1996414,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 9671,
+              "remaining": 3990329,
+              "scribe": {
+                "calls": 2,
+                "reused": 43,
+                "bytes": 28654
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7334,
+              "remaining": 5992666
+            }
+          },
+          {
+            "label": "remove-decorative-stamp",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2985,
+              "remaining": 1997015,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 9807,
+              "remaining": 3990193,
+              "scribe": {
+                "calls": 2,
+                "reused": 42,
+                "bytes": 27829
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6494,
+              "remaining": 5993506
+            }
+          },
+          {
+            "label": "remove-source-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2761,
+              "remaining": 1997239,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8691,
+              "remaining": 3991309,
+              "scribe": {
+                "calls": 2,
+                "reused": 41,
+                "bytes": 27007
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6459,
+              "remaining": 5993541
+            }
+          },
+          {
+            "label": "remove-last-copy-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2749,
+              "remaining": 1997251,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8702,
+              "remaining": 3991298,
+              "scribe": {
+                "calls": 2,
+                "reused": 41,
+                "bytes": 26717
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6425,
+              "remaining": 5993575
+            }
+          },
+          {
+            "label": "retire-unused-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2465,
+              "remaining": 1997535,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8249,
+              "remaining": 3991751,
+              "scribe": {
+                "calls": 2,
+                "reused": 41,
+                "bytes": 23643
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6274,
+              "remaining": 5993726
+            }
+          }
+        ],
+        "alignmentPreserved": true,
+        "renderedThumbnail": true,
+        "exportRefusal": true,
+        "cancel": true,
+        "renderedGhost": true,
+        "deliveredCoordinates": true,
+        "renderedCopies": true,
+        "sharedPixels": true,
+        "independentCopy": true,
+        "functionalAccess": true,
+        "safeResourceOwnership": true,
+        "explicitUnusedRemoval": true,
+        "history": true,
+        "saveOpen": true,
+        "elapsedMs": 4418.008092
+      }
+    },
+    "firefox": {
+      "collection": {
+        "version": 1,
+        "kind": "royal-assets-collection",
+        "source": null,
+        "sha256": "fc2c325d1e7653424254fd2f108f3a12227c76312826ec450acd70d0d16e515a",
+        "bytes": 1426830,
+        "stage": "NW-09 development preview",
+        "inputSha256": "d2300214cfd387ee54c1deb58f87eb7556126289b58a1084b50165934af7765a",
+        "engine": "firefox",
+        "runId": null,
+        "attempt": null,
+        "offline": true,
+        "errors": [],
+        "network": [],
+        "proofs": [
+          {
+            "label": "capture",
+            "review": {
+              "spent": 1508,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2549,
+              "remaining": 3997451,
+              "scribe": {
+                "calls": 2,
+                "reused": 2,
+                "bytes": 2093
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1757,
+              "remaining": 5998243
+            }
+          },
+          {
+            "label": "capture-second",
+            "review": {
+              "spent": 2244,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3413,
+              "remaining": 3996587,
+              "scribe": {
+                "calls": 2,
+                "reused": 4,
+                "bytes": 3041
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2545,
+              "remaining": 5997455
+            }
+          },
+          {
+            "label": "capture-blank",
+            "review": {
+              "spent": 2407,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 4273,
+              "remaining": 3995727,
+              "scribe": {
+                "calls": 2,
+                "reused": 6,
+                "bytes": 3981
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 3333,
+              "remaining": 5996667
+            }
+          },
+          {
+            "label": "capture-context",
+            "review": {
+              "spent": 2571,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 5134,
+              "remaining": 3994866,
+              "scribe": {
+                "calls": 2,
+                "reused": 8,
+                "bytes": 4911
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4121,
+              "remaining": 5995879
+            }
+          },
+          {
+            "label": "capture-whitespace",
+            "review": {
+              "spent": 2735,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6004,
+              "remaining": 3993996,
+              "scribe": {
+                "calls": 2,
+                "reused": 10,
+                "bytes": 5841
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4910,
+              "remaining": 5995090
+            }
+          },
+          {
+            "label": "place-0",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2982,
+              "remaining": 1997018,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6945,
+              "remaining": 3993055,
+              "scribe": {
+                "calls": 2,
+                "reused": 12,
+                "bytes": 6845
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 5740,
+              "remaining": 5994260
+            }
+          },
+          {
+            "label": "place-37",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3119,
+              "remaining": 1996881,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 7840,
+              "remaining": 3992160,
+              "scribe": {
+                "calls": 2,
+                "reused": 14,
+                "bytes": 7923
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6572,
+              "remaining": 5993428
+            }
+          },
+          {
+            "label": "rotate-37",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2947,
+              "remaining": 1997053,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8926,
+              "remaining": 3991074,
+              "scribe": {
+                "calls": 2,
+                "reused": 15,
+                "bytes": 8479
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6584,
+              "remaining": 5993416
+            }
+          },
+          {
+            "label": "place-minus90",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3351,
+              "remaining": 1996649,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8829,
+              "remaining": 3991171,
+              "scribe": {
+                "calls": 2,
+                "reused": 16,
+                "bytes": 9035
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7416,
+              "remaining": 5992584
+            }
+          },
+          {
+            "label": "rotate-minus90",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3146,
+              "remaining": 1996854,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 9895,
+              "remaining": 3990105,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 9592
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7395,
+              "remaining": 5992605
+            }
+          },
+          {
+            "label": "detach",
+            "review": {
+              "spent": 2066,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8776,
+              "remaining": 3991224,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 9551
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7374,
+              "remaining": 5992626
+            }
+          },
+          {
+            "label": "resize-detached",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3982,
+              "remaining": 1996018,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 10748,
+              "remaining": 3989252,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 9525
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7374,
+              "remaining": 5992626
+            }
+          },
+          {
+            "label": "height-detached",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2641,
+              "remaining": 1997359,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8701,
+              "remaining": 3991299,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 9559
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7374,
+              "remaining": 5992626
+            }
+          },
+          {
+            "label": "remove-unused",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1717,
+              "remaining": 1998283,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8348,
+              "remaining": 3991652,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 9085
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6586,
+              "remaining": 5993414
+            }
+          },
+          {
+            "label": "destination-capture",
+            "review": {
+              "spent": 1509,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2533,
+              "remaining": 3997467,
+              "scribe": {
+                "calls": 2,
+                "reused": 2,
+                "bytes": 2104
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1756,
+              "remaining": 5998244
+            }
+          },
+          {
+            "label": "import-pack",
+            "review": {
+              "spent": 17805,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 16458,
+              "remaining": 3983542,
+              "scribe": {
+                "calls": 2,
+                "reused": 4,
+                "bytes": 4454
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4909,
+              "remaining": 5995091
+            }
+          },
+          {
+            "label": "place-import-1",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 4697,
+              "remaining": 1995303,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6918,
+              "remaining": 3993082,
+              "scribe": {
+                "calls": 2,
+                "reused": 12,
+                "bytes": 6846
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 5739,
+              "remaining": 5994261
+            }
+          },
+          {
+            "label": "place-import-2",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3118,
+              "remaining": 1996882,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 7799,
+              "remaining": 3992201,
+              "scribe": {
+                "calls": 2,
+                "reused": 14,
+                "bytes": 7894
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6570,
+              "remaining": 5993430
+            }
+          },
+          {
+            "label": "place-import-3",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3338,
+              "remaining": 1996662,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8767,
+              "remaining": 3991233,
+              "scribe": {
+                "calls": 2,
+                "reused": 16,
+                "bytes": 8942
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7403,
+              "remaining": 5992597
+            }
+          },
+          {
+            "label": "detach-imported",
+            "review": {
+              "spent": 2652,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8753,
+              "remaining": 3991247,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 9407
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7382,
+              "remaining": 5992618
+            }
+          },
+          {
+            "label": "resize-imported",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 4011,
+              "remaining": 1995989,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 10830,
+              "remaining": 3989170,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 9494
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7384,
+              "remaining": 5992616
+            }
+          },
+          {
+            "label": "height-imported",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2662,
+              "remaining": 1997338,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8775,
+              "remaining": 3991225,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 9641
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7384,
+              "remaining": 5992616
+            }
+          },
+          {
+            "label": "repeat-import",
+            "review": {
+              "spent": 19098,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 22786,
+              "remaining": 3977214,
+              "scribe": {
+                "calls": 2,
+                "reused": 18,
+                "bytes": 11515
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 10537,
+              "remaining": 5989463
+            }
+          },
+          {
+            "label": "rename-stamp",
+            "review": {
+              "spent": 2664,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 12154,
+              "remaining": 3987846,
+              "scribe": {
+                "calls": 2,
+                "reused": 25,
+                "bytes": 13394
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 10537,
+              "remaining": 5989463
+            }
+          },
+          {
+            "label": "remove-used",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3045,
+              "remaining": 1996955,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 12525,
+              "remaining": 3987475,
+              "scribe": {
+                "calls": 2,
+                "reused": 23,
+                "bytes": 12803
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 9707,
+              "remaining": 5990293
+            }
+          },
+          {
+            "label": "capture-functional",
+            "review": {
+              "spent": 1437,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3248,
+              "remaining": 3996752,
+              "scribe": {
+                "calls": 2,
+                "reused": 16,
+                "bytes": 5648
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2243,
+              "remaining": 5997757
+            }
+          },
+          {
+            "label": "place-functional-1",
+            "review": {
+              "spent": 3441,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 4969,
+              "remaining": 3995031,
+              "scribe": {
+                "calls": 2,
+                "reused": 18,
+                "bytes": 7427
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 3087,
+              "remaining": 5996913
+            }
+          },
+          {
+            "label": "place-functional-2",
+            "review": {
+              "spent": 4311,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6262,
+              "remaining": 3993738,
+              "scribe": {
+                "calls": 2,
+                "reused": 26,
+                "bytes": 10160
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4015,
+              "remaining": 5995985
+            }
+          },
+          {
+            "label": "place-functional-3",
+            "review": {
+              "spent": 4945,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 7668,
+              "remaining": 3992332,
+              "scribe": {
+                "calls": 2,
+                "reused": 34,
+                "bytes": 12896
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 5017,
+              "remaining": 5994983
+            }
+          },
+          {
+            "label": "capture-entrance-source",
+            "review": {
+              "spent": 1687,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2866,
+              "remaining": 3997134,
+              "scribe": {
+                "calls": 2,
+                "reused": 8,
+                "bytes": 3274
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1943,
+              "remaining": 5998057
+            }
+          },
+          {
+            "label": "choose-entrance",
+            "review": {
+              "spent": 2522,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3832,
+              "remaining": 3996168,
+              "scribe": {
+                "calls": 2,
+                "reused": 10,
+                "bytes": 4305
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2800,
+              "remaining": 5997200
+            }
+          },
+          {
+            "label": "place-oriented",
+            "review": {
+              "spent": 4801,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6275,
+              "remaining": 3993725,
+              "scribe": {
+                "calls": 2,
+                "reused": 12,
+                "bytes": 6370
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4347,
+              "remaining": 5995653
+            }
+          },
+          {
+            "label": "move-converted",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 8357,
+              "remaining": 1991643
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8131,
+              "remaining": 3991869,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 7878
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4347,
+              "remaining": 5995653
+            }
+          },
+          {
+            "label": "rotate-converted",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 5571,
+              "remaining": 1994429,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 9205,
+              "remaining": 3990795,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 7989
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4515,
+              "remaining": 5995485
+            }
+          },
+          {
+            "label": "detach-converted",
+            "review": {
+              "spent": 2840,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6239,
+              "remaining": 3993761,
+              "scribe": {
+                "calls": 2,
+                "reused": 19,
+                "bytes": 7992
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4479,
+              "remaining": 5995521
+            }
+          },
+          {
+            "label": "height-converted",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2178,
+              "remaining": 1997822,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6212,
+              "remaining": 3993788,
+              "scribe": {
+                "calls": 2,
+                "reused": 19,
+                "bytes": 7885
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4479,
+              "remaining": 5995521
+            }
+          },
+          {
+            "label": "resize-converted",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 9161,
+              "remaining": 1990839,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 11379,
+              "remaining": 3988621,
+              "scribe": {
+                "calls": 2,
+                "reused": 17,
+                "bytes": 8052
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4481,
+              "remaining": 5995519
+            }
+          },
+          {
+            "label": "remove-functional",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2409,
+              "remaining": 1997591,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 5401,
+              "remaining": 3994599,
+              "scribe": {
+                "calls": 2,
+                "reused": 19,
+                "bytes": 7661
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 3625,
+              "remaining": 5996375
+            }
+          },
+          {
+            "label": "place-sized-decorative",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2535,
+              "remaining": 1997465,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6022,
+              "remaining": 3993978,
+              "scribe": {
+                "calls": 2,
+                "reused": 18,
+                "bytes": 7865
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4568,
+              "remaining": 5995432
+            }
+          },
+          {
+            "label": "capture-size-template",
+            "review": {
+              "spent": 1438,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3249,
+              "remaining": 3996751,
+              "scribe": {
+                "calls": 2,
+                "reused": 16,
+                "bytes": 5654
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2243,
+              "remaining": 5997757
+            }
+          },
+          {
+            "label": "place-sized-functional",
+            "review": {
+              "spent": 3462,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 5001,
+              "remaining": 3994999,
+              "scribe": {
+                "calls": 2,
+                "reused": 18,
+                "bytes": 7543
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 3087,
+              "remaining": 5996913
+            }
+          },
+          {
+            "label": "capture-frontage-template",
+            "review": {
+              "spent": 1564,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3645,
+              "remaining": 3996355,
+              "scribe": {
+                "calls": 2,
+                "reused": 18,
+                "bytes": 6312
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2528,
+              "remaining": 5997472
+            }
+          },
+          {
+            "label": "place-frontage-choice",
+            "review": {
+              "spent": 3631,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 5401,
+              "remaining": 3994599,
+              "scribe": {
+                "calls": 2,
+                "reused": 20,
+                "bytes": 8112
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 3400,
+              "remaining": 5996600
+            }
+          },
+          {
+            "label": "capture-mixed-decorative",
+            "review": {
+              "spent": 1996,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3849,
+              "remaining": 3996151,
+              "scribe": {
+                "calls": 2,
+                "reused": 16,
+                "bytes": 5707
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2720,
+              "remaining": 5997280
+            }
+          },
+          {
+            "label": "capture-mixed-functional",
+            "review": {
+              "spent": 2163,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 4074,
+              "remaining": 3995926,
+              "scribe": {
+                "calls": 2,
+                "reused": 18,
+                "bytes": 6593
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 3020,
+              "remaining": 5996980
+            }
+          },
+          {
+            "label": "destination-mixed-capture",
+            "review": {
+              "spent": 1996,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3859,
+              "remaining": 3996141,
+              "scribe": {
+                "calls": 2,
+                "reused": 16,
+                "bytes": 5712
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2720,
+              "remaining": 5997280
+            }
+          },
+          {
+            "label": "import-mixed",
+            "review": {
+              "spent": 7354,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8720,
+              "remaining": 3991280,
+              "scribe": {
+                "calls": 2,
+                "reused": 18,
+                "bytes": 7075
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 3807,
+              "remaining": 5996193
+            }
+          },
+          {
+            "label": "place-mixed-functional",
+            "review": {
+              "spent": 4396,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6752,
+              "remaining": 3993248,
+              "scribe": {
+                "calls": 2,
+                "reused": 22,
+                "bytes": 9453
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4652,
+              "remaining": 5995348
+            }
+          },
+          {
+            "label": "repeat-mixed",
+            "review": {
+              "spent": 8322,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 10948,
+              "remaining": 3989052,
+              "scribe": {
+                "calls": 2,
+                "reused": 30,
+                "bytes": 11830
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 5743,
+              "remaining": 5994257
+            }
+          }
+        ],
+        "minimalPanel": true,
+        "instantCapture": true,
+        "thumbnail": true,
+        "contextCapture": true,
+        "automaticNames": true,
+        "sourcePreserved": true,
+        "independentInstances": true,
+        "cancel": true,
+        "history": true,
+        "panelReopened": true,
+        "saveOpen": true,
+        "detachedCustomization": true,
+        "unusedRetirement": true,
+        "lifecycleHistory": true,
+        "individualExport": true,
+        "multiExport": true,
+        "importCancel": true,
+        "namedImportPreview": true,
+        "crossCity": true,
+        "repeatImport": true,
+        "invalidImport": true,
+        "staleImport": true,
+        "importHistory": true,
+        "importSaveOpen": true,
+        "collectionManagement": true,
+        "functionalAssets": true,
+        "entranceLifecycle": true,
+        "previewSizing": true,
+        "frontagePlacement": true,
+        "functionalExchange": true,
+        "elapsedMs": 19813.109744999998
+      },
+      "imagery": {
+        "version": 1,
+        "kind": "royal-imagery-ri01",
+        "source": null,
+        "sha256": "fc2c325d1e7653424254fd2f108f3a12227c76312826ec450acd70d0d16e515a",
+        "bytes": 1426830,
+        "stage": "NW-09 development preview",
+        "inputSha256": "d2300214cfd387ee54c1deb58f87eb7556126289b58a1084b50165934af7765a",
+        "engine": "firefox",
+        "runId": null,
+        "attempt": null,
+        "offline": true,
+        "errors": [],
+        "network": [],
+        "proofs": [
+          {
+            "label": "attach-png",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1409,
+              "remaining": 1998591,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2800,
+              "remaining": 3997200,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 6042
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1161,
+              "remaining": 5998839
+            }
+          },
+          {
+            "label": "replace-jpeg",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1409,
+              "remaining": 1998591,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3102,
+              "remaining": 3996898,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10464
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1161,
+              "remaining": 5998839
+            }
+          },
+          {
+            "label": "replace-webp",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1409,
+              "remaining": 1998591,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2997,
+              "remaining": 3997003,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10464
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1161,
+              "remaining": 5998839
+            }
+          },
+          {
+            "label": "create-triangle",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1632,
+              "remaining": 1998368,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3506,
+              "remaining": 3996494,
+              "scribe": {
+                "calls": 2,
+                "reused": 2,
+                "bytes": 15357
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1565,
+              "remaining": 5998435
+            }
+          },
+          {
+            "label": "move-facade",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1647,
+              "remaining": 1998353
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 5889,
+              "remaining": 3994111
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1565,
+              "remaining": 5998435
+            }
+          },
+          {
+            "label": "rotate-facade",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1538,
+              "remaining": 1998462,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3624,
+              "remaining": 3996376,
+              "scribe": {
+                "calls": 2,
+                "reused": 3,
+                "bytes": 20300
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1566,
+              "remaining": 5998434
+            }
+          },
+          {
+            "label": "resize-facade",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2343,
+              "remaining": 1997657,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 4587,
+              "remaining": 3995413,
+              "scribe": {
+                "calls": 2,
+                "reused": 3,
+                "bytes": 20346
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1566,
+              "remaining": 5998434
+            }
+          },
+          {
+            "label": "remove-facade",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 958,
+              "remaining": 1999042,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2738,
+              "remaining": 3997262,
+              "scribe": {
+                "calls": 2,
+                "reused": 3,
+                "bytes": 15857
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1374,
+              "remaining": 5998626
+            }
+          },
+          {
+            "label": "functional-facade",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1973,
+              "remaining": 1998027,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 4176,
+              "remaining": 3995824,
+              "scribe": {
+                "calls": 2,
+                "reused": 15,
+                "bytes": 9657
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2124,
+              "remaining": 5997876
+            }
+          }
+        ],
+        "transparent": true,
+        "png": true,
+        "jpeg": true,
+        "webp": true,
+        "deliveredCoordinates": true,
+        "cancel": true,
+        "renderedFacade": true,
+        "physicalPicking": true,
+        "overhang": true,
+        "history": true,
+        "invalid": true,
+        "stale": true,
+        "saveOpen": true,
+        "functionalAccess": true,
+        "elapsedMs": 6874.481265
+      },
+      "artwork": {
+        "version": 1,
+        "kind": "royal-imagery-ri02",
+        "source": null,
+        "sha256": "fc2c325d1e7653424254fd2f108f3a12227c76312826ec450acd70d0d16e515a",
+        "bytes": 1426830,
+        "stage": "NW-09 development preview",
+        "inputSha256": "2a6919d155964acd2e1b331057c4e48d8c194ae78d7826be834d2b49dcb0fc3d",
+        "engine": "firefox",
+        "runId": null,
+        "attempt": null,
+        "offline": true,
+        "errors": [],
+        "network": [],
+        "proofs": [
+          {
+            "label": "attach-aligned",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1408,
+              "remaining": 1998592,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2677,
+              "remaining": 3997323,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 6004
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1148,
+              "remaining": 5998852
+            }
+          },
+          {
+            "label": "clip-courtyard",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1252,
+              "remaining": 1998748,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2629,
+              "remaining": 3997371,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10425
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1148,
+              "remaining": 5998852
+            }
+          },
+          {
+            "label": "unclip-courtyard",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1252,
+              "remaining": 1998748,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2636,
+              "remaining": 3997364,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10425
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1148,
+              "remaining": 5998852
+            }
+          },
+          {
+            "label": "offset-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1252,
+              "remaining": 1998748,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2632,
+              "remaining": 3997368,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10426
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1148,
+              "remaining": 5998852
+            }
+          },
+          {
+            "label": "rotate-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1256,
+              "remaining": 1998744,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2652,
+              "remaining": 3997348,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10492
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1149,
+              "remaining": 5998851
+            }
+          },
+          {
+            "label": "size-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1256,
+              "remaining": 1998744,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2722,
+              "remaining": 3997278,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10558
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1149,
+              "remaining": 5998851
+            }
+          },
+          {
+            "label": "fade-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1256,
+              "remaining": 1998744,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2664,
+              "remaining": 3997336,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10560
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1149,
+              "remaining": 5998851
+            }
+          },
+          {
+            "label": "edit-physical-vertex",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1859,
+              "remaining": 1998141,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3351,
+              "remaining": 3996649,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10562
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1149,
+              "remaining": 5998851
+            }
+          },
+          {
+            "label": "move-whole",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2124,
+              "remaining": 1997876
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 4024,
+              "remaining": 3995976
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1149,
+              "remaining": 5998851
+            }
+          },
+          {
+            "label": "rotate-whole",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1909,
+              "remaining": 1998091,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3275,
+              "remaining": 3996725,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 10612
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1162,
+              "remaining": 5998838
+            }
+          },
+          {
+            "label": "scale-whole",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3756,
+              "remaining": 1996244,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 5418,
+              "remaining": 3994582,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 11017
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1147,
+              "remaining": 5998853
+            }
+          },
+          {
+            "label": "refit-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1843,
+              "remaining": 1998157,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2807,
+              "remaining": 3997193,
+              "scribe": {
+                "calls": 2,
+                "reused": 1,
+                "bytes": 11338
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 1147,
+              "remaining": 5998853
+            }
+          }
+        ],
+        "holeClipping": true,
+        "physicalPicking": true,
+        "cancel": true,
+        "independentGeometry": true,
+        "renderedOpacity": true,
+        "fixedArtwork": true,
+        "wholeTransforms": true,
+        "invalid": true,
+        "history": true,
+        "hoverPreview": true,
+        "deliveredCoordinates": true,
+        "saveOpen": true,
+        "elapsedMs": 7069.352280000001
+      },
+      "illustrated": {
+        "version": 1,
+        "kind": "royal-imagery-ri03",
+        "source": null,
+        "sha256": "fc2c325d1e7653424254fd2f108f3a12227c76312826ec450acd70d0d16e515a",
+        "bytes": 1426830,
+        "stage": "NW-09 development preview",
+        "inputSha256": "ae42243972551e6d35e8cc755268927d4516dac0832c63a136ca0180eae905f3",
+        "engine": "firefox",
+        "runId": null,
+        "attempt": null,
+        "offline": true,
+        "errors": [],
+        "network": [],
+        "proofs": [
+          {
+            "label": "attach-decorative",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1663,
+              "remaining": 1998337,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3645,
+              "remaining": 3996355,
+              "scribe": {
+                "calls": 2,
+                "reused": 15,
+                "bytes": 8119
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2073,
+              "remaining": 5997927
+            }
+          },
+          {
+            "label": "capture-decorative",
+            "review": {
+              "spent": 2968,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 5116,
+              "remaining": 3994884,
+              "scribe": {
+                "calls": 2,
+                "reused": 15,
+                "bytes": 11812
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 2947,
+              "remaining": 5997053
+            }
+          },
+          {
+            "label": "place-decorative-one",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3086,
+              "remaining": 1996914,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 5349,
+              "remaining": 3994651,
+              "scribe": {
+                "calls": 2,
+                "reused": 20,
+                "bytes": 13307
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 3866,
+              "remaining": 5996134
+            }
+          },
+          {
+            "label": "place-decorative-two",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3381,
+              "remaining": 1996619,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6427,
+              "remaining": 3993573,
+              "scribe": {
+                "calls": 2,
+                "reused": 22,
+                "bytes": 14676
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4791,
+              "remaining": 5995209
+            }
+          },
+          {
+            "label": "align-independent-copy",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2662,
+              "remaining": 1997338,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6459,
+              "remaining": 3993541,
+              "scribe": {
+                "calls": 2,
+                "reused": 23,
+                "bytes": 15363
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4791,
+              "remaining": 5995209
+            }
+          },
+          {
+            "label": "detach-illustrated-copy",
+            "review": {
+              "spent": 1979,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6407,
+              "remaining": 3993593,
+              "scribe": {
+                "calls": 2,
+                "reused": 23,
+                "bytes": 15307
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4771,
+              "remaining": 5995229
+            }
+          },
+          {
+            "label": "height-independent-copy",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1979,
+              "remaining": 1998021,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 6393,
+              "remaining": 3993607,
+              "scribe": {
+                "calls": 2,
+                "reused": 23,
+                "bytes": 15249
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4771,
+              "remaining": 5995229
+            }
+          },
+          {
+            "label": "attach-functional",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2491,
+              "remaining": 1997509,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 7043,
+              "remaining": 3992957,
+              "scribe": {
+                "calls": 2,
+                "reused": 23,
+                "bytes": 18132
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 4910,
+              "remaining": 5995090
+            }
+          },
+          {
+            "label": "capture-functional",
+            "review": {
+              "spent": 3350,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8101,
+              "remaining": 3991899,
+              "scribe": {
+                "calls": 2,
+                "reused": 23,
+                "bytes": 21765
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 5293,
+              "remaining": 5994707
+            }
+          },
+          {
+            "label": "place-functional-one",
+            "review": {
+              "spent": 5015,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 9200,
+              "remaining": 3990800,
+              "scribe": {
+                "calls": 2,
+                "reused": 28,
+                "bytes": 24087
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6292,
+              "remaining": 5993708
+            }
+          },
+          {
+            "label": "place-functional-two",
+            "review": {
+              "spent": 5825,
+              "limit": 2000000,
+              "success": true
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 10693,
+              "remaining": 3989307,
+              "scribe": {
+                "calls": 2,
+                "reused": 36,
+                "bytes": 27233
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7368,
+              "remaining": 5992632
+            }
+          },
+          {
+            "label": "remove-copy-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 3588,
+              "remaining": 1996412,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 9673,
+              "remaining": 3990327,
+              "scribe": {
+                "calls": 2,
+                "reused": 43,
+                "bytes": 28660
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 7334,
+              "remaining": 5992666
+            }
+          },
+          {
+            "label": "remove-decorative-stamp",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2995,
+              "remaining": 1997005,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 9817,
+              "remaining": 3990183,
+              "scribe": {
+                "calls": 2,
+                "reused": 42,
+                "bytes": 27835
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6494,
+              "remaining": 5993506
+            }
+          },
+          {
+            "label": "remove-source-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2758,
+              "remaining": 1997242,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8688,
+              "remaining": 3991312,
+              "scribe": {
+                "calls": 2,
+                "reused": 41,
+                "bytes": 27013
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6459,
+              "remaining": 5993541
+            }
+          },
+          {
+            "label": "remove-last-copy-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2750,
+              "remaining": 1997250,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8705,
+              "remaining": 3991295,
+              "scribe": {
+                "calls": 2,
+                "reused": 41,
+                "bytes": 26723
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6425,
+              "remaining": 5993575
+            }
+          },
+          {
+            "label": "retire-unused-artwork",
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 2465,
+              "remaining": 1997535,
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 0,
+                "immutableWork": 1
+              }
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 8249,
+              "remaining": 3991751,
+              "scribe": {
+                "calls": 2,
+                "reused": 41,
+                "bytes": 23649
+              },
+              "proofReuse": {
+                "captured": 1,
+                "reused": 1,
+                "fallbacks": 1,
+                "immutableWork": 1
+              }
+            },
+            "independent": {
+              "success": true,
+              "limit": 6000000,
+              "spent": 6274,
+              "remaining": 5993726
+            }
+          }
+        ],
+        "alignmentPreserved": true,
+        "renderedThumbnail": true,
+        "exportRefusal": true,
+        "cancel": true,
+        "renderedGhost": true,
+        "deliveredCoordinates": true,
+        "renderedCopies": true,
+        "sharedPixels": true,
+        "independentCopy": true,
+        "functionalAccess": true,
+        "safeResourceOwnership": true,
+        "explicitUnusedRemoval": true,
+        "history": true,
+        "saveOpen": true,
+        "elapsedMs": 7482.9040609999975
+      }
+    }
+  }
+}

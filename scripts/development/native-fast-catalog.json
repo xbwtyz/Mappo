@@ -190,7 +190,19 @@
         "RI-02 missing placement domain malformed archives and orphan alignment refuse without changing accepted city",
         "RI-02 functional appearance leaves destination access exact and public alignment is detached and manifest-admitted",
         "RI-02 copy and mirror retain independent artwork appearance and transform its local handedness exactly",
-        "RI-02 same-run artwork receipts reject omitted controls false pixel evidence stale identities and changed budgets"
+        "RI-02 same-run artwork receipts reject omitted controls false pixel evidence stale identities and changed budgets",
+        "RI-03 illustrated decorative capture shares immutable pixels and preserves exact alignment shape height and independent copies",
+        "RI-03 recapture and decorative-to-functional conversion reuse artwork and functional placement gets destination access atomically",
+        "RI-03 resource retirement refuses all live ownership and locks while unused removal has exact Undo Redo and archive recovery",
+        "RI-03 cancel stale consent authority and exhausted capture cannot allocate resources or partially convert source artwork",
+        "RI-03 independent capture and placement verification reject forged resources ownership alignment effects and unrelated changes",
+        "RI-03 shared resource references missing domains wrong kinds duplicate pixels and forged archives refuse before adoption",
+        "RI-03 per-copy image replacement removal and template deletion never mutate shared pixels siblings or access rights",
+        "RI-03 one megapixel is stored once across illustrated copies under unchanged pixel archive work and history limits",
+        "RI-03 shared image resources count toward the unchanged entity cap and insufficient space refuses the entire capture",
+        "RI-03 image-bearing standalone packs refuse explicitly while image-free export retains its full existing contract",
+        "RI-03 shared artwork follows movement rotation nonuniform resize and mirroring without changing its resource or template",
+        "RI-03 same-run illustrated receipts reject silent artwork loss missing access unsafe ownership incomplete actions and foreign identities"
       ],
       "deferred": []
     },

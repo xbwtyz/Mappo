@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "campaign": "RI-03 The Illustrated Collection",
+  "date": "2026-12-09 Pacific",
+  "approval": "Owner explicitly approved RI-03 with all green, approved for RI-03, carry on!; later instructed continue where you left off.",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "baselineSource": "4f9221efd4ba27b655746c7e87a11800ee8d8806",
+  "baselineQualificationRun": "48382217864",
+  "baselineQualification": "Independently verified completed success; Fast and Sentinel also successful.",
+  "apiVersion": "0.60.0",
+  "schema": 12,
+  "status": "implemented-local-focused-passed-hosted-qualification-requested",
+  "features": [
+    "Image-bearing decorative and functional stamp capture and placement preserve physical shape, height, entrance, pixels and alignment",
+    "Immutable nonspatial imageResource entities with source conversion in one original-authority transaction; references count within existing entity/pixel/archive/history budgets",
+    "Rendered artwork in Collection thumbnails, orientation previews, pointer ghosts and accepted copies",
+    "Independent copy alignment/replacement/removal and detached geometry/height customization",
+    "Fresh atomic destination access, exact identity, ownership-safe template removal and explicit unused-resource retirement",
+    "Full city Save/Open and history preserve artwork resources; standalone illustrated pack export refuses clearly until RI-04"
+  ],
+  "preservation": [
+    "Every previous test registration and safety scenario retained; prior image-capture refusal assertion is superseded by approved illustrated functional capture preservation",
+    "All previous frozen seals plus newly frozen qualified RI-02 standalone",
+    "Same F44 Schema12 offline singleHTML and every prior API directory",
+    "All work/search/geometry/inventory/history/archive/image limits unchanged",
+    "Same16 Node shards13 browser lanes max-parallel4 and ten-minute browser timeouts"
+  ],
+  "coverage": {
+    "node": "354 unique focused checks passed:117 contracts,121 affected regressions,83 preview controls,3 frozen/gate cases and30 CI controls.35 imagery cases include12 new RI-03 registrations. Five clean-checkout inventory checks run after commit.",
+    "browser": {
+      "eachEngine": {
+        "collectionActions": 49,
+        "retainedImageryActions": 9,
+        "retainedArtworkActions": 12,
+        "illustratedActions": 16,
+        "totalAcceptedActions": 86,
+        "offline": true,
+        "errors": [],
+        "network": []
+      },
+      "witnesses": "Actual thumbnail/ghost/copy pixels, shared storage, independent customization, destination access, Cancel, live-owner refusal, explicit cleanup, complete Undo/Redo and offline downloaded Save/Open.",
+      "scope": "Cumulative small irregular/courtyard and functional scenes; RI-04 retains image-bearing actual2K campaign scope."
+    }
+  },
+  "localCorrections": [
+    "A nonspatial resource retirement preview incorrectly attempted map inspection; exclude resource retirement from map target inspection and hide resources from map selection. Actual public refusal and successful UI cleanup are now witnessed in both browsers.",
+    "New test bookkeeping corrected to retain monotone allocation after Undo and canonical registry order after Save/Open; every field and identity remains compared.",
+    "One attempted retained browser run correctly refused a stale built artifact after source changed; rebuilt before all passing browser runs."
+  ],
+  "candidate": {
+    "source": null,
+    "sha256": "fc2c325d1e7653424254fd2f108f3a12227c76312826ec450acd70d0d16e515a",
+    "bytes": 1426830,
+    "stage": "NW-09 development preview"
+  },
+  "ci": "Completed-batch [native-batch] requests full existing native qualification once. Strict same-run consumer now requires both illustrated receipts alongside every previous receipt. Hosted qualification remains pending; do not wait for CI.",
+  "remaining": [
+    "Exact-head complete hosted qualification and Security Sentinel",
+    "RI-04 portable image-bearing stamp packs and completed image-bearing actual2K campaign"
+  ],
+  "rollback": "Reviewable revert of RI-03 commit; qualified RI-02 source and every frozen baseline retained",
+  "mergeReleaseDeployment": false
+}

@@ -10,7 +10,7 @@ const NW_ORIGINS=['generated','authored','imported','duplicated','reconstructed'
 // Eligibility only: every effect still requires original authority and independent validation.
 export function nwIsProceduralOrigin(origin){return origin==='generated'||origin==='reconstructed';}
 const NW_ACTIONS=['rotate','translate','reshape','connect','detach','rebind','create','retire','reconstruct'];
-const NW_KINDS=['settlement','region','junction','road','parcel','building','accessPath','waterBody','bridgeSpan','assetDefinition'];
+const NW_KINDS=['settlement','region','junction','road','parcel','building','accessPath','waterBody','bridgeSpan','assetDefinition','imageResource'];
 function nwFail(message,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,('Native world structure: '+message).slice(0,1000),evidence,'structure');}
 const NW_NATIVE_WORK_METERS=new WeakSet();
 // Research proof scopes may authenticate a native root meter without
@@ -124,7 +124,8 @@ function nwPolygons(ps,m){
  }
 }
 function nwOwnedOriginalGeometry(g,kind,m){
- if(['settlement','region','parcel','waterBody'].includes(kind)){
+ if(kind==='imageResource'){nwRecord(g,['kind'],'image resource geometry',m);nwChoice(g.kind,['resource'],'resource geometry kind');}
+ else if(['settlement','region','parcel','waterBody'].includes(kind)){
   nwRecord(g,['kind','z','polygons'],'area',m);nwChoice(g.kind,['area'],'area kind');
   nwNumber(g.z,0,0,'area z');nwPolygons(g.polygons,m);
  }else if(kind==='bridgeSpan'){
@@ -149,7 +150,8 @@ function nwOwnedOriginalGeometry(g,kind,m){
 }
 function nwPortKey(k){if(typeof k!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(k))nwFail('port key');return k;}
 function nwOwnedOriginalPayload(p,kind,allocation,m){
- if(kind==='assetDefinition'){const functional=Object.getOwnPropertyDescriptor(p,'assetKind')?.value==='functional-building';nwRecord(p,['name','assetKind','height',...(functional?['ports']:[])],'asset definition payload',m);nwText(p.name,256,'asset name');nwChoice(p.assetKind,['decorative-building','functional-building'],'asset kind');nwPositive(p.height,NW_LIMITS.coordinate,'asset height');if(functional){nwOwnedOriginalPayload({functionalClass:'access-required',height:p.height,ports:p.ports},'building',allocation,m);if(p.ports.length!==1)nwFail('functional stamps require one entrance');}}
+ if(kind==='imageResource'){nwRecord(p,['imagery'],'image resource payload',m);nwValidateImagery(p.imagery,m);}
+ else if(kind==='assetDefinition'){const functional=Object.getOwnPropertyDescriptor(p,'assetKind')?.value==='functional-building';nwRecord(p,['name','assetKind','height',...(functional?['ports']:[]),...(Object.hasOwn(p,'imageResourceId')?['imageResourceId']:[]),...(Object.hasOwn(p,'imagePlacement')?['imagePlacement']:[])],'asset definition payload',m);nwText(p.name,256,'asset name');nwChoice(p.assetKind,['decorative-building','functional-building'],'asset kind');nwPositive(p.height,NW_LIMITS.coordinate,'asset height');if(Object.hasOwn(p,'imageResourceId'))nwAddressIn(p.imageResourceId,allocation);if(Object.hasOwn(p,'imagePlacement'))nwValidateImagePlacement(p.imagePlacement,m);if(Object.hasOwn(p,'imageResourceId')!==Object.hasOwn(p,'imagePlacement'))nwFail('illustrated stamp requires both image resource and alignment');if(functional){nwOwnedOriginalPayload({functionalClass:'access-required',height:p.height,ports:p.ports},'building',allocation,m);if(p.ports.length!==1)nwFail('functional stamps require one entrance');}}
  else if(kind==='waterBody'){nwRecord(p,['waterKind','name'],'water payload',m);nwChoice(p.waterKind,['river','lake','ocean'],'water kind');nwText(p.name,256,'water name');}
  else if(kind==='bridgeSpan'){nwRecord(p,['name','deckWidth',...(Object.hasOwn(p,'appearance')?['appearance']:[])],'bridge payload',m);if(Object.hasOwn(p,'appearance'))nwChoice(p.appearance,['wood','stone','iron'],'bridge appearance');nwText(p.name,256,'bridge name');nwPositive(p.deckWidth,NW_LIMITS.coordinate,'deck width');}
  else if(kind==='settlement'||kind==='junction')nwRecord(p,[],'empty payload',m);
@@ -159,9 +161,10 @@ function nwOwnedOriginalPayload(p,kind,allocation,m){
   nwPositive(p.width,NW_LIMITS.coordinate,'width');nwChoice(p.rights,['public','closed'],'rights');
   if(kind==='road'){nwChoice(p.class,['ordinary'],'road class');nwAddressIn(p.startId,allocation);nwAddressIn(p.endId,allocation);if(p.startId===p.endId)nwFail('same road endpoints');}
  }else{
-  nwRecord(p,['functionalClass','height','ports',...(Object.hasOwn(p,'assetDefinitionId')?['assetDefinitionId']:[]),...(Object.hasOwn(p,'assetScale')?['assetScale']:[]),...(Object.hasOwn(p,'assetFrontage')?['assetFrontage']:[]),...(Object.hasOwn(p,'imagery')?['imagery']:[]),...(Object.hasOwn(p,'imagePlacement')?['imagePlacement']:[])],'building payload',m);
+  nwRecord(p,['functionalClass','height','ports',...(Object.hasOwn(p,'assetDefinitionId')?['assetDefinitionId']:[]),...(Object.hasOwn(p,'assetScale')?['assetScale']:[]),...(Object.hasOwn(p,'assetFrontage')?['assetFrontage']:[]),...(Object.hasOwn(p,'imagery')?['imagery']:[]),...(Object.hasOwn(p,'imageResourceId')?['imageResourceId']:[]),...(Object.hasOwn(p,'imagePlacement')?['imagePlacement']:[])],'building payload',m);
+  if(Object.hasOwn(p,'imageResourceId')){nwAddressIn(p.imageResourceId,allocation);if(Object.hasOwn(p,'imagery'))nwFail('image must use either inline pixels or one shared resource');}
   if(Object.hasOwn(p,'imagery'))nwValidateImagery(p.imagery,m);
-  if(Object.hasOwn(p,'imagePlacement')){if(!p.imagery)nwFail('image placement requires pixels');nwValidateImagePlacement(p.imagePlacement,m);}
+  if(Object.hasOwn(p,'imagePlacement')){if(!p.imagery&&!p.imageResourceId)nwFail('image placement requires pixels');nwValidateImagePlacement(p.imagePlacement,m);}
   if(Object.hasOwn(p,'assetFrontage')){const f=nwRecord(p.assetFrontage,['polygonIndex','edgeIndex'],'asset frontage',m);nwNumber(f.polygonIndex,0,NW_LIMITS.polygons-1,'asset frontage polygon');nwNumber(f.edgeIndex,0,NW_LIMITS.vertices-1,'asset frontage edge');if(!Object.hasOwn(p,'assetDefinitionId')||p.functionalClass!=='access-required'||!Number.isSafeInteger(f.polygonIndex)||f.polygonIndex<0||f.polygonIndex>=NW_LIMITS.polygons||!Number.isSafeInteger(f.edgeIndex)||f.edgeIndex<0||f.edgeIndex>=NW_LIMITS.vertices)nwFail('invalid functional asset frontage');}
   if(Object.hasOwn(p,'assetScale')){nwPositive(p.assetScale,NW_LIMITS.coordinate,'asset scale');if(!Object.hasOwn(p,'assetDefinitionId'))nwFail('asset scale requires a template reference');}
   if(Object.hasOwn(p,'assetDefinitionId')){nwAddressIn(p.assetDefinitionId,allocation);if(p.functionalClass==='decorative'?p.ports.length!==0:p.functionalClass!=='access-required'||p.ports.length!==1)nwFail('unsupported asset instance function or entrance');}
@@ -232,10 +235,11 @@ function nwAccelerationOriginalnwValidateStructure(project,m=nwCreateStructureMe
   nwRelation(r,allocation,m);
   if(ids.has(r.id))nwFail('duplicate address');ids.set(r.id,'relation');
   if(!entities.has(r.sourceId)||!entities.has(r.targetId))nwFail('dangling relation');
-  if(entities.get(r.sourceId).kind==='assetDefinition'||entities.get(r.targetId).kind==='assetDefinition')nwFail('non-spatial definitions cannot carry spatial relationships');
+  if(['assetDefinition','imageResource'].includes(entities.get(r.sourceId).kind)||['assetDefinition','imageResource'].includes(entities.get(r.targetId).kind))nwFail('non-spatial definitions cannot carry spatial relationships');
  }
  for(const e of entities.values()){
   m.spend();
+  if(Object.hasOwn(e.payload,'imageResourceId')&&entities.get(e.payload.imageResourceId)?.kind!=='imageResource')nwFail('missing or wrong-kind image resource');
   if(e.kind==='building'&&Object.hasOwn(e.payload,'assetDefinitionId')){
    const d=entities.get(e.payload.assetDefinitionId);if(d?.kind!=='assetDefinition')nwFail('missing or wrong-kind asset definition');
    const scale=e.payload.assetScale??1,functional=d.payload.assetKind==='functional-building';
@@ -330,10 +334,19 @@ export function nwValidateImagePlacement(p,m=nwCreateStructureMeter()){
  if(!Number.isFinite(determinant)||determinant===0)nwFail('image axes must form a nondegenerate frame');
  nwNumber(p.opacity,0,1,'opacity');if(typeof p.clip!=='boolean')nwFail('image clipping must be boolean');return p;
 }
-export function nwImagePlacement(e,m=nwCreateStructureMeter()){
+export function nwImagePlacement(e,m=nwCreateStructureMeter(),image=e.payload.imagery){
  if(e.payload.imagePlacement)return e.payload.imagePlacement;
  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
  for(const polygon of e.geometry.polygons)for(const v of polygon.outer){m.spend();minX=Math.min(minX,v.x);minY=Math.min(minY,v.y);maxX=Math.max(maxX,v.x);maxY=Math.max(maxY,v.y);}
- const aspect=e.payload.imagery.width/e.payload.imagery.height,width=Math.max(maxX-minX,(maxY-minY)*aspect);
+ const aspect=image.width/image.height,width=Math.max(maxX-minX,(maxY-minY)*aspect);
  return {x:(minX+maxX)/2,y:(minY+maxY)/2,ux:width,uy:0,vx:0,vy:width/aspect,opacity:1,clip:false};
+}
+
+// Resource identity is structural, immutable and part of the ordinary entity
+// allocation/cap. No external side store and no caller-owned cache or URL.
+export function nwResolveImagery(e,entities,m=null){
+ if(e.payload.imagery)return e.payload.imagery;
+ if(!e.payload.imageResourceId)return null;
+ let resource;if(entities instanceof Map)resource=entities.get(e.payload.imageResourceId);else for(const row of entities){m?.spend();if(row.id===e.payload.imageResourceId){resource=row;break;}}
+ return resource?.kind==='imageResource'?resource.payload.imagery:null;
 }
