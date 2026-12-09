@@ -32,5 +32,11 @@
     "Road, water, bridge and regional rendering follow their named batches",
     "RP-10 requires separate approval"
   ],
-  "rollback": "Revert this batch. Retain the candidate standalone for supported styled-save recovery. Prior readers refuse the city Palette domain."
+  "rollback": "Revert this batch. Retain the candidate standalone for supported styled-save recovery. Prior readers refuse the city Palette domain.",
+  "firstQualificationAttempt": {
+    "source": "e67cdbb1ce8fa8c2963ed76d7ecbe63bb9c22b82",
+    "runId": 48421111512,
+    "result": "Planner refused a stale stored shard proposal after the Palette weight changed. Node and browser workers did not start.",
+    "correction": "Regenerated the stored proposal with the repository’s deterministic balancer and verified the exact 16-shard qualification plan locally."
+  }
 }
