@@ -149,7 +149,7 @@ function nwOwnedOriginalGeometry(g,kind,m){
 }
 function nwPortKey(k){if(typeof k!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(k))nwFail('port key');return k;}
 function nwOwnedOriginalPayload(p,kind,allocation,m){
- if(kind==='assetDefinition'){nwRecord(p,['name','assetKind','height'],'asset definition payload',m);nwText(p.name,256,'asset name');nwChoice(p.assetKind,['decorative-building'],'asset kind');nwPositive(p.height,NW_LIMITS.coordinate,'asset height');}
+ if(kind==='assetDefinition'){const functional=Object.getOwnPropertyDescriptor(p,'assetKind')?.value==='functional-building';nwRecord(p,['name','assetKind','height',...(functional?['ports']:[])],'asset definition payload',m);nwText(p.name,256,'asset name');nwChoice(p.assetKind,['decorative-building','functional-building'],'asset kind');nwPositive(p.height,NW_LIMITS.coordinate,'asset height');if(functional){nwOwnedOriginalPayload({functionalClass:'access-required',height:p.height,ports:p.ports},'building',allocation,m);if(p.ports.length!==1)nwFail('functional stamps require one entrance');}}
  else if(kind==='waterBody'){nwRecord(p,['waterKind','name'],'water payload',m);nwChoice(p.waterKind,['river','lake','ocean'],'water kind');nwText(p.name,256,'water name');}
  else if(kind==='bridgeSpan'){nwRecord(p,['name','deckWidth',...(Object.hasOwn(p,'appearance')?['appearance']:[])],'bridge payload',m);if(Object.hasOwn(p,'appearance'))nwChoice(p.appearance,['wood','stone','iron'],'bridge appearance');nwText(p.name,256,'bridge name');nwPositive(p.deckWidth,NW_LIMITS.coordinate,'deck width');}
  else if(kind==='settlement'||kind==='junction')nwRecord(p,[],'empty payload',m);
@@ -160,7 +160,7 @@ function nwOwnedOriginalPayload(p,kind,allocation,m){
   if(kind==='road'){nwChoice(p.class,['ordinary'],'road class');nwAddressIn(p.startId,allocation);nwAddressIn(p.endId,allocation);if(p.startId===p.endId)nwFail('same road endpoints');}
  }else{
   nwRecord(p,['functionalClass','height','ports',...(Object.hasOwn(p,'assetDefinitionId')?['assetDefinitionId']:[])],'building payload',m);
-  if(Object.hasOwn(p,'assetDefinitionId')){nwAddressIn(p.assetDefinitionId,allocation);if(p.functionalClass!=='decorative'||p.ports.length)nwFail('asset instances must be decorative without ports');}
+  if(Object.hasOwn(p,'assetDefinitionId')){nwAddressIn(p.assetDefinitionId,allocation);if(p.functionalClass==='decorative'?p.ports.length!==0:p.functionalClass!=='access-required'||p.ports.length!==1)nwFail('unsupported asset instance function or entrance');}
   nwChoice(p.functionalClass,['access-required','decorative'],'building function');
   nwPositive(p.height,NW_LIMITS.coordinate,'height');
   const seen=new Set();
@@ -235,7 +235,8 @@ function nwAccelerationOriginalnwValidateStructure(project,m=nwCreateStructureMe
   if(e.kind==='building'&&Object.hasOwn(e.payload,'assetDefinitionId')){
    const d=entities.get(e.payload.assetDefinitionId);if(d?.kind!=='assetDefinition')nwFail('missing or wrong-kind asset definition');
    const a=JSON.stringify(e.geometry.polygons),b=JSON.stringify(d.geometry.polygons);m.spend(1+Math.ceil((a.length+b.length)/32));
-   if(a!==b||e.payload.height!==d.payload.height)nwFail('attached stamp shape is immutable; detach before customization','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[e.id,d.id]});
+   const functional=d.payload.assetKind==='functional-building',ports=JSON.stringify(e.payload.ports),templatePorts=JSON.stringify(functional?d.payload.ports:[]);m.spend(1+Math.ceil((ports.length+templatePorts.length)/32));
+   if(a!==b||e.payload.height!==d.payload.height||e.payload.functionalClass!==(functional?'access-required':'decorative')||ports!==templatePorts)nwFail('attached stamp shape is immutable; detach before customization','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[e.id,d.id]});
   }
   if(e.kind==='road'&&(entities.get(e.payload.startId)?.kind!=='junction'||entities.get(e.payload.endId)?.kind!=='junction'))nwFail('road endpoint kind or missing');
  }

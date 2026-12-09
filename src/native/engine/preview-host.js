@@ -44,8 +44,8 @@ function nwHostFreeze(v,known=null){
 }
 function nwHostWaterDocument(document,project,m){
  const {requiredDomains,...base}=document;
- let water=false,bridge=false,appearance=false,assets=false;for(const e of project.world.entities){m.spend();if(e.kind==='assetDefinition'||Object.hasOwn(e.payload,'assetDefinitionId'))assets=true;if(e.kind==='waterBody')water=true;if(e.kind==='bridgeSpan'){bridge=true;if(Object.hasOwn(e.payload,'appearance'))appearance=true;}}
- return {...base,project,...(water||bridge||assets?{formatVersion:2,requiredDomains:[...(water||bridge?['mappo.waters/1']:[]),...(bridge?['mappo.bridges/1']:[]),...(appearance?['mappo.bridge-appearance/1']:[]),...(assets?['mappo.assets/1']:[])]}:{formatVersion:1})};
+ let water=false,bridge=false,appearance=false,assets=false,functionalAssets=false;for(const e of project.world.entities){m.spend();if(e.kind==='assetDefinition'||Object.hasOwn(e.payload,'assetDefinitionId'))assets=true;if(e.kind==='assetDefinition'&&e.payload.assetKind==='functional-building')functionalAssets=true;if(e.kind==='waterBody')water=true;if(e.kind==='bridgeSpan'){bridge=true;if(Object.hasOwn(e.payload,'appearance'))appearance=true;}}
+ return {...base,project,...(water||bridge||assets?{formatVersion:2,requiredDomains:[...(water||bridge?['mappo.waters/1']:[]),...(bridge?['mappo.bridges/1']:[]),...(appearance?['mappo.bridge-appearance/1']:[]),...(assets?['mappo.assets/1']:[]),...(functionalAssets?['mappo.functional-assets/1']:[])]}:{formatVersion:1})};
 }
 export function nwSecureNamespace(){
  const crypto=globalThis.crypto;
@@ -349,7 +349,7 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
   }
   if(indexContext&&qualifiedOnly&&(transformScopedReview||nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m)||editorQualifiedProfile&&(replication&&intent.mode==='copy'||road&&intent.operation==='road-split')))indexReview=openIndexReview();
   const roadLifecycle=road&&intent.operation==='road-reshape'&&intent.allowAccessLoss===true;
-   const construction=land&&nwIsFunctionalConstruction(intent);
+   const construction=land&&nwIsFunctionalConstruction(intent,project,m);
   const buildCandidate=()=>nwLedgerMeasure(m,'review-candidate',()=>{
   const chosen=construction?nwChooseFunctionalConstruction(project,intent,m):roadLifecycle?nwChooseRoadReshapeLifecycle(project,intent,m):service?nwChooseAccessService(project,intent,m):vertex?nwChooseVertexEdit(project,request,m):frontage?nwChooseFrontage(project,intent,m):scale?nwChooseScale(project,intent,m):rotation?nwChooseRotation(project,intent,m,allowGroupClearance):group?nwChooseGroupCandidate(project,intent,m,allowGroupClearance,directOnly):formation?nwChooseFormation(project,intent,m):replication?(researchConnectedLocality||editorQualifiedProfile?nwWithResearchRouteBounds(m,()=>nwChooseReplication(project,intent,m,researchAccessRadius,editorQualifiedProfile?'grid':null)):nwChooseReplication(project,intent,m)):access?nwChooseAccess(project,intent,m):coordinated?nwChooseCoordinated(project,intent,m,researchMovementBounds,researchMovementGrid,researchMovementDiscovery,researchMovementPreflight,jurisdiction?.base===base&&jurisdiction.district?jurisdiction:null,researchMovementAgenda):null;
   const reservation=construction?chosen.plan:service||vertex||frontage||scale||rotation||formation||replication?chosen.plan:roadLifecycle?chosen.plan:road?nwReserveRoadEdit(project,intent,m):land?nwReserveLand(project,intent,m):clearance?nwPlanClearance(project,intent,m):access||coordinated||group?chosen.plan:null;

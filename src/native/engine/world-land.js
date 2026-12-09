@@ -77,7 +77,7 @@ function nwConstructionPort(side,w,h){
  if(!NW_CONSTRUCTION_FACES.includes(side))nwLandFail('unresolved construction frontage','INTERNAL_VERIFICATION_DEFECT');
  return point;
 }
-export function nwIsFunctionalConstruction(i){return i.operation==='building-create'&&Object.hasOwn(i,'frontage');}
+export function nwIsFunctionalConstruction(i,base=null,m=null){return i.operation==='building-create'&&Object.hasOwn(i,'frontage')||i.operation==='asset-instantiate'&&!!base?.world.entities.some(e=>{m?.spend();return e.id===i.definitionId&&e.kind==='assetDefinition'&&e.payload.assetKind==='functional-building';});}
 function nwLandContainerIntent(q){
  const op=q.operation,create=op==='container-create',retire=op==='container-retire';
  if(op==='building-create'){
@@ -409,6 +409,7 @@ function nwVerifyLandDeltaCore(before,after,intent,reservation,reported,m=nwCrea
 // disconnected building is never an accepted revision. All four new IDs
 // belong to the same reviewed transaction, under the original work meter.
 function nwConstructionStage(base,i,face,res,m){
+ if(i.operation==='asset-instantiate'){if(face!=='asset')nwLandFail('invalid stamp construction plan','INTERNAL_VERIFICATION_DEFECT');const stage=nwAssetBuild(base,i,res,m,false);return {resolved:i,stage,accessIntent:{operation:'access-reconnect',targetId:nwLandId(res,'asset')}};}
  if(!NW_CONSTRUCTION_FACES.includes(face)||i.frontage!=='auto'&&i.frontage!==face)nwLandFail('invalid reviewed construction frontage','INTERNAL_VERIFICATION_DEFECT');
  const resolved={...i,frontage:face},stage=nwLandContainerBuild(base,resolved,res,m);
  return {resolved,stage,accessIntent:{operation:'access-reconnect',targetId:nwLandId(res,'building')}};
@@ -418,6 +419,7 @@ function nwConstructionEffects(creation,connection,id,m){
  return effects.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
 }
 export function nwChooseFunctionalConstruction(base,i,m){
+ if(i.operation==='asset-instantiate'){const res=nwAssetReserve(base,i,m),{stage,accessIntent}=nwConstructionStage(base,i,'asset',res,m),chosen=nwChooseAccessService(stage.project,accessIntent,m);return {plan:{land:res,face:'asset',access:chosen.plan},proposal:{...chosen.proposal,intent:i,effects:nwConstructionEffects(stage.effects,chosen.proposal.effects,accessIntent.targetId,m)}};}
  const res=nwLandContainerReserve(base,i,m),es=new Map();
  for(const entity of base.world.entities){m.spend();es.set(entity.id,entity);}
  const b=nwLandBounds(i),w=b.maxX-b.minX,h=b.maxY-b.minY,pose=nwBuildingPlacementPose(b,i.angleDegrees??0);
@@ -446,7 +448,7 @@ export function nwBuildFunctionalConstruction(base,i,plan,m){
 export function nwVerifyFunctionalConstruction(base,after,i,plan,reported,m){
  if(!plan||Object.keys(plan).sort().join(',')!=='access,face,land')nwLandFail('invalid construction plan','INTERNAL_VERIFICATION_DEFECT');
  const {resolved,stage,accessIntent}=nwConstructionStage(base,i,plan.face,plan.land,m);
- const creation=nwLandContainerVerify(base,stage.project,resolved,plan.land,stage.effects,m);
+ const creation=i.operation==='asset-instantiate'?nwAssetVerify(base,stage.project,resolved,plan.land,stage.effects,m):nwLandContainerVerify(base,stage.project,resolved,plan.land,stage.effects,m);
  const id=accessIntent.targetId;
  const serviceEffects=[{id,kind:'building',action:'connect',actor:'manual'},...reported.filter(e=>{m.spend();return e.id!==id;})].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
  const connection=nwVerifyAccessServiceDelta(stage.project,after,accessIntent,plan.access,serviceEffects,m);
@@ -514,7 +516,7 @@ function nwAssetIntent(q){
 function nwAssetSource(base,i,m){
  let source=null;const id=i.operation==='asset-capture'?i.targetId:i.definitionId;
  for(const e of base.world.entities){m.spend();if(e.id===id)source=e;}
- if(i.operation==='asset-capture'?(source?.kind!=='building'||source.payload.functionalClass!=='decorative'||source.payload.ports.length):source?.kind!=='assetDefinition')nwLandFail('choose a decorative building to capture or a stored stamp to place','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[id]});
+ if(i.operation==='asset-capture'?(source?.kind!=='building'||(source.payload.functionalClass==='decorative'?source.payload.ports.length:source.payload.functionalClass!=='access-required'||source.payload.ports.length!==1)):source?.kind!=='assetDefinition')nwLandFail('choose a supported building to capture or a stored stamp to place','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[id]});
  nwLandScope(base.world,null,false,m);
  nwRequireAuthority(nwCreateAuthority(base.world,m),{id,actor:'manual',action:'create'},{guard:true});return source;
 }
@@ -527,7 +529,8 @@ function nwAssetBuild(base,i,res,m,validate=true){
  // Walk/copy every template coordinate under the operation meter.
  const polygons=source.geometry.polygons.map(p=>{m.spend();const ring=r=>r.map(v=>{m.spend();return {x:v.x,y:v.y};});return {outer:ring(p.outer),holes:p.holes.map(ring)};});
  const transform=capture?{x:0,y:0,z:0,rotation:0}:{x:i.x,y:i.y,z:0,rotation:(i.angleDegrees*Math.PI/180)||0};
- const entity={id,kind:capture?'assetDefinition':'building',origin:'authored',geometry:{kind:'localArea',polygons,transform},payload:capture?{name:i.name,assetKind:'decorative-building',height:source.payload.height}:{functionalClass:'decorative',height:source.payload.height,ports:[],assetDefinitionId:source.id}};
+ const functional=capture?source.payload.functionalClass==='access-required':source.payload.assetKind==='functional-building';const ports=functional?source.payload.ports.map(p=>{m.spend();return {key:p.key,point:{x:p.point.x,y:p.point.y},role:p.role};}):[];
+ const entity={id,kind:capture?'assetDefinition':'building',origin:'authored',geometry:{kind:'localArea',polygons,transform},payload:capture?{name:i.name,assetKind:functional?'functional-building':'decorative-building',height:source.payload.height,...(functional?{ports}:{})}:{functionalClass:functional?'access-required':'decorative',height:source.payload.height,ports,assetDefinitionId:source.id}};
  const entities=[];for(const e of base.world.entities){m.spend();entities.push(e);}entities.push(entity);
  const project={...base,world:{...base.world,entities,allocation:res.allocation}},effects=[{id,kind:entity.kind,action:'create',actor:'manual'}];
  return {project,intent:i,effects,evidence:validate?nwValidateRelationships(project,m):null};

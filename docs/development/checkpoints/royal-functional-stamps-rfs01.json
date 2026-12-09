@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "campaign": "RFS-01 The Connected Impression",
+  "date": "2026-12-08 Pacific",
+  "approval": "Owner approved contract and RFS-01; decorative conversion remains later RFS-02",
+  "baselineSource": "4aa577fb754e69c1fa5235bdb3dc6641eb1424b4",
+  "apiVersion": "0.53.0",
+  "schema": 12,
+  "features": [
+    "functional definition with immutable one-entrance contract",
+    "source-preserving capture and Collection Requires road access badge",
+    "one reviewed destination building/path/binding/connection transaction",
+    "required mappo.functional-assets/1 city domain and old-reader refusal"
+  ],
+  "preservation": [
+    "all retained tests and limits",
+    "original access/authority/geometry rules and independent actual-delta verification",
+    "shared construction and access meter",
+    "offline format2 Schema12 city persistence",
+    "frozen history/build chain and active F44 modules"
+  ],
+  "coverage": {
+    "node": "333 focused Node checks passed: 91 asset/public API/tutorial, 23 routing/timing, 4 frozen/current-engine controls and 215 compatibility/retained 2K cases. Four functional tests additionally passed with 180-degree placement.",
+    "browser": {
+      "chromium": {
+        "actions": 29,
+        "elapsedMs": 8857
+      },
+      "firefox": {
+        "actions": 29,
+        "elapsedMs": 13170
+      }
+    },
+    "witnesses": [
+      "three independently connected copies with fresh exclusive path/binding/connection records",
+      "exact source entities and relationships preserved",
+      "blocked geometry, malformed entrance/domain/reference, authority and closed-road refusals",
+      "insufficient consent, Cancel, stale review, forged deltas and exhausted meter refusal",
+      "whole-capture/placement Undo/Redo and offline Save/Open",
+      "every decorative stamp browser step retained"
+    ]
+  },
+  "remaining": [
+    "RFS-02 explicit entrance choice and new functional definitions from decorative stamps, orientation and lifecycle qualification",
+    "RFS-03 functional standalone exchange and representative admitted2K campaign qualification"
+  ],
+  "ci": "Ready for completed engine/API batch push; existing full qualification route required. Hosted outcome pending; do not wait."
+}

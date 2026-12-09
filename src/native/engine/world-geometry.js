@@ -630,6 +630,7 @@ function nwAccelerationOriginalnwValidateGeometry(project,m=nwCreateStructureMet
   else if(g.kind==='localArea'){
    const ps=nwTwoKPreparedShape(g,m);
    if(e.payload.height<NW_GEOMETRY_LIMITS.edge)nwGeoFail('height below numerical floor');
+   if(e.kind==='assetDefinition'&&e.payload.assetKind==='functional-building'){const port=e.payload.ports[0];let faces=0;for(const polygon of g.polygons)for(let k=0;k<polygon.outer.length;k++){m.spend();if(nwEntranceFacePosition(polygon.outer[k],polygon.outer[(k+1)%polygon.outer.length],port.point,m))faces++;}if(faces!==1)nwGeoFail('functional stamp entrance must lie inside one exterior edge','GEOMETRIC_CONFLICT',{affectedRecordIds:[e.id]});}
    if(e.kind!=='assetDefinition')buildings.push({id:e.id,polygons:ps,box:nwGeoPolyBox(ps,m)});
   }else if(g.kind==='path'||g.kind==='freePath'){
    if(e.payload.width<NW_GEOMETRY_LIMITS.edge)nwGeoFail('width below numerical floor');

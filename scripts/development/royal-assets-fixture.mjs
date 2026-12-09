@@ -11,3 +11,12 @@ export function royalAssetsFixture(){
 // Fresh independent full admission; uses the same exact-law indexed mode as
 // the retained admitted-2K witnesses, without candidate-owned proof receipts.
 export function admitRoyalAssets(bytes){const m=nwCreateStructureMeter(),token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token);try{const result=nwWithResearchRelationshipGrid(m,()=>nwDecodeNativeDocument(bytes,m));return {...result,work:{success:true,limit:6000000,...m.snapshot()}};}finally{scope.close();nwResetGeometryIndexContext(token);}}
+
+// RFS-01: source access belongs to the fixture, never the captured template.
+export async function functionalAssetsFixture(){
+ const {nwCreateEditorHost}=await import('../../src/native/engine/preview-host.js');const h=nwCreateEditorHost();h.open(new TextEncoder().encode(JSON.stringify(royalAssetsFixture())));
+ const accept=(q,road=false)=>{const r=road?h.previewRoad(q):h.previewLand(q);h.applyMove(r,r.effects.map(e=>e.id));};
+ accept({operation:'road-draw',nodes:[{x:0,y:0},{x:180,y:0}],width:6},true);
+ accept({operation:'building-create',minX:10,minY:15,maxX:22,maxY:27,height:8,frontage:'south'});
+ return JSON.parse(new TextDecoder().decode(h.save()));
+}

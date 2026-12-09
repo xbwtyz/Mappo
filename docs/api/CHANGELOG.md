@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.53.0 — Functional stamps RFS-01 (candidate)
+
+Extends asset-capture/asset-instantiate to one-entrance functional templates with atomic destination access. Adds edit.functionalAssetCapture/edit.functionalAssetInstantiate and required city domain mappo.functional-assets/1. Existing decorative saves/packs and every limit stay unchanged. Functional standalone exchange and decorative conversion remain later batches. Older readers safely refuse the new required domain.
+
 ## 0.52.0 — Collection management (candidate)
 
 Adds name-only asset-rename and atomic asset-remove-preserve, plus Collection search and name sorting. Preserves all placed buildings, original per-record authority, exact consent, independent verification, history and persistence. The prior unused-only retirement command is unchanged. Schema12, domains and every limit stay unchanged. Prior API contracts and frozen builds remain retained.
