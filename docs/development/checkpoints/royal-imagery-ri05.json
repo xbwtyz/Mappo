@@ -70,5 +70,27 @@
     "seconds": 606,
     "diagnosis": "Retained Playability and functional2K witnesses passed. Added imagery irregular journey reached physical-vertex, action13/18, before the unchanged ten-minute deadline. No product correctness assertion failed. Aggregate must reject missing receipt.",
     "correction": "Move only Chromium irregular imagery to existing current-law-firefox (300 seconds measured in this run). No worker, old journey, budget, timeout or assertion changed."
+  },
+  "currentCiDeadlineAmendment": {
+    "date": "2026-12-09 Pacific",
+    "approval": "Owner requested can we remove that 10 minute cap? set it to like 15?",
+    "routineBrowserMinutes": 15,
+    "previousRoutineBrowserMinutes": 10,
+    "grandBrowserMinutes": 30,
+    "browserWorkers": 13,
+    "browserMaxParallel": 13,
+    "nodeShards": 16,
+    "scope": "Only routine native browser job wall-clock allowance changes. All earlier timeout-preservation statements describe historical attempts and are superseded for current operation. No added imagery jobs; all existing tests, strict aggregation and application limits remain.",
+    "verification": "Two existing workflow assertions track the expressly approved15-minute deadline; retain all registrations and every surrounding safety/coverage assertion.",
+    "cadence": "Launch full native CI on the exact published head; do not wait."
+  },
+  "secondQualificationAttempt": {
+    "source": "357c6f14977a0eda55935112de2d70e68b595d02",
+    "runId": "48401967688",
+    "passedJobs": 29,
+    "timedOutWorker": "current-blockers-chromium",
+    "workerSeconds": 606,
+    "aggregate": "failure; missing evidence is not credited",
+    "result": "incomplete"
   }
 }
