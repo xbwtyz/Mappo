@@ -197,3 +197,13 @@ customization and clearing to inherit. Styled fills use visual masks
 over accepted geometry. Scoped bindings and priority round-trip through
 offline archives and chronological Undo/Redo. Detailed evidence is in
 the [RP-03 checkpoint](../../development/checkpoints/royal-palette-rp03.json).
+
+## RP-04 implementation checkpoint — December 9, 2026 Pacific
+
+The Painted Ground adds a Ground Paint workspace for visual polygon
+fills. It uses the existing map drawing gestures and bounded geometry
+validation, with explicit style and layer choices, holes and separate
+parts, removal, restyle, redraw, metre-based move and reviewed layer
+reordering. Polygon paint saves with its required portable domain and
+the existing bounded history. Brush and eraser interactions belong to
+RP-05. See the [RP-04 checkpoint](../../development/checkpoints/royal-palette-rp04.json).

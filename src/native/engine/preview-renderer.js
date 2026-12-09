@@ -100,7 +100,10 @@ function nwPaletteRenderIndex(palette){
   if(!regions.has(slot))regions.set(slot,[]);
   regions.get(slot).push({id:row.regionId,style});
  }
- index={city,regions,objects};
+ const paint=palette.paintLayers.flatMap(layer=>layer.operations.map(operation=>({
+  polygons:operation.shape.polygons,style:nwBoundPaletteMaterial(palette,operation.binding)
+ })));
+ index={city,regions,objects,paint};
  NW_PALETTE_RENDER_INDEX.set(palette,index);
  return index;
 }
@@ -169,6 +172,9 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
   clipped(shape.area,()=>nwDrawPaletteMaterial(ctx,mask.style,0,0,width,height,worldOrigin,camera.zoom));
  }
  for(const a of plan.areas)if(a.kind==='parcel')area(a,'#dbe0ca','#9ca88d');
+ for(const fill of styles?.paint??[]){
+  clipped(fill,()=>nwDrawPaletteMaterial(ctx,fill.style,0,0,width,height,worldOrigin,camera.zoom));
+ }
  for(const a of plan.areas)if(a.kind==='waterBody'){
   area(a,'#8ec8df','#367f9d');
   if(styles)styleSurface('water.'+waterKinds.get(a.id)+'.fill',a.id,a.polygons.flatMap(p=>p.outer),0,(style,replace)=>{

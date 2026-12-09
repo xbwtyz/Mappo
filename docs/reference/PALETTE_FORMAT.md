@@ -133,3 +133,26 @@ different fills on either side of a district boundary without a change
 to its geometry, identity, access or wetness. Borders, shoreline
 treatments, incident-road junction materials and surface-relative texture
 coordinates remain in the later renderer batches.
+
+## RP-04 decorative ground fills
+
+Use **Ground Paint** to choose a paint layer and a ground recipe or
+a new solid color. Choose **Draw new fill**, click the map to trace
+the outline, and press **E** to review. Use **Start hole** or **Start
+separate part** while drawing to add rings before review. The workspace
+also lists accepted fills for redraw, additional holes or parts, move
+in world metres, restyle and removal. Layers are shown bottom to top
+and can be reordered through Review/Apply.
+
+Saved polygon operations and their order use the existing palette state
+grammar. An archive containing paint declares `mappo.palette-paint/1`
+after its city and optional scope domains. The same paint domain appears
+in the embedded state's required domains. RP-04 admits paint operations
+with polygon shapes and ground-fill materials. Stroke and erase records
+remain reserved for RP-05. Removing the last fill removes its empty
+layer. The style collection retains its reusable recipes.
+
+Decorative fills draw above ordinary ground and below water, roads and
+buildings. Fills and their holes affect appearance only. They can cross
+physical boundaries and have no bearing on wetness, access, picking or
+collision. Undo and Redo restore exact layer ordering, masks and styles.

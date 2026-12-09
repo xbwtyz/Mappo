@@ -10,6 +10,7 @@
     "src/native/preview-editor-commands.js",
     "src/native/preview-failure.js",
     "src/native/preview-frontage.js",
+    "src/native/preview-ground-paint.js",
     "src/native/preview-group-controls.js",
     "src/native/preview-handles.js",
     "src/native/preview-host.js",
@@ -939,7 +940,8 @@
         "RP-02 city recipes review atomically and share chronological history with physical edits",
         "RP-02 archives require the city palette feature and refuse future scopes without adoption",
         "RP-03 scoped binding and priority changes preserve exact physical state and portable history",
-        "RP-03 retiring a bound object refuses atomically until its style is cleared"
+        "RP-03 retiring a bound object refuses atomically until its style is cleared",
+        "RP-04 decorative polygons admit overlap and preserve exact fill order, physical state and archives"
       ],
       "deferred": ["RP-02 a styled actual 2048-building city still supports physical Apply and history"]
     }

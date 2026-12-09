@@ -246,3 +246,111 @@ export async function qualifyPaletteTapestry(browser,engine,directory='artifacts
   console.log('ROYAL_PALETTE_TAPESTRY '+JSON.stringify({engine,acceptedEdits:receipt.acceptedEdits.length,reopened:true}));
  }finally{await page.close();}
 }
+
+const PAINTED_GROUND_EDITS=['concave','hole','separate-part','overlay','reorder','move','restyle','redraw','remove','palette-preserves-fill'];
+export function verifyPaintedGroundReceipt(receipt,expected){
+ assert.equal(receipt.version,1);assert.equal(receipt.kind,'royal-palette-rp04');
+ for(const key of ['source','sha256','engine','runId','attempt','inputSha256'])assert.equal(receipt[key],expected[key],key);
+ assert.deepEqual(receipt.acceptedEdits,PAINTED_GROUND_EDITS);
+ for(const key of ['cancel','invalidAtomic','mapMasks','physicalExact','reopened','history'])assert.equal(receipt[key],true,key);
+ assert.deepEqual(receipt.errors,[]);assert.deepEqual(receipt.network,[]);
+}
+export async function qualifyPaintedGround(browser,engine,directory='artifacts/native-preview'){
+ const {document}=paletteTapestryInput(),manifest=await verifyNativePreview(directory);
+ const expected={...manifest,...paletteTapestryIdentity(),engine,runId:process.env.GITHUB_RUN_ID??null,attempt:process.env.GITHUB_RUN_ATTEMPT??null};
+ const receipt={version:1,kind:'royal-palette-rp04',...expected,acceptedEdits:[],errors:[],network:[]};
+ const page=await browser.newPage({viewport:{width:1600,height:1000},offline:true,acceptDownloads:true});
+ page.on('pageerror',e=>receipt.errors.push(e.message));
+ page.on('request',r=>{if(/^https?:/.test(r.url()))receipt.network.push(r.url());});
+ const control=id=>page.locator('#nw-'+id),field=name=>control('paint-'+name);
+ const status=text=>page.waitForFunction(value=>document.getElementById('nw-status').textContent===value,text);
+ const snapshot=()=>page.evaluate(()=>Mappo.world.getSnapshot());
+ const palette=()=>page.evaluate(()=>JSON.parse(Mappo.world.exportArchive()).palette??null);
+ const frame=()=>nwCaptureCameraFrame(()=>page.evaluate(nwReadMountedArchive,{cameraOnly:true}),()=>control('map').boundingBox());
+ const trace=async(points,frame)=>{
+  for(const [x,y] of points){const p=nwFramePoint(frame,{x,y});await page.mouse.click(p.x,p.y);}
+ };
+ const start=async(button='draw')=>{
+  const camera=await frame();await field(button).click();return camera;
+ };
+ const review=async()=>{await field('draft-review').click();await status('Review city style, then Apply or Cancel');};
+ const apply=async label=>{
+  await control('apply').click();await status('City style applied');receipt.acceptedEdits.push(label);
+ };
+ const pixel=async(x,y)=>{
+  const camera=await frame(),point=nwFramePoint(camera,{x,y}),relative=[point.x-camera.rect.x,point.y-camera.rect.y];
+  return control('map').evaluate((canvas,[x,y])=>{
+   const rect=canvas.getBoundingClientRect();
+   return [...canvas.getContext('2d').getImageData(Math.round(x*canvas.width/rect.width),Math.round(y*canvas.height/rect.height),1,1).data];
+  },relative);
+ };
+ const stateFixture={name:'districts.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))};
+ const outer=[[-26,-12],[20,-12],[20,25],[2,25],[2,10],[-26,10]];
+ const hole=[[-18,3],[-11,3],[-11,8],[-18,8]];
+ const green=[51,119,68,255],gold=[187,153,51,255];
+ try{
+  await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);await status('Native city generated');
+  await control('open').setInputFiles(stateFixture);await status('Native archive opened');
+  const baseline=await snapshot(),outside=await pixel(-15,5);
+  await field('open').click();await field('color').fill('#337744');
+  await trace(outer,await start());await review();
+  assert.equal(await palette(),null);assert.deepEqual(await pixel(-15,5),green);
+  await control('cancel').click();assert.equal(await palette(),null);assert.deepEqual(await pixel(-15,5),outside);receipt.cancel=true;
+
+  await field('open').click();await field('color').fill('#337744');
+  await trace(outer,await start());await review();await apply('concave');
+  let [ground]= (await palette()).paintLayers;
+  await field('open').click();
+  await trace(hole,await start('hole'));await review();await apply('hole');
+  assert.deepEqual(await pixel(-15,5),outside);
+  assert.deepEqual(await pixel(-9,5),green);
+  assert.deepEqual(await pixel(12,16),[142,200,223,255]); // lake remains visually above paint
+  assert.deepEqual(await pixel(-12,0),[248,244,233,255]); // road remains above paint
+  receipt.mapMasks=true;
+  await field('open').click();
+  await trace([[-41,-12],[-34,-12],[-34,-5],[-41,-5]],await start('part-add'));await review();await apply('separate-part');
+  assert.equal((await palette()).paintLayers[0].operations[0].shape.polygons.length,2);
+
+  await field('open').click();
+  await trace([[-25,-21],[-17,-21],[-17,-17],[-25,-17]],await start('hole'));
+  const beforeInvalid=await palette();
+  await field('draft-review').click();
+  await page.waitForFunction(()=>document.getElementById('nw-status').dataset.error==='true');
+  assert.deepEqual(await palette(),beforeInvalid);
+  await field('draft-cancel').click();receipt.invalidAtomic=true;
+
+  await field('open').click();await field('layer').selectOption('');await field('name').fill('Gold');
+  await field('material').selectOption('');await field('color').fill('#bb9933');
+  await trace([[-22,-10],[-5,-10],[-5,-4],[-22,-4]],await start());await review();await apply('overlay');
+  assert.deepEqual(await pixel(-12,-7),gold);
+  await field('open').click();await field('lower').click();await apply('reorder');
+  assert.deepEqual(await pixel(-12,-7),green);
+  await field('open').click();await field('layer').selectOption(ground.key);
+  await field('fill').selectOption(ground.operations[0].key);
+  await field('dx').fill('4');await field('move').click();await apply('move');
+  const moved=(await palette()).paintLayers[1].operations[0];
+  assert.equal(moved.shape.polygons.length,2);
+  assert(Math.min(...moved.shape.polygons[0].outer.map(p=>p.x))>-23);
+
+  await field('open').click();await field('material').selectOption('');await field('color').fill('#7766aa');
+  await field('restyle').click();await apply('restyle');
+  await field('open').click();
+  await trace([[-26,-12],[-4,-12],[-4,-4],[-26,-4]],await start('redraw'));await review();await apply('redraw');
+  const redrawn=await palette();
+  assert.equal(redrawn.paintLayers[1].operations[0].shape.polygons.length,1);
+  await field('open').click();await field('remove').click();await apply('remove');
+  const removed=await palette();assert.equal(removed.paintLayers.length,1);
+  await control('undo').click();assert.deepEqual(await palette(),redrawn);
+  await control('redo').click();assert.deepEqual(await palette(),removed);receipt.history=true;
+  await control('palette-open').click();await control('palette-slot').selectOption('ground.fill');
+  await control('palette-name').fill('City ground');await control('palette-review').click();await apply('palette-preserves-fill');
+  const final=await palette();assert.deepEqual(final.paintLayers,removed.paintLayers);
+  const download=page.waitForEvent('download');await control('save').click();
+  await control('open').setInputFiles(await (await download).path());await status('Native archive opened');
+  assert.deepEqual(await palette(),final);receipt.reopened=true;
+  assert.deepEqual((await snapshot()).project,baseline.project);receipt.physicalExact=true;
+  verifyPaintedGroundReceipt(receipt,expected);
+  await writeFile(resolve(directory,'royal-painted-ground-'+engine+'.json'),JSON.stringify(receipt,null,2)+'\n');
+  console.log('ROYAL_PAINTED_GROUND '+JSON.stringify({engine,acceptedEdits:receipt.acceptedEdits.length,reopened:true}));
+ }finally{await page.close();}
+}

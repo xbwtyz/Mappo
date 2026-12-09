@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "campaign": "RP-04 The Painted Ground",
+  "baselineSource": "3c2075226c0c7e335ed6bb4d8518a1b86ee6d43c",
+  "baselineSha256": "3f915b9674c44c5226c79ff9d9ca6e0106a70cb4abd6f54e324a3fb80527178f",
+  "candidate": {
+    "source": null,
+    "sha256": "2099b9908db410b5b9616655276aa24d1ed9f741640e72f412a2ed35a0e05d28",
+    "bytes": 1493692,
+    "stage": "NW-09 development preview"
+  },
+  "apiVersion": "0.62.0",
+  "schemaVersion": 12,
+  "engineModules": 45,
+  "status": "local evidence; exact-head hosted qualification requested with batch push"
+}

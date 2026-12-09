@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "campaign": "RP-04 The Painted Ground",
+  "date": "2026-12-09 Pacific",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "baselineSource": "3c2075226c0c7e335ed6bb4d8518a1b86ee6d43c",
+  "baselineQualificationRun": 48425250898,
+  "approval": "Owner approved RP-04 after RP-03 green, full qualification on completion and no wait after launch.",
+  "status": "implemented; exact-head hosted qualification requested with batch push",
+  "candidate": {
+    "source": null,
+    "sha256": "2099b9908db410b5b9616655276aa24d1ed9f741640e72f412a2ed35a0e05d28",
+    "bytes": 1493692,
+    "stage": "NW-09 development preview"
+  },
+  "scope": [
+    "Decorative polygon fill authoring, selection, holes and separate parts",
+    "Reviewed redraw, move, restyle, remove and layer order",
+    "Exact native archive admission and bounded Undo/Redo"
+  ],
+  "archiveDomain": "mappo.palette-paint/1",
+  "verification": [
+    "Standalone build and verification",
+    "46 focused Node tests",
+    "10 accepted mounted edits in each of Chromium and Firefox, including invalid-hole refusal, Cancel, mask precedence, unchanged physical state, history and offline reopen",
+    "Existing full-run aggregate verifies both exact Painted Ground receipts"
+  ],
+  "remaining": [
+    "Brush sampling and visual erase follow in RP-05",
+    "Road surface and shoreline enhancements follow in RP-06 and RP-07",
+    "RP-10 has separate owner approval"
+  ],
+  "rollback": "Revert the batch while retaining the candidate standalone for painted-save recovery. Earlier builds refuse its required paint domain."
+}

@@ -161,8 +161,9 @@ export function nwMountPaletteDesk({doc,view,busy,identity,selection,resolveStyl
   if(!base||base!==view()||busy())throw new NwDiagnosticError('STALE_REVIEW','City or review changed while editing the palette');
  }
  function publish(nextLibraries,city,regions,objects,description){
-  const requiredDomains=[NW_STYLE_DOMAIN,...(nextLibraries.some(row=>row.pack.resources.length)?NW_STYLE_IMAGE_DOMAINS:[])];
-  const next={format:'mappo-palette-state',formatVersion:1,requiredDomains,libraries:nextLibraries,city,regions,objects,paintLayers:[]};
+  const paintLayers=base.document.palette?.paintLayers??[];
+  const requiredDomains=[NW_STYLE_DOMAIN,...(nextLibraries.some(row=>row.pack.resources.length)?NW_STYLE_IMAGE_DOMAINS:[]),...(paintLayers.length?['mappo.palette-paint/1']:[])];
+  const next={format:'mappo-palette-state',formatVersion:1,requiredDomains,libraries:nextLibraries,city,regions,objects,paintLayers};
   review(JSON.stringify(next),base,description);
   desk.close();
  }
@@ -172,7 +173,7 @@ export function nwMountPaletteDesk({doc,view,busy,identity,selection,resolveStyl
   if(!resetDefault){
    const style=read(),{recipe}=style,prior=source?.recipe,current=currentBinding();
    const matches=b=>b.libraryKey===source.library.key&&b.recipeKey===prior.key;
-   const allBindings=[...(base.document.palette?.city??[]),...regionLayers().flatMap(row=>row.bindings),...objectRows().flatMap(row=>row.bindings)];
+   const allBindings=[...(base.document.palette?.city??[]),...regionLayers().flatMap(row=>row.bindings),...objectRows().flatMap(row=>row.bindings),...(base.document.palette?.paintLayers??[]).flatMap(layer=>layer.operations.map(operation=>operation.binding))];
    let key=source?.library.key;
    if(prior&&nwDeskSameRecipe(style,source)){
     // Reuse an unchanged style from the collection.

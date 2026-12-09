@@ -149,3 +149,32 @@ test('RP-03 retiring a bound object refuses atomically until its style is cleare
  review=retire();host.applyMove(review,review.effects.map(row=>row.id));
  assert(!host.view().document.project.world.entities.some(entity=>entity.id===road));
 });
+
+test('RP-04 decorative polygons admit overlap and preserve exact fill order, physical state and archives',async()=>{
+ const {paletteTapestryInput}=await import('../scripts/development/royal-palette-fixture.mjs');
+ const {nwTranslatePaintPolygons}=await import('../src/native/preview-ground-paint.js');
+ const {document}=paletteTapestryInput(),host=nwCreateEditorHost(),encoder=new TextEncoder();
+ const base=host.open(encoder.encode(JSON.stringify(document))),palette=state();
+ const outer=[{x:-22,y:-8},{x:20,y:-8},{x:20,y:24},{x:0,y:24},{x:0,y:17},{x:-22,y:17}];
+ const hole=[{x:-12,y:5},{x:-12,y:9},{x:-7,y:9},{x:-7,y:5}];
+ const operation={key:'fill',mode:'paint',binding:ref(),shape:{kind:'polygon',polygons:[{outer,holes:[hole]}]}};
+ palette.requiredDomains.push('mappo.palette-paint/1');
+ palette.paintLayers=[{key:'low',name:'Meadow',operations:[operation]},
+  {key:'high',name:'Overlay',operations:[{...operation,key:'overlay',shape:{kind:'polygon',polygons:nwTranslatePaintPolygons(operation.shape.polygons,4,2)}}]}];
+ const review=host.previewPalette(JSON.stringify(palette),base);
+ assert.equal(host.view(),base);
+ host.cancelMove();
+ assert.throws(()=>host.applyPalette(review),code('STALE_REVIEW'));
+ const styled=host.applyPalette(host.previewPalette(JSON.stringify(palette),base));
+ assert.equal(styled.document.project,base.document.project);
+ const canonical=host.save();
+ const old={...styled.document,requiredDomains:styled.document.requiredDomains.filter(v=>v!=='mappo.palette-paint/1')};
+ assert.throws(()=>host.open(encoder.encode(JSON.stringify(old))),code('UNSUPPORTED_CAPABILITY'));
+ const broken=structuredClone(palette);broken.paintLayers[0].operations[0].shape.polygons[0].holes[0][0].x=-99;
+ assert.throws(()=>host.previewPalette(JSON.stringify(broken),styled));
+ assert.equal(host.view(),styled);
+ assert.equal(host.undo().document.palette,undefined);
+ assert.equal(host.redo().document.palette,styled.document.palette);
+ assert.deepEqual(host.open(canonical).document.palette.paintLayers.map(row=>row.key),['low','high']);
+ assert.deepEqual(host.view().document.project,base.document.project);
+});

@@ -105,9 +105,19 @@ export function nwCreatePaletteReadMeter(limit=6000000){return nwCreateStructure
 // The portable envelope runs the physical law before calling this gate.
 export function nwValidateCityPalette(state,project,m){
  nwPaletteValidateState(state,project,m,true);
- if(!state.libraries.length||state.paintLayers.length){
-  nwPaletteFail('accepted Palette requires a style collection and supports city, region and object bindings','UNSUPPORTED_CAPABILITY');
+ if(!state.libraries.length)nwPaletteFail('accepted Palette requires a style collection','UNSUPPORTED_CAPABILITY');
+ for(const layer of state.paintLayers){
+  m.spend();
+  if(!layer.operations.length)nwPaletteFail('paint layer requires a polygon');
+  for(const operation of layer.operations){
+   m.spend();
+   if(operation.mode!=='paint'||operation.shape.kind!=='polygon'){
+    nwPaletteFail('only decorative polygon fills are supported in city files','UNSUPPORTED_CAPABILITY');
+   }
+  }
  }
 }
 
 export function nwHasPaletteScopes(state){return !!(state?.regions?.length||state?.objects?.length);}
+
+export function nwHasPalettePaint(state){return !!state?.paintLayers?.length;}
