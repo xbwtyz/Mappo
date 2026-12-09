@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "campaign": "RP-05 The Living Brush",
+  "date": "2026-12-09 Pacific",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "baselineSource": "6fd4cb8c8289da2fc8c0e22ffbce3c9a209028dc",
+  "baselineQualificationRun": 48428146943,
+  "approval": "Owner approved RP-05 after RP-04 green, full qualification on completion and no wait after launch.",
+  "status": "implemented; exact-head hosted qualification requested with batch push",
+  "candidate": {
+    "source": null,
+    "sha256": "d80f8cb6f815d297146c5c14702e690167e4f40d2c4ca06b2e55b473f4b1057a",
+    "bytes": 1502406,
+    "stage": "NW-09 development preview"
+  },
+  "scope": [
+    "World-metre brush diameter with live cursor and stroke preview",
+    "Bounded continuous brush and eraser strokes through atomic Review and Apply",
+    "Layer-local subtraction, later repaint, exact history and offline re-admission"
+  ],
+  "archiveDomain": "mappo.palette-brush/1",
+  "verification": [
+    "Deterministic standalone build and verification",
+    "48 focused Node tests including stroke bounds and polygon/stroke order",
+    "Six accepted mounted edits in both Chromium and Firefox, with Escape, capture loss, blur, updated session, per-layer erase and physical rendering checks",
+    "Existing full-run aggregate verifies both exact Living Brush receipts"
+  ],
+  "remaining": [
+    "Road surface and bridge finish work follow in RP-06",
+    "RP-10 has separate owner approval"
+  ],
+  "rollback": "Revert the batch while retaining the candidate standalone for brush-save recovery. Earlier builds refuse the required brush domain."
+}

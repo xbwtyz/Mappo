@@ -173,7 +173,7 @@ export function nwMountPaletteDesk({doc,view,busy,identity,selection,resolveStyl
   if(!resetDefault){
    const style=read(),{recipe}=style,prior=source?.recipe,current=currentBinding();
    const matches=b=>b.libraryKey===source.library.key&&b.recipeKey===prior.key;
-   const allBindings=[...(base.document.palette?.city??[]),...regionLayers().flatMap(row=>row.bindings),...objectRows().flatMap(row=>row.bindings),...(base.document.palette?.paintLayers??[]).flatMap(layer=>layer.operations.map(operation=>operation.binding))];
+   const allBindings=[...(base.document.palette?.city??[]),...regionLayers().flatMap(row=>row.bindings),...objectRows().flatMap(row=>row.bindings),...(base.document.palette?.paintLayers??[]).flatMap(layer=>layer.operations.map(operation=>operation.binding).filter(Boolean))];
    let key=source?.library.key;
    if(prior&&nwDeskSameRecipe(style,source)){
     // Reuse an unchanged style from the collection.

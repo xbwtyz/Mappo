@@ -1,4 +1,4 @@
-import {nwMountGroundPaint} from './preview-ground-paint.js';
+import {nwMountGroundPaint,nwAppendBrushSample} from './preview-ground-paint.js';
 import {nwMountPaletteDesk} from './preview-palette.js';
 import {nwSecureNamespace} from './preview-host.js';
 import {nwMountImagery} from './preview-imagery.js';
@@ -22,7 +22,7 @@ import { NW_VERTEX_OPERATIONS,nwVertexOperation,nwVertexTarget } from './world-v
 import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay,nwDiagnosticAdvice,nwDiagnosticIssues,nwDiagnosticRecordLabel,nwDiagnosticRecordBounds } from './preview-diagnostics.js';
 import { NwDiagnosticError,nwGetDiagnostic } from './world-diagnostic.js';
 import { nwCreateEditorHost,nwEditorHostWork } from './preview-host.js';
-import { nwFitCamera,nwDrawNative,nwScreenToWorld,nwWorldToScreen } from './preview-renderer.js';
+import { nwFitCamera,nwDrawNative,nwDrawPaintStroke,nwScreenToWorld,nwWorldToScreen } from './preview-renderer.js';
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwContextSelection,nwNextOverlap,nwInspectEntity } from './preview-inspection.js';
 import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
 import { nwInteriorSplitPoint,nwGeometryPointLocation } from './world-geometry.js';
@@ -688,6 +688,52 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   landDraft={base:spec.before,kind:'ground paint',groundPaint:spec.finish,polygons:spec.polygons,append:spec.append,ring:spec.ring,holePolygonIndex:spec.holePolygonIndex,points:[],hover:null};
   canvas.focus({preventScroll:true});status('Ground paint: click vertices · E reviews · Esc cancels');paint();
  }
+ function startGroundBrush(spec){
+  if(paletteBusy()||spec.before!==host.view())throw new NwDiagnosticError('STALE_REVIEW','Finish the current edit before painting');
+  clearReview();moveKey=false;
+  landDraft={base:spec.before,brush:spec,points:[],hover:null};
+  canvas.focus({preventScroll:true});
+  status((spec.erase?'Eraser':'Brush')+' ready · drag on the map · Esc cancels');
+  paint();
+ }
+ function brushPoint(event){
+  const {width,height}=dimensions();
+  return nwScreenToWorld(local(event),camera,width,height);
+ }
+ function sampleGroundBrush(event){
+  const draft=landDraft;
+  if(!draft?.brush||draft.base!==host.view()||!gesture?.paintBrush){cancelGesture();return;}
+  try{
+   for(const sample of event.getCoalescedEvents?.()??[])nwAppendBrushSample(draft.points,brushPoint(sample),draft.brush.radius);
+   nwAppendBrushSample(draft.points,brushPoint(event),draft.brush.radius);
+   draft.hover={point:draft.points.at(-1)};
+   queuePaint();
+  }catch(error){clearReview();reportError(error);}
+ }
+ function finishGroundBrush(){
+  const draft=landDraft;
+  if(!draft?.brush||!draft.points.length||draft.base!==host.view()){clearReview();paint();return;}
+  try{
+   showPaletteReview(draft.brush.finish(draft.points),draft.base,draft.brush.erase?'Erase from selected paint layer':'Decorative brush stroke');
+  }catch(error){clearReview();reportError(error);}
+ }
+ function paintGroundBrush(d,width,height){
+  const xy=point=>nwWorldToScreen(point,camera,width,height);
+  const color=d.brush.erase?'#df866e':'#92d7b2';
+  ctx.save();
+  if(d.points.length){
+   ctx.globalAlpha=.35;
+   nwDrawPaintStroke(ctx,d.points,d.brush.radius,xy,camera.zoom,color);
+  }
+  if(d.hover){
+   const p=xy(d.hover.point);
+   ctx.globalAlpha=1;ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash(d.brush.erase?[6,4]:[]);
+   ctx.beginPath();ctx.arc(p.x,p.y,d.brush.radius*camera.zoom,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.restore();
+  el('nw-preview-label').textContent=(d.brush.erase?'ERASER':'BRUSH')+' · release to Review';
+  el('nw-live-feedback').textContent=(d.brush.radius*2)+' m diameter · '+d.points.length+' points';
+ }
  function startLandDraft(modeOverride=null,indexOverride=null){
   if(review||gesture||roadDraft||landDraft||insertionDraft||stampDraft){blocked();return;}
   const mode=modeOverride??el('nw-land-draw-kind').value,append=mode==='append-hole'||mode==='append-part',reshape=mode==='reshape'||append,view=host.view(),target=reshape?view.document.project.world.entities.find(e=>e.id===selectedId):null;
@@ -772,12 +818,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function paintLandDraft(width,height){
   const d=landDraft;
   el('nw-land-draw-start').disabled=!!d||!!review||!!gesture||!!roadDraft||!!insertionDraft||!!stampDraft;
-  for(const id of ['nw-land-draw-hole','nw-land-draw-part','nw-land-draw-review','nw-land-draw-back'])el(id).disabled=!d||!!gesture||!!d.shared||!!d.append&&['nw-land-draw-hole','nw-land-draw-part'].includes(id);
-  paintDraftControls.hidden=!d?.groundPaint;
+  for(const id of ['nw-land-draw-hole','nw-land-draw-part','nw-land-draw-review','nw-land-draw-back'])el(id).disabled=!d||!!d.brush||!!gesture||!!d.shared||!!d.append&&['nw-land-draw-hole','nw-land-draw-part'].includes(id);
+  paintDraftControls.hidden=!d?.groundPaint&&!d?.brush;
+  for(const button of [paintDraftHole,paintDraftPart,paintDraftBack,paintDraftReview])button.hidden=!!d?.brush;
   paintDraftHole.disabled=paintDraftPart.disabled=!d?.groundPaint||d.append||!!gesture;
   paintDraftBack.disabled=!d?.points.length||!!gesture;
   paintDraftReview.disabled=!!gesture;
   if(!d||d.base!==host.view())return;
+  if(d.brush){paintGroundBrush(d,width,height);return;}
   if(d.shared){
    const line=(cut,color,dashed)=>{const a=d.axis==='x'?{x:cut,y:d.lo}:{x:d.lo,y:cut},b=d.axis==='x'?{x:cut,y:d.hi}:{x:d.hi,y:cut},p=nwWorldToScreen(a,camera,width,height),q=nwWorldToScreen(b,camera,width,height);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=color;ctx.lineWidth=3;ctx.setLineDash(dashed?[5,3]:[]);ctx.stroke();};
    ctx.save();line(d.old,'#888888',true);if(d.hover)line(d.hover.point[d.axis],'#087b83',false);ctx.restore();
@@ -1126,6 +1174,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const start=local(e),{width,height}=dimensions();
   if(stampDraft){if(e.button===0){gesture={id:e.pointerId,start,base:host.view(),stampDraw:true,moved:false};canvas.setPointerCapture(e.pointerId);}return;}
   if(insertionDraft&&e.button===0){gesture={id:e.pointerId,start,base:host.view(),camera:{...camera},insertDraw:true,rectangleAnchor:e.shiftKey?insertionPoint(start):null,moved:false};canvas.setPointerCapture(e.pointerId);return;}
+  if(landDraft?.brush){
+   if(e.button!==0)return;
+   gesture={id:e.pointerId,base:host.view(),paintBrush:true};
+   canvas.setPointerCapture(e.pointerId);sampleGroundBrush(e);return;
+  }
   if(landDraft){gesture={id:e.pointerId,start,base:host.view(),camera:{...camera},moved:e.button===1,panOnly:e.button===1,landDraw:true};canvas.setPointerCapture(e.pointerId);return;}
   if(roadDraft&&e.button===0){gesture={id:e.pointerId,start,base:host.view(),camera:{...camera},moved:false,roadDraw:true};canvas.setPointerCapture(e.pointerId);return;}
   if(weldPick){
@@ -1248,6 +1301,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function sampleGesture(e){
   if(!gesture||gesture.id!==e.pointerId)return;
   if(gesture.base!==host.view()||(gesture.edit||gesture.pivotDrag||gesture.vertex)&&gesture.target!==selectedIds){cancelGesture();return;}
+  if(gesture.paintBrush){sampleGroundBrush(e);return;}
   const p=local(e),dx=p.x-gesture.start.x,dy=p.y-gesture.start.y;
   if(!gesture.moved&&Math.hypot(dx,dy)<4)return;
   if(gesture.stampDraw){gesture.moved=true;if(stampDraft)stampDraft.point=insertionPoint(p);queuePaint();return;}
@@ -1292,13 +1346,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   else camera=nwPanCamera(gesture.camera,dx,dy);
   queuePaint();
  }
- canvas.addEventListener('pointermove',e=>{if(gesture)sampleGesture(e);else if(stampDraft){stampDraft.point=insertionPoint(local(e));queuePaint();}else if(insertionDraft){insertionDraft.point=insertionPoint(local(e));queuePaint();}else if(landDraft){try{landDraft.hover=landDrawPoint(local(e));}catch{landDraft.hover=null;}queuePaint();}else if(roadDraft){try{roadDraft.hover=roadDrawPoint(local(e));}catch{roadDraft.hover=null;}queuePaint();}else if(surveyMode==='off')queueHover(local(e));});
- canvas.addEventListener('pointerleave',()=>{if(!gesture&&clearHover())paint();});
+ canvas.addEventListener('pointermove',e=>{if(gesture)sampleGesture(e);else if(stampDraft){stampDraft.point=insertionPoint(local(e));queuePaint();}else if(insertionDraft){insertionDraft.point=insertionPoint(local(e));queuePaint();}else if(landDraft){try{landDraft.hover=landDraft.brush?{point:brushPoint(e)}:landDrawPoint(local(e));}catch{landDraft.hover=null;}queuePaint();}else if(roadDraft){try{roadDraft.hover=roadDrawPoint(local(e));}catch{roadDraft.hover=null;}queuePaint();}else if(surveyMode==='off')queueHover(local(e));});
+ canvas.addEventListener('pointerleave',()=>{if(!gesture&&landDraft?.brush){landDraft.hover=null;paint();}else if(!gesture&&clearHover())paint();});
  canvas.addEventListener('pointerup',e=>{
   if(!gesture||gesture.id!==e.pointerId)return;
   sampleGesture(e);
   if(!gesture)return;
   const g=dropGesture(false);
+  if(g.paintBrush){finishGroundBrush();return;}
   if(g.stampDraw){if(g.base===host.view()&&stampDraft)finishStamp(local(e));else paint();return;}
   if(g.insertDraw){
    if(g.base===host.view()&&insertionDraft){
@@ -1411,11 +1466,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(nwPickAreaHandle(layout,local(e),9,workbench.handleMode())?.kind!=='pivot'||!layout.handles.some(h=>h.kind==='rotate'||h.kind==='scale'))return;
   e.preventDefault();syncPivot(null);status('Pivot reset to selection center');paint();
  });
- function cancelGesture(){if(!gesture)return;const g=dropGesture();if(g.stampDraw){clearReview();status('Paste canceled');}else if(g.insertDraw){clearReview();status('Insertion canceled');}else if(g.edit||g.vertex){clearReview();status('Live gesture canceled');}else if(g.pivotDrag)status('Pivot drag canceled');paint();}
+ function cancelGesture(){if(!gesture)return;const g=dropGesture();if(g.paintBrush){clearReview();status('Brush stroke canceled');}else if(g.stampDraw){clearReview();status('Paste canceled');}else if(g.insertDraw){clearReview();status('Insertion canceled');}else if(g.edit||g.vertex){clearReview();status('Live gesture canceled');}else if(g.pivotDrag)status('Pivot drag canceled');paint();}
  function cancelPointer(e){if(gesture?.id===e.pointerId)cancelGesture();}
  canvas.addEventListener('pointercancel',cancelPointer);
  canvas.addEventListener('lostpointercapture',cancelPointer);
- win.addEventListener('blur',()=>{adminCloseMenu();moveKey=false;const redraw=clearHover();cancelGesture();if(redraw)paint();});
+ win.addEventListener('blur',()=>{adminCloseMenu();moveKey=false;const redraw=clearHover();cancelGesture();if(landDraft?.brush){clearReview();status('Brush canceled');paint();}else if(redraw)paint();});
  const editable=target=>['INPUT','TEXTAREA','SELECT'].includes(target?.tagName)||target?.isContentEditable;
  doc.addEventListener('focusin',e=>{if(editable(e.target))moveKey=false;});
  win.addEventListener('keyup',e=>{if(e.key.toLowerCase()===editorPreferences.keys.move)moveKey=false;});
@@ -2102,7 +2157,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    else if(!editable(e.target)&&!gesture&&e.key.toLowerCase()===editorPreferences.keys.apply){e.preventDefault();if(!e.repeat)finishInsertion();}
    return;
   }
-  if(landDraft){
+  if(landDraft?.brush){
+   if(e.key==='Escape'){e.preventDefault();clearReview();paint();status('Brush canceled');}
+   return;
+  }
+ if(landDraft){
    if(e.key==='Escape'){e.preventDefault();clearReview();paint();status('Land drawing canceled');}
    else if(!editable(e.target)&&!gesture&&e.key==='Backspace'){e.preventDefault();landDraft.points.pop();landDraft.hover=null;clearDiagnostic();paint();}
    else if(!editable(e.target)&&!gesture&&e.key.toLowerCase()===editorPreferences.keys.apply){e.preventDefault();if(!e.repeat)finishLandDraft();}
@@ -2316,6 +2375,6 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  paletteDesk=nwMountPaletteDesk({doc,view:()=>host.view(),identity:nwSecureNamespace,selection:()=>selectedIds.length===1?selectedId:null,resolveStyle:q=>integration.api.world.resolvePaletteStyle(q),
   busy:paletteBusy,review:showPaletteReview,onError:reportError});
  groundPaint=nwMountGroundPaint({doc,view:()=>host.view(),busy:paletteBusy,identity:nwSecureNamespace,
-  begin:startGroundDraft,review:showPaletteReview,onError:reportError});
+  begin:startGroundDraft,beginBrush:startGroundBrush,review:showPaletteReview,onError:reportError});
  generate();
 }

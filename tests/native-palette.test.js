@@ -178,3 +178,40 @@ test('RP-04 decorative polygons admit overlap and preserve exact fill order, phy
  assert.deepEqual(host.open(canonical).document.palette.paintLayers.map(row=>row.key),['low','high']);
  assert.deepEqual(host.view().document.project,base.document.project);
 });
+
+test('RP-05 brush samples preserve coverage and reject overflow without dropping a point',async()=>{
+ const {nwAppendBrushSample}=await import('../src/native/preview-ground-paint.js');
+ const points=[];
+ for(let x=0;x<256;x++)nwAppendBrushSample(points,{x,y:0},2);
+ assert.deepEqual(points,[{x:0,y:0},{x:255,y:0}]);
+ nwAppendBrushSample(points,{x:254,y:0},2);
+ assert.equal(points.length,3,'backtracking is retained');
+ const zigzag=[];
+ for(let x=0;x<NW_LIMITS.path;x++)nwAppendBrushSample(zigzag,{x,y:x%2},1);
+ const before=structuredClone(zigzag);
+ assert.throws(()=>nwAppendBrushSample(zigzag,{x:NW_LIMITS.path,y:0},1),code('RESOURCE_EXHAUSTED'));
+ assert.deepEqual(zigzag,before);
+ assert.throws(()=>nwAppendBrushSample(points,{x:NW_LIMITS.coordinate,y:0},1),code('INVALID_INPUT'));
+});
+
+test('RP-05 polygon, brush and erase retain order through atomic history and portable admission',()=>{
+ const host=source(),base=host.view(),encoder=new TextEncoder(),palette=painted();
+ const layer=palette.paintLayers[0],erase=layer.operations[1];
+ layer.operations[0].shape=erase.shape;
+ erase.shape={kind:'stroke',points:[{x:2,y:2},{x:8,y:2}],radius:2};
+ const dab={key:'dab',mode:'paint',binding:ref(),shape:{kind:'stroke',points:[{x:2,y:2}],radius:1}};
+ layer.operations.push(dab);
+ const review=host.previewPalette(JSON.stringify(palette),base);
+ assert.equal(host.view(),base);
+ const styled=host.applyPalette(review);
+ assert.equal(styled.document.project,base.document.project);
+ assert(styled.document.requiredDomains.includes('mappo.palette-brush/1'));
+ assert.equal(host.history().undo,1);
+ assert.equal(host.undo().document.palette,undefined);
+ assert.equal(host.redo().document.palette,styled.document.palette);
+ const retained=host.view(),saved=host.save(),older={...styled.document,requiredDomains:styled.document.requiredDomains.filter(domain=>domain!=='mappo.palette-brush/1')};
+ assert.throws(()=>host.open(encoder.encode(JSON.stringify(older))),code('UNSUPPORTED_CAPABILITY'));
+ assert.equal(host.view(),retained);
+ assert.deepEqual(host.open(saved).document.palette.paintLayers[0].operations.map(o=>[o.key,o.mode,o.shape.kind]),
+  [['stroke','paint','polygon'],['erase','erase','stroke'],['dab','paint','stroke']]);
+});

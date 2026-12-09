@@ -1,3 +1,4 @@
+import {NW_LIMITS} from './engine/world-structure.js';
 import {NwDiagnosticError} from './world-diagnostic.js';
 
 export function nwTranslatePaintPolygons(polygons,dx,dy){
@@ -8,7 +9,24 @@ export function nwTranslatePaintPolygons(polygons,dx,dy){
  return polygons.map(p=>({outer:shift(p.outer),holes:p.holes.map(shift)}));
 }
 
-export function nwMountGroundPaint({doc,view,busy,identity,begin,review,onError}){
+export function nwAppendBrushSample(points,point,radius){
+ const {x,y}=point;
+ if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)+radius>NW_LIMITS.coordinate||Math.abs(y)+radius>NW_LIMITS.coordinate){
+  throw new NwDiagnosticError('INVALID_INPUT','Brush footprint is outside the world bounds');
+ }
+ const next={x:x||0,y:y||0},last=points.at(-1),prior=points.at(-2);
+ if(last?.x===next.x&&last.y===next.y)return;
+ // Axis-aligned forward samples cover precisely the same swept segment.
+ // Keep every other delivered point, and refuse the whole oversized stroke.
+ if(prior&&(prior.x===last.x&&last.x===next.x&&((prior.y<=last.y&&last.y<=next.y)||(next.y<=last.y&&last.y<=prior.y))||
+            prior.y===last.y&&last.y===next.y&&((prior.x<=last.x&&last.x<=next.x)||(next.x<=last.x&&last.x<=prior.x)))){
+  points[points.length-1]=next;return;
+ }
+ if(points.length>=NW_LIMITS.path)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Stroke reached the point limit. Use shorter strokes.');
+ points.push(next);
+}
+
+export function nwMountGroundPaint({doc,view,busy,identity,begin,beginBrush,review,onError}){
  const make=(tag,text,id)=>{
   const node=doc.createElement(tag);
   if(text)node.textContent=text;
@@ -41,13 +59,17 @@ export function nwMountGroundPaint({doc,view,busy,identity,begin,review,onError}
  const launch=button('Ground Paint','open',launcher,open);
  const layer=field('Layer','layer','select'),name=field('New layer name','name','text');
  name.maxLength=256;name.value='Ground paint';
- const fill=field('Fill','fill','select'),material=field('Material','material','select'),color=field('New solid color','color','color');
+ const fill=field('Paint mark','fill','select'),material=field('Material','material','select'),color=field('New solid color','color','color');
  color.value='#81935d';
  const part=field('Polygon part for new hole','part','select');
+ const diameter=field('Brush diameter (m)','size','number');
+ diameter.step='any';diameter.min='.01';diameter.max=String(2*NW_LIMITS.coordinate);diameter.required=true;diameter.value='6';
  const dx=field('Move east (m)','dx','number'),dy=field('Move north (m)','dy','number');
  dx.step=dy.step='any';dx.value=dy.value='0';
  const order=make('p',null,'order');message.setAttribute('role','status');desk.append(order,message);
  const draw=button('Draw new fill','draw',desk,()=>drawShape('new'));
+ const brush=button('Brush','brush',desk,()=>armBrush(false));
+ const eraser=button('Eraser','eraser',desk,()=>armBrush(true));
  const redraw=button('Redraw selected fill','redraw',desk,()=>drawShape('redraw'));
  const hole=button('Add hole','hole',desk,()=>drawShape('hole'));
  const separate=button('Add separate part','part-add',desk,()=>drawShape('part'));
@@ -81,9 +103,10 @@ export function nwMountGroundPaint({doc,view,busy,identity,begin,review,onError}
  function refreshLayer(){
   const operations=currentLayer()?.operations??[];
   options(fill,[['','No fill selected'],...operations.map((operation,i)=>{
+   if(operation.mode==='erase')return [operation.key,'Eraser stroke '+(i+1)];
    const {libraryKey,recipeKey}=operation.binding;
    const pack=libraries().find(row=>row.key===libraryKey)?.pack;
-   return [operation.key,'Fill '+(i+1)+' · '+(pack?.recipes.find(recipe=>recipe.key===recipeKey)?.name??'Ground')];
+   return [operation.key,(operation.shape.kind==='stroke'?'Brush stroke ':'Fill ')+(i+1)+' · '+(pack?.recipes.find(recipe=>recipe.key===recipeKey)?.name??'Ground')];
   })],selectedFill);
   name.parentElement.hidden=!!currentLayer();
   refreshFill();
@@ -91,14 +114,40 @@ export function nwMountGroundPaint({doc,view,busy,identity,begin,review,onError}
  function refreshFill(){
   const chosen=currentFill();
   const rows=libraries().flatMap(row=>row.pack.recipes.filter(recipe=>recipe.slot==='ground.fill').map(recipe=>[row.key+'/'+recipe.key,recipe.name]));
-  options(material,[['','New solid color'],...rows],chosen?chosen.binding.libraryKey+'/'+chosen.binding.recipeKey:'');
+  options(material,[['','New solid color'],...rows],chosen?.binding?chosen.binding.libraryKey+'/'+chosen.binding.recipeKey:'');
   options(part,(chosen?.shape.polygons??[]).map((_,i)=>[String(i),'Part '+(i+1)]));
-  for(const control of [redraw,hole,separate,move,restyle,remove,part,dx,dy])control.disabled=!chosen;
+  const polygon=chosen?.shape.kind==='polygon';
+  for(const control of [redraw,hole,separate,move,part,dx,dy])control.disabled=!polygon;
+  restyle.disabled=!chosen?.binding;
+  remove.disabled=!chosen;
   const index=layers().indexOf(currentLayer());
   order.textContent=layers().length?'Layer order (bottom to top) · '+layers().map(row=>row.name).join(' → '):'No paint layers';
   lower.disabled=index<=0;higher.disabled=index<0||index>=layers().length-1;
   color.parentElement.hidden=!!material.value;
-  draw.disabled=!currentLayer()&&!name.value.trim();
+  syncBrush();
+ }
+ function syncBrush(){
+  const unnamed=!currentLayer()&&!name.value.trim();
+  draw.disabled=unnamed;
+  brush.disabled=unnamed||!diameter.checkValidity();
+  eraser.disabled=!currentLayer()||!diameter.checkValidity();
+ }
+ function armBrush(erase){
+  validate();
+  if(!diameter.checkValidity())throw new NwDiagnosticError('INVALID_INPUT','Enter a positive brush diameter in metres');
+  const before=base,rows=layers(),current=currentLayer();
+  if(erase&&!current)throw new NwDiagnosticError('INVALID_INPUT','Choose a layer to erase');
+  const target=current??{key:'layer-'+identity(),name:name.value.trim()};
+  if(!target.name)throw new NwDiagnosticError('INVALID_INPUT','Enter a layer name');
+  const operationKey='stroke-'+identity();
+  const choice=erase?{libraries:libraries(),binding:null}:styleChoice();
+  const radius=diameter.valueAsNumber/2;
+  selectedLayer=target.key;selectedFill=operationKey;
+  beginBrush({before,radius,erase,finish(points){
+   const operation={key:operationKey,mode:erase?'erase':'paint',shape:{kind:'stroke',points,radius},binding:choice.binding};
+   return textFor(before,choice.libraries,replace(rows,target,operation));
+  }});
+  desk.close();
  }
  function styleChoice(){
   const current=libraries();
@@ -162,6 +211,7 @@ export function nwMountGroundPaint({doc,view,busy,identity,begin,review,onError}
  layer.addEventListener('change',()=>{selectedLayer=layer.value;selectedFill='';refreshLayer();});
  fill.addEventListener('change',()=>{selectedFill=fill.value;refreshFill();});
  material.addEventListener('change',()=>{color.parentElement.hidden=!!material.value;});
- name.addEventListener('input',()=>{draw.disabled=!currentLayer()&&!name.value.trim();});
+ name.addEventListener('input',syncBrush);
+ diameter.addEventListener('input',syncBrush);
  return {get open(){return desk.open;},launch};
 }

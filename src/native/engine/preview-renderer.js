@@ -100,9 +100,12 @@ function nwPaletteRenderIndex(palette){
   if(!regions.has(slot))regions.set(slot,[]);
   regions.get(slot).push({id:row.regionId,style});
  }
- const paint=palette.paintLayers.flatMap(layer=>layer.operations.map(operation=>({
-  polygons:operation.shape.polygons,style:nwBoundPaletteMaterial(palette,operation.binding)
- })));
+ const paint=palette.paintLayers.map(layer=>({
+  erases:layer.operations.some(operation=>operation.mode==='erase'),
+  operations:layer.operations.map(operation=>({
+   shape:operation.shape,erase:operation.mode==='erase',style:nwBoundPaletteMaterial(palette,operation.binding)
+  }))
+ }));
  index={city,regions,objects,paint};
  NW_PALETTE_RENDER_INDEX.set(palette,index);
  return index;
@@ -114,6 +117,61 @@ function nwPaletteRenderBounds(points){
   bounds.x1=Math.max(bounds.x1,p.x);bounds.y1=Math.max(bounds.y1,p.y);
  }
  return bounds;
+}
+
+// Shared geometry for accepted brush strokes and their live feedback.
+export function nwDrawPaintStroke(ctx,points,radius,xy,zoom,color){
+ const first=xy(points[0]);
+ ctx.beginPath();
+ if(points.length===1){
+  ctx.arc(first.x,first.y,radius*zoom,0,Math.PI*2);
+  ctx.fillStyle=color;ctx.fill();return;
+ }
+ ctx.moveTo(first.x,first.y);
+ for(let i=1;i<points.length;i++){const p=xy(points[i]);ctx.lineTo(p.x,p.y);}
+ ctx.strokeStyle=color;ctx.lineWidth=2*radius*zoom;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
+}
+const NW_PAINT_VIEWPORT_BUFFERS=new WeakMap();
+function nwPaintViewportBuffer(ctx){
+ let canvas=NW_PAINT_VIEWPORT_BUFFERS.get(ctx.canvas);
+ if(!canvas){canvas=ctx.canvas.ownerDocument.createElement('canvas');NW_PAINT_VIEWPORT_BUFFERS.set(ctx.canvas,canvas);}
+ if(canvas.width!==ctx.canvas.width)canvas.width=ctx.canvas.width;
+ if(canvas.height!==ctx.canvas.height)canvas.height=ctx.canvas.height;
+ return canvas;
+}
+
+function nwDrawPaintLayers(ctx,layers,xy,origin,zoom,width,height){
+ function render(target,layer){
+  for(const {shape,erase,style} of layer.operations){
+   target.save();
+   try{
+    if(erase){
+     target.globalCompositeOperation='destination-out';
+     nwDrawPaintStroke(target,shape.points,shape.radius,xy,zoom,'#000');
+    }else if(shape.kind==='stroke'){
+     nwPaintPaletteMaterial(target,style,origin,zoom,color=>nwDrawPaintStroke(target,shape.points,shape.radius,xy,zoom,color));
+    }else{
+     target.beginPath();
+     for(const polygon of shape.polygons)for(const ring of [polygon.outer,...polygon.holes]){
+      const first=xy(ring[0]);target.moveTo(first.x,first.y);
+      for(let i=1;i<ring.length;i++){const point=xy(ring[i]);target.lineTo(point.x,point.y);}
+      target.closePath();
+     }
+     target.clip('evenodd');
+     nwDrawPaletteMaterial(target,style,0,0,width,height,origin,zoom);
+    }
+   }finally{target.restore();}
+  }
+ }
+ for(const layer of layers){
+  if(!layer.erases){render(ctx,layer);continue;}
+  const buffer=nwPaintViewportBuffer(ctx),target=buffer.getContext('2d');
+  target.resetTransform();target.clearRect(0,0,buffer.width,buffer.height);
+  target.setTransform(ctx.getTransform());
+  render(target,layer);
+  ctx.save();
+  try{ctx.resetTransform();ctx.drawImage(buffer,0,0);}finally{ctx.restore();}
+ }
 }
 
 export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null,entities=[]){
@@ -172,9 +230,7 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
   clipped(shape.area,()=>nwDrawPaletteMaterial(ctx,mask.style,0,0,width,height,worldOrigin,camera.zoom));
  }
  for(const a of plan.areas)if(a.kind==='parcel')area(a,'#dbe0ca','#9ca88d');
- for(const fill of styles?.paint??[]){
-  clipped(fill,()=>nwDrawPaletteMaterial(ctx,fill.style,0,0,width,height,worldOrigin,camera.zoom));
- }
+ if(styles?.paint.length)nwDrawPaintLayers(ctx,styles.paint,xy,worldOrigin,camera.zoom,width,height);
  for(const a of plan.areas)if(a.kind==='waterBody'){
   area(a,'#8ec8df','#367f9d');
   if(styles)styleSurface('water.'+waterKinds.get(a.id)+'.fill',a.id,a.polygons.flatMap(p=>p.outer),0,(style,replace)=>{

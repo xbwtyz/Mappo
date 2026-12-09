@@ -354,3 +354,121 @@ export async function qualifyPaintedGround(browser,engine,directory='artifacts/n
   console.log('ROYAL_PAINTED_GROUND '+JSON.stringify({engine,acceptedEdits:receipt.acceptedEdits.length,reopened:true}));
  }finally{await page.close();}
 }
+
+const LIVING_BRUSH_EDITS=['underlay','trail','crossing','erase','repaint','palette-preservation'];
+export function verifyLivingBrushReceipt(receipt,expected){
+ assert.equal(receipt.version,1);assert.equal(receipt.kind,'royal-palette-rp05');
+ for(const key of ['source','sha256','engine','runId','attempt','inputSha256'])assert.equal(receipt[key],expected[key],key);
+ assert.deepEqual(receipt.acceptedEdits,LIVING_BRUSH_EDITS);
+ for(const key of ['livePreview','cancel','pointerLoss','blur','staleSession','eraseIsolation','physicalExact','reopened','history'])assert.equal(receipt[key],true,key);
+ assert.deepEqual(receipt.errors,[]);assert.deepEqual(receipt.network,[]);
+}
+export async function qualifyLivingBrush(browser,engine,directory='artifacts/native-preview'){
+ const {document}=paletteTapestryInput(),manifest=await verifyNativePreview(directory);
+ const expected={...manifest,...paletteTapestryIdentity(),engine,runId:process.env.GITHUB_RUN_ID??null,attempt:process.env.GITHUB_RUN_ATTEMPT??null};
+ const receipt={version:1,kind:'royal-palette-rp05',...expected,acceptedEdits:[],errors:[],network:[]};
+ const page=await browser.newPage({viewport:{width:1600,height:1000},offline:true,acceptDownloads:true});
+ page.on('pageerror',e=>receipt.errors.push(e.message));
+ page.on('request',r=>{if(/^https?:/.test(r.url()))receipt.network.push(r.url());});
+ const control=id=>page.locator('#nw-'+id),field=name=>control('paint-'+name);
+ const status=text=>page.waitForFunction(value=>document.getElementById('nw-status').textContent===value,text);
+ const snapshot=()=>page.evaluate(()=>Mappo.world.getSnapshot());
+ const palette=()=>page.evaluate(()=>JSON.parse(Mappo.world.exportArchive()).palette??null);
+ const frame=()=>nwCaptureCameraFrame(()=>page.evaluate(nwReadMountedArchive,{cameraOnly:true}),()=>control('map').boundingBox());
+ const history=()=>page.evaluate(()=>Mappo.edit.history());
+ const review=()=>status('Review city style, then Apply or Cancel');
+ const apply=async label=>{
+  const before=await history();
+  await control('apply').click();await status('City style applied');
+  const after=await history();
+  assert.equal(after.undo,before.undo+1);
+  receipt.acceptedEdits.push(label);
+ };
+ const stroke=async(button,points,{hold=false}={})=>{
+  const camera=await frame(),path=points.map(([x,y])=>nwFramePoint(camera,{x,y}));
+  await field(button).click();
+  await page.mouse.move(path[0].x,path[0].y);
+  await page.waitForFunction(()=>document.getElementById('nw-live-feedback').textContent.includes('m diameter'));
+  await page.mouse.down();
+  for(const p of path.slice(1))await page.mouse.move(p.x,p.y,{steps:5});
+  if(!hold){await page.mouse.up();await review();}
+ };
+ const pixel=async(x,y)=>{
+  const camera=await frame(),point=nwFramePoint(camera,{x,y}),relative=[point.x-camera.rect.x,point.y-camera.rect.y];
+  return control('map').evaluate((canvas,[x,y])=>{
+   const rect=canvas.getBoundingClientRect();
+   return [...canvas.getContext('2d').getImageData(Math.round(x*canvas.width/rect.width),Math.round(y*canvas.height/rect.height),1,1).data];
+  },relative);
+ };
+ const under=[51,119,68,255],top=[187,153,51,255],purple=[115,78,160,255];
+ try{
+  await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);await status('Native city generated');
+  await control('open').setInputFiles({name:'brush-scene.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
+  await status('Native archive opened');const baseline=await snapshot();
+
+  await field('open').click();await field('name').fill('Undercoat');await field('color').fill('#337744');await field('size').fill('12');
+  await stroke('brush',[[-30,-8],[24,-8]]);await apply('underlay');
+  assert.deepEqual(await pixel(-6,-8),under);
+
+  await field('open').click();await field('layer').selectOption('');
+  await field('name').fill('Brushwork');await field('material').selectOption('');await field('color').fill('#bb9933');await field('size').fill('6');
+  const before=await palette();
+  await stroke('brush',[[-24,-8],[-14,-7],[-4,-8],[18,-8]],{hold:true});
+  assert.deepEqual(await palette(),before);
+  await page.waitForFunction(()=>Number(document.getElementById('nw-live-feedback').textContent.match(/(\d+) points/)?.[1])>=2);receipt.livePreview=true;
+  await page.keyboard.press('Escape');await page.mouse.up();
+  assert.deepEqual(await palette(),before);assert.equal(await history().then(h=>h.undo),1);
+  receipt.cancel=true;
+
+  await field('open').click();
+  await control('map').evaluate(canvas=>canvas.addEventListener('pointerdown',event=>{canvas.dataset.testPointer=event.pointerId;},{once:true}));
+  await stroke('brush',[[-24,-8],[18,-8]],{hold:true});
+  await control('map').evaluate(canvas=>canvas.dispatchEvent(new PointerEvent('lostpointercapture',{pointerId:Number(canvas.dataset.testPointer),bubbles:true})));
+  await status('Brush stroke canceled');await page.mouse.up();assert.deepEqual(await palette(),before);receipt.pointerLoss=true;
+
+  await field('open').click();
+  await stroke('brush',[[-24,-8],[18,-8]],{hold:true});
+  await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
+  await status('Brush stroke canceled');await page.mouse.up();assert.deepEqual(await palette(),before);receipt.blur=true;
+
+  await field('open').click();
+  await stroke('brush',[[-24,-8],[-14,-7],[-4,-8],[18,-8]]);
+  await apply('trail');
+  assert.deepEqual(await pixel(-6,-8),top);
+  assert((await palette()).paintLayers[1].operations[0].shape.points.length>=3);
+
+  await field('open').click();await field('fill').selectOption((await palette()).paintLayers[1].operations[0].key);
+  await stroke('brush',[[12,-10],[12,19]]);await apply('crossing');
+  assert.deepEqual(await pixel(12,0),[248,244,233,255]);
+  assert.deepEqual(await pixel(12,16),[142,200,223,255]);
+
+  await field('open').click();await field('size').fill('5');
+  await stroke('eraser',[[-6,-11],[-6,-5]]);await apply('erase');
+  const erased=await palette(),mask=erased.paintLayers[1].operations.at(-1);
+  assert.equal(mask.mode,'erase');assert.equal(mask.binding,null);assert.equal(mask.shape.radius,2.5);
+  assert.deepEqual(await pixel(-6,-8),under);
+  assert.deepEqual(await pixel(7,-8),top);
+  receipt.eraseIsolation=true;
+
+  await field('open').click();await field('material').selectOption('');await field('color').fill('#734ea0');await field('size').fill('3');
+  await stroke('brush',[[-6,-8]]);await apply('repaint');
+  const repainted=await palette();
+  assert.equal(repainted.paintLayers[1].operations.at(-1).shape.points.length,1);
+  assert.deepEqual(await pixel(-6,-8),purple);
+  await control('undo').click();assert.deepEqual(await palette(),erased);assert.deepEqual(await pixel(-6,-8),under);
+  await control('redo').click();assert.deepEqual(await palette(),repainted);assert.deepEqual(await pixel(-6,-8),purple);receipt.history=true;
+
+  await control('palette-open').click();await control('palette-slot').selectOption('ground.fill');
+  await control('palette-name').fill('City ground');await control('palette-review').click();await apply('palette-preservation');
+  const savedPalette=await palette();assert.deepEqual(savedPalette.paintLayers,repainted.paintLayers);
+  const download=page.waitForEvent('download');await control('save').click();
+  await field('open').click();await field('brush').click();
+  await control('open').setInputFiles(await (await download).path());await status('Native archive opened');
+  assert(await field('drawing').isHidden());receipt.staleSession=true;
+  assert.deepEqual(await palette(),savedPalette);assert.deepEqual(await pixel(-6,-8),purple);receipt.reopened=true;
+  assert.deepEqual((await snapshot()).project,baseline.project);receipt.physicalExact=true;
+  verifyLivingBrushReceipt(receipt,expected);
+  await writeFile(resolve(directory,'royal-living-brush-'+engine+'.json'),JSON.stringify(receipt,null,2)+'\n');
+  console.log('ROYAL_LIVING_BRUSH '+JSON.stringify({engine,acceptedEdits:receipt.acceptedEdits.length,reopened:true}));
+ }finally{await page.close();}
+}

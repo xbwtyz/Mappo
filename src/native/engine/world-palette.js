@@ -108,11 +108,11 @@ export function nwValidateCityPalette(state,project,m){
  if(!state.libraries.length)nwPaletteFail('accepted Palette requires a style collection','UNSUPPORTED_CAPABILITY');
  for(const layer of state.paintLayers){
   m.spend();
-  if(!layer.operations.length)nwPaletteFail('paint layer requires a polygon');
+  if(!layer.operations.length)nwPaletteFail('paint layer requires a paint operation');
   for(const operation of layer.operations){
    m.spend();
-   if(operation.mode!=='paint'||operation.shape.kind!=='polygon'){
-    nwPaletteFail('only decorative polygon fills are supported in city files','UNSUPPORTED_CAPABILITY');
+   if(operation.mode==='erase'&&operation.shape.kind!=='stroke'){
+    nwPaletteFail('city erasing requires a brush stroke','UNSUPPORTED_CAPABILITY');
    }
   }
  }
@@ -121,3 +121,16 @@ export function nwValidateCityPalette(state,project,m){
 export function nwHasPaletteScopes(state){return !!(state?.regions?.length||state?.objects?.length);}
 
 export function nwHasPalettePaint(state){return !!state?.paintLayers?.length;}
+
+export function nwHasPaletteBrush(state,m){
+ if(!Array.isArray(state?.paintLayers))return false;
+ for(const layer of state.paintLayers){
+  m.spend();
+  if(!Array.isArray(layer?.operations))continue;
+  for(const operation of layer.operations){
+   m.spend();
+   if(operation?.shape?.kind==='stroke'||operation?.mode==='erase')return true;
+  }
+ }
+ return false;
+}

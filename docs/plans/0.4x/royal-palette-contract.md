@@ -207,3 +207,12 @@ parts, removal, restyle, redraw, metre-based move and reviewed layer
 reordering. Polygon paint saves with its required portable domain and
 the existing bounded history. Brush and eraser interactions belong to
 RP-05. See the [RP-04 checkpoint](../../development/checkpoints/royal-palette-rp04.json).
+
+## RP-05 implementation checkpoint — December 9, 2026 Pacific
+
+The Living Brush adds live world-metre brush and eraser gestures.
+Each released gesture produces one reviewed transaction. Bounded
+portable strokes interleave with existing polygon paints, and an eraser
+clears only earlier paint in its selected layer. Exact cancellation,
+crossing appearance, Undo/Redo and offline recovery are recorded in
+the [RP-05 checkpoint](../../development/checkpoints/royal-palette-rp05.json).

@@ -156,3 +156,23 @@ Decorative fills draw above ordinary ground and below water, roads and
 buildings. Fills and their holes affect appearance only. They can cross
 physical boundaries and have no bearing on wetness, access, picking or
 collision. Undo and Redo restore exact layer ordering, masks and styles.
+
+## RP-05 brush and eraser
+
+Choose a ground material, paint layer and brush diameter in metres in
+**Ground Paint**. Select **Brush** and drag on the map. A click makes a
+round dab. Release to review the complete stroke, then Apply or Cancel.
+**Eraser** uses the same footprint and clears earlier paint on the
+selected layer. This can reveal lower layers. Later paint in the same
+layer can cover the erased area again. Escape, pointer capture loss and
+window blur discard an active gesture.
+
+Accepted strokes retain the bounded world-coordinate path and radius.
+Identical points and forward points on the same horizontal or vertical
+segment can be coalesced without changing coverage. The existing
+128-point ceiling refuses a longer stroke before Apply. The renderer
+uses a reusable viewport-sized buffer for layers containing erasures.
+Save files retain the ordered source operations and require
+`mappo.palette-brush/1` for stroke or erase records, along with the
+existing paint and Palette domains. Eraser records have a null binding
+and do not alter physical entities or lower paint layers.

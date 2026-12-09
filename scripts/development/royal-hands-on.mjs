@@ -96,3 +96,5 @@ export function buildArtistsDeskBaseline(){return buildFrozenBaseline('927b5b1c0
 export function buildDistrictTapestryBaseline(){return buildFrozenBaseline('1664b0954124d9048af12aa8037383d802cc9685','85e8ea13ca6c965139ce915530711a044b97caaf10c71ec612a43c7882f75de9');}
 
 export function buildPaintedGroundBaseline(){return buildFrozenBaseline('3c2075226c0c7e335ed6bb4d8518a1b86ee6d43c','3f915b9674c44c5226c79ff9d9ca6e0106a70cb4abd6f54e324a3fb80527178f');}
+
+export function buildLivingBrushBaseline(){return buildFrozenBaseline('6fd4cb8c8289da2fc8c0e22ffbce3c9a209028dc','2099b9908db410b5b9616655276aa24d1ed9f741640e72f412a2ed35a0e05d28');}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "campaign": "RP-05 The Living Brush",
+  "baselineSource": "6fd4cb8c8289da2fc8c0e22ffbce3c9a209028dc",
+  "baselineSha256": "2099b9908db410b5b9616655276aa24d1ed9f741640e72f412a2ed35a0e05d28",
+  "candidate": {
+    "source": null,
+    "sha256": "d80f8cb6f815d297146c5c14702e690167e4f40d2c4ca06b2e55b473f4b1057a",
+    "bytes": 1502406,
+    "stage": "NW-09 development preview"
+  },
+  "apiVersion": "0.62.0",
+  "schemaVersion": 12,
+  "engineModules": 45,
+  "status": "local evidence; exact-head hosted qualification requested with batch push"
+}
