@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "campaign": "RFS-02 The Entrance and the Living Copy",
+  "date": "2026-12-08 Pacific",
+  "approval": "Owner explicitly approved RFS-02; preserve tests/limits and do not wait for CI",
+  "baselineSource": "faf9483fd9bd593ff2ba79a244394c31878d5dce",
+  "apiVersion": "0.54.0",
+  "schema": 12,
+  "features": [
+    "actual exterior wall picker with explicit visible entrance marker",
+    "new functional definition preserving all original decorative records",
+    "armed orientation preview and15-degree turn controls",
+    "same-ID functional detach and independent height edit",
+    "ordinary access-preserving move/rotate/resize and template removal qualification"
+  ],
+  "preservation": [
+    "every existing test and limit",
+    "original source definition copies geometry policies and relationships",
+    "function and valid exclusive access through lifecycle edits",
+    "no new search meter, demolition or connection bypass",
+    "unchanged Schema12/domains and offline distribution",
+    "frozen build chain and F44 modules"
+  ],
+  "coverage": {
+    "node": "337 focused Node checks passed: 95 assets/public API/tutorial, 23 routing/timing, 4 frozen/current-engine controls and 215 compatibility/retained 2K cases. Four RFS-02 cases additionally passed with protected access-path refusal.",
+    "browser": {
+      "chromium": {
+        "actions": 38,
+        "elapsedMs": 11219
+      },
+      "firefox": {
+        "actions": 38,
+        "elapsedMs": 16729
+      }
+    },
+    "witnesses": [
+      "multipart/courtyard conversion and second-part exterior entrance",
+      "hostile/invalid request, wrong kind, missing edge, protected source, forged actual delta and exhaustion refusals",
+      "real mouse wall selection, creation, explicit180-degree placement, coordinated move, rotation, detach, height and resize",
+      "protected copied building and access-path refusals",
+      "source/sibling preservation, connected template removal, cumulative exact Undo/Redo and offline Save/Open",
+      "every decorative/RFS-01 browser step retained"
+    ]
+  },
+  "remaining": [
+    "RFS-03 mixed functional standalone packs and representative admitted2K campaign qualification"
+  ],
+  "ci": "Ready for completed engine/API batch push using existing full route. Hosted outcome pending; do not wait after push."
+}

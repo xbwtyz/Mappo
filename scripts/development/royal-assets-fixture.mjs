@@ -20,3 +20,7 @@ export async function functionalAssetsFixture(){
  accept({operation:'building-create',minX:10,minY:15,maxX:22,maxY:27,height:8,frontage:'south'});
  return JSON.parse(new TextDecoder().decode(h.save()));
 }
+
+export async function entranceAssetsFixture(){
+ const {nwCreateEditorHost}=await import('../../src/native/engine/preview-host.js');const h=nwCreateEditorHost();h.open(new TextEncoder().encode(JSON.stringify(royalAssetsFixture())));const r=h.previewRoad({operation:'road-draw',nodes:[{x:0,y:0},{x:240,y:0}],width:6});h.applyMove(r,r.effects.map(e=>e.id));return JSON.parse(new TextDecoder().decode(h.save()));
+}

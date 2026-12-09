@@ -232,7 +232,7 @@ test('Royal Freedom of Movement: 250 m public translation and access recovery',(
   nwValidateRelationships(api.world.getSnapshot().project,nwCreateStructureMeter());const after=bytes();
   api.edit.undo();assert.deepEqual(bytes(),before);api.edit.redo();assert.deepEqual(bytes(),after);api.edit.undo();
  }
- const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.53.0/manifest.json',import.meta.url),'utf8'));
+ const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.54.0/manifest.json',import.meta.url),'utf8'));
  for(const operation of ['translate','translate-direct','translate-access','translate-adaptive'])assert(nwManifestAccepts(manifest.operations.find(o=>o.operation===operation).requestSchema,{...request,operation}));
  commit({operation:'policy',targetId:building.id,kind:'lock',aspect:'pose',enabled:true});const locked=bytes();
  assert.throws(()=>api.edit.preview(request));assert.deepEqual(bytes(),locked);
@@ -566,7 +566,7 @@ test('public independent scaling commits through canonical API',()=>{
 test('local-axis capability and optional manifest field agree with public review admission',()=>{
  const {api}=fixture(),base=api.world.getSnapshot(),building=api.world.getEntities('building')[0];
  const q={operation:'scale',mode:'resize',targetIds:[building.id],factorX:.5,factorY:.75,axisSpace:'local'};
- const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.53.0/manifest.json',import.meta.url),'utf8'));
+ const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.54.0/manifest.json',import.meta.url),'utf8'));
  assert(api.capabilities.includes('edit.localAxisScale'));assert(nwManifestAccepts(manifest.methods['edit.preview'].parameters[0].schema,q));
  const r=api.edit.preview(q);assert.equal(r.intent.axisSpace,'local');assert.deepEqual(api.world.getSnapshot(),base);api.edit.cancel(r.reviewId);
 });
@@ -625,7 +625,7 @@ test('U-08A public road and junction movement accepts connectivity opt-in',()=>{
 
 test('U-08D1: public polygon lifecycle opt-in matches manifest and keeps strict default',()=>{
  const {api,host}=fixture(),base=host.view(),parcel=api.world.getEntities('parcel')[0],q={operation:'vertex-insert',edge:{targetId:parcel.id,polygonIndex:0,ringIndex:0,vertexIndex:0},fraction:.5};
- const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.53.0/manifest.json',import.meta.url),'utf8'));
+ const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.54.0/manifest.json',import.meta.url),'utf8'));
  assert(nwManifestAccepts(manifest.methods['edit.preview'].parameters[0].schema,{...q,allowAccessLoss:true}));
  const strict=indexed(api,q);assert(!Object.hasOwn(strict.intent,'allowAccessLoss'));api.edit.cancel(strict.reviewId);
  const review=indexed(api,{...q,allowAccessLoss:true});assert.equal(review.intent.allowAccessLoss,true);assert.deepEqual(review.connectivity,{mode:'permissive',authorizedLossIds:[]});assert.equal(host.view(),base);
@@ -652,7 +652,7 @@ test('U-08D3: indexed combined frontage edits on disconnected roots remain publi
 
 test('U-09A connectivity policy discovery matches every manifest operation and stays immutable',()=>{
  const {api,host}=fixture(),base=host.view(),policy=api.edit.connectivityPolicy();
- const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.53.0/manifest.json',import.meta.url),'utf8'));
+ const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.54.0/manifest.json',import.meta.url),'utf8'));
  const supported=[...new Set(manifest.operations.filter(o=>Object.hasOwn(o.requestSchema.properties,'allowAccessLoss')).map(o=>o.operation))].sort();
  assert.deepEqual([...policy.permissiveOperations].sort(),supported);
  assert.deepEqual(policy,{defaultMode:'strict',optInField:'allowAccessLoss',permissiveOperations:policy.permissiveOperations,explicitDisconnectOperation:'access-disconnect'});

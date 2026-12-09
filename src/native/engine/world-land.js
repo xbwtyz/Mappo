@@ -502,9 +502,10 @@ export function nwVerifyLandDelta(before,after,i,res,reported,m=nwCreateStructur
 
 // RA-01: immutable decorative definitions use the ordinary detached land
 // transaction, allocator, original authority, replay and independent admission.
-export function nwIsAssetIntent(q){return ['asset-import','asset-capture','asset-instantiate','asset-detach','asset-retire-definition','asset-remove-preserve','asset-rename','building-height'].includes(Object.getOwnPropertyDescriptor(q??{},'operation')?.value);}
+export function nwIsAssetIntent(q){return ['asset-import','asset-capture','asset-functionalize','asset-instantiate','asset-detach','asset-retire-definition','asset-remove-preserve','asset-rename','building-height'].includes(Object.getOwnPropertyDescriptor(q??{},'operation')?.value);}
 function nwAssetIntent(q){
  const op=Object.getOwnPropertyDescriptor(q??{},'operation')?.value,capture=op==='asset-capture';
+ if(op==='asset-functionalize'){nwLandFields(q,['operation','definitionId','name','polygonIndex','edgeIndex','fraction']);if(typeof q.definitionId!=='string'||!q.definitionId||q.definitionId.length>128||typeof q.name!=='string'||!q.name.trim()||q.name.length>256)nwLandFail('choose a decorative stamp and a nonblank name (up to 256 characters)');if(!Number.isSafeInteger(q.polygonIndex)||q.polygonIndex<0||q.polygonIndex>=NW_LIMITS.polygons||!Number.isSafeInteger(q.edgeIndex)||q.edgeIndex<0||q.edgeIndex>=NW_LIMITS.vertices||!Number.isFinite(q.fraction)||q.fraction<=0||q.fraction>=1)nwLandFail('choose a point inside one exterior entrance edge');return Object.freeze({operation:op,definitionId:q.definitionId,name:q.name,polygonIndex:q.polygonIndex,edgeIndex:q.edgeIndex,fraction:q.fraction});}
  if(op==='asset-import'){nwLandFields(q,['operation','text']);if(typeof q.text!=='string'||!q.text.length||q.text.length>NW_ARCHIVE_LIMITS.bytes)nwLandFail('asset pack text exceeds the existing archive bound','RESOURCE_EXHAUSTED');return Object.freeze({operation:op,text:q.text});}
  if(['asset-detach','asset-retire-definition','asset-remove-preserve','asset-rename','building-height'].includes(op)){nwLandFields(q,['operation','targetId',...(op==='building-height'?['height']:op==='asset-rename'?['name']:[])]);if(typeof q.targetId!=='string'||!q.targetId||q.targetId.length>128)nwLandFail('select a stamp or building');if(op==='building-height'&&(!Number.isFinite(q.height)||q.height<=0||q.height>NW_LIMITS.coordinate))nwLandFail('height must be positive and within existing bounds');if(op==='asset-rename'&&(typeof q.name!=='string'||!q.name.trim()||q.name.length>256))nwLandFail('stamp name required (up to 256 characters)');return Object.freeze({operation:op,targetId:q.targetId,...(op==='building-height'?{height:q.height}:op==='asset-rename'?{name:q.name}:{})});}
  nwLandFields(q,capture?['operation','targetId','name']:['operation','definitionId','x','y','angleDegrees']);
@@ -517,6 +518,7 @@ function nwAssetSource(base,i,m){
  let source=null;const id=i.operation==='asset-capture'?i.targetId:i.definitionId;
  for(const e of base.world.entities){m.spend();if(e.id===id)source=e;}
  if(i.operation==='asset-capture'?(source?.kind!=='building'||(source.payload.functionalClass==='decorative'?source.payload.ports.length:source.payload.functionalClass!=='access-required'||source.payload.ports.length!==1)):source?.kind!=='assetDefinition')nwLandFail('choose a supported building to capture or a stored stamp to place','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[id]});
+ if(i.operation==='asset-functionalize'&&source.payload.assetKind!=='decorative-building')nwLandFail('choose a decorative definition; functional stamps already have an entrance','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[source.id]});
  nwLandScope(base.world,null,false,m);
  nwRequireAuthority(nwCreateAuthority(base.world,m),{id,actor:'manual',action:'create'},{guard:true});return source;
 }
@@ -525,12 +527,13 @@ function nwAssetReserve(base,i,m){if(i.operation==='asset-import'){const pack=nw
 function nwAssetBuild(base,i,res,m,validate=true){
  if(i.operation==='asset-import')return nwAssetImportBuild(base,i,res,m,validate);
  if(nwAssetLifecycle(i))return nwAssetLifecycleBuild(base,i,m,validate);
- const source=nwAssetSource(base,i,m),capture=i.operation==='asset-capture',id=nwLandId(res,'asset');if(!id)nwLandFail('missing asset reservation','INTERNAL_VERIFICATION_DEFECT');
+ const source=nwAssetSource(base,i,m),capture=i.operation==='asset-capture',convert=i.operation==='asset-functionalize',definition=capture||convert,id=nwLandId(res,'asset');if(!id)nwLandFail('missing asset reservation','INTERNAL_VERIFICATION_DEFECT');
  // Walk/copy every template coordinate under the operation meter.
  const polygons=source.geometry.polygons.map(p=>{m.spend();const ring=r=>r.map(v=>{m.spend();return {x:v.x,y:v.y};});return {outer:ring(p.outer),holes:p.holes.map(ring)};});
- const transform=capture?{x:0,y:0,z:0,rotation:0}:{x:i.x,y:i.y,z:0,rotation:(i.angleDegrees*Math.PI/180)||0};
- const functional=capture?source.payload.functionalClass==='access-required':source.payload.assetKind==='functional-building';const ports=functional?source.payload.ports.map(p=>{m.spend();return {key:p.key,point:{x:p.point.x,y:p.point.y},role:p.role};}):[];
- const entity={id,kind:capture?'assetDefinition':'building',origin:'authored',geometry:{kind:'localArea',polygons,transform},payload:capture?{name:i.name,assetKind:functional?'functional-building':'decorative-building',height:source.payload.height,...(functional?{ports}:{})}:{functionalClass:functional?'access-required':'decorative',height:source.payload.height,ports,assetDefinitionId:source.id}};
+ const transform=definition?{x:0,y:0,z:0,rotation:0}:{x:i.x,y:i.y,z:0,rotation:(i.angleDegrees*Math.PI/180)||0};
+ const functional=convert||(capture?source.payload.functionalClass==='access-required':source.payload.assetKind==='functional-building');let ports=convert?[]:functional?source.payload.ports.map(p=>{m.spend();return {key:p.key,point:{x:p.point.x,y:p.point.y},role:p.role};}):[];
+ if(convert){m.spend();const ring=source.geometry.polygons[i.polygonIndex]?.outer,a=ring?.[i.edgeIndex],b=ring?.[(i.edgeIndex+1)%ring.length];if(!a||!b)nwLandFail('selected exterior edge no longer exists','INVALID_INPUT',{affectedRecordIds:[source.id]});ports=[{key:'entry',point:{x:(a.x+(b.x-a.x)*i.fraction)||0,y:(a.y+(b.y-a.y)*i.fraction)||0},role:'entrance'}];}
+ const entity={id,kind:definition?'assetDefinition':'building',origin:'authored',geometry:{kind:'localArea',polygons,transform},payload:definition?{name:i.name,assetKind:functional?'functional-building':'decorative-building',height:source.payload.height,...(functional?{ports}:{})}:{functionalClass:functional?'access-required':'decorative',height:source.payload.height,ports,assetDefinitionId:source.id}};
  const entities=[];for(const e of base.world.entities){m.spend();entities.push(e);}entities.push(entity);
  const project={...base,world:{...base.world,entities,allocation:res.allocation}},effects=[{id,kind:entity.kind,action:'create',actor:'manual'}];
  return {project,intent:i,effects,evidence:validate?nwValidateRelationships(project,m):null};
@@ -549,7 +552,7 @@ function nwAssetVerify(before,after,i,res,reported,m){
 function nwAssetLifecycleSource(base,i,m){
  let target=null;for(const e of base.world.entities){m.spend();if(e.id===i.targetId)target=e;}
  const retire=['asset-retire-definition','asset-remove-preserve'].includes(i.operation),definition=retire||i.operation==='asset-rename',detach=i.operation==='asset-detach';
- if(definition?target?.kind!=='assetDefinition':target?.kind!=='building'||target.payload.functionalClass!=='decorative')nwLandFail('select a supported stamp or decorative building','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[i.targetId]});
+ if(definition?target?.kind!=='assetDefinition':target?.kind!=='building'||!['decorative','access-required'].includes(target.payload.functionalClass))nwLandFail('select a supported stamp or building','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[i.targetId]});
  if(detach&&!Object.hasOwn(target.payload,'assetDefinitionId'))nwLandFail('building is already independent');
  if(i.operation==='building-height'&&Object.hasOwn(target.payload,'assetDefinitionId'))nwLandFail('detach this stamped building before changing its height','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[target.id]});
  nwRequireAuthority(nwCreateAuthority(base.world,m),{id:target.id,actor:'manual',action:retire?'retire':detach?'detach':'reshape'},{guard:true});

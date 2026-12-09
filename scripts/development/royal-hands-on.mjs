@@ -68,3 +68,5 @@ export function buildAcrossKingdomsBaseline(){return buildFrozenBaseline('d463ee
 export function buildCollectionManagementBaseline(){return buildFrozenBaseline('79620c49213858a3987ed9b2617910423ebb6e27','d4e8d74eb5ba4302f25a6f3cada1c9e3753d58ddb33769d901d1e2cabc8039f0');}
 
 export function buildFunctionalStampsBaseline(){return buildFrozenBaseline('4aa577fb754e69c1fa5235bdb3dc6641eb1424b4','37155ac960493dc494c5d84785462506be091dcd307c1646d398d0e28fc2b5b6');}
+
+export function buildEntranceStampsBaseline(){return buildFrozenBaseline('faf9483fd9bd593ff2ba79a244394c31878d5dce','5f79b88c6ecc2eea6c5a9f6ffc19343be8aa11662c6bbcc10901cfb0de8cac4f');}

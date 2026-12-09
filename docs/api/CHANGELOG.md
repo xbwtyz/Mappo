@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.54.0 — Entrance choice and functional lifecycle RFS-02 (candidate)
+
+Adds asset-functionalize and edit.assetFunctionalize to create a new functional definition from a decorative definition plus explicit exterior entrance. Extends explicit detach/independent height editing to functional copies while preserving access; adds wall-picking and armed orientation controls. Source definitions/copies and all limits stay unchanged. City domains remain as RFS-01; functional standalone exchange is still RFS-03.
+
 ## 0.53.0 — Functional stamps RFS-01 (candidate)
 
 Extends asset-capture/asset-instantiate to one-entrance functional templates with atomic destination access. Adds edit.functionalAssetCapture/edit.functionalAssetInstantiate and required city domain mappo.functional-assets/1. Existing decorative saves/packs and every limit stay unchanged. Functional standalone exchange and decorative conversion remain later batches. Older readers safely refuse the new required domain.
