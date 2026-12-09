@@ -100,8 +100,8 @@
     {
       "file": "tests/native-imagery.test.js",
       "ms": 15000,
-      "tests": 14,
-      "basis": "conservative estimate for pixel/archive/authority/adversarial/maximum-image and receipt cases"
+      "tests": 23,
+      "basis": "conservative estimate for pixel/archive/authority/adversarial/maximum-image and receipt cases; RI-02 adds nine alignment/scale/physical-edit/archive/copy/receipt checks within the existing scheduling estimate"
     },
     {
       "file": "tests/native-law-ii.test.js",

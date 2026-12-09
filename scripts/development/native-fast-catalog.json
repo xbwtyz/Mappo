@@ -181,7 +181,16 @@
         "RI-01 public image requests are closed detached and cannot execute nested accessors or mutate caller pixels after Review",
         "RI-01 same-run image receipts reject lost gestures limits renderer physical picking history and artifact substitutions",
         "RI-01 facade compositing is invariant to canonical archive registry ordering",
-        "RI-01 predecode WebP rejects animation and frame dimensions hidden behind a forged extended canvas"
+        "RI-01 predecode WebP rejects animation and frame dimensions hidden behind a forged extended canvas",
+        "RI-02 independent affine alignment preserves pixels geometry function relations allocation and exact history",
+        "RI-02 alignment requests refuse malformed degenerate accessor stale unconsented locked or exhausted edits atomically",
+        "RI-02 independent actual delta verifier rejects forged alignment pixels geometry effects and unrelated fields",
+        "RI-02 whole-object translation rotation uniform and nonuniform scales carry exact artwork axes while spacing preserves local alignment",
+        "RI-02 courtyard and multipart physical vertex edits leave explicit artwork fixed and cannot create physical rights",
+        "RI-02 missing placement domain malformed archives and orphan alignment refuse without changing accepted city",
+        "RI-02 functional appearance leaves destination access exact and public alignment is detached and manifest-admitted",
+        "RI-02 copy and mirror retain independent artwork appearance and transform its local handedness exactly",
+        "RI-02 same-run artwork receipts reject omitted controls false pixel evidence stale identities and changed budgets"
       ],
       "deferred": []
     },

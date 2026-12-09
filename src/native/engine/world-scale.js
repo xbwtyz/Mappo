@@ -2,7 +2,7 @@ import { NwDiagnosticError } from './world-diagnostic.js';
 import { nwGroupCanonicalSort } from './world-group-intent.js';
 import { nwResolveRotationPivot,nwNormalizeTransformPivot } from './world-rotation.js';
 import { nwGeometryWorldPolygons,nwValidateAreaShape,nwGeometryPointLocation,nwEntranceFacePosition } from './world-geometry.js';
-import { NW_LIMITS,nwParseAddress } from './world-structure.js';
+import { NW_LIMITS,nwParseAddress,nwValidateImagePlacement } from './world-structure.js';
 import { nwPoseBasis } from './world-pose.js';
 
 // RE-10A detached uniform planar scaling. Not a transaction or API entry.
@@ -109,6 +109,8 @@ function stageRoot(entity,intent,pivot,m){
   }
   geometry=building?{...g,transform:world(g.transform),polygons:mapPolygons(g.polygons,local,m)}:{...g,polygons:mapPolygons(g.polygons,world,m)};
   if(building)payload={...payload,ports:payload.ports.map(port=>{m.spend();return {...port,point:local(port.point)};})};
+  if(building&&payload.imagePlacement){const p=payload.imagePlacement,c=local({x:p.x,y:p.y}),u=local({x:p.ux,y:p.uy}),v=local({x:p.vx,y:p.vy});payload.imagePlacement={...p,x:c.x,y:c.y,ux:u.x,uy:u.y,vx:v.x,vy:v.y};nwValidateImagePlacement(payload.imagePlacement,m);}
+
  }
  const next={...entity,geometry,payload};
  // Validate intrinsic shapes, not interactions between staged roots and

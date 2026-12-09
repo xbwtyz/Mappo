@@ -13,7 +13,7 @@ The polygon controls world interaction; the image controls appearance. They neve
 | RI-03 — The Illustrated Collection | Image-bearing decorative/functional stamps preserve artwork alignment and building settings, using existing frontage/access workflow. Shared resource storage and independent copies. | No silent image loss, independent copies, verified destination access, safe customization and resource ownership/deletion. |
 | RI-04 — Across Painted Kingdoms | Portable image-bearing stamp packs and completed campaign qualification. | Cross-city/adversarial exchange, offline restoration and cumulative actual2K editing in both browsers, retaining every previous witness. |
 
-Only RI-01 implementation is currently authorized. Later batches retain their separate implementation boundaries.
+RI-01 and RI-02 implementation are owner-authorized. Owner approved RI-02 with “all green for RI-02 carry on”, reaffirmed “alrightly, continue with RI-02” on December 9 Pacific. RI-03 and RI-04 retain their separate implementation boundaries.
 
 ## RI-01 representation and bounds
 
@@ -38,3 +38,13 @@ Image-bearing stamp capture refuses clearly until RI-03, avoiding a stamp that s
 ## Acceptance and CI
 
 Retain every earlier Collection, functional2K, law, water and bridge witness. Add exact source/build/run/attempt-bound RI-01 receipts to the existing law browser lanes and same-run aggregate. No lanes, shard counts, parallelism, work/search/inventory/history/archive/geometry limits or ten-minute browser timeouts change. Keep all prior API directories and frozen build hashes. API0.58.0 adds three closed requests and imagery capability labels. Launch the completed-batch qualification once and do not wait for hosted CI; local success is distinct from hosted qualification.
+
+## RI-02 — The Artist's Hand
+
+The Collection Image facade panel now offers building-local centre X/Y, artwork width/height, rotation, opacity percentage and optional clipping, all through ordinary Review/Apply. Fit to footprint explicitly resets to the original aspect-preserving cover fit. Edit physical footprint enters the existing point editor. Newly imported/created images get explicit alignment immediately. An existing RI-01 image without alignment can be frozen at its current fit in one reviewed edit before entering physical editing; it is not silently migrated. Prior city files and API requests retain their supported fit semantics.
+
+Accepted `imagePlacement:{x,y,ux,uy,vx,vy,opacity,clip}` stores a local centre and full artwork right/up axes. A nondegenerate affine frame represents skew from exact world-axis nonuniform scaling and reflection from whole-object mirroring. Numeric artwork sizing/rotation preserves that skew and handedness. All six components obey the unchanged coordinate bound; opacity is 0..1. Pixel format, image allowances and total archive/history/work budgets remain unchanged. Artwork is evaluated in building pose: translation and rotation carry it, scaling maps centre and axes through the same local affine map as the footprint, and ordinary copy retains it independently. Physical vertex edits leave explicit artwork unchanged.
+
+Optional clipping follows all physical polygon parts and courtyard holes using an even-odd canvas clip. Opacity and clipping affect only rendering; even opaque artwork in a physical hole never acquires picking/collision/access rights. The selection outline remains above artwork. Removing an image removes its placement. API0.59.0 adds the closed `building-image-align` request and optional placement on attach/create. Format2 saves carrying explicit alignment require `mappo.image-placement/1`, so an older reader refuses rather than silently dropping appearance. Schema12 remains unchanged; no older-schema conversion is added.
+
+RI-02 retains the exact RI-01 producer/consumer and nine-action journey. An additional twelve-edit cumulative mounted journey in each browser proves independent fields, actual opacity pixels, hole clipping, physical-only picking, fixed artwork through multipart vertex editing, whole transforms including nonuniform scaling, Cancel/invalid input, complete Undo/Redo, pointer-only footprint hover and offline Save/Open. Its separate receipt is bound to source/build/input/run/attempt, with unchanged work limits and same-run aggregate. No prior evidence, worker, shard, parallelism or timeout is removed or increased. Image-bearing stamp capture remains explicitly unavailable until RI-03.

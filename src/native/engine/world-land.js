@@ -5,7 +5,7 @@ import { nwChooseAccessService,nwBuildAccessService,nwVerifyAccessServiceDelta }
 import { nwAccessProviderRows } from './world-access.js';
 import { nwPlacementAngle,nwBuildingPlacementPose,nwPosePoint } from './world-pose.js';
 // NW-05 A: explicitly authored rectangular land; no automatic clearance.
-import { NW_IMAGE_LIMITS,nwValidateImagery,nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-structure.js';
+import { NW_IMAGE_LIMITS,nwValidateImagery,nwValidateImagePlacement,nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority,nwAuthorityImpact } from './world-authority.js';
 function nwLandFail(s,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,('Native land: '+s).slice(0,1000),evidence,'land');}
@@ -502,15 +502,16 @@ export function nwVerifyLandDelta(before,after,i,res,reported,m=nwCreateStructur
 
 // RA-01: immutable decorative definitions use the ordinary detached land
 // transaction, allocator, original authority, replay and independent admission.
-export function nwIsAssetIntent(q){return ['asset-import','asset-capture','asset-functionalize','asset-instantiate','asset-detach','asset-retire-definition','asset-remove-preserve','asset-rename','building-height','building-image-attach','building-image-remove','building-image-create'].includes(Object.getOwnPropertyDescriptor(q??{},'operation')?.value);}
+export function nwIsAssetIntent(q){return ['asset-import','asset-capture','asset-functionalize','asset-instantiate','asset-detach','asset-retire-definition','asset-remove-preserve','asset-rename','building-height','building-image-attach','building-image-remove','building-image-create','building-image-align'].includes(Object.getOwnPropertyDescriptor(q??{},'operation')?.value);}
 function nwAssetIntent(q){
  const op=Object.getOwnPropertyDescriptor(q??{},'operation')?.value,capture=op==='asset-capture';
+ if(op==='building-image-align'){nwLandFields(q,['operation','targetId','placement']);if(typeof q.targetId!=='string'||!q.targetId||q.targetId.length>128)nwLandFail('select an image building');return Object.freeze({operation:op,targetId:q.targetId,placement:nwImagePlacementIntent(q.placement)});}
  if(['building-image-attach','building-image-create','building-image-remove'].includes(op)){
-  const create=op==='building-image-create',remove=op==='building-image-remove';nwLandFields(q,['operation',...(create?['polygons','height']:['targetId']),...(remove?[]:['imagery'])]);
+  const create=op==='building-image-create',remove=op==='building-image-remove';nwLandFields(q,['operation',...(create?['polygons','height']:['targetId']),...(remove?[]:['imagery']),...(!remove&&Object.hasOwn(q,'placement')?['placement']:[])]);
   if(!create&&(typeof q.targetId!=='string'||!q.targetId||q.targetId.length>128))nwLandFail('select a building');
   let imagery;if(!remove){const [format,width,height,rgba]=nwLandFields(q.imagery,['format','width','height','rgba']);if(format!=='rgba8'||![width,height].every(n=>Number.isSafeInteger(n)&&n>0&&n<=NW_IMAGE_LIMITS.dimension)||width*height>NW_IMAGE_LIMITS.pixels)nwLandFail('image dimensions or pixel format unsupported','RESOURCE_EXHAUSTED');imagery=Object.freeze({format,width,height,rgba:nwLandArray(rgba,1,Math.ceil(NW_IMAGE_LIMITS.pixels*4/(NW_IMAGE_LIMITS.chunk/4*3)),s=>{if(typeof s!=='string'||!s.length||s.length>NW_IMAGE_LIMITS.chunk)nwLandFail('invalid pixel chunk');return s;})});}
   if(create&&(!Number.isFinite(q.height)||q.height<=0||q.height>NW_LIMITS.coordinate))nwLandFail('invalid building height');
-  return Object.freeze({operation:op,...(create?{polygons:nwLandPolygons(q.polygons),height:q.height}:{targetId:q.targetId}),...(imagery?{imagery}:{})});
+  return Object.freeze({operation:op,...(create?{polygons:nwLandPolygons(q.polygons),height:q.height}:{targetId:q.targetId}),...(imagery?{imagery}:{}),...(!remove&&Object.hasOwn(q,'placement')?{placement:nwImagePlacementIntent(q.placement)}:{})});
  }
 
  if(op==='asset-functionalize'){nwLandFields(q,['operation','definitionId','name','polygonIndex','edgeIndex','fraction']);if(typeof q.definitionId!=='string'||!q.definitionId||q.definitionId.length>128||typeof q.name!=='string'||!q.name.trim()||q.name.length>256)nwLandFail('choose a decorative stamp and a nonblank name (up to 256 characters)');if(!Number.isSafeInteger(q.polygonIndex)||q.polygonIndex<0||q.polygonIndex>=NW_LIMITS.polygons||!Number.isSafeInteger(q.edgeIndex)||q.edgeIndex<0||q.edgeIndex>=NW_LIMITS.vertices||!Number.isFinite(q.fraction)||q.fraction<=0||q.fraction>=1)nwLandFail('choose a point inside one exterior entrance edge');return Object.freeze({operation:op,definitionId:q.definitionId,name:q.name,polygonIndex:q.polygonIndex,edgeIndex:q.edgeIndex,fraction:q.fraction});}
@@ -532,10 +533,10 @@ function nwAssetSource(base,i,m){
  nwLandScope(base.world,null,false,m);
  nwRequireAuthority(nwCreateAuthority(base.world,m),{id,actor:'manual',action:'create'},{guard:true});return source;
 }
-function nwAssetLifecycle(i){return ['asset-detach','asset-retire-definition','asset-remove-preserve','asset-rename','building-height','building-image-attach','building-image-remove'].includes(i.operation);}
+function nwAssetLifecycle(i){return ['asset-detach','asset-retire-definition','asset-remove-preserve','asset-rename','building-height','building-image-attach','building-image-remove','building-image-align'].includes(i.operation);}
 function nwAssetReserve(base,i,m){if(i.operation==='building-image-create'){nwLandScope(base.world,null,false,m);if(base.world.entities.length>=NW_LIMITS.entities)nwLandFail('entity capacity exceeded','RESOURCE_EXHAUSTED');return nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,['asset'],m);}if(i.operation==='asset-import'){const pack=nwDecodeAssetPackText(i.text,m);nwLandScope(base.world,null,false,m);if(pack.definitions.length>NW_LIMITS.entities-base.world.entities.length)nwLandFail('asset import exceeds existing entity capacity','RESOURCE_EXHAUSTED');return nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,pack.definitions.map(r=>{m.spend();return r.key;}),m);}if(nwAssetLifecycle(i))nwAssetLifecycleSource(base,i,m);else nwAssetSource(base,i,m);return nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,nwAssetLifecycle(i)?[]:['asset'],m);}
 function nwAssetBuild(base,i,res,m,validate=true){
- if(i.operation==='building-image-create'){nwLandScope(base.world,null,false,m);nwValidateImagery(i.imagery,m);const id=nwLandId(res,'asset');if(!id)nwLandFail('missing image building reservation','INTERNAL_VERIFICATION_DEFECT');const e={id,kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:i.polygons,transform:{x:0,y:0,z:0,rotation:0}},payload:{functionalClass:'decorative',height:i.height,ports:[],imagery:i.imagery}},project={...base,world:{...base.world,allocation:res.allocation,entities:[...base.world.entities,e]}},effects=[{id,kind:'building',action:'create',actor:'manual'}];return {project,intent:i,effects,evidence:validate?nwValidateRelationships(project,m):null};}
+ if(i.operation==='building-image-create'){nwLandScope(base.world,null,false,m);nwValidateImagery(i.imagery,m);const id=nwLandId(res,'asset');if(!id)nwLandFail('missing image building reservation','INTERNAL_VERIFICATION_DEFECT');const e={id,kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:i.polygons,transform:{x:0,y:0,z:0,rotation:0}},payload:{functionalClass:'decorative',height:i.height,ports:[],imagery:i.imagery,...(i.placement?{imagePlacement:i.placement}:{})}},project={...base,world:{...base.world,allocation:res.allocation,entities:[...base.world.entities,e]}},effects=[{id,kind:'building',action:'create',actor:'manual'}];return {project,intent:i,effects,evidence:validate?nwValidateRelationships(project,m):null};}
  if(i.operation==='asset-import')return nwAssetImportBuild(base,i,res,m,validate);
  if(nwAssetLifecycle(i))return nwAssetLifecycleBuild(base,i,m,validate);
  const source=nwAssetSource(base,i,m),capture=i.operation==='asset-capture',convert=i.operation==='asset-functionalize',definition=capture||convert,id=nwLandId(res,'asset');if(!id)nwLandFail('missing asset reservation','INTERNAL_VERIFICATION_DEFECT');
@@ -570,7 +571,7 @@ function nwAssetLifecycleSource(base,i,m){
  let target=null;for(const e of base.world.entities){m.spend();if(e.id===i.targetId)target=e;}
  const retire=['asset-retire-definition','asset-remove-preserve'].includes(i.operation),definition=retire||i.operation==='asset-rename',detach=i.operation==='asset-detach';
  if(definition?target?.kind!=='assetDefinition':target?.kind!=='building'||!['decorative','access-required'].includes(target.payload.functionalClass))nwLandFail('select a supported stamp or building','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[i.targetId]});
- if(i.operation==='building-image-remove'&&!target.payload.imagery)nwLandFail('this building has no image');
+ if(['building-image-remove','building-image-align'].includes(i.operation)&&!target.payload.imagery)nwLandFail('this building has no image');
  if(detach&&!Object.hasOwn(target.payload,'assetDefinitionId'))nwLandFail('building is already independent');
  if(i.operation==='building-height'&&Object.hasOwn(target.payload,'assetDefinitionId'))nwLandFail('detach this stamped building before changing its height','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[target.id]});
  nwRequireAuthority(nwCreateAuthority(base.world,m),{id:target.id,actor:'manual',action:retire?'retire':detach?'detach':'reshape'},{guard:true});
@@ -580,7 +581,7 @@ function nwAssetLifecycleSource(base,i,m){
 }
 function nwAssetLifecycleBuild(base,i,m,validate){
  const target=nwAssetLifecycleSource(base,i,m),retire=['asset-retire-definition','asset-remove-preserve'].includes(i.operation);let next=null;
- if(!retire){const payload={...target.payload};if(i.operation==='asset-detach'){delete payload.assetDefinitionId;delete payload.assetScale;delete payload.assetFrontage;}else if(i.operation==='asset-rename')payload.name=i.name;else if(i.operation==='building-image-attach'){nwValidateImagery(i.imagery,m);payload.imagery=i.imagery;}else if(i.operation==='building-image-remove')delete payload.imagery;else payload.height=i.height;next={...target,payload};}
+ if(!retire){const payload={...target.payload};if(i.operation==='asset-detach'){delete payload.assetDefinitionId;delete payload.assetScale;delete payload.assetFrontage;}else if(i.operation==='asset-rename')payload.name=i.name;else if(i.operation==='building-image-attach'){nwValidateImagery(i.imagery,m);payload.imagery=i.imagery;if(i.placement)payload.imagePlacement=i.placement;}else if(i.operation==='building-image-align')payload.imagePlacement=i.placement;else if(i.operation==='building-image-remove'){delete payload.imagery;delete payload.imagePlacement;}else payload.height=i.height;next={...target,payload};}
  const effects=[],entities=[];for(const e of base.world.entities){m.spend();if(e.id===target.id){if(next)entities.push(next);}else if(i.operation==='asset-remove-preserve'&&e.payload.assetDefinitionId===target.id){const payload={...e.payload};delete payload.assetDefinitionId;delete payload.assetScale;delete payload.assetFrontage;entities.push({...e,payload});effects.push({id:e.id,kind:e.kind,action:'detach',actor:'manual'});}else entities.push(e);}
  effects.push({id:target.id,kind:target.kind,action:retire?'retire':i.operation==='asset-detach'?'detach':'reshape',actor:'manual'});
  const project={...base,world:{...base.world,entities}};return {project,intent:i,effects,evidence:validate?nwValidateRelationships(project,m):null};
@@ -590,4 +591,8 @@ function nwAssetImportBuild(base,i,res,m,validate){
  const pack=nwDecodeAssetPackText(i.text,m);nwLandScope(base.world,null,false,m);const addresses=new Map();for(const a of res.addresses){m.spend();addresses.set(a.key,a.id);}const entities=[],effects=[];for(const e of base.world.entities){m.spend();entities.push(e);}
  for(const r of pack.definitions){m.spend();const id=addresses.get(r.key);if(!id)nwLandFail('missing imported definition reservation','INTERNAL_VERIFICATION_DEFECT');const polygons=r.polygons.map(p=>{m.spend();const ring=a=>a.map(v=>{m.spend();return {x:v.x,y:v.y};});return {outer:ring(p.outer),holes:p.holes.map(ring)};});entities.push({id,kind:'assetDefinition',origin:'imported',geometry:{kind:'localArea',polygons,transform:{x:0,y:0,z:0,rotation:0}},payload:{name:r.name,assetKind:r.assetKind,height:r.height,...(r.assetKind==='functional-building'?{ports:r.ports.map(p=>{m.spend();return {key:p.key,point:{x:p.point.x,y:p.point.y},role:p.role};})}:{})}});effects.push({id,kind:'assetDefinition',action:'create',actor:'manual'});}
  const project={...base,world:{...base.world,entities,allocation:res.allocation}};return {project,intent:i,effects,evidence:validate?nwValidateRelationships(project,m):null};
+}
+
+function nwImagePlacementIntent(q){
+ const keys=['x','y','ux','uy','vx','vy','opacity','clip'],values=nwLandFields(q,keys),copy=Object.fromEntries(keys.map((k,i)=>[k,values[i]]));nwValidateImagePlacement(copy);return Object.freeze(copy);
 }

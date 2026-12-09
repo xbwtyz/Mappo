@@ -78,3 +78,6 @@ export function buildStampFrontageBaseline(){return buildFrozenBaseline('3d5f4b9
 export function buildFunctionalAssetsExchangeBaseline(){return buildFrozenBaseline('ab3924da4db40dd2439c66030a20b338321338f8','5f2e90ee34f1d8fe2984b178da8a0251b1d47a1dcf233bc051157aa1a615932f');}
 
 export function buildPaintedFootprintBaseline(){return buildFrozenBaseline('c8a2f9518fd16bfbb37d90dcf6402914596d0543','edcd61473b57db0441b0abc6ef4d50a0e4b107abadfc6b860d58c7c4b26a6707');}
+
+// Qualified RI-01 plus live physical-footprint preview, frozen before RI-02.
+export function buildArtistHandBaseline(){return buildFrozenBaseline('bab85d9f9287b00235a8db29fea85fb2f3b54b9b','562731afa2571b981bd856f2719efbb9399e902b673e7edf7870b2fcafc59952');}

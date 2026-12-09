@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "campaign": "RI-02 The Artist's Hand",
+  "baselineSource": "bab85d9f9287b00235a8db29fea85fb2f3b54b9b",
+  "baselineSha256": "562731afa2571b981bd856f2719efbb9399e902b673e7edf7870b2fcafc59952",
+  "candidate": {
+    "source": null,
+    "sha256": "0fbc67d30438cf92ac7d76a461b53a839a893d03e02f4264cbb0206f3e8915aa",
+    "bytes": 1418839,
+    "stage": "NW-09 development preview"
+  },
+  "scope": "Local source/build seal; hosted qualification pending. Every prior frozen seal is retained."
+}

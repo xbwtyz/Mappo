@@ -1,7 +1,7 @@
 import {nwBridgeDecks} from './world-water.js';
 import {nwLedgerMeasure} from './world-ledger.js';
 // Native first mounted renderer. One read-only derived render view.
-import { nwCreateStructureMeter,NW_LIMITS } from './world-structure.js';
+import { nwCreateStructureMeter,NW_LIMITS,nwImagePlacement } from './world-structure.js';
 import { nwGeometryWorldPolygons,nwRoadCentreline } from './world-geometry.js';
 export function nwRenderPlan(project,m=nwCreateStructureMeter()){
  return nwLedgerMeasure(m,'render-plan',()=>{
@@ -15,7 +15,7 @@ export function nwRenderPlan(project,m=nwCreateStructureMeter()){
   if(g.kind==='area'||g.kind==='localArea'){
    const polygons=nwGeometryWorldPolygons(e,m);
    for(const p of polygons){for(const v of p.outer)add(v);for(const h of p.holes)for(const v of h)add(v);}
-   areas.push({id:e.id,kind:e.kind,polygons,...(e.payload.imagery?{imagery:e.payload.imagery,imageAngle:e.geometry.transform.rotation}:{}),...(e.kind==='building'&&e.payload.functionalClass==='access-required'&&!bound.has(e.id)?{disconnected:true}:{})});
+   areas.push({id:e.id,kind:e.kind,polygons,...(e.payload.imagery?{imagery:e.payload.imagery,imageAngle:e.geometry.transform.rotation,imagePose:e.geometry.transform,imagePlacement:nwImagePlacement(e,m)}:{}),...(e.kind==='building'&&e.payload.functionalClass==='access-required'&&!bound.has(e.id)?{disconnected:true}:{})});
   }else if(g.kind==='point'){add(g.position);junctions.push({id:e.id,position:g.position});}
   else if(e.kind==='bridgeSpan'){for(const deck of nwBridgeDecks(e,entities,m)){for(const p of deck.points){const r=deck.width/2;add({x:p.x-r,y:p.y-r});add({x:p.x+r,y:p.y+r});}paths.push({...deck,kind:'bridgeSpan'});}}
   else{
@@ -110,7 +110,11 @@ const nwImageCanvases=new Map();
 function nwImageCanvas(image,doc){let c=nwImageCanvases.get(image);if(c)return c;c=doc.createElement('canvas');c.width=image.width;c.height=image.height;const data=new Uint8ClampedArray(image.width*image.height*4);let at=0;for(const chunk of image.rgba){const raw=atob(chunk);for(let i=0;i<raw.length;i++)data[at++]=raw.charCodeAt(i);}c.getContext('2d').putImageData(new ImageData(data,image.width,image.height),0,0);nwImageCanvases.set(image,c);return c;}
 function nwPaintImagery(ctx,plan,camera,width,height){
  const painted=plan.areas.filter(a=>a.imagery).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),active=new Set(painted.map(a=>a.imagery));for(const [image,c]of nwImageCanvases)if(!active.has(image)){c.width=0;c.height=0;nwImageCanvases.delete(image);}
- for(const a of painted){const angle=a.imageAngle,cos=Math.cos(angle),sin=Math.sin(angle);let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;for(const p of a.polygons)for(const v of p.outer){const x=v.x*cos+v.y*sin,y=-v.x*sin+v.y*cos;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}const aspect=a.imagery.width/a.imagery.height,w=Math.max(maxX-minX,(maxY-minY)*aspect),h=w/aspect,cx=(minX+maxX)/2,cy=(minY+maxY)/2,x=cx*cos-cy*sin,y=cx*sin+cy*cos;
-  const c=nwImageCanvas(a.imagery,ctx.canvas.ownerDocument);ctx.save();ctx.translate(width/2+(x-camera.x)*camera.zoom,height/2-(y-camera.y)*camera.zoom);ctx.rotate(-angle);ctx.drawImage(c,-w*camera.zoom/2,-h*camera.zoom/2,w*camera.zoom,h*camera.zoom);ctx.restore();
+ for(const a of painted){
+  const p=a.imagePlacement,angle=a.imageAngle,c=Math.cos(angle),s=Math.sin(angle),pose=a.imagePose;
+  const x=pose.x+p.x*c-p.y*s,y=pose.y+p.x*s+p.y*c,ux=p.ux*c-p.uy*s,uy=p.ux*s+p.uy*c,vx=p.vx*c-p.vy*s,vy=p.vx*s+p.vy*c;
+  const image=nwImageCanvas(a.imagery,ctx.canvas.ownerDocument);ctx.save();
+  if(p.clip){ctx.beginPath();for(const polygon of a.polygons)for(const ring of [polygon.outer,...polygon.holes]){ring.forEach((v,i)=>{const px=width/2+(v.x-camera.x)*camera.zoom,py=height/2-(v.y-camera.y)*camera.zoom;i?ctx.lineTo(px,py):ctx.moveTo(px,py);});ctx.closePath();}ctx.clip('evenodd');}
+  ctx.globalAlpha=p.opacity;ctx.transform(ux*camera.zoom,-uy*camera.zoom,-vx*camera.zoom,vy*camera.zoom,width/2+(x-camera.x)*camera.zoom,height/2-(y-camera.y)*camera.zoom);ctx.drawImage(image,-.5,-.5,1,1);ctx.restore();
  }
 }

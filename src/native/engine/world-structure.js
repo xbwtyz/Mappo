@@ -159,8 +159,9 @@ function nwOwnedOriginalPayload(p,kind,allocation,m){
   nwPositive(p.width,NW_LIMITS.coordinate,'width');nwChoice(p.rights,['public','closed'],'rights');
   if(kind==='road'){nwChoice(p.class,['ordinary'],'road class');nwAddressIn(p.startId,allocation);nwAddressIn(p.endId,allocation);if(p.startId===p.endId)nwFail('same road endpoints');}
  }else{
-  nwRecord(p,['functionalClass','height','ports',...(Object.hasOwn(p,'assetDefinitionId')?['assetDefinitionId']:[]),...(Object.hasOwn(p,'assetScale')?['assetScale']:[]),...(Object.hasOwn(p,'assetFrontage')?['assetFrontage']:[]),...(Object.hasOwn(p,'imagery')?['imagery']:[])],'building payload',m);
+  nwRecord(p,['functionalClass','height','ports',...(Object.hasOwn(p,'assetDefinitionId')?['assetDefinitionId']:[]),...(Object.hasOwn(p,'assetScale')?['assetScale']:[]),...(Object.hasOwn(p,'assetFrontage')?['assetFrontage']:[]),...(Object.hasOwn(p,'imagery')?['imagery']:[]),...(Object.hasOwn(p,'imagePlacement')?['imagePlacement']:[])],'building payload',m);
   if(Object.hasOwn(p,'imagery'))nwValidateImagery(p.imagery,m);
+  if(Object.hasOwn(p,'imagePlacement')){if(!p.imagery)nwFail('image placement requires pixels');nwValidateImagePlacement(p.imagePlacement,m);}
   if(Object.hasOwn(p,'assetFrontage')){const f=nwRecord(p.assetFrontage,['polygonIndex','edgeIndex'],'asset frontage',m);nwNumber(f.polygonIndex,0,NW_LIMITS.polygons-1,'asset frontage polygon');nwNumber(f.edgeIndex,0,NW_LIMITS.vertices-1,'asset frontage edge');if(!Object.hasOwn(p,'assetDefinitionId')||p.functionalClass!=='access-required'||!Number.isSafeInteger(f.polygonIndex)||f.polygonIndex<0||f.polygonIndex>=NW_LIMITS.polygons||!Number.isSafeInteger(f.edgeIndex)||f.edgeIndex<0||f.edgeIndex>=NW_LIMITS.vertices)nwFail('invalid functional asset frontage');}
   if(Object.hasOwn(p,'assetScale')){nwPositive(p.assetScale,NW_LIMITS.coordinate,'asset scale');if(!Object.hasOwn(p,'assetDefinitionId'))nwFail('asset scale requires a template reference');}
   if(Object.hasOwn(p,'assetDefinitionId')){nwAddressIn(p.assetDefinitionId,allocation);if(p.functionalClass==='decorative'?p.ports.length!==0:p.functionalClass!=='access-required'||p.ports.length!==1)nwFail('unsupported asset instance function or entrance');}
@@ -318,4 +319,21 @@ export function nwValidateImagery(v,m=nwCreateStructureMeter()){
  nwArray(v.rgba,count,'pixel chunks',m,count);
  for(let k=0;k<count;k++){const s=v.rgba[k],n=Math.min(NW_IMAGE_LIMITS.chunk,length-k*NW_IMAGE_LIMITS.chunk);if(typeof s!=='string'||s.length!==n)nwFail('pixel byte length');m.spend(1+Math.ceil(n/64));if(!/^[A-Za-z0-9+/]*={0,2}$/.test(s)||k<count-1&&s.includes('='))nwFail('pixel encoding');if(k===count-1){const pad=(3-bytes%3)%3;if((s.match(/=+$/)?.[0].length??0)!==pad||pad===2&&(alphabet.indexOf(s.at(-3))&15)!==0||pad===1&&(alphabet.indexOf(s.at(-2))&3)!==0)nwFail('noncanonical pixel encoding');}}
  return v;
+}
+
+// Local affine artwork frame: centre and full right/up axes. An affine frame
+// preserves exact artwork under nonuniform world-axis scaling, including shear.
+export function nwValidateImagePlacement(p,m=nwCreateStructureMeter()){
+ nwRecord(p,['x','y','ux','uy','vx','vy','opacity','clip'],'image placement',m);
+ for(const k of ['x','y','ux','uy','vx','vy'])nwNumber(p[k],-NW_LIMITS.coordinate,NW_LIMITS.coordinate,k);
+ const determinant=p.ux*p.vy-p.uy*p.vx;
+ if(!Number.isFinite(determinant)||determinant===0)nwFail('image axes must form a nondegenerate frame');
+ nwNumber(p.opacity,0,1,'opacity');if(typeof p.clip!=='boolean')nwFail('image clipping must be boolean');return p;
+}
+export function nwImagePlacement(e,m=nwCreateStructureMeter()){
+ if(e.payload.imagePlacement)return e.payload.imagePlacement;
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ for(const polygon of e.geometry.polygons)for(const v of polygon.outer){m.spend();minX=Math.min(minX,v.x);minY=Math.min(minY,v.y);maxX=Math.max(maxX,v.x);maxY=Math.max(maxY,v.y);}
+ const aspect=e.payload.imagery.width/e.payload.imagery.height,width=Math.max(maxX-minX,(maxY-minY)*aspect);
+ return {x:(minX+maxX)/2,y:(minY+maxY)/2,ux:width,uy:0,vx:0,vy:width/aspect,opacity:1,clip:false};
 }

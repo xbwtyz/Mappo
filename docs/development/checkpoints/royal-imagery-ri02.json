@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "campaign": "RI-02 The Artist's Hand",
+  "date": "2026-12-09 Pacific",
+  "approval": "Owner explicitly instructed alrightly, continue with RI-02; prior RI-02 approval reaffirmed. Preserve existing tests, limits, Schema12, F and offline singleHTML.",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "baselineSource": "bab85d9f9287b00235a8db29fea85fb2f3b54b9b",
+  "baselineQualificationRun": "48361033467",
+  "apiVersion": "0.59.0",
+  "schema": 12,
+  "status": "implemented-local-focused-passed-hosted-qualification-requested",
+  "features": [
+    "Visible independent artwork centre, rotation, width, height, opacity and optional physical clipping",
+    "Explicit Fit to footprint and separate physical vertex editor",
+    "Affine artwork follows whole-object movement, rotation, nonuniform scaling, spacing, copy and mirror",
+    "Physical-only picking/collision/access; courtyard holes clip correctly; original authority and exact Review/Apply/history/SaveOpen",
+    "Required mappo.image-placement/1 domain prevents silent alignment loss in unsupported readers; supported RI-01 fit semantics retained"
+  ],
+  "preservation": [
+    "Every previous test, including all14 RI-01 test bodies byte-for-byte",
+    "Every previous frozen seal plus newly frozen qualified live-footprint baseline",
+    "All runtime work/search/inventory/geometry/history/archive/image budgets",
+    "F44 Schema12 offline singleHTML all prior API directories",
+    "Same16 Node shards13 browser lanes max-parallel4 and ten-minute browser timeouts"
+  ],
+  "coverage": {
+    "node": "105 focused contract tests;23 imagery cases including9 new. Three frozen/gate checks. Additional clean-checkout inventory checks run after commit.",
+    "browser": {
+      "eachEngine": {
+        "retainedImageryActions": 9,
+        "artworkActions": 12,
+        "offline": true,
+        "errors": [],
+        "network": []
+      },
+      "witnesses": "Actual rendered opacity and courtyard clipping, physical-only picking, independent artwork/footprint, exact nonuniform whole scaling, invalid/Cancel, complete history, actual pointer-only footprint preview and offline Save/Open.",
+      "scope": "Cumulative small irregular/courtyard/multipart scene; not image-bearing2K credit."
+    }
+  },
+  "localCorrections": [
+    "Test harness Review/Undo revision bookkeeping and required meter/work adapters corrected without weakening assertions",
+    "Trusted pointer witness moved to document capture because target listener correctly stops immediate propagation while drawing",
+    "One concurrent Firefox browser exit had no passing credit; fresh final Chromium and Firefox journeys passed. Root cause not established.",
+    "Clean-inventory test requires committed tracked test files; rerun after commit, not a dirty-check exception."
+  ],
+  "candidate": {
+    "source": null,
+    "sha256": "0fbc67d30438cf92ac7d76a461b53a839a893d03e02f4264cbb0206f3e8915aa",
+    "bytes": 1418839,
+    "stage": "NW-09 development preview"
+  },
+  "ci": "Completed-batch [native-batch] requests full existing native qualification once. Exact hosted same-run aggregate must pass before campaign qualification. Do not wait for CI.",
+  "remaining": [
+    "Hosted exact-head complete qualification and Security Sentinel",
+    "RI-03 image-bearing stamps and shared resource ownership",
+    "RI-04 portable illustrated stamp packs and full image-bearing actual2K qualification"
+  ],
+  "rollback": "Reviewable revert of RI-02 commit; qualified RI-01/live-footprint source and frozen seals retained",
+  "mergeReleaseDeployment": false
+}
