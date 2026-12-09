@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "campaign": "RP-06 The Dressed Highways",
+  "baselineSource": "8eaf0ee789ff03bf89c91c18ce499dc89115d871",
+  "baselineSha256": "784b7cd51af0e3fd1c158185fdafbbff35d6fbeec8113325abfa2b18976e61c9",
+  "candidate": {
+    "source": null,
+    "sha256": "59780fcebbb80449a977b7540defae14b51bb8068b282cdf4210cf4f811ef731",
+    "bytes": 1508513,
+    "stage": "NW-09 development preview"
+  },
+  "apiVersion": "0.62.0",
+  "schemaVersion": 12,
+  "engineModules": 45,
+  "status": "local evidence; exact-head hosted qualification requested with batch push"
+}

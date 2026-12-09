@@ -472,3 +472,100 @@ export async function qualifyLivingBrush(browser,engine,directory='artifacts/nat
   console.log('ROYAL_LIVING_BRUSH '+JSON.stringify({engine,acceptedEdits:receipt.acceptedEdits.length,reopened:true}));
  }finally{await page.close();}
 }
+
+export {dressedHighwaysIdentity} from './royal-palette-fixture.mjs';
+export function verifyDressedHighwaysReceipt(receipt,expected){
+ assert.equal(receipt.version,1);assert.equal(receipt.kind,'royal-palette-rp06');
+ for(const key of ['source','sha256','engine','runId','attempt','inputSha256'])assert.equal(receipt[key],expected[key],key);
+ for(const key of ['surface','edges','junction','tJunction','anchoring','cancel','history','reopened','physicalExact','bridge'])assert.equal(receipt[key],true,key);
+ assert.deepEqual(receipt.errors,[]);assert.deepEqual(receipt.network,[]);
+}
+export async function qualifyDressedHighways(browser,engine,directory='artifacts/native-preview'){
+ const {dressedHighwaysInput,dressedHighwaysIdentity}=await import('./royal-palette-fixture.mjs');
+ const {document,center,south}=dressedHighwaysInput(),manifest=await verifyNativePreview(directory);
+ const expected={...manifest,...dressedHighwaysIdentity(),engine,runId:process.env.GITHUB_RUN_ID??null,attempt:process.env.GITHUB_RUN_ATTEMPT??null};
+ const receipt={version:1,kind:'royal-palette-rp06',...expected,errors:[],network:[]};
+ const page=await browser.newPage({viewport:{width:1600,height:1000},offline:true,acceptDownloads:true});
+ page.on('pageerror',e=>receipt.errors.push(e.message));
+ page.on('request',r=>{if(/^https?:/.test(r.url()))receipt.network.push(r.url());});
+ const get=id=>page.locator('#nw-'+id),field=id=>get('palette-'+id);
+ const status=text=>page.waitForFunction(value=>document.getElementById('nw-status').textContent===value,text);
+ const palette=()=>page.evaluate(()=>JSON.parse(Mappo.world.exportArchive()).palette);
+ const snapshot=()=>page.evaluate(()=>Mappo.world.getSnapshot().project);
+ const frame=()=>nwCaptureCameraFrame(()=>page.evaluate(nwReadMountedArchive,{cameraOnly:true}),()=>get('map').boundingBox());
+ const pixel=async(x,y)=>{
+  const camera=await frame(),p=nwFramePoint(camera,{x,y});
+  return get('map').evaluate((canvas,[x,y])=>{
+   const r=canvas.getBoundingClientRect();
+   return [...canvas.getContext('2d').getImageData(Math.round(x*canvas.width/r.width),Math.round(y*canvas.height/r.height),1,1).data];
+  },[p.x-camera.rect.x,p.y-camera.rect.y]);
+ };
+ const open=async slot=>{await field('open').click();await field('slot').selectOption(slot);};
+ const commit=async()=>{await field('review').click();await get('apply').click();await status('City style applied');};
+ const load=async document=>{
+  await get('open').setInputFiles({name:'highways.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
+  await status('Native archive opened');
+ };
+ try{
+  await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);await status('Native city generated');
+  await load(document);const before=await snapshot();
+  await open('road.surface');await field('name').fill('Directional paving');await field('material').selectOption('image');
+  const png=await page.evaluate(()=>{
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=8;
+   const c=canvas.getContext('2d');c.fillStyle='#cc4422';c.fillRect(0,0,4,8);c.fillStyle='#2255cc';c.fillRect(4,0,4,8);
+   return canvas.toDataURL().split(',')[1];
+  });
+  await field('file').setInputFiles({name:'bands.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await page.waitForFunction(()=>document.getElementById('nw-palette-status').textContent==='bands.png');
+  await field('width').fill('8');await field('height').fill('8');await field('anchor').selectOption('surface');
+  await commit();
+  assert.deepEqual(await pixel(-37,-30),[204,68,34,255]);
+  assert.deepEqual(await pixel(-33,-30),[34,85,204,255]);
+  assert.deepEqual(await pixel(-10,-18),[204,68,34,255]);
+  assert.deepEqual(await pixel(-10,-14),[34,85,204,255]);
+  receipt.surface=true;
+
+  await open('road.edge');await field('name').fill('Gold verge');await field('color').fill('#ddaa33');
+  await field('edge-width').fill('1');await field('edge-side').selectOption('outside');
+  await field('review').click();
+  assert.deepEqual(await pixel(-22,-27.5),[221,170,51,255]);
+  const prior=await palette();await get('cancel').click();assert.deepEqual(await palette(),prior);receipt.cancel=true;
+  await open('road.edge');await field('name').fill('Gold verge');await field('color').fill('#ddaa33');
+  await field('edge-width').fill('1');await field('edge-side').selectOption('outside');await commit();
+  assert.deepEqual(await pixel(-22,-27.5),[221,170,51,255]);
+  assert.notDeepEqual(await pixel(-22,-30),[221,170,51,255]);receipt.edges=true;
+
+  await open('junction.surface');await field('name').fill('Junction stone');await field('color').fill('#9955aa');await commit();
+  assert.deepEqual(await pixel(5,-50),[153,85,170,255]);
+  const saved=await palette();
+  const resolved=await page.evaluate(({id,text})=>Mappo.world.resolvePaletteJunction({text,junctionId:id}),{id:center,text:JSON.stringify(saved)});
+  assert.equal(resolved.recipe.name,'Junction stone');receipt.junction=true;
+  await get('undo').click();await get('redo').click();assert.deepEqual(await palette(),saved);receipt.history=true;
+  assert.deepEqual(await snapshot(),before);receipt.physicalExact=true;
+  const download=page.waitForEvent('download');await get('save').click();
+  await get('open').setInputFiles(await (await download).path());await status('Native archive opened');
+  assert.deepEqual(await palette(),saved);assert.deepEqual(await pixel(-10,-18),[204,68,34,255]);receipt.reopened=true;
+
+  await get('zoom-in').click();await get('zoom-in').click();
+  assert.deepEqual(await pixel(-10,-18),[204,68,34,255]);receipt.anchoring=true;
+  const tee=structuredClone(document);
+  tee.project.world.entities=tee.project.world.entities.filter(entity=>entity.id!==south);
+  tee.palette=saved;tee.requiredDomains.push('mappo.palette-city/1');
+  await load(tee);
+  assert.deepEqual(await pixel(5,-50),[153,85,170,255]);receipt.tJunction=true;
+
+  const {automaticBridgesInputs}=await import('./royal-automatic-bridges-browser.mjs');
+  const chain=automaticBridgesInputs().chainDocument;
+  await load(chain);const bridgeBefore=await snapshot();
+  await open('bridge.iron.deck');await field('name').fill('Bridge deck');await field('color').fill('#aadd44');await commit();
+  assert.deepEqual(await pixel(50,0),[170,221,68,255]);
+  assert.deepEqual(await pixel(75,0),[170,221,68,255]);
+  await open('bridge.iron.edge');await field('name').fill('Bridge rail');await field('color').fill('#bb7722');
+  await field('edge-width').fill('1');await field('edge-side').selectOption('inside');await commit();
+  assert.deepEqual(await pixel(50,3.5),[187,119,34,255]);
+  assert.deepEqual(await snapshot(),bridgeBefore);receipt.bridge=true;
+  verifyDressedHighwaysReceipt(receipt,expected);
+  await writeFile(resolve(directory,'royal-dressed-highways-'+engine+'.json'),JSON.stringify(receipt,null,2)+'\n');
+  console.log('ROYAL_DRESSED_HIGHWAYS '+JSON.stringify({engine,reopened:true}));
+ }finally{await page.close();}
+}

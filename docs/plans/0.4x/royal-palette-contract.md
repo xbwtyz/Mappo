@@ -216,3 +216,13 @@ portable strokes interleave with existing polygon paints, and an eraser
 clears only earlier paint in its selected layer. Exact cancellation,
 crossing appearance, Undo/Redo and offline recovery are recorded in
 the [RP-05 checkpoint](../../development/checkpoints/royal-palette-rp05.json).
+
+## RP-06 implementation checkpoint — December 9, 2026 Pacific
+
+The Dressed Highways adds world and road-relative texture controls,
+cumulative polyline distance, visual corridor edges, explicit junction
+materials and stable mixed-road fallback. Bridge materials follow deck
+interval order. Directional tiles retain scale through bends and use
+outgoing-segment overlap at sharp corners. See the
+[RP-06 checkpoint](../../development/checkpoints/royal-palette-rp06.json)
+for qualification evidence and the recorded corner convention.

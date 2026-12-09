@@ -176,3 +176,35 @@ Save files retain the ordered source operations and require
 `mappo.palette-brush/1` for stroke or erase records, along with the
 existing paint and Palette domains. Eraser records have a null binding
 and do not alter physical entities or lower paint layers.
+
+## RP-06 road and bridge materials
+
+Choose **World grid** to anchor paving to fixed map coordinates or
+**Follow road / carrier** to orient it along each straight segment.
+The tile width is its repeat distance along the road. Tile height is
+its repeat distance across the road. Offsets, opacity, rotation and
+scale remain editable in Palette.
+
+Road-relative mapping begins at the first point and accumulates distance
+through each segment. Round caps and joins cover dead ends and bends.
+At sharp bends the outgoing segment covers the overlap, which can
+produce a visible directional seam in strongly ordered paving. It retains
+tile scale instead of stretching stones around a corner. Changing the
+physical path recomputes distance from its current first point. Panning
+and zooming keep both anchoring modes fixed in world metres.
+
+An explicit junction material wins first. Otherwise the junction uses
+the first incident road with a resolved road surface, ordered by road ID.
+Mixed materials follow that stable rule, and a junction override can
+replace the result. Regional material masks continue across roads.
+
+Road, path and bridge edge recipes now draw their declared inside,
+outside or centered visual treatment around the corridor, including
+rounded ends. The full width is the declared treatment width. These
+visual extents carry no collision or access meaning. Bridge deck recipes
+follow the accepted interval order, with cumulative phase across an
+individual bridge's interval chain. Wood, stone and iron retain their
+built-in appearance when no material is assigned.
+
+The rendering behavior uses the existing recipe and archive grammar.
+Shoreline edges remain in RP-07.

@@ -29,3 +29,20 @@ export function paletteTapestryInput(){
 export function paletteTapestryIdentity(){
  return {inputSha256:createHash('sha256').update(JSON.stringify(paletteTapestryInput())).digest('hex')};
 }
+
+export function dressedHighwaysInput(){
+ const {document}=paletteTapestryInput(),world=document.project.world,allocation=world.allocation.namespaces[0];
+ const add=(kind,geometry,payload)=>{
+  const entity={id:'e:'+allocation.namespace+':'+(++allocation.highWater),kind,origin:'authored',geometry,payload};
+  world.entities.push(entity);return entity.id;
+ };
+ const junction=(x,y)=>add('junction',{kind:'point',position:{x,y,z:0}},{});
+ const road=(startId,endId,interior=[])=>add('road',{kind:'path',interior:interior.map(([x,y])=>({x,y,z:0}))},{startId,endId,width:4,class:'ordinary',rights:'public'});
+ const bend=road(junction(-40,-30),junction(-10,-5),[[-10,-30]]);
+ const center=junction(5,-50),west=road(junction(-30,-50),center),east=road(center,junction(40,-50)),north=road(center,junction(5,-35)),south=road(center,junction(5,-70));
+ document.workspace.view.camera={x:0,y:-18,zoom:5};
+ return {document,bend,center,west,east,north,south};
+}
+export function dressedHighwaysIdentity(){
+ return {inputSha256:createHash('sha256').update(JSON.stringify(dressedHighwaysInput())).digest('hex')};
+}

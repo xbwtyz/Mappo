@@ -1,3 +1,4 @@
+import {nwGeometryPointLocation} from './world-geometry.js';
 import {nwBridgeDecks} from './world-water.js';
 import {nwLedgerMeasure} from './world-ledger.js';
 // Native first mounted renderer. One read-only derived render view.
@@ -174,19 +175,85 @@ function nwDrawPaintLayers(ctx,layers,xy,origin,zoom,width,height){
  }
 }
 
+export function nwRoadTextureFrames(points,initialDistance=0){
+ const frames=[];let distance=initialDistance;
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);
+  if(!length)continue;
+  frames.push({a,b,distance,length,angle:Math.atan2(dy,dx)});
+  distance+=length;
+ }
+ return frames;
+}
+function nwPaintRoadMaterial(ctx,record,style,xy,zoom,line,initialDistance=record.textureDistance??0){
+ if(!style.image||style.recipe.material.anchor!=='surface'){
+  nwPaintPaletteMaterial(ctx,style,xy({x:0,y:0}),zoom,color=>line(record,color));return;
+ }
+ // Each segment retains metre scale and cumulative phase. Round caps cover
+ // bends deterministically, with the outgoing segment taking overlap priority.
+ for(const frame of nwRoadTextureFrames(record.points,initialDistance)){
+  const material=style.recipe.material,c=Math.cos(frame.angle),s=Math.sin(frame.angle);
+  const offset=material.offset,origin=xy({x:frame.a.x-c*frame.distance,y:frame.a.y-s*frame.distance});
+  const local={...style,recipe:{...style.recipe,material:{...material,
+   offset:{x:c*offset.x-s*offset.y,y:s*offset.x+c*offset.y},
+   rotationDegrees:material.rotationDegrees+frame.angle*180/Math.PI}}};
+  nwPaintPaletteMaterial(ctx,local,origin,zoom,color=>line({...record,points:[frame.a,frame.b]},color));
+ }
+}
+function nwPaintRoadEdge(ctx,record,style,xy,zoom){
+ const treatment=style.recipe.edge,half=record.width/2;
+ const outside=treatment.side==='outside'?treatment.width:treatment.side==='center'?treatment.width/2:0;
+ const inside=treatment.side==='inside'?treatment.width:treatment.side==='center'?treatment.width/2:0;
+ const points=record.points.map(xy),bounds=nwPaletteRenderBounds(points),transform=ctx.getTransform();
+ const pad=(half+outside)*zoom+2;
+ const left=Math.max(0,Math.floor((bounds.x0-pad)*transform.a)),top=Math.max(0,Math.floor((bounds.y0-pad)*transform.d));
+ const right=Math.min(ctx.canvas.width,Math.ceil((bounds.x1+pad)*transform.a)),bottom=Math.min(ctx.canvas.height,Math.ceil((bounds.y1+pad)*transform.d));
+ if(right<=left||bottom<=top)return;
+ const buffer=nwPaintViewportBuffer(ctx),target=buffer.getContext('2d');
+ target.resetTransform();target.clearRect(left,top,right-left,bottom-top);
+ target.setTransform(transform);
+ function stroke(row,color){
+  const first=xy(row.points[0]);target.beginPath();target.moveTo(first.x,first.y);
+  for(const point of row.points.slice(1)){const p=xy(point);target.lineTo(p.x,p.y);}
+  target.strokeStyle=color;target.lineWidth=row.width*zoom;target.lineCap='round';target.lineJoin='round';target.stroke();
+ }
+ nwPaintRoadMaterial(target,{...record,width:2*(half+outside)},style,xy,zoom,stroke);
+ if(half>inside){
+  target.save();target.globalCompositeOperation='destination-out';
+  stroke({...record,width:2*(half-inside)},'#000');target.restore();
+ }
+ ctx.save();
+ try{
+  // The current region clip remains active during compositing.
+  ctx.resetTransform();ctx.drawImage(buffer,left,top,right-left,bottom-top,left,top,right-left,bottom-top);
+ }finally{ctx.restore();}
+}
+
 export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null,entities=[]){
  const xy=p=>nwWorldToScreen(p,camera,width,height);
  function ring(points){const p=xy(points[0]);ctx.moveTo(p.x,p.y);for(let i=1;i<points.length;i++){const q=xy(points[i]);ctx.lineTo(q.x,q.y);}ctx.closePath();}
  function area(a,fill,stroke){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.fillStyle=fill;ctx.fill('evenodd');ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
  function line(a,stroke){ctx.beginPath();const p=xy(a.points[0]);ctx.moveTo(p.x,p.y);for(const v of a.points.slice(1)){const q=xy(v);ctx.lineTo(q.x,q.y);}ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(.5,a.width*camera.zoom);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
  function bridgeDeck(a){const colors={wood:['#705444','#d8bc86'],stone:['#666965','#c3c6bf'],iron:['#344751','#8da4ae']}[a.appearance??'wood'];line(a,colors[0]);line({...a,width:Math.max(.01,a.width-Math.min(1,a.width*.3))},colors[1]);}
- const styles=nwPaletteRenderIndex(palette),worldOrigin=xy({x:0,y:0});
- const regionShapes=new Map(),waterKinds=new Map();
+ const styles=nwPaletteRenderIndex(palette),worldOrigin=xy({x:0,y:0}),paletteMeter=styles?.regions.size?nwCreateStructureMeter():null;
+ const regionShapes=new Map(),waterKinds=new Map(),incident=new Map();
  if(styles){
   if(styles.regions.size)for(const area of plan.areas)if(area.kind==='region'){
    regionShapes.set(area.id,{area,bounds:nwPaletteRenderBounds(area.polygons.flatMap(p=>p.outer))});
   }
-  for(const entity of entities)if(entity.kind==='waterBody')waterKinds.set(entity.id,entity.payload.waterKind);
+  const roadRecords=new Map(plan.roads.map(row=>[row.id,row]));
+  for(const entity of entities){
+   if(entity.kind==='waterBody')waterKinds.set(entity.id,entity.payload.waterKind);
+   if(entity.kind==='road'){
+    const record=roadRecords.get(entity.id);
+    if(!record)continue;
+    for(const id of [entity.payload.startId,entity.payload.endId]){
+     if(!incident.has(id))incident.set(id,[]);
+     incident.get(id).push(record);
+    }
+   }
+  }
+  for(const records of incident.values())records.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
  }
  function traceArea(shape){ctx.beginPath();for(const p of shape.polygons){ring(p.outer);for(const h of p.holes)ring(h);}}
  function clipped(shape,paint){
@@ -210,11 +277,23 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
    clipped(shape.area,()=>paint(mask.style,true));
   }
  }
+ function pointStyle(slot,id,point){
+  let style=styles?.city.get(slot)??null;
+  for(const mask of styles?.regions.get(slot)??[]){
+   const shape=regionShapes.get(mask.id);
+   if(shape&&nwGeometryPointLocation(point,shape.area.polygons,paletteMeter)!=='outside')style=mask.style;
+  }
+  return styles?.objects.get(id)?.get(slot)??style;
+ }
  function paletteLine(record,slot,neutral){
   line(record,neutral);
   styleSurface(slot,record.id,record.points,record.width/2,(style,replace)=>{
    if(replace)line(record,neutral);
-   nwPaintPaletteMaterial(ctx,style,worldOrigin,camera.zoom,stroke=>line(record,stroke));
+   nwPaintRoadMaterial(ctx,record,style,xy,camera.zoom,line);
+  });
+  const edgeSlot=slot.replace('.surface','.edge');
+  styleSurface(edgeSlot,record.id,record.points,record.width/2,(style)=>{
+   nwPaintRoadEdge(ctx,record,style,xy,camera.zoom);
   });
  }
  ctx.fillStyle='#e6e5d8';ctx.fillRect(0,0,width,height);
@@ -240,24 +319,45 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
  }
  for(const r of plan.roads)paletteLine(r,'road.surface','#f8f4e9');
  for(const r of plan.paths)if(r.kind!=='bridgeSpan')paletteLine(r,'path.surface','#a89a80');
- for(const r of plan.paths)if(r.kind==='bridgeSpan'){
+ const bridgeStations=new Map();
+ for(const deck of plan.paths)if(deck.kind==='bridgeSpan'){
+  const station=bridgeStations.get(deck.id)??0;
+  const r={...deck,textureDistance:station};
+  bridgeStations.set(deck.id,station+nwRoadTextureFrames(deck.points).reduce((sum,frame)=>sum+frame.length,0));
   bridgeDeck(r);
   styleSurface('bridge.'+(r.appearance??'wood')+'.deck',r.id,r.points,r.width/2,(style,replace)=>{
    if(replace)bridgeDeck(r);
-   nwPaintPaletteMaterial(ctx,style,worldOrigin,camera.zoom,stroke=>line({...r,width:Math.max(.01,r.width-Math.min(1,r.width*.3))},stroke));
+   nwPaintRoadMaterial(ctx,r,style,xy,camera.zoom,line);
+  });
+  styleSurface('bridge.'+(r.appearance??'wood')+'.edge',r.id,r.points,r.width/2,style=>{
+   nwPaintRoadEdge(ctx,r,style,xy,camera.zoom);
   });
  }
  for(const a of plan.areas)if(a.kind==='building'&&!a.imagery)area(a,a.disconnected?'#e5af68':'#ad8b65',a.disconnected?'#b85a21':'#765e45');
  nwPaintImagery(ctx,plan,camera,width,height);
  for(const j of plan.junctions){
   const p=xy(j.position);
-  const circle=()=>{ctx.beginPath();ctx.arc(p.x,p.y,Math.max(4.5,Math.min(6,camera.zoom*.4)),0,2*Math.PI);};
+  const radius=styles?Math.max(4.5,...(incident.get(j.id)??[]).map(road=>road.width*camera.zoom/2)):Math.max(4.5,Math.min(6,camera.zoom*.4));
+  const circle=()=>{ctx.beginPath();ctx.arc(p.x,p.y,radius,0,2*Math.PI);};
   const fill=color=>{circle();ctx.fillStyle=color;ctx.fill();};
   fill('#818e79');
-  styleSurface('junction.surface',j.id,[j.position],0,(style,replace)=>{
-   if(replace)fill('#818e79');
-   nwPaintPaletteMaterial(ctx,style,style.recipe.material.anchor==='object'?p:worldOrigin,camera.zoom,fill);
-  });
+  let style=pointStyle('junction.surface',j.id,j.position),carrier=null;
+  if(!style)for(const road of incident.get(j.id)??[]){
+   const candidate=pointStyle('road.surface',road.id,j.position);
+   if(candidate){style=candidate;carrier=road;break;}
+  }
+  if(style){
+   if(carrier&&style.recipe.material.anchor==='surface'){
+    const start=carrier.points[0],atStart=start.x===j.position.x&&start.y===j.position.y;
+    const frames=nwRoadTextureFrames(carrier.points),frame=atStart?frames[0]:frames.at(-1);
+    const station=atStart?0:frame.distance+frame.length;
+    const angle=frame.angle,c=Math.cos(angle),s=Math.sin(angle),material=style.recipe.material;
+    const origin=xy({x:j.position.x-c*station,y:j.position.y-s*station});
+    const local={...style,recipe:{...style.recipe,material:{...material,rotationDegrees:material.rotationDegrees+angle*180/Math.PI,
+     offset:{x:c*material.offset.x-s*material.offset.y,y:s*material.offset.x+c*material.offset.y}}}};
+    nwPaintPaletteMaterial(ctx,local,origin,camera.zoom,fill);
+   }else nwPaintPaletteMaterial(ctx,style,style.recipe.material.anchor==='object'?p:worldOrigin,camera.zoom,fill);
+  }
   circle();ctx.strokeStyle='#46574a';ctx.lineWidth=1;ctx.stroke();
  }
  function outline(ids,color,inner,weight){

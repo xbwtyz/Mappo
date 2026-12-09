@@ -215,3 +215,25 @@ test('RP-05 polygon, brush and erase retain order through atomic history and por
  assert.deepEqual(host.open(saved).document.palette.paintLayers[0].operations.map(o=>[o.key,o.mode,o.shape.kind]),
   [['stroke','paint','polygon'],['erase','erase','stroke'],['dab','paint','stroke']]);
 });
+
+test('RP-06 road texture frames keep cumulative metre phase through bends and reversed carriers',async()=>{
+ const {nwRoadTextureFrames}=await import('../src/native/engine/preview-renderer.js');
+ const points=[{x:0,y:0},{x:8,y:0},{x:8,y:6}];
+ const frames=nwRoadTextureFrames(points,3);
+ assert.deepEqual(frames.map(row=>[row.distance,row.length,row.angle]),[[3,8,0],[11,6,Math.PI/2]]);
+ assert.deepEqual(nwRoadTextureFrames([...points].reverse()).map(row=>[row.distance,row.length,row.angle]),[[0,6,-Math.PI/2],[6,8,Math.PI]]);
+ assert.deepEqual(nwRoadTextureFrames([points[0],points[0],points[1]]).map(row=>row.distance),[0]);
+});
+
+test('RP-06 mixed junction styles follow physical incident IDs and explicit overrides remain inspectable',async()=>{
+ const {dressedHighwaysInput}=await import('../scripts/development/royal-palette-fixture.mjs');
+ const {document,center,west,east}=dressedHighwaysInput(),palette=state();
+ palette.libraries[0].pack.recipes.push(color('west','road.surface'),color('east','road.surface'),color('override','junction.surface'));
+ palette.city=[];
+ palette.objects=[{targetId:east,bindings:[ref('east','road.surface')]},{targetId:west,bindings:[ref('west','road.surface')]}];
+ assert.equal(nwResolvePaletteJunction(palette,document.project,{junctionId:center}).recipe.key,'west');
+ document.project.world.entities.reverse();
+ assert.equal(nwResolvePaletteJunction(palette,document.project,{junctionId:center}).recipe.key,'west');
+ palette.objects.push({targetId:center,bindings:[ref('override','junction.surface')]});
+ assert.equal(nwResolvePaletteJunction(palette,document.project,{junctionId:center}).recipe.key,'override');
+});

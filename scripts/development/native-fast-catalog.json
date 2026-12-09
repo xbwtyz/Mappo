@@ -943,7 +943,9 @@
         "RP-03 retiring a bound object refuses atomically until its style is cleared",
         "RP-04 decorative polygons admit overlap and preserve exact fill order, physical state and archives",
         "RP-05 brush samples preserve coverage and reject overflow without dropping a point",
-        "RP-05 polygon, brush and erase retain order through atomic history and portable admission"
+        "RP-05 polygon, brush and erase retain order through atomic history and portable admission",
+        "RP-06 road texture frames keep cumulative metre phase through bends and reversed carriers",
+        "RP-06 mixed junction styles follow physical incident IDs and explicit overrides remain inspectable"
       ],
       "deferred": ["RP-02 a styled actual 2048-building city still supports physical Apply and history"]
     }

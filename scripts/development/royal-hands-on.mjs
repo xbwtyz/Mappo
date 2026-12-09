@@ -98,3 +98,5 @@ export function buildDistrictTapestryBaseline(){return buildFrozenBaseline('1664
 export function buildPaintedGroundBaseline(){return buildFrozenBaseline('3c2075226c0c7e335ed6bb4d8518a1b86ee6d43c','3f915b9674c44c5226c79ff9d9ca6e0106a70cb4abd6f54e324a3fb80527178f');}
 
 export function buildLivingBrushBaseline(){return buildFrozenBaseline('6fd4cb8c8289da2fc8c0e22ffbce3c9a209028dc','2099b9908db410b5b9616655276aa24d1ed9f741640e72f412a2ed35a0e05d28');}
+
+export function buildDressedHighwaysBaseline(){return buildFrozenBaseline('8eaf0ee789ff03bf89c91c18ce499dc89115d871','784b7cd51af0e3fd1c158185fdafbbff35d6fbeec8113325abfa2b18976e61c9');}

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "campaign": "RP-06 The Dressed Highways",
+  "date": "2026-12-09 Pacific",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "baselineSource": "8eaf0ee789ff03bf89c91c18ce499dc89115d871",
+  "baselineQualificationRun": 48433311793,
+  "approval": "Owner explicitly approved starting the next batch after RP-05; continue Royal Palette with RP-06.",
+  "status": "implemented; exact-head hosted qualification requested with batch push",
+  "candidate": {
+    "source": null,
+    "sha256": "59780fcebbb80449a977b7540defae14b51bb8068b282cdf4210cf4f811ef731",
+    "bytes": 1508513,
+    "stage": "NW-09 development preview"
+  },
+  "scope": [
+    "Road-relative cumulative texture phase, world and local texture offsets",
+    "Road/path corridor edges and bridge deck and edge materials",
+    "Physical incident-road junction fallback and explicit overrides"
+  ],
+  "verification": [
+    "Standalone build and verification",
+    "50 focused Node tests",
+    "Offline Chromium and Firefox directional-band texture checks across bends, edges, T/X junctions, zoom, bridge chains, Cancel, history and reopen",
+    "Earlier Palette/paint browser witnesses retained in both engines"
+  ],
+  "cornerConvention": "Outgoing polyline segments cover round-join overlaps. Ordered paving can show directional seams at sharp corners; tile scale is retained.",
+  "remaining": [
+    "Shoreline treatments follow in RP-07",
+    "RP-10 requires separate approval"
+  ],
+  "rollback": "Revert the batch. Existing style and city grammar is retained."
+}

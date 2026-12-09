@@ -57,6 +57,8 @@ export function nwMountPaletteDesk({doc,view,busy,identity,selection,resolveStyl
  const file=field(texture,'Texture file','file','file');file.accept='image/png,image/jpeg,image/webp';
  const width=number(texture,'Tile width (m)','width',0.000001,100000),height=number(texture,'Tile height (m)','height',0.000001,100000);
  const rotation=number(texture,'Rotation (°)','rotation',-180,180);
+ const anchor=field(texture,'Texture anchoring','anchor','select');
+ const offsetX=number(texture,'Along / X offset (m)','offset-x',-100000,100000),offsetY=number(texture,'Across / Y offset (m)','offset-y',-100000,100000);
  const edge=make('fieldset'),edgeTitle=make('legend','Border');edge.append(edgeTitle);fields.append(edge);
  const edgeWidth=number(edge,'Width (m)','edge-width',0.000001,100000),edgeSide=field(edge,'Side','edge-side','select');
  const save=button('Review city default','review'),reset=button('Review reset to built-in','reset'),cancel=button('Cancel','cancel');
@@ -116,6 +118,9 @@ export function nwMountPaletteDesk({doc,view,busy,identity,selection,resolveStyl
   file.value='';
   width.value=String(recipe?.material.size?.x??8);height.value=String(recipe?.material.size?.y??8);
   rotation.value=String(recipe?.material.rotationDegrees??0);
+  offsetX.value=String(recipe?.material.offset?.x??0);offsetY.value=String(recipe?.material.offset?.y??0);
+  const anchors=activeSlot()==='ground.fill'||activeSlot().startsWith('water.')&&activeSlot()!=='water.shore'?['world']:activeSlot()==='junction.surface'?['world','object']:['world','surface'];
+  options(anchor,anchors.map(value=>[value,value==='surface'?'Follow road / carrier':value==='object'?'Junction origin':'World grid']),recipe?.material.anchor??'world');
   edgeWidth.value=String(recipe?.edge?.width??1);
   const sides=activeSlot()==='water.shore'?['land','water','center']:['inside','outside','center'];
   options(edgeSide,sides.map(side=>[side,side]),recipe?.edge?.side??sides[0]);
@@ -126,7 +131,7 @@ export function nwMountPaletteDesk({doc,view,busy,identity,selection,resolveStyl
   const textured=material.value==='image';
   const recipe={
    key:source?.recipe.key??'material',name:name.value.trim(),slot:activeSlot(),opacity:opacity.valueAsNumber/100,
-   material:textured?{kind:'image',resourceKey:source?.recipe.material.resourceKey??'texture',size:{x:width.valueAsNumber,y:height.valueAsNumber},offset:source?.recipe.material.offset??{x:0,y:0},rotationDegrees:rotation.valueAsNumber,anchor:source?.recipe.material.anchor??'world'}:{kind:'solid',color:color.value+alpha},
+   material:textured?{kind:'image',resourceKey:source?.recipe.material.resourceKey??'texture',size:{x:width.valueAsNumber,y:height.valueAsNumber},offset:{x:offsetX.valueAsNumber,y:offsetY.valueAsNumber},rotationDegrees:rotation.valueAsNumber,anchor:anchor.value}:{kind:'solid',color:color.value+alpha},
    edge:edgeSlot()?{width:edgeWidth.valueAsNumber,side:edgeSide.value}:null
   };
   return {recipe,image:textured?image:null};
@@ -143,9 +148,9 @@ export function nwMountPaletteDesk({doc,view,busy,identity,selection,resolveStyl
   order.textContent=regionLayers().length?'Priority (low to high) · '+regionLayers().map(row=>labels.get(row.regionId)).join(' → '):'No regional overrides';
   lower.disabled=layer<=0;higher.disabled=layer<0||layer>=regionLayers().length-1;
   sourceLabel.textContent=current?'Explicit style for '+scopeLabel():scope.value==='city'?'Using the built-in style':'Inheriting by location and surface';
-  surfaceHelp.textContent=edgeSlot()?'Border recipes preview here. Map border treatments arrive in a later batch.':'Review shows the surface material on the map.';
+  surfaceHelp.textContent=activeSlot()==='water.shore'?'Shoreline treatments preview here. Shore rendering follows in RP-07.':'Review shows this material on the map.';
   const style=read();
-  const fieldsValid=[opacity,...(texture.hidden?[]:[width,height,rotation]),...(edge.hidden?[]:[edgeWidth])].every(input=>input.checkValidity());
+  const fieldsValid=[opacity,...(texture.hidden?[]:[width,height,rotation,offsetX,offsetY]),...(edge.hidden?[]:[edgeWidth])].every(input=>input.checkValidity());
   save.disabled=!fieldsValid||!style.recipe.name||!texture.hidden&&!image;
   ctx.fillStyle=NW_PALETTE_BASE;ctx.fillRect(0,0,swatch.width,swatch.height);
   if(!fieldsValid||!texture.hidden&&!image)return;
