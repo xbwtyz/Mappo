@@ -113,5 +113,28 @@
     "RP-10 final qualification remains separately gated"
   ],
   "rollback": "Reviewable revert with prior frozen build/API directories retained. RP-01 created no accepted Palette city data.",
-  "mergeReleaseDeployment": false
+  "mergeReleaseDeployment": false,
+  "browserContractCorrection": {
+    "date": "2026-12-09 Pacific",
+    "failedSource": "278b1fbef5f9bbbbbc17d5012be2e6df17e087f4",
+    "runId": "48413796369",
+    "failedJobId": "148696425253",
+    "cause": "Scout loaded API 0.61.0 manifest while accepted runtime correctly exposed 0.62.0. Full-browser harness had the same stale path and literal guard.",
+    "correction": "Both active mounted harnesses now reference published 0.62.0 documentation. Exact API version rejection and all existing witnesses are retained. Add one regression binding both harnesses to docs/api/README.md current contract, without trusting the runtime under test.",
+    "observedResults": "All 16 Node shards and other 12 browser workers passed; Scout and required aggregate failed. No full qualification credit.",
+    "runtimeChanged": false,
+    "ci": "Launch fresh full exact-head native qualification without waiting.",
+    "localVerification": {
+      "targetedTests": {
+        "passed": 47,
+        "failed": 0,
+        "skipped": 0
+      },
+      "mounted": [
+        "Offline Chromium: exact corrected Scout API surface assertion passed; wrong version rejected.",
+        "Offline Firefox: exact corrected Scout API surface assertion passed; wrong version rejected."
+      ],
+      "build": "Build and verification passed; runtime hash unchanged: cb0b5d36bcc2bd81c16c71c2e6a715ee6274578ed76ad501359fc450fd324433."
+    }
+  }
 }

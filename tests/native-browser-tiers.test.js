@@ -155,3 +155,11 @@ test('Appended cases stay focused only when old test bytes and explicit fast reg
 test('Completed campaigns always escalate even for proven additive test-only pushes',async()=>{
  const f=await routineAdditionFixture();for(const message of ['[native-batch]','[native-activation]','[native-release]','[native-successor-full]'])assert.equal(f.run(f.next,{message}).mode,'complete');
 });
+test('Mounted Scout and full browser harnesses use the current published API contract and retain version rejection',()=>{
+ const index=readFileSync(new URL('../docs/api/README.md',import.meta.url),'utf8'),version=index.match(/API (\d+\.\d+\.\d+)/)[1],manifest=JSON.parse(readFileSync(new URL('../docs/api/'+version+'/manifest.json',import.meta.url),'utf8'));
+ assert.equal(manifest.apiVersion,version);const path="../../docs/api/"+version+"/manifest.json";
+ const scout=readFileSync(new URL('../scripts/development/native-browser-scout.mjs',import.meta.url),'utf8'),full=readFileSync(new URL('../scripts/development/native-browser-qa.mjs',import.meta.url),'utf8');
+ for(const [name,source]of [['Scout',scout],['full',full]])assert(source.includes("new URL('"+path+"',import.meta.url)"),name+' must load the published independent contract');
+ assert(scout.includes('apiVersion:apiContract.apiVersion'));assert(scout.includes('assert.deepEqual(surface,'));assert(full.includes("a.apiVersion!=='"+version+"'"));
+ const current={apiVersion:manifest.apiVersion,schemaVersion:manifest.schemaVersion,diagnosticVersion:manifest.diagnosticVersion,frozen:true,methods:true,capabilities:true};assert.throws(()=>assert.deepEqual({...current,apiVersion:'0.0.0'},current));
+});

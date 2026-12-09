@@ -33,8 +33,8 @@
     {
       "file": "tests/native-browser-tiers.test.js",
       "ms": 2046.704347,
-      "tests": 12,
-      "basis": "same-run measured file duration;plus bounded fast-routing and isolated protocol estimate",
+      "tests": 13,
+      "basis": "same-run measured file duration;plus bounded fast-routing and isolated protocol estimate; one additive current published browser-contract reference regression, same scheduling estimate",
       "fastRoutingEstimateMs": 2000
     },
     {
