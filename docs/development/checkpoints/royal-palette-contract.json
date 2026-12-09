@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "campaign": "Royal Palette \u2014 The Open Atlas",
+  "date": "2026-12-09 Pacific",
+  "status": "contract-written-product-decisions-ratified-implementation-not-started",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "baselineSource": "d009bfffea6198bbe6bceabaa8c6d1be61a13b67",
+  "contract": "docs/plans/0.4x/royal-palette-contract.md",
+  "approval": {
+    "ownerRequest": "Yes to all your recommendations, homie. Write up the Royal Palette contract and break it into batches, with final qualification separate like we did with RI-05.",
+    "authorized": "Documentation and campaign planning; six product recommendations ratified.",
+    "implementation": "Not yet approved or started. Request named implementation batches.",
+    "finalQualification": "RP-10 requires separate explicit approval; never implied by RP-01\u2013RP-09."
+  },
+  "decisions": [
+    "All four surface categories covered in separate batches, retaining illustrated buildings/stamps",
+    "City defaults \u2192 ordered regional overrides \u2192 explicit object overrides",
+    "Decorative brush and polygon ground painting; physical rules unchanged",
+    "Pack import plus simple no-code recipe editor",
+    "Automatic road bends/ends/junctions from surface and edge treatments",
+    "Previewed conflict-preserving pack updates or separate collection import; no auto-replacement"
+  ],
+  "batches": [
+    {
+      "id": "RP-01",
+      "name": "The Palette Foundation",
+      "status": "planned-not-started",
+      "separateFinalQualification": false
+    },
+    {
+      "id": "RP-02",
+      "name": "The Artist's Desk",
+      "status": "planned-not-started",
+      "separateFinalQualification": false
+    },
+    {
+      "id": "RP-03",
+      "name": "The District Tapestry",
+      "status": "planned-not-started",
+      "separateFinalQualification": false
+    },
+    {
+      "id": "RP-04",
+      "name": "The Painted Ground",
+      "status": "planned-not-started",
+      "separateFinalQualification": false
+    },
+    {
+      "id": "RP-05",
+      "name": "The Living Brush",
+      "status": "planned-not-started",
+      "separateFinalQualification": false
+    },
+    {
+      "id": "RP-06",
+      "name": "The Dressed Highways",
+      "status": "planned-not-started",
+      "separateFinalQualification": false
+    },
+    {
+      "id": "RP-07",
+      "name": "The Painted Waters",
+      "status": "planned-not-started",
+      "separateFinalQualification": false
+    },
+    {
+      "id": "RP-08",
+      "name": "Across Styled Kingdoms",
+      "status": "planned-not-started",
+      "separateFinalQualification": false
+    },
+    {
+      "id": "RP-09",
+      "name": "The Creator's Handbook",
+      "status": "planned-not-started",
+      "separateFinalQualification": false
+    },
+    {
+      "id": "RP-10",
+      "name": "The Open Atlas Qualification",
+      "status": "planned-not-started",
+      "separateFinalQualification": true
+    }
+  ],
+  "preservation": {
+    "runtimeChanged": false,
+    "schema": 12,
+    "engine": "Engine F",
+    "apiVersion": "0.61.0",
+    "nodeShards": 16,
+    "browserWorkers": 13,
+    "browserMaxParallel": 13,
+    "routineBrowserMinutes": 15,
+    "grandBrowserMinutes": 30,
+    "allExistingTestsAndApplicationLimits": "unchanged",
+    "ciCadence": "Existing routing; launch CI without waiting; no Grand requested",
+    "publishing": "No main/archive changes, merge, release or deployment"
+  },
+  "technicalGate": "RP-01 must settle exact closed records/domains, slot/unit semantics, priority, stroke/erase representation, reference ownership, authority and pack envelope before dependent implementation. No new grammar or dependency is approved by this planning commit.",
+  "verification": {
+    "kind": "documentation checks only",
+    "checks": [
+      "All ten batch IDs/titles and dependencies present",
+      "Separate RP-10 authorization and evidence scope explicit",
+      "Current built-in limits and fifteen-minute CI amendment reconciled",
+      "Relative contract links resolve",
+      "Changed paths are documentation only and route to existing fast checks"
+    ],
+    "featureTestCredit": false
+  },
+  "rollback": "Reviewable documentation revert; no accepted user world or runtime changes.",
+  "nextAction": "Review contract and request approval for RP-01; implementation remains unstarted."
+}

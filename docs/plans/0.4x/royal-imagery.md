@@ -84,3 +84,8 @@ This is the separate final imagery campaign requested by the owner. It will qual
 ## Owner-approved CI deadline amendment — December 9, 2026 Pacific
 
 Owner requested: “can we remove that 10 minute cap? set it to like 15?” Routine native qualification browser jobs now have a15-minute deadline instead of10. This expressly supersedes the earlier ten-minute preservation requirement for these jobs only. Grand remains30 minutes and separately opt-in; plan/aggregate remain5 and Node remains15. Preserve all13 browser workers, max-parallel13,16 Node shards, every test, strict same-run evidence and all application work/search/image/archive/history/inventory limits. The proposed six additional imagery jobs are not adopted. This is additional time for existing coverage, not qualification credit for incomplete or cancelled work. Launch the complete native gate and do not wait for CI. No runtime, merge, release or deployment change.
+
+
+## Next campaign contract
+
+[Royal Palette — The Open Atlas](royal-palette-contract.md) records the owner-ratified open style-system direction and RP-01–RP-10 batch plan. The document is planning authority only. Implementation needs named batch approval, and RP-10 final qualification is separately approved. It does not declare RI-05 qualified or change Royal Imagery's implementation/evidence.
