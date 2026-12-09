@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.52.0 — Collection management (candidate)
+
+Adds name-only asset-rename and atomic asset-remove-preserve, plus Collection search and name sorting. Preserves all placed buildings, original per-record authority, exact consent, independent verification, history and persistence. The prior unused-only retirement command is unchanged. Schema12, domains and every limit stay unchanged. Prior API contracts and frozen builds remain retained.
+
 ## 0.48.0 — Whole-water movement (candidate)
 
 Adds water-translate and edit.waterMove. Rivers, lakes and finite oceans move with their complete rings/holes/parts through Q-drag, keyboard nudges and numeric controls. Required bridge creation/adjustment shares the existing atomic Review/Apply/history path. Existing water/bridge record grammar and every limit remain unchanged. Prior API directories and frozen seals stay retained; exact-head hosted evidence is separate from local verification.

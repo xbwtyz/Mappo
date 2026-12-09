@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "campaign": "Collection management",
+  "date": "2026-12-08 Pacific",
+  "approval": "Owner: add those suggested changes",
+  "baselineSource": "79620c49213858a3987ed9b2617910423ebb6e27",
+  "schema": 12,
+  "apiVersion": "0.52.0",
+  "features": [
+    "case-insensitive search and visible/total counts",
+    "added order and name A-Z/Z-A sorting",
+    "name-only same-ID rename",
+    "reviewed atomic detach-all plus definition retirement preserving buildings"
+  ],
+  "preservation": [
+    "all existing tests and limits",
+    "original per-record authority and full actual-delta verification",
+    "same-ID geometry pose height origin and policies",
+    "old unused-only retirement semantics",
+    "frozen build chain and offline standalone"
+  ],
+  "coverage": {
+    "node": "329 passing focused Node checks: 27 assets, 60 public API/tutorial, 23 routing/timing, 4 current-engine controls and 215 compatibility/retained 2K cases.",
+    "browser": {
+      "chromium": {
+        "actions": 25,
+        "elapsedMs": 8398
+      },
+      "firefox": {
+        "actions": 25,
+        "elapsedMs": 11753
+      }
+    },
+    "twoK": "Retained admitted 2048-building case extended with rename, another stamped copy and preserve-buildings removal; exact eight-edit Undo/Redo and archive passed"
+  },
+  "ci": "Ready for push; existing completed engine/API batch routing selects complete qualification. Hosted outcome pending; do not wait.",
+  "remainingScope": [
+    "functional building stamps",
+    "image resources"
+  ]
+}

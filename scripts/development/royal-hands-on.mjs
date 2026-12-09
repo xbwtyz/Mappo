@@ -64,3 +64,5 @@ export function buildStampWorkflowBaseline(){return buildFrozenBaseline('52788ab
 export function buildIndependentCreationBaseline(){return buildFrozenBaseline('494e196773075ca9ee27150d52c2fe366c115d8b','6c861fdf6555877c71c71a715f0c7c8f849fc01ff09e8b0dbc1a032bf0383485');}
 
 export function buildAcrossKingdomsBaseline(){return buildFrozenBaseline('d463eef29e80e6a8e1a8561967be02e880d6f411','3c95180d350a4329c3219422284176ad1f27885103f86eff49efcdf7d26e5d13');}
+
+export function buildCollectionManagementBaseline(){return buildFrozenBaseline('79620c49213858a3987ed9b2617910423ebb6e27','d4e8d74eb5ba4302f25a6f3cada1c9e3753d58ddb33769d901d1e2cabc8039f0');}

@@ -807,7 +807,10 @@
         "RA-03 malformed unsupported hostile and duplicate-key packs refuse atomically before adopting definitions",
         "RA-03 original creation authority exhaustion capacity and exact-delta checks remain binding",
         "RA-03 export selectors and pack text retain descriptor Unicode byte depth and token safeguards",
-        "RA-03 public export and import share the reviewed host and never expose a mutation shortcut"
+        "RA-03 public export and import share the reviewed host and never expose a mutation shortcut",
+        "Collection rename and preserve-buildings removal retain identity geometry siblings and exact whole-action recovery",
+        "Collection compound removal guards every linked copy and definition policies without partial changes",
+        "Collection management closed requests reject hostile names wrong targets and unchanged rename"
       ],
       "deferred": []
     },

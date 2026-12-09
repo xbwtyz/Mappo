@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "campaign": "Collection management",
+  "baseline": {
+    "source": "79620c49213858a3987ed9b2617910423ebb6e27",
+    "sha256": "d4e8d74eb5ba4302f25a6f3cada1c9e3753d58ddb33769d901d1e2cabc8039f0",
+    "bytes": 1363761
+  },
+  "candidate": {
+    "sha256": "37155ac960493dc494c5d84785462506be091dcd307c1646d398d0e28fc2b5b6",
+    "bytes": 1367221
+  },
+  "schema": 12,
+  "apiVersion": "0.52.0",
+  "limitsChanged": false,
+  "status": "local-focused-and-both-browser-qualification-passed-hosted-pending"
+}
