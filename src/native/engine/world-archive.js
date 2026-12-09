@@ -267,21 +267,28 @@ export function nwCreateResearchCanonicalScribe(...args){return accelerationCloc
 
 // RA-03 declarative packs share the exact native scanner/writer and limits.
 function nwAssetPackValidate(pack,m){
- nwArchiveRecord(pack,['format','formatVersion','requiredDomains','definitions'],[],m,'asset pack');
- if(pack.format!=='mappo-asset-pack'||pack.formatVersion!==1)nwArchiveFail('unsupported asset pack format','UNSUPPORTED_CAPABILITY');
- if(!Array.isArray(pack.requiredDomains)||![1,2].includes(pack.requiredDomains.length)||pack.requiredDomains[0]!=='mappo.assets/1'||pack.requiredDomains.length===2&&pack.requiredDomains[1]!=='mappo.functional-assets/1')nwArchiveFail('unsupported required asset pack domain','UNSUPPORTED_CAPABILITY');
+ const illustrated=Object.getOwnPropertyDescriptor(pack??{},'formatVersion')?.value===2;
+ nwArchiveRecord(pack,['format','formatVersion','requiredDomains','definitions',...(illustrated?['resources']:[])],[],m,'asset pack');
+ if(pack.format!=='mappo-asset-pack'||![1,2].includes(pack.formatVersion))nwArchiveFail('unsupported asset pack format','UNSUPPORTED_CAPABILITY');
  const rows=pack.definitions;if(!Array.isArray(rows)||Object.getPrototypeOf(rows)!==Array.prototype||rows.length<1||rows.length>NW_LIMITS.entities||Reflect.ownKeys(rows).length!==rows.length+1)nwArchiveFail('asset pack definition count');
- const keys=new Set(),entities=[];let hasFunctional=false;
+ const keys=new Set(),entities=[],resources=new Map(),used=new Set();let hasFunctional=false;
+ if(illustrated){
+  const images=pack.resources;if(!Array.isArray(images)||Object.getPrototypeOf(images)!==Array.prototype||images.length<1||images.length>NW_LIMITS.entities-rows.length||Reflect.ownKeys(images).length!==images.length+1)nwArchiveFail('asset pack resource count','RESOURCE_EXHAUSTED');
+  for(let k=0;k<images.length;k++){m.spend();const d=Object.getOwnPropertyDescriptor(images,String(k));if(!d?.enumerable||!Object.hasOwn(d,'value'))nwArchiveFail('asset pack sparse or accessor resource');const r=d.value;nwArchiveRecord(r,['key','imagery'],[],m,'asset image resource');nwArchiveText(r.key,128,'pack-local image key');if(!/^[A-Za-z0-9:._-]+$/.test(r.key)||resources.has(r.key))nwArchiveFail('invalid or duplicate pack-local image key');const id='e:'+'1'.repeat(32)+':'+(rows.length+k+1);resources.set(r.key,id);entities.push({id,kind:'imageResource',origin:'imported',geometry:{kind:'resource'},payload:{imagery:r.imagery}});}
+ }
  for(let k=0;k<rows.length;k++){
   m.spend();const descriptor=Object.getOwnPropertyDescriptor(rows,String(k));if(!descriptor?.enumerable||!Object.hasOwn(descriptor,'value'))nwArchiveFail('asset pack sparse or accessor definition');const row=descriptor.value;
-  const functional=Object.getOwnPropertyDescriptor(row??{},'assetKind')?.value==='functional-building';hasFunctional ||= functional;nwArchiveRecord(row,['key','name','assetKind','height','polygons',...(functional?['ports']:[])],[],m,'asset template');nwArchiveText(row.key,128,'pack-local key');if(!/^[A-Za-z0-9:._-]+$/.test(row.key)||keys.has(row.key))nwArchiveFail('invalid or duplicate pack-local key');keys.add(row.key);
+  const functional=Object.getOwnPropertyDescriptor(row??{},'assetKind')?.value==='functional-building',painted=Object.hasOwn(row??{},'imageKey');hasFunctional ||= functional;nwArchiveRecord(row,['key','name','assetKind','height','polygons',...(functional?['ports']:[]),...(illustrated&&painted?['imageKey','imagePlacement']:[])],[],m,'asset template');nwArchiveText(row.key,128,'pack-local key');if(!/^[A-Za-z0-9:._-]+$/.test(row.key)||keys.has(row.key))nwArchiveFail('invalid or duplicate pack-local key');keys.add(row.key);
   nwArchiveText(row.name,256,'asset name');if(!['decorative-building','functional-building'].includes(row.assetKind))nwArchiveFail('unsupported asset kind','UNSUPPORTED_CAPABILITY');
-  entities.push({id:'e:'+'1'.repeat(32)+':'+(k+1),kind:'assetDefinition',origin:'imported',geometry:{kind:'localArea',polygons:row.polygons,transform:{x:0,y:0,z:0,rotation:0}},payload:{name:row.name,assetKind:row.assetKind,height:row.height,...(functional?{ports:row.ports}:{})}});
+  let imageResourceId;if(painted){if(!illustrated||typeof row.imageKey!=='string'||!resources.has(row.imageKey))nwArchiveFail('missing pack-local image resource');imageResourceId=resources.get(row.imageKey);used.add(row.imageKey);}
+  entities.push({id:'e:'+'1'.repeat(32)+':'+(k+1),kind:'assetDefinition',origin:'imported',geometry:{kind:'localArea',polygons:row.polygons,transform:{x:0,y:0,z:0,rotation:0}},payload:{name:row.name,assetKind:row.assetKind,height:row.height,...(functional?{ports:row.ports}:{}),...(painted?{imageResourceId,imagePlacement:row.imagePlacement}:{})}});
  }
- if(hasFunctional!==(pack.requiredDomains.length===2))nwArchiveFail('functional asset pack domain does not match its templates','UNSUPPORTED_CAPABILITY');
- // Synthetic addresses validate templates only; none are adopted or exposed as
- // destination identities. Non-spatial definitions still undergo full geometry.
- const project={schemaVersion:12,world:{id:'w:'+'0'.repeat(32),name:'Asset pack validation',units:'m',coordinateSystem:'cartesian-xyz',allocation:{version:1,namespaces:[{namespace:'1'.repeat(32),highWater:rows.length}]},entities,relations:[],policies:{profile:'adaptive-clearance',rules:[],locks:[]}}};
+ const domains=['mappo.assets/1',...(hasFunctional?['mappo.functional-assets/1']:[]),...(illustrated?['mappo.imagery/1','mappo.image-placement/1','mappo.shared-imagery/1']:[])];
+ if(!Array.isArray(pack.requiredDomains)||pack.requiredDomains.length!==domains.length||pack.requiredDomains.some((v,k)=>v!==domains[k]))nwArchiveFail('unsupported or mismatched required asset pack domains','UNSUPPORTED_CAPABILITY');
+ if(illustrated&&used.size!==resources.size)nwArchiveFail('unused image resources are not portable stamp contents');
+ // Synthetic identities validate the complete closed template/resource graph;
+ // none are adopted as destination IDs or as source access/authority.
+ const project={schemaVersion:12,world:{id:'w:'+'0'.repeat(32),name:'Asset pack validation',units:'m',coordinateSystem:'cartesian-xyz',allocation:{version:1,namespaces:[{namespace:'1'.repeat(32),highWater:entities.length}]},entities,relations:[],policies:{profile:'adaptive-clearance',rules:[],locks:[]}}};
  nwValidateGeometry(project,m);return pack;
 }
 export function nwDecodeAssetPackText(text,m=nwCreateStructureMeter()){
@@ -291,8 +298,9 @@ export function nwDecodeAssetPackText(text,m=nwCreateStructureMeter()){
 export function nwExportAssetPack(project,definitionIds,m=nwCreateStructureMeter(2000000)){
  if(!Array.isArray(definitionIds)||Object.getPrototypeOf(definitionIds)!==Array.prototype||!definitionIds.length||definitionIds.length>NW_LIMITS.entities||Reflect.ownKeys(definitionIds).length!==definitionIds.length+1)nwArchiveFail('select one or more definitions');
  const wanted=new Set();for(let k=0;k<definitionIds.length;k++){m.spend();const d=Object.getOwnPropertyDescriptor(definitionIds,String(k));if(!d?.enumerable||!Object.hasOwn(d,'value')||typeof d.value!=='string'||d.value.length>128||wanted.has(d.value))nwArchiveFail('invalid or duplicate definition selection');wanted.add(d.value);}
- const rows=[];for(const e of project.world.entities){m.spend();if(wanted.has(e.id)){if(e.kind!=='assetDefinition')nwArchiveFail('select stored stamp definitions');if(e.payload.imageResourceId)nwArchiveFail('Image-bearing stamp packs arrive in RI-04; artwork was not exported','UNSUPPORTED_CAPABILITY');rows.push(e);}}
+ const rows=[],all=new Map();for(const e of project.world.entities){m.spend();all.set(e.id,e);if(wanted.has(e.id)){if(e.kind!=='assetDefinition')nwArchiveFail('select stored stamp definitions');rows.push(e);}}
  if(rows.length!==wanted.size)nwArchiveFail('missing selected definition');rows.sort((a,b)=>nwArchiveOrder(a.id,b.id,m));
- const pack={format:'mappo-asset-pack',formatVersion:1,requiredDomains:['mappo.assets/1',...(rows.some(e=>{m.spend();return e.payload.assetKind==='functional-building';})?['mappo.functional-assets/1']:[])],definitions:rows.map((e,k)=>{m.spend();return {key:'stamp-'+(k+1),name:e.payload.name,assetKind:e.payload.assetKind,height:e.payload.height,polygons:e.geometry.polygons,...(e.payload.assetKind==='functional-building'?{ports:e.payload.ports}:{})};})};
+ const resources=[],imageKeys=new Map();for(const row of rows){m.spend();if(!row.payload.imageResourceId||imageKeys.has(row.payload.imageResourceId))continue;const image=all.get(row.payload.imageResourceId);if(image?.kind!=='imageResource')nwArchiveFail('missing selected stamp artwork');const key='image-'+(resources.length+1);imageKeys.set(image.id,key);resources.push({key,imagery:image.payload.imagery});}
+ const illustrated=resources.length>0,pack={format:'mappo-asset-pack',formatVersion:illustrated?2:1,requiredDomains:['mappo.assets/1',...(rows.some(e=>{m.spend();return e.payload.assetKind==='functional-building';})?['mappo.functional-assets/1']:[]),...(illustrated?['mappo.imagery/1','mappo.image-placement/1','mappo.shared-imagery/1']:[])],definitions:rows.map((e,k)=>{m.spend();return {key:'stamp-'+(k+1),name:e.payload.name,assetKind:e.payload.assetKind,height:e.payload.height,polygons:e.geometry.polygons,...(e.payload.assetKind==='functional-building'?{ports:e.payload.ports}:{}),...(e.payload.imageResourceId?{imageKey:imageKeys.get(e.payload.imageResourceId),imagePlacement:e.payload.imagePlacement}:{})};}),...(illustrated?{resources}:{})};
  nwAssetPackValidate(pack,m);return new TextDecoder().decode(nwArchiveWrite(pack,m));
 }

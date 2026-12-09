@@ -84,3 +84,6 @@ export function buildArtistHandBaseline(){return buildFrozenBaseline('bab85d9f92
 
 // Qualified independent artwork alignment, frozen before illustrated stamps.
 export function buildIllustratedCollectionBaseline(){return buildFrozenBaseline('4f9221efd4ba27b655746c7e87a11800ee8d8806','0fbc67d30438cf92ac7d76a461b53a839a893d03e02f4264cbb0206f3e8915aa');}
+
+// Qualified illustrated stamps and shared artwork, frozen before portable packs.
+export function buildPortableIllustratedBaseline(){return buildFrozenBaseline('152b24e37ce833219ac7562b4f0972dae498bb79','fc2c325d1e7653424254fd2f108f3a12227c76312826ec450acd70d0d16e515a');}

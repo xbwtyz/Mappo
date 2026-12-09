@@ -200,9 +200,21 @@
         "RI-03 per-copy image replacement removal and template deletion never mutate shared pixels siblings or access rights",
         "RI-03 one megapixel is stored once across illustrated copies under unchanged pixel archive work and history limits",
         "RI-03 shared image resources count toward the unchanged entity cap and insufficient space refuses the entire capture",
-        "RI-03 image-bearing standalone packs refuse explicitly while image-free export retains its full existing contract",
+        "RI-03/RI-04 illustrated packs preserve pixels while image-free export retains its full existing contract",
         "RI-03 shared artwork follows movement rotation nonuniform resize and mirroring without changing its resource or template",
-        "RI-03 same-run illustrated receipts reject silent artwork loss missing access unsafe ownership incomplete actions and foreign identities"
+        "RI-03 same-run illustrated receipts reject silent artwork loss missing access unsafe ownership incomplete actions and foreign identities",
+        "RI-04 single and mixed illustrated packs include exact local geometry appearance entrances and one shared pixel resource",
+        "RI-04 cross-city mixed import uses fresh resource and definition identities and preserves every destination record on repeated imports",
+        "RI-04 imported illustrated functional placement validates fresh destination access and independent artwork customization",
+        "RI-04 malformed illustrated pack resources references metadata encodings domains geometry and duplicate fields refuse atomically",
+        "RI-04 import Cancel stale consent exhausted work and protected creation scope cannot partially allocate artwork or templates",
+        "RI-04 independent imported-delta verification rejects substituted pixels identities sharing alignment allocation and effects",
+        "RI-04 import restores exact resource ownership through stamp removal history and offline recovery",
+        "RI-04 pack-local key namespaces do not become destination IDs and long valid keys cannot collide in allocation reservations",
+        "RI-04 imported resources and templates jointly consume remaining entity capacity without partial adoption",
+        "RI-04 portable decoded artwork survives exchange with exact bytes under the unchanged archive and work allowances",
+        "RI-04 public illustrated exchange capabilities and closed import requests match the versioned manifest without exposing mutable source state",
+        "RI-04 portable receipts reject omitted downloads pixels sharing identity access preservation refusal recovery or same-run evidence"
       ],
       "deferred": []
     },

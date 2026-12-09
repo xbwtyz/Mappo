@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "campaign": "RI-04 Across Painted Kingdoms",
+  "date": "2026-12-09 Pacific",
+  "approval": "Owner instructed seperate the qualification round and make that RI-05, then you are all green for RI-04. Portable exchange implementation and focused verification authorized; final RI-05 imagery campaign remains separate and unstarted.",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "baselineSource": "152b24e37ce833219ac7562b4f0972dae498bb79",
+  "baselineQualificationRun": "48387915752",
+  "baselineQualification": "Independently verified completed success and successful actual jobs before publication.",
+  "apiVersion": "0.61.0",
+  "schema": 12,
+  "status": "implemented-local-focused-passed-existing-batch-CI-requested",
+  "features": [
+    "Individual and selected illustrated/mixed portable packs with exact pixels geometry entrance height affine alignment opacity and clipping",
+    "Format2 pack-local resources occur once; definitions use imageKey references; no source identity pose access or authority is adopted",
+    "Atomic validated import allocates fresh destination resources and definitions and preserves within-pack sharing",
+    "Repeated imports and name collisions preserve existing work; functional placement obtains fresh destination access",
+    "Malformed unsupported orphan duplicate oversized stale and exhausted imports refuse without partial edits or allocation",
+    "Image-free format1 export retains exact bytes and behavior; city history and offline Save/Open retain complete imported artwork"
+  ],
+  "preservation": [
+    "Engine F sole maintained44-module graph, Schema12 and offline singleHTML",
+    "All prior tests and safety cases retained; temporary RI-03 illustrated-export gate superseded by positive exchange plus invalid-selection/file negatives",
+    "All previous frozen hashes and API directories retained; newly frozen qualified RI-03 source",
+    "All work search inventory geometry archive pixel and history allowances unchanged",
+    "Same16 Node shards13 browser lanes max-parallel4 and ten-minute browser timeouts; existing completed-batch CI retained; no Grand or RI-05 campaign launched"
+  ],
+  "coverage": {
+    "node": "366 unique focused checks passed:129 contract,121 affected regression,83 preview,3 frozen/gate and30 CI control cases.47 imagery cases include12 new RI-04 registrations. Five clean-checkout inventory checks run after commit.",
+    "browser": {
+      "eachEngine": {
+        "collectionActions": 49,
+        "retainedImageryActions": 9,
+        "retainedArtworkActions": 12,
+        "retainedIllustratedActions": 16,
+        "portableActions": 14,
+        "totalAcrossJourneys": 100,
+        "offline": true,
+        "errors": [],
+        "network": []
+      },
+      "witnesses": "Actual individual/mixed downloads, shared decoded bytes/settings, cross-city fresh identities and preserved destination records, rendered imported artwork, destination access, independent customization, repeated import, malformed/stale reads, Cancel, complete history and downloaded offline restore.",
+      "scope": "Focused source/destination small-city journeys. Final cumulative image-bearing actual2K qualification belongs to RI-05."
+    }
+  },
+  "localCorrections": [
+    "Functional placement test initially read the last entity, which was an access path; select the actual newly created building and retain the same image/access assertions.",
+    "RI-03 export-gate tests are explicitly superseded by supported export; retained browser receipt now requires exportSafety with a wrong-kind refusal rather than claiming illustrated export remains forbidden."
+  ],
+  "candidate": {
+    "source": null,
+    "sha256": "9ddf6bff892aed27e464369585a0a346c304f8e7ce98513ac2b312034e13dcfb",
+    "bytes": 1429643,
+    "stage": "NW-09 development preview"
+  },
+  "ci": "Completed-batch [native-batch] requests the existing full native suite once. Same-run consumer requires both portable receipts alongside every retained receipt. Hosted result remains pending and is not awaited.",
+  "remaining": [
+    "Exact-head existing full native CI and Security Sentinel",
+    "Separately approved RI-05 final imagery campaign: cumulative actual2K editing/exchange recovery and closeout"
+  ],
+  "rollback": "Reviewable revert of RI-04 commit; qualified RI-03 source, old plain-pack behavior and all frozen baselines retained",
+  "mergeReleaseDeployment": false
+}

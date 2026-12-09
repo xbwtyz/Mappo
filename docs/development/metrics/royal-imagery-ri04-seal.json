@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "campaign": "RI-04 Across Painted Kingdoms",
+  "baselineSource": "152b24e37ce833219ac7562b4f0972dae498bb79",
+  "baselineSha256": "fc2c325d1e7653424254fd2f108f3a12227c76312826ec450acd70d0d16e515a",
+  "candidate": {
+    "source": null,
+    "sha256": "9ddf6bff892aed27e464369585a0a346c304f8e7ce98513ac2b312034e13dcfb",
+    "bytes": 1429643,
+    "stage": "NW-09 development preview"
+  },
+  "scope": "Local portable-exchange source/build seal; hosted qualification pending. Final imagery campaign is separately scoped RI-05."
+}

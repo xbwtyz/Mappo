@@ -212,3 +212,7 @@ Adds `edit.imageAlignment`, the closed `building-image-align` request and option
 ## 0.60.0 — The Illustrated Collection
 
 Adds illustrated decorative/functional stamp capture and placement, immutable shared `imageResource` entities and the closed `image-resource-retire` request. Per-copy image appearance remains independent; source access is never copied and destination access is independently validated. Resources count toward the same entity and decoded-pixel allowances; city saves require `mappo.shared-imagery/1`. Image-bearing standalone pack export refuses explicitly until RI-04. Schema12, all limits and prior API directories remain preserved.
+
+## 0.61.0 — Across Painted Kingdoms
+
+Adds individual and mixed illustrated stamp packs through existing export/import methods. Format2 carries closed normalized resources once and pack-local image references/settings; import assigns fresh destination IDs. Plain format1 exchange retains exact bytes and behavior. Adds `world.illustratedAssetExport` and `edit.illustratedAssetImport`. Engine F, Schema12 and all limits remain preserved. Final imagery qualification is separated into RI-05 by owner instruction.
