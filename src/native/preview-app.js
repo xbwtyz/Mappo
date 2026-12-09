@@ -527,7 +527,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   // A moving object is drawn exactly once, on the frozen visual scene
   // captured at pointerdown. Neither the accepted pose nor the previous
   // reviewed pose is drawn underneath its live replacement.
-  nwDrawNative(ctx,layerPlan(live?gesture.background:vertexLive||review?.plan||view.plan),camera,width,height,live?null:selectedIds,live,gesture?null:hoverId,gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null,review?.intent.operation==='city-palette'?review.palette:view.document.palette);
+  nwDrawNative(ctx,layerPlan(live?gesture.background:vertexLive||review?.plan||view.plan),camera,width,height,live?null:selectedIds,live,gesture?null:hoverId,gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null,review?.intent.operation==='city-palette'?review.palette:view.document.palette,view.document.project.world.entities);
   const followerIds=new Set(shownStubFollowers.map(f=>f.roadId));
   if(followerIds.size){ctx.save();ctx.strokeStyle='#a76612';ctx.lineWidth=3;ctx.setLineDash([5,3]);for(const row of (live?.roads??review?.plan.roads??[])){if(!followerIds.has(row.id))continue;ctx.beginPath();const a=nwWorldToScreen(row.points[0],camera,width,height);ctx.moveTo(a.x,a.y);for(const p of row.points.slice(1)){const q=nwWorldToScreen(p,camera,width,height);ctx.lineTo(q.x,q.y);}ctx.stroke();for(const p of [row.points[0],row.points.at(-1)]){const q=nwWorldToScreen(p,camera,width,height);ctx.beginPath();ctx.arc(q.x,q.y,8,0,2*Math.PI);ctx.stroke();}}ctx.restore();}
   const overlay=diagnosticOverlay(view);if(!live)nwDrawDiagnosticOverlay(ctx,overlay,camera,width,height);paintBridgePick(width,height);paintRoadDraft(width,height);paintLandDraft(width,height);paintInsertionDraft(width,height);paintStampDraft(width,height);imagery?.paintDraft(ctx,camera,width,height);const stampHint=collection?.paintGhost(ctx,camera,width,height);if(stampHint)el('nw-live-feedback').textContent=stampHint;
@@ -2273,11 +2273,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  workbench.setCommands(editorCommands);
  collection=nwMountAssetCollection({doc,canvas,repaint:queuePaint,getView:()=>host.view(),getSelection:()=>selectedIds.length===1?selectedId:null,getReview:()=>review,busy:()=>!!(review||gesture||insertionDraft||landDraft||roadDraft||stampDraft),clear:()=>{clearReview();el('nw-vertex-mode').value='off';surveyReset();paint();},preview:previewEditorRequest,point:e=>insertionPoint(local(e)),exportPack:ids=>integration.api.world.exportAssetPack(ids),apply:()=>el('nw-apply').click(),status,onError:reportError});
  imagery=nwMountImagery({doc,canvas,getView:()=>host.view(),getSelection:()=>selectedIds.length===1?selectedId:null,busy:()=>!!(review||gesture||insertionDraft||landDraft||roadDraft||stampDraft),clear:()=>{collection?.cancelPlacement();clearReview();el('nw-vertex-mode').value='off';surveyReset();paint();},preview:previewEditorRequest,point:e=>insertionPoint(local(e)),repaint:queuePaint,editFootprint:()=>{workbench.activate('vertices');el('nw-vertex-mode').value='points';vertexKeys=[];syncVertexOptions();paint();status('Edit physical footprint vertices · artwork alignment stays fixed');},status,onError:reportError});
- paletteDesk=nwMountPaletteDesk({doc,view:()=>host.view(),identity:nwSecureNamespace,
+ paletteDesk=nwMountPaletteDesk({doc,view:()=>host.view(),identity:nwSecureNamespace,selection:()=>selectedIds.length===1?selectedId:null,resolveStyle:q=>integration.api.world.resolvePaletteStyle(q),
   busy:()=>!!(review||gesture||insertionDraft||landDraft||roadDraft||stampDraft||bridgePick||weldPick||imagery?.drawing||surveyMode!=='off'||vertexMode()!=='off'||el('nw-frontage-pick').checked),
-  review:(text,base,slot)=>{
+  review:(text,base,description)=>{
    review=host.previewPalette(text,base);
-   el('nw-effects').textContent='City default · '+slot;
+   el('nw-effects').textContent=description;
    el('nw-preview-label').textContent='REVIEW — city style';
    status('Review city style, then Apply or Cancel');
    paint();

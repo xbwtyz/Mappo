@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "campaign": "RP-03 The District Tapestry",
+  "baselineSource": "1664b0954124d9048af12aa8037383d802cc9685",
+  "baselineSha256": "85e8ea13ca6c965139ce915530711a044b97caaf10c71ec612a43c7882f75de9",
+  "candidate": {
+    "source": null,
+    "sha256": "3f915b9674c44c5226c79ff9d9ca6e0106a70cb4abd6f54e324a3fb80527178f",
+    "bytes": 1480725,
+    "stage": "NW-09 development preview"
+  },
+  "apiVersion": "0.62.0",
+  "schemaVersion": 12,
+  "engineModules": 45,
+  "status": "local evidence; exact-head hosted qualification requested with batch push"
+}

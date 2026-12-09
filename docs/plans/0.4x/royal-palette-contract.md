@@ -188,3 +188,12 @@ The accepted envelope uses the versioned city Palette domain described
 in the [format reference](../../reference/PALETTE_FORMAT.md). The
 [checkpoint](../../development/checkpoints/royal-palette-rp02.json)
 records scope and qualification evidence.
+
+## RP-03 implementation checkpoint — December 9, 2026 Pacific
+
+The District Tapestry adds region and selected-object controls, explicit
+regional priority, point-based inheritance inspection, scope-local
+customization and clearing to inherit. Styled fills use visual masks
+over accepted geometry. Scoped bindings and priority round-trip through
+offline archives and chronological Undo/Redo. Detailed evidence is in
+the [RP-03 checkpoint](../../development/checkpoints/royal-palette-rp03.json).

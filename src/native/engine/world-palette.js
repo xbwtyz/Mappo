@@ -55,7 +55,7 @@ function nwPaletteValidatePack(pack,m){
  nwPaletteDomains(pack.requiredDomains,['mappo.palette/1',...(resources.size?['mappo.imagery/1','mappo.shared-imagery/1']:[])],m);return {pack,recipes,resources,pixels,records:1+recipes.size+resources.size};
 }
 export function nwValidatePalettePack(pack,m=nwCreateStructureMeter(2000000)){nwPaletteMeter(m);const v=nwPaletteValidatePack(pack,m);return Object.freeze({pack:nwPaletteClone(pack,m),summary:Object.freeze({lineage:pack.lineage,revision:pack.revision,name:pack.name,recipes:v.recipes.size,resources:v.resources.size,decodedPixels:v.pixels,plannedRecords:v.records}),inspectionOnly:true});}
-function nwPaletteFitsSlot(e,s){if(e.kind==='road')return s.startsWith('road.');if(e.kind==='accessPath')return s.startsWith('path.');if(e.kind==='junction')return s==='junction.surface';if(e.kind==='waterBody')return s==='water.shore'||s==='water.'+e.payload.waterKind+'.fill';if(e.kind==='bridgeSpan')return s.startsWith('bridge.'+(e.payload.appearance??'wood')+'.');return false;}
+export function nwPaletteFitsSlot(e,s){if(e.kind==='road')return s.startsWith('road.');if(e.kind==='accessPath')return s.startsWith('path.');if(e.kind==='junction')return s==='junction.surface';if(e.kind==='waterBody')return s==='water.shore'||s==='water.'+e.payload.waterKind+'.fill';if(e.kind==='bridgeSpan')return s.startsWith('bridge.'+(e.payload.appearance??'wood')+'.');return false;}
 function nwPaletteBindings(rows,libraries,m,allowed=null){const out=new Map();for(const r of nwPaletteArray(rows,NW_PALETTE_SLOTS.length,m,'bindings')){nwPaletteRecord(r,['slot','libraryKey','recipeKey'],[],m,'binding');nwPaletteSlot(r.slot);nwPaletteKey(r.libraryKey);nwPaletteKey(r.recipeKey);if(out.has(r.slot)||allowed&&!allowed(r.slot))nwPaletteFail('duplicate/inapplicable binding slot');const recipe=libraries.get(r.libraryKey)?.recipes.get(r.recipeKey);if(!recipe||recipe.slot!==r.slot)nwPaletteFail('missing or wrong-slot recipe binding');out.set(r.slot,r);}return out;}
 function nwPaletteShape(x,m){
  const kind=Object.getOwnPropertyDescriptor(x??{},'kind')?.value;
@@ -105,7 +105,9 @@ export function nwCreatePaletteReadMeter(limit=6000000){return nwCreateStructure
 // The portable envelope runs the physical law before calling this gate.
 export function nwValidateCityPalette(state,project,m){
  nwPaletteValidateState(state,project,m,true);
- if(!state.libraries.length||state.regions.length||state.objects.length||state.paintLayers.length){
-  nwPaletteFail('only city bindings and style collections are supported in city files','UNSUPPORTED_CAPABILITY');
+ if(!state.libraries.length||state.paintLayers.length){
+  nwPaletteFail('accepted Palette requires a style collection and supports city, region and object bindings','UNSUPPORTED_CAPABILITY');
  }
 }
+
+export function nwHasPaletteScopes(state){return !!(state?.regions?.length||state?.objects?.length);}

@@ -1,8 +1,9 @@
+import {nwReadMountedArchive,nwCaptureCameraFrame,nwFramePoint} from './native-browser-helpers.mjs';
 import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {paletteBrowserInput,paletteBrowserIdentity} from './royal-palette-fixture.mjs';
+import {paletteBrowserInput,paletteBrowserIdentity,paletteTapestryInput,paletteTapestryIdentity} from './royal-palette-fixture.mjs';
 import {verifyNativePreview} from './native-playable.mjs';
 export {paletteBrowserIdentity} from './royal-palette-fixture.mjs';
 export const PALETTE_READS=Object.freeze(['pack','state','style','override','junction']);
@@ -135,5 +136,113 @@ export async function qualifyPaletteDesk(browser,engine,directory='artifacts/nat
   verifyPaletteDeskReceipt(receipt,expected);
   await writeFile(resolve(directory,'royal-palette-desk-'+engine+'.json'),JSON.stringify(receipt,null,2)+'\n');
   console.log('ROYAL_PALETTE_DESK '+JSON.stringify({engine,acceptedEdits:4,reopened:true}));
+ }finally{await page.close();}
+}
+
+const TAPESTRY_ACTIONS=['city-road','west-road','east-road','west-water','priority','shared-object','local-object','clear-object'];
+export {paletteTapestryIdentity} from './royal-palette-fixture.mjs';
+export function verifyPaletteTapestryReceipt(receipt,expected){
+ assert.equal(receipt.version,1);
+ assert.equal(receipt.kind,'royal-palette-rp03');
+ for(const key of ['source','sha256','engine','runId','attempt','inputSha256'])assert.equal(receipt[key],expected[key],key);
+ assert.deepEqual(receipt.acceptedEdits,TAPESTRY_ACTIONS);
+ for(const key of ['cancel','roadAndWaterMasks','localCustomization','inheritance','history','reopened','physicalExact'])assert.equal(receipt[key],true,key);
+ assert.deepEqual(receipt.errors,[]);assert.deepEqual(receipt.network,[]);
+}
+export async function qualifyPaletteTapestry(browser,engine,directory='artifacts/native-preview'){
+ const {document,west,east,road}=paletteTapestryInput(),manifest=await verifyNativePreview(directory);
+ const expected={...manifest,...paletteTapestryIdentity(),engine,runId:process.env.GITHUB_RUN_ID??null,attempt:process.env.GITHUB_RUN_ATTEMPT??null};
+ const receipt={version:1,kind:'royal-palette-rp03',...expected,acceptedEdits:[],errors:[],network:[]};
+ const page=await browser.newPage({viewport:{width:1600,height:1000},offline:true,acceptDownloads:true});
+ page.on('pageerror',e=>receipt.errors.push(e.message));
+ page.on('request',r=>{if(/^https?:/.test(r.url()))receipt.network.push(r.url());});
+ const field=suffix=>page.locator('#nw-palette-'+suffix),control=id=>page.locator('#nw-'+id);
+ const snapshot=()=>page.evaluate(()=>Mappo.world.getSnapshot());
+ const palette=()=>page.evaluate(()=>JSON.parse(Mappo.world.exportArchive()).palette);
+ const status=text=>page.waitForFunction(value=>document.getElementById('nw-status').textContent===value,text);
+ const open=async(scope,slot,target)=>{
+  await field('open').click();await field('scope').selectOption(scope);
+  if(target)await field('region').selectOption(target);
+  await field('slot').selectOption(slot);
+ };
+ const style=async(name,color)=>{
+  await field('collection').selectOption('');await field('name').fill(name);await field('color').fill(color);
+  await field('review').click();await status('Review city style, then Apply or Cancel');
+ };
+ const apply=async label=>{
+  await control('apply').click();await status('City style applied');receipt.acceptedEdits.push(label);
+ };
+ const frame=()=>nwCaptureCameraFrame(()=>page.evaluate(nwReadMountedArchive,{cameraOnly:true}),()=>control('map').boundingBox());
+ const pixels=async points=>{
+  const captured=await frame();
+  const local=points.map(([x,y])=>{const point=nwFramePoint(captured,{x,y});return [point.x-captured.rect.x,point.y-captured.rect.y];});
+  return control('map').evaluate((canvas,points)=>points.map(([x,y])=>{
+   const rect=canvas.getBoundingClientRect(),ctx=canvas.getContext('2d');
+   return [...ctx.getImageData(Math.round(x*canvas.width/rect.width),Math.round(y*canvas.height/rect.height),1,1).data];
+  }),local);
+ };
+ const clickMap=async(x,y)=>{const point=nwFramePoint(await frame(),{x,y});await page.mouse.click(point.x,point.y);};
+ const colors={city:[68,68,68,255],west:[170,34,34,255],east:[34,170,34,255],water:[68,68,170,255],lake:[142,200,223,255],local:[221,136,34,255]};
+ const roadPoints=[[-39,1],[-20,1],[4,1],[20,1],[39,1]];
+ try{
+  await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);
+  await status('Native city generated');
+  await control('open').setInputFiles({name:'districts.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
+  await status('Native archive opened');
+  const baseline=await snapshot();
+  await open('city','road.surface');await style('City road','#444444');await apply('city-road');
+  await open('region','road.surface',west);await style('West road','#aa2222');
+  assert.deepEqual(await pixels(roadPoints),[colors.city,colors.west,colors.west,colors.city,colors.city]);
+  await control('cancel').click();
+  assert.equal((await palette()).regions.length,0);
+  assert.deepEqual(await pixels(roadPoints),Array(5).fill(colors.city));receipt.cancel=true;
+  await open('region','road.surface',west);await style('West road','#aa2222');await apply('west-road');
+  await open('region','road.surface',east);await style('East road','#22aa22');await apply('east-road');
+  await open('region','water.lake.fill',west);await style('West lake','#4444aa');await apply('west-water');
+  assert.deepEqual(await pixels(roadPoints),[colors.city,colors.west,colors.east,colors.east,colors.city]);
+  assert.deepEqual(await pixels([[-35,16],[-20,16],[0,16],[20,16]]),[colors.lake,colors.water,colors.water,colors.lake]);
+  receipt.roadAndWaterMasks=true;
+  await open('region','road.surface',west);await field('higher').click();await apply('priority');
+  assert.deepEqual(await pixels(roadPoints),[colors.city,colors.west,colors.west,colors.east,colors.city]);
+
+  await clickMap(38,0);
+  await open('object','road.surface');
+  await field('collection').selectOption({label:'West road'});await field('review').click();await apply('shared-object');
+  await open('object','road.surface');
+  await field('name').fill('Custom road');await field('color').fill('#dd8822');await field('review').click();await apply('local-object');
+  await clickMap(0,-28);
+  assert.deepEqual(await pixels(roadPoints),Array(5).fill(colors.local));
+  await clickMap(38,0);
+  const customized=await palette();
+  const westBinding=customized.regions.find(row=>row.regionId===west).bindings.find(row=>row.slot==='road.surface');
+  assert.equal(customized.libraries.find(row=>row.key===westBinding.libraryKey).pack.recipes[0].material.color,'#aa2222ff');
+  receipt.localCustomization=true;
+
+  await open('object','road.surface');
+  await page.getByText('Inspect inheritance at a map point',{exact:true}).click();
+  await field('probe-x').fill('0');await field('probe-y').fill('0');await field('probe').click();
+  assert.match(await field('inheritance').textContent(),/road .*Custom road/i);
+  await field('reset').click();await apply('clear-object');
+  const cleared=await palette();
+  assert.deepEqual(cleared.objects,[]);
+  await clickMap(0,-28);
+  assert.deepEqual(await pixels(roadPoints),[colors.city,colors.west,colors.west,colors.east,colors.city]);
+  await clickMap(38,0);
+  await open('object','road.surface');
+  await page.getByText('Inspect inheritance at a map point',{exact:true}).click();
+  await field('probe-x').fill('0');await field('probe-y').fill('0');await field('probe').click();
+  assert.match(await field('inheritance').textContent(),/region .*West road/i);receipt.inheritance=true;
+  await field('cancel').click();
+  await control('undo').click();assert.deepEqual(await palette(),customized);
+  await control('redo').click();assert.deepEqual(await palette(),cleared);receipt.history=true;
+  const download=page.waitForEvent('download');await control('save').click();
+  await control('open').setInputFiles(await (await download).path());await status('Native archive opened');
+  assert.deepEqual(await palette(),cleared);receipt.reopened=true;
+  const physical=(await snapshot()).project;
+  assert.deepEqual(physical,baseline.project);
+  assert(physical.world.entities.some(entity=>entity.id===road));receipt.physicalExact=true;
+  verifyPaletteTapestryReceipt(receipt,expected);
+  await writeFile(resolve(directory,'royal-palette-tapestry-'+engine+'.json'),JSON.stringify(receipt,null,2)+'\n');
+  console.log('ROYAL_PALETTE_TAPESTRY '+JSON.stringify({engine,acceptedEdits:receipt.acceptedEdits.length,reopened:true}));
  }finally{await page.close();}
 }

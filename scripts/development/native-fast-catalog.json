@@ -937,7 +937,9 @@
         "RP-01 local recipe overrides preserve immutable installed base and clearing restores inherited base values",
         "RP-01 standalone HTML foundation compiles without concatenated module identifier collisions",
         "RP-02 city recipes review atomically and share chronological history with physical edits",
-        "RP-02 archives require the city palette feature and refuse future scopes without adoption"
+        "RP-02 archives require the city palette feature and refuse future scopes without adoption",
+        "RP-03 scoped binding and priority changes preserve exact physical state and portable history",
+        "RP-03 retiring a bound object refuses atomically until its style is cleared"
       ],
       "deferred": ["RP-02 a styled actual 2048-building city still supports physical Apply and history"]
     }

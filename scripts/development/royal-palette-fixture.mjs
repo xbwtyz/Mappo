@@ -1,7 +1,31 @@
 import {createHash} from 'node:crypto';
-import {functionalAssetsFixture} from './royal-assets-fixture.mjs';
+import {functionalAssetsFixture,royalAssetsFixture} from './royal-assets-fixture.mjs';
 export async function paletteBrowserInput(){
  const document=await functionalAssetsFixture(),pack={format:'mappo-style-pack',formatVersion:1,requiredDomains:['mappo.palette/1','mappo.imagery/1','mappo.shared-imagery/1'],lineage:'1'.repeat(32),revision:1,name:'Palette foundation fixture',metadata:{author:'MappoStudio tests',description:'Original synthetic red pixel',license:'Test fixture'},recipes:[{key:'ground',name:'Ground',slot:'ground.fill',material:{kind:'image',resourceKey:'red',size:{x:2,y:2},offset:{x:0,y:0},rotationDegrees:0,anchor:'world'},opacity:1,edge:null},{key:'road',name:'Road',slot:'road.surface',material:{kind:'solid',color:'#888888ff'},opacity:1,edge:null}],resources:[{key:'red',imagery:{format:'rgba8',width:1,height:1,rgba:['/wAA/w==']}}]},state={format:'mappo-palette-state',formatVersion:1,requiredDomains:pack.requiredDomains,libraries:[{key:'example',pack}],city:[{slot:'ground.fill',libraryKey:'example',recipeKey:'ground'},{slot:'road.surface',libraryKey:'example',recipeKey:'road'}],regions:[],objects:[],paintLayers:[]};
  document.savedAt=document.createdAt;return {document,pack,state};
 }
 export async function paletteBrowserIdentity(){return {inputSha256:createHash('sha256').update(JSON.stringify(await paletteBrowserInput())).digest('hex')};}
+
+export function paletteTapestryInput(){
+ const document=royalAssetsFixture(),world=document.project.world;
+ world.entities=[];
+ const ns=world.allocation.namespaces[0];ns.highWater=0;
+ const add=(kind,geometry,payload)=>{
+  const entity={id:'e:'+ns.namespace+':'+(++ns.highWater),kind,origin:'authored',geometry,payload};
+  world.entities.push(entity);
+  return entity.id;
+ };
+ const area=(x0,y0,x1,y1)=>({kind:'area',z:0,polygons:[{outer:[{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}],holes:[]}]});
+ const west=add('region',area(-30,-15,8,26),{role:'conceptual'});
+ const east=add('region',area(-8,-15,30,26),{role:'conceptual'});
+ const startId=add('junction',{kind:'point',position:{x:-46,y:0,z:0}},{});
+ const endId=add('junction',{kind:'point',position:{x:46,y:0,z:0}},{});
+ const road=add('road',{kind:'path',interior:[]},{startId,endId,width:4,class:'ordinary',rights:'public'});
+ const lake=add('waterBody',area(-40,12,40,22),{waterKind:'lake',name:'District lake'});
+ document.formatVersion=2;document.requiredDomains=['mappo.waters/1'];
+ document.workspace={schemaVersion:2,view:{camera:{x:0,y:6,zoom:8},fitOnLoad:false}};
+ return {document,west,east,road,lake};
+}
+export function paletteTapestryIdentity(){
+ return {inputSha256:createHash('sha256').update(JSON.stringify(paletteTapestryInput())).digest('hex')};
+}

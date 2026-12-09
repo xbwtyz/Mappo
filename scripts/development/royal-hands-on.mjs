@@ -92,3 +92,5 @@ export function buildPortableIllustratedBaseline(){return buildFrozenBaseline('1
 export function buildPaletteFoundationBaseline(){return buildFrozenBaseline('9f820f55d3cf7d7b0e23deeef536154a690fd4d0','9ddf6bff892aed27e464369585a0a346c304f8e7ce98513ac2b312034e13dcfb');}
 
 export function buildArtistsDeskBaseline(){return buildFrozenBaseline('927b5b1c025f3b70e6d689c6ce33517202f431b5','cb0b5d36bcc2bd81c16c71c2e6a715ee6274578ed76ad501359fc450fd324433');}
+
+export function buildDistrictTapestryBaseline(){return buildFrozenBaseline('1664b0954124d9048af12aa8037383d802cc9685','85e8ea13ca6c965139ce915530711a044b97caaf10c71ec612a43c7882f75de9');}

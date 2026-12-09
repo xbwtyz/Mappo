@@ -1,4 +1,4 @@
-import {nwValidatePalettePack,nwValidatePaletteState,nwValidateCityPalette} from './world-palette.js';
+import {nwValidatePalettePack,nwValidatePaletteState,nwValidateCityPalette,nwHasPaletteScopes} from './world-palette.js';
 import {nwValidateGeometry} from './world-geometry.js';
 import {nwPreparationFrozenSeen} from './acceleration-clock.js';
 import {accelerationClock} from './acceleration-clock.js';
@@ -54,7 +54,7 @@ function nwArchiveWorkspace(w,m){
 function nwArchiveEnvelope(document,m){
  const d=nwArchiveRecord(document,NW_ARCHIVE_KEYS,['workspace','requiredDomains','palette'],m,'envelope');
  if(d.format!=='mappo-project'||![1,2].includes(d.formatVersion))nwArchiveFail('unsupported portable format','UNSUPPORTED_CAPABILITY');
- const domains=d.requiredDomains,known=['mappo.waters/1','mappo.bridges/1','mappo.bridge-appearance/1','mappo.assets/1','mappo.functional-assets/1','mappo.asset-scale/1','mappo.asset-frontage/1','mappo.imagery/1','mappo.image-placement/1','mappo.shared-imagery/1','mappo.palette-city/1'];
+ const domains=d.requiredDomains,known=['mappo.waters/1','mappo.bridges/1','mappo.bridge-appearance/1','mappo.assets/1','mappo.functional-assets/1','mappo.asset-scale/1','mappo.asset-frontage/1','mappo.imagery/1','mappo.image-placement/1','mappo.shared-imagery/1','mappo.palette-city/1','mappo.palette-scopes/1'];
  if(d.formatVersion===1&&Object.hasOwn(d,'requiredDomains')||d.formatVersion===2&&(!Array.isArray(domains)||!domains.length||domains.length>known.length||domains.some((v,k)=>!known.includes(v)||k>0&&known.indexOf(v)<=known.indexOf(domains[k-1]))||domains.includes(known[1])&&!domains.includes(known[0])||domains.includes(known[2])&&!domains.includes(known[1])))nwArchiveFail('unsupported portable format: required domain missing or unsupported','UNSUPPORTED_CAPABILITY');
  nwArchiveText(d.documentId,200,'document identity');
  if(!/^d:[a-f0-9]{32}$/.test(d.documentId))nwArchiveFail('native document identity');
@@ -65,6 +65,9 @@ function nwArchiveEnvelope(document,m){
  const paletteDomain=domains?.includes('mappo.palette-city/1')===true;
  if(paletteDomain!==Object.hasOwn(d,'palette'))nwArchiveFail('city palette requires its matching portable domain','UNSUPPORTED_CAPABILITY');
  if(paletteDomain)nwValidateCityPalette(d.palette,d.project,m);
+ if((domains?.includes('mappo.palette-scopes/1')===true)!==(paletteDomain&&nwHasPaletteScopes(d.palette))){
+  nwArchiveFail('scoped styles require their matching portable domain','UNSUPPORTED_CAPABILITY');
+ }
  let hasAppearance=false,hasBridge=false;for(const e of d.project.world.entities){m.spend();if(e.kind==='bridgeSpan'){hasBridge=true;if(Object.hasOwn(e.payload,'appearance'))hasAppearance=true;}}if(hasAppearance&&d.requiredDomains?.[2]!=='mappo.bridge-appearance/1')nwArchiveFail('bridge appearance requires supported format2 appearance domain','UNSUPPORTED_CAPABILITY');
 
  if(d.formatVersion===1&&d.project.world.entities.some(e=>{m.spend();return e.kind==='waterBody'||e.kind==='bridgeSpan';}))nwArchiveFail('water or bridge requires portable format2','UNSUPPORTED_CAPABILITY');

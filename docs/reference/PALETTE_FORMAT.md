@@ -106,3 +106,30 @@ the complete portable document before publication and uses the same
 chronological, bounded Undo/Redo log as physical edits. Cancel leaves both
 the accepted document and history untouched. Earlier builds refuse the
 required city Palette domain.
+
+## RP-03 district and object overrides
+
+Choose **Region** in the Palette Desk or select a styleable map object
+before opening Palette. Pick a surface and a recipe, then review the
+override. **Review clear override** removes just that slot from the
+target. **Inspect inheritance at a map point** shows the accepted recipe
+and its source at the given world coordinates.
+
+The Region panel shows active regions from lowest to highest priority.
+A higher region wins only for slots it defines. Use the priority buttons
+to review a one-position reorder. Empty override rows are removed.
+Object styles take precedence for their compatible slots. Editing a
+shared recipe in one scope creates a local style so other bindings keep
+their existing recipe.
+
+Scoped city saves require `mappo.palette-city/1` followed by
+`mappo.palette-scopes/1`. City-only saves continue to use the RP-02
+envelope. Scoped saves admit compatible region and object bindings and
+keep paint arrays empty. Clear a binding before removing its physical
+target. Invalid references refuse atomically.
+
+The map uses existing polygons as visual masks. A road or lake can show
+different fills on either side of a district boundary without a change
+to its geometry, identity, access or wetness. Borders, shoreline
+treatments, incident-road junction materials and surface-relative texture
+coordinates remain in the later renderer batches.

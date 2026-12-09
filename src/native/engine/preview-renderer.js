@@ -58,15 +58,14 @@ function nwPaletteCanvasImage(image,doc){
  return canvas;
 }
 
-export function nwCityPaletteMaterial(state,slot){
- const binding=state?.city.find(row=>row.slot===slot);
+function nwBoundPaletteMaterial(state,binding){
  const library=binding&&state.libraries.find(row=>row.key===binding.libraryKey);
  const recipe=library&&(library.overrides?.find(row=>row.key===binding.recipeKey)??library.pack.recipes.find(row=>row.key===binding.recipeKey));
  if(!recipe)return null;
  return {recipe,image:library.pack.resources.find(row=>row.key===recipe.material.resourceKey)?.imagery};
 }
 
-export function nwDrawPaletteMaterial(ctx,style,x,y,w,h,origin,zoom){
+function nwPaintPaletteMaterial(ctx,style,origin,zoom,paint){
  if(!style)return;
  const {recipe,image}=style,{material}=recipe;
  ctx.save();
@@ -78,36 +77,130 @@ export function nwDrawPaletteMaterial(ctx,style,x,y,w,h,origin,zoom){
    const radians=material.rotationDegrees*Math.PI/180,c=Math.cos(radians),s=Math.sin(radians);
    const sx=material.size.x*zoom/image.width,sy=material.size.y*zoom/image.height;
    pattern.setTransform({a:c*sx,b:-s*sx,c:s*sy,d:c*sy,e:origin.x+material.offset.x*zoom,f:origin.y-material.offset.y*zoom});
-   ctx.fillStyle=pattern;
-  }else ctx.fillStyle=material.color;
-  ctx.fillRect(x,y,w,h);
+   paint(pattern);
+  }else paint(material.color);
  }finally{ctx.restore();}
 }
 
-export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null){
+export function nwDrawPaletteMaterial(ctx,style,x,y,w,h,origin,zoom){
+ nwPaintPaletteMaterial(ctx,style,origin,zoom,fill=>{
+  ctx.fillStyle=fill;
+  ctx.fillRect(x,y,w,h);
+ });
+}
+
+const NW_PALETTE_RENDER_INDEX=new WeakMap();
+function nwPaletteRenderIndex(palette){
+ if(!palette)return null;
+ let index=NW_PALETTE_RENDER_INDEX.get(palette);
+ if(index)return index;
+ const indexed=bindings=>new Map(bindings.map(binding=>[binding.slot,nwBoundPaletteMaterial(palette,binding)]));
+ const city=indexed(palette.city),regions=new Map(),objects=new Map(palette.objects.map(row=>[row.targetId,indexed(row.bindings)]));
+ for(const row of palette.regions)for(const [slot,style] of indexed(row.bindings)){
+  if(!regions.has(slot))regions.set(slot,[]);
+  regions.get(slot).push({id:row.regionId,style});
+ }
+ index={city,regions,objects};
+ NW_PALETTE_RENDER_INDEX.set(palette,index);
+ return index;
+}
+function nwPaletteRenderBounds(points){
+ const bounds={x0:Infinity,y0:Infinity,x1:-Infinity,y1:-Infinity};
+ for(const p of points){
+  bounds.x0=Math.min(bounds.x0,p.x);bounds.y0=Math.min(bounds.y0,p.y);
+  bounds.x1=Math.max(bounds.x1,p.x);bounds.y1=Math.max(bounds.y1,p.y);
+ }
+ return bounds;
+}
+
+export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null,entities=[]){
  const xy=p=>nwWorldToScreen(p,camera,width,height);
  function ring(points){const p=xy(points[0]);ctx.moveTo(p.x,p.y);for(let i=1;i<points.length;i++){const q=xy(points[i]);ctx.lineTo(q.x,q.y);}ctx.closePath();}
  function area(a,fill,stroke){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.fillStyle=fill;ctx.fill('evenodd');ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
  function line(a,stroke){ctx.beginPath();const p=xy(a.points[0]);ctx.moveTo(p.x,p.y);for(const v of a.points.slice(1)){const q=xy(v);ctx.lineTo(q.x,q.y);}ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(.5,a.width*camera.zoom);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
  function bridgeDeck(a){const colors={wood:['#705444','#d8bc86'],stone:['#666965','#c3c6bf'],iron:['#344751','#8da4ae']}[a.appearance??'wood'];line(a,colors[0]);line({...a,width:Math.max(.01,a.width-Math.min(1,a.width*.3))},colors[1]);}
- ctx.fillStyle='#e6e5d8';ctx.fillRect(0,0,width,height);
- const ground=nwCityPaletteMaterial(palette,'ground.fill');
- if(ground)nwDrawPaletteMaterial(ctx,ground,0,0,width,height,xy({x:0,y:0}),camera.zoom);
- for(const kind of ['settlement','region','parcel'])for(const a of plan.areas)if(a.kind===kind){
-  if(kind==='settlement')area(a,'#d1d7bf','#7e9078');
-  if(kind==='region')area(a,'#c4ccb2','#a2ad92');
-  if(kind==='parcel')area(a,'#dbe0ca','#9ca88d');
+ const styles=nwPaletteRenderIndex(palette),worldOrigin=xy({x:0,y:0});
+ const regionShapes=new Map(),waterKinds=new Map();
+ if(styles){
+  if(styles.regions.size)for(const area of plan.areas)if(area.kind==='region'){
+   regionShapes.set(area.id,{area,bounds:nwPaletteRenderBounds(area.polygons.flatMap(p=>p.outer))});
+  }
+  for(const entity of entities)if(entity.kind==='waterBody')waterKinds.set(entity.id,entity.payload.waterKind);
  }
- for(const a of plan.areas)if(a.kind==='waterBody')area(a,'#8ec8df','#367f9d');
- for(const r of plan.roads)line(r,'#f8f4e9');
- for(const r of plan.paths)if(r.kind!=='bridgeSpan')line(r,'#a89a80');
- for(const r of plan.paths)if(r.kind==='bridgeSpan')bridgeDeck(r);
+ function traceArea(shape){ctx.beginPath();for(const p of shape.polygons){ring(p.outer);for(const h of p.holes)ring(h);}}
+ function clipped(shape,paint){
+  ctx.save();
+  try{traceArea(shape);ctx.clip('evenodd');paint();}finally{ctx.restore();}
+ }
+ function styleSurface(slot,id,points,radius,paint){
+  if(!styles)return;
+  const explicit=styles.objects.get(id)?.get(slot);
+  if(explicit){paint(explicit);return;}
+  const city=styles.city.get(slot);
+  if(city)paint(city);
+  const masks=styles.regions.get(slot);
+  if(!masks?.length)return;
+  const bounds=nwPaletteRenderBounds(points);
+  for(const mask of masks){
+   const shape=regionShapes.get(mask.id);
+   if(!shape)continue;
+   const b=shape.bounds;
+   if(bounds.x1+radius<b.x0||bounds.x0-radius>b.x1||bounds.y1+radius<b.y0||bounds.y0-radius>b.y1)continue;
+   clipped(shape.area,()=>paint(mask.style,true));
+  }
+ }
+ function paletteLine(record,slot,neutral){
+  line(record,neutral);
+  styleSurface(slot,record.id,record.points,record.width/2,(style,replace)=>{
+   if(replace)line(record,neutral);
+   nwPaintPaletteMaterial(ctx,style,worldOrigin,camera.zoom,stroke=>line(record,stroke));
+  });
+ }
+ ctx.fillStyle='#e6e5d8';ctx.fillRect(0,0,width,height);
+ nwDrawPaletteMaterial(ctx,styles?.city.get('ground.fill'),0,0,width,height,worldOrigin,camera.zoom);
+ for(const kind of ['settlement','region'])for(const a of plan.areas)if(a.kind===kind){
+  if(kind==='settlement')area(a,'#d1d7bf','#7e9078');
+  else area(a,'#c4ccb2','#a2ad92');
+ }
+ for(const mask of styles?.regions.get('ground.fill')??[]){
+  const shape=regionShapes.get(mask.id);
+  if(!shape)continue;
+  area(shape.area,'#c4ccb2','#a2ad92');
+  clipped(shape.area,()=>nwDrawPaletteMaterial(ctx,mask.style,0,0,width,height,worldOrigin,camera.zoom));
+ }
+ for(const a of plan.areas)if(a.kind==='parcel')area(a,'#dbe0ca','#9ca88d');
+ for(const a of plan.areas)if(a.kind==='waterBody'){
+  area(a,'#8ec8df','#367f9d');
+  if(styles)styleSurface('water.'+waterKinds.get(a.id)+'.fill',a.id,a.polygons.flatMap(p=>p.outer),0,(style,replace)=>{
+   if(replace)area(a,'#8ec8df','#367f9d');
+   clipped(a,()=>nwDrawPaletteMaterial(ctx,style,0,0,width,height,worldOrigin,camera.zoom));
+  });
+ }
+ for(const r of plan.roads)paletteLine(r,'road.surface','#f8f4e9');
+ for(const r of plan.paths)if(r.kind!=='bridgeSpan')paletteLine(r,'path.surface','#a89a80');
+ for(const r of plan.paths)if(r.kind==='bridgeSpan'){
+  bridgeDeck(r);
+  styleSurface('bridge.'+(r.appearance??'wood')+'.deck',r.id,r.points,r.width/2,(style,replace)=>{
+   if(replace)bridgeDeck(r);
+   nwPaintPaletteMaterial(ctx,style,worldOrigin,camera.zoom,stroke=>line({...r,width:Math.max(.01,r.width-Math.min(1,r.width*.3))},stroke));
+  });
+ }
  for(const a of plan.areas)if(a.kind==='building'&&!a.imagery)area(a,a.disconnected?'#e5af68':'#ad8b65',a.disconnected?'#b85a21':'#765e45');
  nwPaintImagery(ctx,plan,camera,width,height);
- for(const j of plan.junctions){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(4.5,Math.min(6,camera.zoom*.4)),0,2*Math.PI);ctx.fillStyle='#818e79';ctx.fill();ctx.strokeStyle='#46574a';ctx.lineWidth=1;ctx.stroke();}
+ for(const j of plan.junctions){
+  const p=xy(j.position);
+  const circle=()=>{ctx.beginPath();ctx.arc(p.x,p.y,Math.max(4.5,Math.min(6,camera.zoom*.4)),0,2*Math.PI);};
+  const fill=color=>{circle();ctx.fillStyle=color;ctx.fill();};
+  fill('#818e79');
+  styleSurface('junction.surface',j.id,[j.position],0,(style,replace)=>{
+   if(replace)fill('#818e79');
+   nwPaintPaletteMaterial(ctx,style,style.recipe.material.anchor==='object'?p:worldOrigin,camera.zoom,fill);
+  });
+  circle();ctx.strokeStyle='#46574a';ctx.lineWidth=1;ctx.stroke();
+ }
  function outline(ids,color,inner,weight){
   for(const a of plan.areas)if(ids.has(a.id)){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();}
-  for(const records of [plan.roads,plan.paths])for(const l of records)if(ids.has(l.id)){line({...l,width:l.width+2*(weight-1)/camera.zoom},color);if(l.kind==='bridgeSpan')bridgeDeck(l);else line(l,inner);}
+  for(const records of [plan.roads,plan.paths])for(const l of records)if(ids.has(l.id)){line({...l,width:l.width+2*(weight-1)/camera.zoom},color);if(l.kind==='bridgeSpan')bridgeDeck(l);else if(styles)paletteLine(l,records===plan.roads?'road.surface':'path.surface',inner);else line(l,inner);}
   for(const j of plan.junctions)if(ids.has(j.id)){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,8,0,2*Math.PI);ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();}
  }
  const selected=new Set(Array.isArray(selectedId)?selectedId:selectedId?[selectedId]:[]);

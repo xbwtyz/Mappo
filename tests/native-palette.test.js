@@ -99,3 +99,53 @@ test('RP-02 a styled actual 2048-building city still supports physical Apply and
  assert.deepEqual(host.redo().document.project,moved.document.project);
  assert.deepEqual(host.open(host.save()).document.palette,styled.document.palette);
 });
+
+test('RP-03 scoped binding and priority changes preserve exact physical state and portable history',async()=>{
+ const {paletteTapestryInput}=await import('../scripts/development/royal-palette-fixture.mjs');
+ const {document,west,east,road,lake}=paletteTapestryInput(),host=nwCreateEditorHost(),encoder=new TextEncoder();
+ const base=host.open(encoder.encode(JSON.stringify(document))),palette=state(),recipes=palette.libraries[0].pack.recipes;
+ for(const [key,slot] of [['city','road.surface'],['west','road.surface'],['east','road.surface'],['unique','road.surface'],['water','water.lake.fill']])recipes.push(color(key,slot));
+ palette.city.push(ref('city','road.surface'));
+ palette.regions=[{regionId:west,bindings:[ref('west','road.surface'),ref('water','water.lake.fill')]},{regionId:east,bindings:[ref('east','road.surface')]}];
+ const commit=()=>host.applyPalette(host.previewPalette(JSON.stringify(palette),host.view()));
+ const resolve=(slot,x,targetId,y=0)=>nwResolvePaletteStyle(host.view().document.palette,base.document.project,{slot,point:{x,y},targetId}).recipe?.key;
+ const regional=commit();
+ assert.equal(resolve('road.surface',-40,road),'city');
+ assert.equal(resolve('road.surface',-20,road),'west');
+ assert.equal(resolve('road.surface',0,road),'east');
+ assert.equal(resolve('water.lake.fill',0,lake,17),'water');
+ assert.equal(resolve('water.lake.fill',20,lake,17),undefined);
+ palette.regions.reverse();commit();
+ assert.equal(resolve('road.surface',0,road),'west');
+ palette.objects=[{targetId:road,bindings:[ref('unique','road.surface')]}];commit();
+ assert.equal(resolve('road.surface',-40,road),'unique');
+ palette.objects=[];commit();
+ assert.equal(resolve('road.surface',-40,road),'city');
+ host.undo();assert.equal(resolve('road.surface',0,road),'unique');
+ host.redo();assert.equal(resolve('road.surface',0,road),'west');
+ const styled=host.view().document,saved=host.save();
+ assert.equal(styled.project,base.document.project);
+ assert(styled.requiredDomains.includes('mappo.palette-scopes/1'));
+ const tooOld={...styled,requiredDomains:styled.requiredDomains.filter(domain=>domain!=='mappo.palette-scopes/1')};
+ assert.throws(()=>host.open(encoder.encode(JSON.stringify(tooOld))),code('UNSUPPORTED_CAPABILITY'));
+ assert.equal(host.view().document,styled);
+ assert.deepEqual(host.open(saved).document.palette,styled.palette);
+ assert.equal(regional.document.palette.regions[0].regionId,west);
+});
+
+test('RP-03 retiring a bound object refuses atomically until its style is cleared',async()=>{
+ const {paletteTapestryInput}=await import('../scripts/development/royal-palette-fixture.mjs');
+ const {document,road}=paletteTapestryInput(),host=nwCreateEditorHost();
+ const base=host.open(new TextEncoder().encode(JSON.stringify(document))),palette=state();
+ palette.libraries[0].pack.recipes.push(color('road','road.surface'));
+ palette.objects=[{targetId:road,bindings:[ref('road','road.surface')]}];
+ const styled=host.applyPalette(host.previewPalette(JSON.stringify(palette),base));
+ const retire=()=>host.previewRoad({operation:'road-retire',targetId:road});
+ let review=retire();
+ assert.throws(()=>host.applyMove(review,review.effects.map(row=>row.id)),code('INVALID_INPUT'));
+ assert.equal(host.view(),styled);
+ palette.objects=[];
+ host.applyPalette(host.previewPalette(JSON.stringify(palette),styled));
+ review=retire();host.applyMove(review,review.effects.map(row=>row.id));
+ assert(!host.view().document.project.world.entities.some(entity=>entity.id===road));
+});
