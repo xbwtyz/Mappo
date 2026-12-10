@@ -134,7 +134,15 @@ function nwRotationStage(base,context,m,strategy,reviewed=null,preferBetter=fals
    const connection=cs[0],road=after.get(connection.targetId),row=rows.get(connection.id);
    const allowBent=movingBuilding&&!movingRoad||strategy==='same-provider'&&road.geometry.interior.length>0;
    const {validateRoutes,stagedFace,farFace}=nwTransformRouteAdmission(context.intent,old,consumer,movingBuilding&&!movingRoad&&context.selected.size===1);
-   const directional={bounds,stagedFace,farFace};
+   // A manual rotation of one building may repair that building's own
+   // exclusive authored connector, just like manual footprint recovery.
+   // Group/network transforms retain their existing automatic origin policy.
+   const manualConsumerId=old.origin==='authored'&&movingBuilding&&!movingRoad&&context.selected.size===1&&context.selected.has(consumer.id)?consumer.id:null;
+   if(manualConsumerId)for(const r of base.world.relations){
+    m.spend();if((r.sourceId===old.id||r.targetId===old.id)&&r.id!==bs[0].id&&r.id!==connection.id)
+     nwRotationEditFail('authored connector has other dependencies','CANDIDATE_UNSUPPORTED',old.id);
+   }
+   const directional={bounds,stagedFace,farFace,manualConsumerId};
    const repair=strategy==='same-provider'?nwAccessGroupSameProvider(source,bs[0],connection,road,after,0,0,m,directional,allowBent,validateRoutes):reviewed===null?nwAccessGroupReassign(source,bs[0],connection,road,after,0,0,authority,m,directional,allowBent,preferBetter,validateRoutes):nwAccessGroupReviewed(source,bs[0],connection,road,after,0,0,row,m,directional,allowBent,true,validateRoutes);
    if(row)rows.delete(connection.id);
    const roadId=repair.roadId||connection.targetId;

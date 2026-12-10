@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "campaign": "Boundary-linked building artwork and own authored connector repair",
+  "baselineSource": "dd5acc5861200ed1ec19ebef97eb48c763f82d1e",
+  "baselineSha256": "9fd6b27ae6ee9406789f4f3e7ae92d916e922ce75fdebd3ffe1795de141fa351",
+  "candidate": {
+    "source": null,
+    "sha256": "808cd22f2c338240264d00dfcd7479570d9f5959c31bc6ad8f8387d7685d571c",
+    "bytes": 1568577,
+    "stage": "NW-09 development preview"
+  },
+  "apiVersion": "0.62.0",
+  "schemaVersion": 12,
+  "engineModules": 45,
+  "status": "owner trial approved; local checks passed; exact-head full qualification pending"
+}

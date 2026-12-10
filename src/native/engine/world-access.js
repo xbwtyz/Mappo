@@ -62,13 +62,21 @@ function nwRepairContext(base,intent,m){
  for(const r of w.relations){m.spend();if(r.kind==='access-binding'&&r.sourceId===building.id)bindings.push(r);}
  if(bindings.length!==1)nwRepairFail('exactly one required binding supported','CANDIDATE_UNSUPPORTED');
  const binding=bindings[0],path=es.get(binding.targetId);
- if(!nwIsAutomaticPublicAccess(path))nwRepairFail('only exclusive generated or reconstructed public access paths supported','CANDIDATE_UNSUPPORTED');
+ // This context is the explicit single-building movement request. Its
+ // exclusive public authored connector may follow that manual edit;
+ // group/network and general automatic access admission remain separate.
+ const manual=path?.kind==='accessPath'&&path.origin==='authored'&&path.payload.rights==='public';
+ if(!nwIsAutomaticPublicAccess(path)&&!manual)nwRepairFail('only public generated reconstructed or own authored access paths supported','CANDIDATE_UNSUPPORTED');
  for(const r of w.relations){
   m.spend();if(r.kind==='access-binding'&&r.targetId===path.id&&r.id!==binding.id)nwRepairFail('shared path unsupported','CANDIDATE_UNSUPPORTED');
   if(r.kind==='connection'&&r.sourceId===path.id)connections.push(r);
  }
  if(connections.length!==1)nwRepairFail('exactly one road terminal supported','CANDIDATE_UNSUPPORTED');
  const connection=connections[0];
+ if(manual)for(const r of w.relations){
+  m.spend();if((r.sourceId===path.id||r.targetId===path.id)&&r.id!==binding.id&&r.id!==connection.id)
+   nwRepairFail('authored connector has other dependencies','CANDIDATE_UNSUPPORTED',{affectedRecordIds:[path.id]});
+ }
  const t=building.geometry.transform,moved={...building,geometry:{...building.geometry,transform:{...t,x:t.x+intent.dx||0,y:t.y+intent.dy||0}}};
  es.set(building.id,moved);
  const expanded=nwAccessNeedsExpandedRoute(path,binding)||t.rotation!==0;
@@ -177,7 +185,11 @@ function nwRepairPoints(c,plan){
 // changes here; authority is resolved against the original world by caller.
 function nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional=false){
  m.spend();
- if(!nwIsAutomaticPublicAccess(path)||binding?.kind!=='access-binding'||binding.targetId!==path.id||connection?.kind!=='connection'||connection.sourceId!==path.id)nwRepairFail('only exclusive generated or reconstructed public access paths supported','CANDIDATE_UNSUPPORTED');
+ // Manual footprint recovery alone may reshape its consumer's authored
+ // connector. The frontage coordinator proves exclusivity and authority;
+ // ordinary automated movement/recovery retains its existing origin policy.
+ const manual=path?.kind==='accessPath'&&path.origin==='authored'&&path.payload.rights==='public'&&typeof directional?.manualConsumerId==='string'&&directional.manualConsumerId===binding?.sourceId;
+ if((!nwIsAutomaticPublicAccess(path)&&!manual)||binding?.kind!=='access-binding'||binding.targetId!==path.id||connection?.kind!=='connection'||connection.sourceId!==path.id)nwRepairFail('only exclusive generated or reconstructed public access paths supported','CANDIDATE_UNSUPPORTED');
  const building=es.get(binding.sourceId),expanded=!directional&&building?.kind==='building'&&(nwAccessNeedsExpandedRoute(path,binding)||building.geometry.transform.rotation!==0);
  const options=expanded?{bounds:nwAccessConsumerBounds(building,m)}:directional;
  const entrance=nwRepairEntrance(path,binding,connection,dx,dy,options);
@@ -737,11 +749,11 @@ function nwAccessBentFrontage(c,road,m,requiredSide=null,groupFallback=false){
 // than the old route. No discovery or authority is granted by this helper.
 // Frontage alone uses shortest-first search. Other movement/rotation
 // callers retain their established provider/recovery policy.
-export function nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m,requiredSide=null,searchRadius=null){
- return nwLedgerDetail(m,'frontage-provider',()=>nwAccessFrontageProviderBody(path,binding,connection,road,es,direction,bounds,m,requiredSide,searchRadius));
+export function nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m,requiredSide=null,searchRadius=null,manualConsumerId=null){
+ return nwLedgerDetail(m,'frontage-provider',()=>nwAccessFrontageProviderBody(path,binding,connection,road,es,direction,bounds,m,requiredSide,searchRadius,manualConsumerId));
 }
-function nwAccessFrontageProviderBody(path,binding,connection,road,es,direction,bounds,m,requiredSide,searchRadius){
- const c=nwLedgerDetail(m,'frontage-context',()=>nwGroupAccessContext(path,binding,connection,es,0,0,m,{bounds,stagedEntry:true}));
+function nwAccessFrontageProviderBody(path,binding,connection,road,es,direction,bounds,m,requiredSide,searchRadius,manualConsumerId){
+ const c=nwLedgerDetail(m,'frontage-context',()=>nwGroupAccessContext(path,binding,connection,es,0,0,m,{bounds,stagedEntry:true,manualConsumerId}));
  c.direction=direction;c.searchRadius=searchRadius;
  if(road?.kind!=='road'||road.payload.rights!=='public')nwRepairFail('no eligible frontage station','RELATIONSHIP_CONFLICT');
  if(!nwAccessRoadMayReach(c.entry,road,es,searchRadius,m))nwLedgerDetail(m,'radius-provider-pruned',()=>nwRepairFail('provider outside automatic search radius','RELATIONSHIP_CONFLICT'));

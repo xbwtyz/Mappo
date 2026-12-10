@@ -1,6 +1,6 @@
 import {nwChooseTransformAccessLifecycle,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection} from './world-access-recovery.js';
 import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFailure } from './world-diagnostic.js';
-import { NW_LIMITS,nwParseAddress } from './world-structure.js';
+import { nwDeformImageBoundary,NW_LIMITS,nwParseAddress } from './world-structure.js';
 import { nwPosePoint,nwPoseBasis } from './world-pose.js';
 import { NW_GEOMETRY_LIMITS,nwRoadCentreline,nwGeometryWorldPolygons,nwEntranceFacePosition } from './world-geometry.js';
 import { NW_DEFAULT_RECONNECT_WIDTH } from './world-access-service.js';
@@ -55,10 +55,14 @@ function nwFrontContext(base,request,m,stage=null,rootOnly=false){
  }
  if(connections.length!==1)nwFrontFail('one road terminal required','UNSUPPORTED_CAPABILITY',path.id);
  const connection=connections[0],a=ring[intent.edgeIndex],b=ring[(intent.edgeIndex+1)%ring.length],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+ if(stage&&path.origin==='authored')for(const r of w.relations){
+  m.spend();if((r.sourceId===path.id||r.targetId===path.id)&&r.id!==binding.id&&r.id!==connection.id)
+   nwFrontFail('authored connector has other dependencies','UNSUPPORTED_CAPABILITY',path.id);
+ }
  if(!(len>path.payload.width))nwFrontFail('chosen edge cannot contain the corridor width','GEOMETRIC_CONFLICT',building.id);
  const point=stage?stage.point:{x:(a.x+b.x)/2||0,y:(a.y+b.y)/2||0};
  if(!stage&&nwFrontEq(point,port.point,m))nwFrontFail('entrance already at selected midpoint');
- const nextBuilding={...building,geometry,payload:{...building.payload,ports:[{...port,point}]}};
+ const pictured=nwDeformImageBoundary(building,geometry,w.entities,m),nextBuilding={...pictured,payload:{...pictured.payload,ports:[{...port,point}]}};
  const {cos,sin}=nwPoseBasis(building.geometry.transform.rotation),nx=dy/len,ny=-dx/len;
  const direction={x:cos*nx-sin*ny||0,y:sin*nx+cos*ny||0},bounds={minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity};
  for(const p of nwGeometryWorldPolygons(nextBuilding,m))for(const v of p.outer){
@@ -76,7 +80,7 @@ function nwFrontContext(base,request,m,stage=null,rootOnly=false){
 function nwFrontRoute(c,road,m){
  if(road?.kind!=='road')nwFrontFail('unsupported road provider','CANDIDATE_UNSUPPORTED');
  c.require(road.id,'rebind','automated',{guard:true});
- const route=nwAccessFrontageProvider(c.path,c.binding,c.connection,road,c.es,c.direction,c.bounds,m);
+ const route=nwAccessFrontageProvider(c.path,c.binding,c.connection,road,c.es,c.direction,c.bounds,m,null,null,c.reshaped?c.building.id:null);
  const nextEdge={...c.connection,targetId:road.id,payload:{...c.connection.payload,targetPort:route.station}};
  if(!nwFrontEq(nextEdge,c.connection,m)){
   c.require(c.connection.id,'rebind');c.require(c.connection.id,'rebind','automated',{recordOverride:nextEdge});
@@ -177,7 +181,7 @@ function nwDisconnectedFrontRoot(base,request,m,stage=null){
 }
 function nwDisconnectedFrontStage(base,request,m,stage=null){
  const {intent,building,geometry,point,effects}=nwDisconnectedFrontRoot(base,request,m,stage);
- const project={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return e.id===building.id?{...e,geometry,payload:{...e.payload,ports:[{...e.payload.ports[0],point}]}}:e;})}};
+ const project={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return e.id===building.id?(()=>{const next=nwDeformImageBoundary(e,geometry,base.world.entities,m);return {...next,payload:{...next.payload,ports:[{...e.payload.ports[0],point}]}};})():e;})}};
  return {project,intent,effects};
 }
 function nwDisconnectedFrontBuild(base,request,m,stage=null){
@@ -193,7 +197,7 @@ function nwVerifyDisconnectedFront(base,after,request,plan,reported,m,stage=null
  const fail=()=>nwFrontFail('disconnected frontage delta differs','INTERNAL_VERIFICATION_DEFECT',building.id);
  if(!nwFrontEq({...base,world:{...a,entities:[]}},{...after,world:{...b,entities:[]}},m)||a.entities.length!==b.entities.length||!nwFrontEq(effects,reported,m))fail();
  for(let i=0;i<a.entities.length;i++){
-  m.spend();const old=a.entities[i],expected=old.id===building.id?{...old,geometry,payload:{...old.payload,ports:[{...old.payload.ports[0],point}]}}:old;
+  m.spend();const old=a.entities[i],expected=old.id===building.id?(()=>{const next=nwDeformImageBoundary(old,geometry,base.world.entities,m);return {...next,payload:{...next.payload,ports:[{...old.payload.ports[0],point}]}};})():old;
   if(!nwFrontEq(expected,b.entities[i],m))fail();
  }
  nwValidateRelationships(after,m);return effects;
@@ -227,7 +231,12 @@ function nwChooseFrontContext(c,m){
  // One deterministic, metered provider pass. Every competitive road gets
  // the original bounded route search; rank by actual route length first,
  // fewer bends and existing provider only on equal length.
- for(const road of c.es.values()){
+ // Establish a verified length bound from the current provider first.
+ // Every road that can improve it still receives the same route search
+ // and scoring; distant roads can use the existing conservative pruning.
+ const current=c.es.get(c.connection.targetId);
+ function* providers(){if(current)yield current;for(const road of c.es.values())if(road!==current)yield road;}
+ for(const road of providers()){
   m.spend();if(road.kind!=='road')continue;
   if(best&&!nwFrontageProviderMayImprove(entry,road,c.es,best.length,m))continue;
   let chosen;

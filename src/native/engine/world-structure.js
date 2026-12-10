@@ -229,7 +229,7 @@ function nwAccelerationOriginalnwValidateStructure(project,m=nwCreateStructureMe
   nwRecord(e,['id','kind','origin','geometry','payload'],'entity',m);nwAddressIn(e.id,allocation);
   if(ids.has(e.id))nwFail('duplicate address');ids.set(e.id,'entity');entities.set(e.id,e);
   nwChoice(e.kind,NW_KINDS,'entity kind');nwChoice(e.origin,NW_ORIGINS,'origin');
-  nwGeometry(e.geometry,e.kind,m);nwPayload(e.payload,e.kind,allocation,m);if(e.payload.imagery){imagePixels+=e.payload.imagery.width*e.payload.imagery.height;if(imagePixels>NW_IMAGE_LIMITS.worldPixels)nwFail('city decoded imagery exceeds sixteen MiB','RESOURCE_EXHAUSTED');}
+  nwGeometry(e.geometry,e.kind,m);nwPayload(e.payload,e.kind,allocation,m);if(e.payload.imagePlacement?.warp)nwCheckImageWarpTopology(e.payload.imagePlacement,e.geometry.polygons,m);if(e.payload.imagery){imagePixels+=e.payload.imagery.width*e.payload.imagery.height;if(imagePixels>NW_IMAGE_LIMITS.worldPixels)nwFail('city decoded imagery exceeds sixteen MiB','RESOURCE_EXHAUSTED');}
  }
  for(const r of nwArray(w.relations,NW_LIMITS.relations,'relations',m)){
   nwRelation(r,allocation,m);
@@ -328,11 +328,59 @@ export function nwValidateImagery(v,m=nwCreateStructureMeter()){
 // Local affine artwork frame: centre and full right/up axes. An affine frame
 // preserves exact artwork under nonuniform world-axis scaling, including shear.
 export function nwValidateImagePlacement(p,m=nwCreateStructureMeter()){
- nwRecord(p,['x','y','ux','uy','vx','vy','opacity','clip'],'image placement',m);
+ nwRecord(p,['x','y','ux','uy','vx','vy','opacity','clip',...(Object.hasOwn(p??{},'warp')?['warp']:[])],'image placement',m);
+ if(Object.hasOwn(p,'warp')){nwRecord(p.warp,['polygons'],'image deformation',m);nwImageWarpRings(p.warp.polygons,m);}
  for(const k of ['x','y','ux','uy','vx','vy'])nwNumber(p[k],-NW_LIMITS.coordinate,NW_LIMITS.coordinate,k);
  const determinant=p.ux*p.vy-p.uy*p.vx;
  if(!Number.isFinite(determinant)||determinant===0)nwFail('image axes must form a nondegenerate frame');
  nwNumber(p.opacity,0,1,'opacity');if(typeof p.clip!=='boolean')nwFail('image clipping must be boolean');return p;
+}
+// Source coordinates in the artwork's affine frame. Target coordinates remain
+// the actual footprint; pixel ownership and physical laws are unchanged.
+function nwImageWarpRings(polygons,m){
+ for(const poly of nwArray(polygons,NW_LIMITS.polygons,'image deformation parts',m,1)){
+  nwRecord(poly,['outer','holes'],'image deformation polygon',m);
+  for(const ring of [poly.outer,...nwArray(poly.holes,NW_LIMITS.rings-1,'image deformation holes',m)]){
+   for(const p of nwArray(ring,NW_LIMITS.vertices,'image deformation ring',m,3)){
+    nwRecord(p,['x','y'],'image source coordinate',m);nwNumber(p.x,-NW_LIMITS.coordinate,NW_LIMITS.coordinate,'image source U');nwNumber(p.y,-NW_LIMITS.coordinate,NW_LIMITS.coordinate,'image source V');
+   }
+  }
+ }
+}
+export function nwImageFramePoint(p,v){
+ const x=v.x-p.x,y=v.y-p.y,d=p.ux*p.vy-p.uy*p.vx;
+ return {x:(x*p.vy-y*p.vx)/d||0,y:(y*p.ux-x*p.uy)/d||0};
+}
+export function nwCheckImageWarpTopology(p,polygons,m){
+ if(!p?.warp)return;
+ const source=p.warp.polygons;
+ if(source.length!==polygons.length)nwFail('image deformation part count');
+ for(let i=0;i<source.length;i++){
+  m.spend();const a=source[i],b=polygons[i];
+  if(a.holes.length!==b.holes.length)nwFail('image deformation hole count');
+  const ar=[a.outer,...a.holes],br=[b.outer,...b.holes];
+  for(let j=0;j<ar.length;j++){m.spend();if(ar[j].length!==br[j].length)nwFail('image deformation vertex count');}
+ }
+}
+export function nwDeformImageBoundary(entity,geometry,entities,m){
+ if(entity.kind!=='building'||!entity.payload.imagery&&!entity.payload.imageResourceId||entity.geometry.polygons===geometry.polygons)return {...entity,geometry};
+ const image=nwResolveImagery(entity,entities,m),p=nwImagePlacement(entity,m,image),old=entity.geometry.polygons;
+ const source=p.warp?.polygons??old.map(poly=>({outer:poly.outer.map(v=>nwImageFramePoint(p,v)),holes:poly.holes.map(ring=>ring.map(v=>nwImageFramePoint(p,v)))}));
+ function ring(before,after,uv){
+  m.spend(1+before.length+after.length);
+  if(before.length===after.length)return uv.map(v=>({...v}));
+  return after.map(v=>{
+   for(let i=0;i<before.length;i++){m.spend();if(before[i].x===v.x&&before[i].y===v.y)return {...uv[i]};}
+   for(let i=0;i<before.length;i++){
+    m.spend();const j=(i+1)%before.length,a=before[i],b=before[j],dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=((v.x-a.x)*dx+(v.y-a.y)*dy)/l;
+    if(t>=0&&t<=1&&Math.abs((v.x-a.x)*dy-(v.y-a.y)*dx)<=1e-8*Math.max(1,l))return {x:uv[i].x+(uv[j].x-uv[i].x)*t||0,y:uv[i].y+(uv[j].y-uv[i].y)*t||0};
+   }
+   nwFail('new image boundary vertex has no original edge');
+  });
+ }
+ const polygons=geometry.polygons.map((poly,i)=>({outer:ring(old[i].outer,poly.outer,source[i].outer),holes:poly.holes.map((r,j)=>ring(old[i].holes[j],r,source[i].holes[j]))}));
+ const placement={...p,warp:{polygons}};nwValidateImagePlacement(placement,m);nwCheckImageWarpTopology(placement,geometry.polygons,m);
+ return {...entity,geometry,payload:{...entity.payload,imagePlacement:placement}};
 }
 export function nwImagePlacement(e,m=nwCreateStructureMeter(),image=e.payload.imagery){
  if(e.payload.imagePlacement)return e.payload.imagePlacement;

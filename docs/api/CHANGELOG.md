@@ -216,3 +216,7 @@ Adds illustrated decorative/functional stamp capture and placement, immutable sh
 ## 0.61.0 — Across Painted Kingdoms
 
 Adds individual and mixed illustrated stamp packs through existing export/import methods. Format2 carries closed normalized resources once and pack-local image references/settings; import assigns fresh destination IDs. Plain format1 exchange retains exact bytes and behavior. Adds `world.illustratedAssetExport` and `edit.illustratedAssetImport`. Engine F, Schema12 and all limits remain preserved. Final imagery qualification is separated into RI-05 by owner instruction.
+
+### 0.62.0 development extension — boundary-linked artwork
+
+Owner-approved local trial promoted to branch integration after hands-on review. Adds optional source UV control rings under `imagePlacement.warp` and required portable domain `mappo.image-warp/1`, with safely refusing older readers. Footprint edits deform artwork, while whole-object transforms, stamps and exact history preserve its mapping. Manual footprint/rotation/movement edits may repair their own exclusive public authored connector under existing locks, explicit policies, consent, physical validation and unchanged limits. Public methods and closed alignment request shapes remain unchanged. Explicit artwork realignment/Fit resets deformation; extreme edits may fold the visual mesh. Exact-head full qualification remains required.

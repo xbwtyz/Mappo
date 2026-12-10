@@ -131,7 +131,7 @@ export function nwMountStyleExchange({doc,view,busy,identity,review,onError}){
   validateBase();
   const library=current();if(!library)throw new NwDiagnosticError('INVALID_INPUT','Choose an installed style collection');
   packChanges.replaceChildren();packChanges.hidden=false;
-  packChanges.append(make('h3','City defaults from '+library.pack.name),make('p','Listed surfaces replace city defaults only. Missing surfaces, regional and object overrides, and ground paint retain their existing settings. Choose explicitly when a pack offers multiple recipes.'));
+  packChanges.append(make('h3','City defaults — '+library.pack.name),make('p','Listed surfaces replace city defaults only. Missing surfaces, regional and object overrides, and ground paint retain their existing settings. Choose explicitly when a pack offers multiple recipes.'));
   const selections=[];
   for(const slot of NW_PALETTE_SLOTS){
    const candidates=nwPaletteLibraryRecipes(library).filter(recipe=>recipe.slot===slot);if(!candidates.length)continue;

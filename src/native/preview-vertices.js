@@ -1,3 +1,5 @@
+import {nwBuildImageWarpMesh} from './engine/preview-renderer.js';
+import {nwImageFramePoint} from './engine/world-structure.js';
 // RE-12G2: read-only screen guides and unvalidated render substitution.
 // No accepted-world mutation, validation, allocation or solver in this module.
 import { nwWorldToScreen } from './preview-renderer.js';
@@ -67,11 +69,22 @@ export function nwVertexMovementPoints(guide,keys){
  for(const e of guide.edges)if(selected.has(e.key))for(const k of e.pointKeys)pointKeys.add(k);
  return guide.points.filter(p=>p.editable&&pointKeys.has(p.key));
 }
+// Display-only counterpart to the accepted boundary mapping. No pixel edits,
+// candidate validation, ownership or history publication occurs while dragging.
+export function nwImageBoundaryVisual(area,polygons){
+ if(!area.imagery)return {...area,polygons};
+ const p=area.imagePlacement,pose=area.imagePose,c=Math.cos(area.imageAngle),s=Math.sin(area.imageAngle);
+ const local=ps=>ps.map(poly=>{const ring=r=>r.map(v=>{const x=v.x-pose.x,y=v.y-pose.y;return {x:x*c+y*s,y:-x*s+y*c};});return {outer:ring(poly.outer),holes:poly.holes.map(ring)};});
+ const before=local(area.polygons),after=local(polygons),source=p.warp?.polygons??before.map(poly=>({outer:poly.outer.map(v=>nwImageFramePoint(p,v)),holes:poly.holes.map(r=>r.map(v=>nwImageFramePoint(p,v)))}));
+ const imagePlacement={...p,warp:{polygons:source}};
+ try{return {...area,polygons,imagePlacement,imageWarpMesh:nwBuildImageWarpMesh(imagePlacement,after)};}
+ catch(error){if(!['RESOURCE_EXHAUSTED','GEOMETRIC_CONFLICT'].includes(error.diagnostic?.code))throw error;return {...area,polygons};}
+}
 export function nwVertexVisual(plan,guide,keys,dx,dy){
  if(!guide)return plan;
  const pointKeys=new Set(nwVertexMovementPoints(guide,keys).map(p=>p.key));
  const ring=(r,p,h)=>r.map((v,i)=>pointKeys.has('p:'+p+':'+h+':'+i)?{...v,x:v.x+dx,y:v.y+dy}:v);
- return guide.area?{...plan,areas:plan.areas.map(a=>a.id===guide.id?{...a,polygons:a.polygons.map((p,i)=>({outer:ring(p.outer,i,0),holes:p.holes.map((h,j)=>ring(h,i,j+1))}))}:a)}:
+ return guide.area?{...plan,areas:plan.areas.map(a=>a.id===guide.id?nwImageBoundaryVisual(a,a.polygons.map((p,i)=>({outer:ring(p.outer,i,0),holes:p.holes.map((h,j)=>ring(h,i,j+1))}))):a)}:
  {...plan,roads:plan.roads.map(a=>a.id===guide.id?{...a,points:ring(a.points,0,0)}:a),paths:plan.paths.map(a=>a.id===guide.id?{...a,points:ring(a.points,0,0)}:a)};
 }
 export function nwDrawVertexGuide(ctx,guide,mode,keys,camera,width,height,pending=false){
@@ -191,7 +204,7 @@ function nwCornerPolygons(polygons,corner,dx,dy){
  return polygons.map((p,i)=>({...p,outer:p.outer.map((v,j)=>{const d=deltas.get('p:'+i+':0:'+j);return d?{...v,x:v.x+d.dx||0,y:v.y+d.dy||0}:v;})}));
 }
 export function nwCornerVisual(plan,guide,corner,dx,dy){
- return {...plan,areas:plan.areas.map(a=>a.id===guide.id?{...a,polygons:nwCornerPolygons(a.polygons,corner,dx,dy)}:a)};
+ return {...plan,areas:plan.areas.map(a=>a.id===guide.id?nwImageBoundaryVisual(a,nwCornerPolygons(a.polygons,corner,dx,dy)):a)};
 }
 export function nwCornerIntent(entity,corner,dx,dy,frontage){
  if(['region','settlement','waterBody'].includes(entity.kind))return {operation:'container-reshape-polygon',targetId:entity.id,polygons:nwCornerPolygons(entity.geometry.polygons,corner,dx,dy)};

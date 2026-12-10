@@ -109,3 +109,6 @@ export function buildStyledKingdomsBaseline(){return buildFrozenBaseline('aab222
 export function buildCreatorsHandbookBaseline(){return buildFrozenBaseline('72a924b821508db7c39fde9ad480f96177defecb','7ae437ee0abf2089f169d11fca7637dd476e0f69ea01a17031d299f5a5670f75');}
 
 export function buildPackDefaultsBaseline(){return buildFrozenBaseline('86cda0ccfd0dca311c1cf52f1a5343c10013fcb8','53f2939393d4124dc2ed4dddf9b6a2c900423e2582693d1965be544696afed00');}
+
+// Retain the pre-deformation whole-pack artifact even though its first full run failed.
+export function buildBoundaryArtworkBaseline(){return buildFrozenBaseline('dd5acc5861200ed1ec19ebef97eb48c763f82d1e','9fd6b27ae6ee9406789f4f3e7ae92d916e922ce75fdebd3ffe1795de141fa351');}

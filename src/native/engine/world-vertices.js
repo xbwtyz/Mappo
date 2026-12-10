@@ -4,7 +4,7 @@
 import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFailure } from './world-diagnostic.js';
 import { nwChooseTransformAccessLifecycle,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection } from './world-access-recovery.js';
 import { nwRecoveryEqual } from './world-access-inventory.js';
-import { NW_LIMITS,nwParseAddress,nwCreateStructureMeter } from './world-structure.js';
+import { nwDeformImageBoundary,NW_LIMITS,nwParseAddress,nwCreateStructureMeter } from './world-structure.js';
 import { nwOrientation,nwValidateAreaShape,nwEntranceFacePosition,nwInteriorSplitPoint } from './world-geometry.js';
 import { nwChooseReshapedFrontage,nwBuildReviewedReshapedFrontage,nwVerifyReshapedFrontageDelta } from './world-frontage.js';
 import { nwPosePoint,nwPoseBasis } from './world-pose.js';
@@ -140,7 +140,7 @@ function nwVertexMovedPoint(p,dx,dy,id,m){
 export function nwBuildVertexMove(base,request,m=nwCreateStructureMeter()){
  const c=nwVertexMoveContext(base,request,m),g=c.entity.geometry,id=c.entity.id;
  const outer=g.polygons[0].outer.map((p,i)=>{m.spend();return c.indices.has(i)?nwVertexMovedPoint(p,c.dx,c.dy,id,m):p;});
- const next={...c.entity,geometry:{...g,polygons:[{outer,holes:[]}]}};
+ const next=nwDeformImageBoundary(c.entity,{...g,polygons:[{outer,holes:[]}]},base.world.entities,m);
  const project={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return e.id===id?next:e;})}};
  const evidence=nwValidateRelationships(project,m);
  return {project,intent:c.intent,effects:[{id,kind:c.entity.kind,action:'reshape',actor:'manual'}],evidence};
@@ -155,7 +155,8 @@ export function nwVerifyVertexMoveDelta(base,after,request,reported,m=nwCreateSt
  for(let i=0;i<a.entities.length;i++){
   m.spend();const old=a.entities[i],next=b.entities[i];
   if(old.id!==id){if(!eq(old,next))fail();continue;}
-  if(!next||!eq({...old,geometry:{...old.geometry,polygons:[]}},{...next,geometry:{...next.geometry,polygons:[]}}))fail();
+  if(!next)fail();const expectedGeometry={...old.geometry,polygons:[{outer:old.geometry.polygons[0].outer.map((v,j)=>c.indices.has(j)?{x:v.x+c.dx||0,y:v.y+c.dy||0}:v),holes:[]}]};
+  if(!eq(nwDeformImageBoundary(old,expectedGeometry,base.world.entities,m),next))fail();
   const poly=next.geometry.polygons;if(poly.length!==1||poly[0].holes.length||poly[0].outer.length!==old.geometry.polygons[0].outer.length)fail();
   for(let j=0;j<poly[0].outer.length;j++){
    m.spend();const v=old.geometry.polygons[0].outer[j],expected=c.indices.has(j)?{x:v.x+c.dx||0,y:v.y+c.dy||0}:v;
@@ -248,7 +249,7 @@ export function nwBuildVertexTopology(base,request,m=nwCreateStructureMeter()){
   outer.push(c.ring[k]);
   if(c.intent.operation==='vertex-insert'&&k===c.i)outer.push(c.point);
  }
- const next={...c.entity,geometry:{...c.entity.geometry,polygons:[{outer,holes:[]}]}};
+ const next=nwDeformImageBoundary(c.entity,{...c.entity.geometry,polygons:[{outer,holes:[]}]},base.world.entities,m);
  const project={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return e.id===id?next:e;})}};
  nwTopologyCheckFront(c,project,lineage,m);
  const evidence=nwValidateRelationships(project,m);
@@ -270,7 +271,7 @@ export function nwVerifyVertexTopologyDelta(base,after,request,reported,lineage,
  if(!eq({...base,world:{...a,entities:[]}},{...after,world:{...b,entities:[]}})||a.entities.length!==b.entities.length)fail();
  for(let k=0;k<a.entities.length;k++){
   m.spend();const old=a.entities[k],next=b.entities[k];
-  const wanted=old.id===id?{...old,geometry:{...old.geometry,polygons:[{outer:expected,holes:[]}]}}:old;
+  const wanted=old.id===id?nwDeformImageBoundary(old,{...old.geometry,polygons:[{outer:expected,holes:[]}]},base.world.entities,m):old;
   if(!eq(wanted,next))fail();
  }
  const effects=[{id,kind:c.entity.kind,action:'reshape',actor:'manual'}];
@@ -321,7 +322,7 @@ function nwCornerContext(base,q,m,allowFrontage=false){
  return {id,entity,front,ring,n,outer,geometry,intent,polygonIndex:a.polygonIndex};
 }
 export function nwBuildCornerMove(base,q,m){
- const c=nwCornerContext(base,q,m),next={...c.entity,geometry:c.geometry};
+ const c=nwCornerContext(base,q,m),next=nwDeformImageBoundary(c.entity,c.geometry,base.world.entities,m);
  nwValidateAreaShape(next,m);
  const project={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return e.id===c.id?next:e;})}};
  return {project,intent:c.intent,effects:[{id:c.id,kind:c.entity.kind,action:'reshape',actor:'manual'}],evidence:nwValidateRelationships(project,m)};
@@ -329,7 +330,7 @@ export function nwBuildCornerMove(base,q,m){
 export function nwVerifyCornerMoveDelta(base,after,q,reported,m){
  const c=nwCornerContext(base,q,m),a=base.world,b=after.world,fail=()=>nwVertexFail('corner displacement delta mismatch','INTERNAL_VERIFICATION_DEFECT',c.id);
  if(!nwRecoveryEqual({...base,world:{...a,entities:[]}},{...after,world:{...b,entities:[]}},m)||a.entities.length!==b.entities.length)fail();
- for(let i=0;i<a.entities.length;i++){m.spend();const old=a.entities[i];if(!nwRecoveryEqual(old.id===c.id?{...old,geometry:c.geometry}:old,b.entities[i],m))fail();}
+ for(let i=0;i<a.entities.length;i++){m.spend();const old=a.entities[i];if(!nwRecoveryEqual(old.id===c.id?nwDeformImageBoundary(old,c.geometry,base.world.entities,m):old,b.entities[i],m))fail();}
  const effects=[{id:c.id,kind:c.entity.kind,action:'reshape',actor:'manual'}];
  if(!nwRecoveryEqual(effects,reported,m))fail();
  nwValidateRelationships(after,m);return effects;
@@ -514,7 +515,7 @@ function nwComplexFront(c,after,lineage,m){
 }
 export function nwBuildComplexVertexEdit(base,q,m=nwCreateStructureMeter()){
  const c=nwComplexVertexContext(base,q,m),geometry=nwComplexGeometry(c,m),lineage=nwComplexLineage(c,m);
- const project={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return e.id===c.id?{...e,geometry}:e;})}};
+ const project={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return e.id===c.id?nwDeformImageBoundary(e,geometry,base.world.entities,m):e;})}};
  nwComplexFront(c,project,lineage,m);
  const evidence=nwValidateRelationships(project,m);
  return {project,intent:c.intent,lineage,effects:[{id:c.id,kind:c.entity.kind,action:'reshape',actor:'manual'}],evidence};
@@ -524,7 +525,7 @@ export function nwVerifyComplexVertexDelta(base,after,q,reported,lineage,m=nwCre
  const fail=()=>nwVertexFail('complex vertex delta mismatch','INTERNAL_VERIFICATION_DEFECT',c.id);
  function eq(x,y){if(x===y)return true;const s=JSON.stringify(x),t=JSON.stringify(y);m.spend(1+Math.ceil(((s?.length||0)+(t?.length||0))/32));return s===t;}
  if(!eq(expectedLineage,lineage)||!eq({...base,world:{...a,entities:[]}},{...after,world:{...b,entities:[]}})||a.entities.length!==b.entities.length)fail();
- for(let i=0;i<a.entities.length;i++){m.spend();const old=a.entities[i];if(!eq(old.id===c.id?{...old,geometry}:old,b.entities[i]))fail();}
+ for(let i=0;i<a.entities.length;i++){m.spend();const old=a.entities[i];if(!eq(old.id===c.id?nwDeformImageBoundary(old,geometry,base.world.entities,m):old,b.entities[i]))fail();}
  const effects=[{id:c.id,kind:c.entity.kind,action:'reshape',actor:'manual'}];
  if(!eq(effects,reported))fail();
  nwComplexFront(c,after,expectedLineage,m);nwValidateRelationships(after,m);return effects;
@@ -538,7 +539,7 @@ function nwComplexLifecycleArgs(original,q){
  const root=(base,m,verify=false)=>{
   const c=nwComplexVertexContext(original,q,m);
   if(c.intent.allowAccessLoss!==true)nwVertexFail('polygon lifecycle not authorized','CONSENT_REQUIRED',c.id);
-  const geometry=nwComplexGeometry(c,m,verify),lineage=nwComplexLineage(c,m),record={...c.entity,geometry};
+  const geometry=nwComplexGeometry(c,m,verify),lineage=nwComplexLineage(c,m),record=nwDeformImageBoundary(c.entity,geometry,original.world.entities,m);
   nwValidateAreaShape(record,m);
   const replace=p=>({...p,world:{...p.world,entities:p.world.entities.map(e=>{m.spend();return e.id===c.id?record:e;})}});
   // Keep the original graph solely as a frontage witness, never as a

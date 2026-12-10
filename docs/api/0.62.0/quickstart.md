@@ -290,3 +290,11 @@ All three edits require ordinary exact consent and original creation/reshape aut
 API0.62.0 exposes `world.getPaletteContract()`, `world.inspectStylePack({text})`, `world.inspectPaletteState({text})`, `world.resolvePaletteStyle({text,slot,point,targetId})` and `world.resolvePaletteJunction({text,junctionId})`. These inspect detached data only. Results are frozen and have no install/edit authority. Built-in fallback is represented by null binding/recipe. State resolution uses the current accepted physical context and a fresh6M meter; pack inspection uses2M. No Palette state can yet be stored in a city envelope, applied or rendered. RP-02 and subsequent batches introduce those capabilities separately.
 
 See [the exact Palette data contract](../../reference/PALETTE_FORMAT.md). Existing illustrated packs and city formats remain unchanged.
+
+### Boundary-linked building artwork extension
+
+Image-bearing footprint edits now retain source coordinates in optional `imagePlacement.warp.polygons`, shaped like the physical polygon/ring arrays. Points are affine image-frame UV coordinates, using full right/up axes and an image rectangle from -0.5 to 0.5. The current footprint supplies destination controls. City saves and illustrated standalone stamp packs containing the mapping require `mappo.image-warp/1`; earlier readers refuse it safely. No public method, closed alignment-request field, API version or Schema12 limit changes. Source imagery remains immutable, with no additional physical permissions.
+
+Manual footprint edits, single-building rotation and single-building movement may repair that selected building's own exclusive public authored connector. Its identity, origin, width, rights and binding survive; all changed companions remain part of exact reviewed consent and atomic history. Shared/private paths, other connector dependencies, hard locks and explicit policy denials remain enforced. Group and network transforms retain their existing automatic-origin admission rules. No clearance, reconstruction or access-loss permission is inferred.
+
+Explicit artwork realignment or Fit resets deformation, including opacity/clipping submitted through the current alignment form; Undo can restore it. Extreme boundary edits can fold the visual mesh. See the current project-format extension for persistence details.

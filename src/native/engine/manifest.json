@@ -56,12 +56,12 @@
     },
     {
       "name": "preview-host.js",
-      "sha256": "848764fb776a0be8bb58a43dc1998baae7be658e8a051ca24fe83b361d8d1aae",
+      "sha256": "dd75689d3b7d86100a06c1365768bd8be8f5b33787b6bac3905459b75129241a",
       "bytes": 64211
     },
     {
       "name": "preview-renderer.js",
-      "sha256": "e40ca9d9b003a56cc44bf805221f55f7f2483cd5e54ce866fa9c2ca53a5f558a",
+      "sha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
       "bytes": 8630
     },
     {
@@ -96,12 +96,12 @@
     },
     {
       "name": "world-access.js",
-      "sha256": "5a49ce1ef4c9137126fd25cffcef196ee510b489eada96ef88511cfe5f395113",
+      "sha256": "5073395d789516de271a646a9f1f685b88e7271db6e619a7d1f8f386321b7c24",
       "bytes": 68402
     },
     {
       "name": "world-archive.js",
-      "sha256": "8949517391036ede3e1b1d6d53a7e3fceb3d931db310a75a99a6d8453b3607c4",
+      "sha256": "d5113559b28177f0a0fa50ff3311562eccaa38f6a9f0dfbc7de5887b797a5e22",
       "bytes": 17825
     },
     {
@@ -146,7 +146,7 @@
     },
     {
       "name": "world-frontage.js",
-      "sha256": "91c74b696e60c02b29ced76b94cc6ded66cfade621c9e22bbb0a5dd378618dc2",
+      "sha256": "30ce516796090fd3544167203a6d9f5ce82765a034a68397bdc17dddbab79ea9",
       "bytes": 23797
     },
     {
@@ -215,7 +215,7 @@
     },
     {
       "name": "world-replication.js",
-      "sha256": "603f731cee878c6bc611d18e8bf7e39b61876031b361075f1306ede5ede6f355",
+      "sha256": "6753c456a67f5887969841de4d0a18c4ef1fd30bb5c7dc8f74a2e49bb76ca03c",
       "bytes": 17388
     },
     {
@@ -225,7 +225,7 @@
     },
     {
       "name": "world-rotation-edit.js",
-      "sha256": "60170713adaf6a2248778370edc7038ec35279ebee45fa5469ba3ad48972b2c1",
+      "sha256": "30feb2c4b94a6dc3714fad2c5d0292eed9aa69ddb0e236c6628c28f8bd11853c",
       "bytes": 22287
     },
     {
@@ -245,7 +245,7 @@
     },
     {
       "name": "world-structure.js",
-      "sha256": "39949afbb711a70b858081ab0cade98c9b969bf5e0ddeccb0dbe138cf17d1c90",
+      "sha256": "8e5e3da70b63c92fddbd52f499aaca5a68a8dfa793a189ae2c1eef0a315354ca",
       "bytes": 21946
     },
     {
@@ -265,7 +265,7 @@
     },
     {
       "name": "world-vertices.js",
-      "sha256": "0d2f51d4b7f41ed70e34a7f2e28868e1dcc696f49e9ddf03f5889279910e2aa4",
+      "sha256": "5a6a03f2988c181bae3b380ec2c83e4375353acae1b6be2ec8b4d6ce6998580b",
       "bytes": 42863
     },
     {

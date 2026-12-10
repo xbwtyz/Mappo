@@ -1,9 +1,10 @@
+import {NwDiagnosticError} from './world-diagnostic.js';
 import {nwPaletteLibraryRecipes,nwPaletteResource} from './world-palette.js';
 import {nwGeometryPointLocation} from './world-geometry.js';
 import {nwBridgeDecks} from './world-water.js';
 import {nwLedgerMeasure} from './world-ledger.js';
 // Native first mounted renderer. One read-only derived render view.
-import { nwCreateStructureMeter,NW_LIMITS,nwImagePlacement,nwResolveImagery } from './world-structure.js';
+import { nwCreateStructureMeter,NW_LIMITS,nwImageFramePoint,nwImagePlacement,nwResolveImagery } from './world-structure.js';
 import { nwGeometryWorldPolygons,nwRoadCentreline } from './world-geometry.js';
 export function nwRenderPlan(project,m=nwCreateStructureMeter()){
  return nwLedgerMeasure(m,'render-plan',()=>{
@@ -18,7 +19,7 @@ export function nwRenderPlan(project,m=nwCreateStructureMeter()){
    const polygons=nwGeometryWorldPolygons(e,m);
    for(const p of polygons){for(const v of p.outer)add(v);for(const h of p.holes)for(const v of h)add(v);}
    const image=nwResolveImagery(e,entities,m);
-   areas.push({id:e.id,kind:e.kind,polygons,...(e.kind==='waterBody'?{waterKind:e.payload.waterKind}:{}),...(image?{imagery:image,imageAngle:e.geometry.transform.rotation,imagePose:e.geometry.transform,imagePlacement:nwImagePlacement(e,m,image)}:{}),...(e.kind==='building'&&e.payload.functionalClass==='access-required'&&!bound.has(e.id)?{disconnected:true}:{})});
+   areas.push({id:e.id,kind:e.kind,polygons,...(e.kind==='waterBody'?{waterKind:e.payload.waterKind}:{}),...(image?{imagery:image,imageAngle:e.geometry.transform.rotation,imagePose:e.geometry.transform,imagePlacement:nwImagePlacement(e,m,image),imageWarpMesh:e.payload.imagePlacement?.warp?nwBuildImageWarpMesh(e.payload.imagePlacement,e.geometry.polygons,m):null}:{}),...(e.kind==='building'&&e.payload.functionalClass==='access-required'&&!bound.has(e.id)?{disconnected:true}:{})});
   }else if(g.kind==='point'){add(g.position);junctions.push({id:e.id,position:g.position});}
   else if(e.kind==='bridgeSpan'){for(const deck of nwBridgeDecks(e,entities,m)){for(const p of deck.points){const r=deck.width/2;add({x:p.x-r,y:p.y-r});add({x:p.x+r,y:p.y+r});}paths.push({...deck,kind:'bridgeSpan'});}}
   else{
@@ -469,7 +470,7 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
  if(live){
   ctx.save();ctx.globalAlpha=.8;
   const warn=!!live.feedback?.possible;
-  for(const a of live.areas)area(a,warn?'#e9ba72':'#68bad3',warn?'#96510d':'#075c87');
+  for(const a of live.areas){area(a,warn?'#e9ba72':'#68bad3',warn?'#96510d':'#075c87');if(a.imagery){nwDrawImageFacade(ctx,a,camera,width,height);area(a,'rgba(0,0,0,0)',warn?'#96510d':'#075c87');}}
   for(const r of live.roads){line({...r,width:r.width+3/camera.zoom},warn?'#96510d':'#075c87');line(r,warn?'#e9ba72':'#86d4eb');}
   for(const r of live.paths)line({...r,width:Math.max(r.width,2/camera.zoom)},'#d58a21');
   for(const g of live.guides||[])line(g,'#075c87');
@@ -496,10 +497,96 @@ function nwPaintImagery(ctx,plan,camera,width,height){
  const painted=plan.areas.filter(a=>a.imagery).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),active=new Set([...(plan.images??[]),...painted.map(a=>a.imagery)]);for(const [image,c]of nwImageCanvases)if(!active.has(image)){c.width=0;c.height=0;nwImageCanvases.delete(image);}
  for(const a of painted)nwDrawImageFacade(ctx,a,camera,width,height);
 }
+// Bounded moving-least-squares affine field over an image-space triangle mesh.
+// Footprint vertices are inserted into the grid so the dragged controls land
+// exactly on their new positions. The source PNG and shared pixels never change.
+export function nwBuildImageWarpMesh(p,polygons,m=nwCreateStructureMeter()){
+ if(!p.warp)return null;
+ const controls=[];
+ for(let i=0;i<polygons.length;i++){
+  const from=[p.warp.polygons[i].outer,...p.warp.polygons[i].holes],to=[polygons[i].outer,...polygons[i].holes];
+  for(let j=0;j<from.length;j++)for(let k=0;k<from[j].length;k++){m.spend();controls.push({p:from[j][k],q:nwImageFramePoint(p,to[j][k])});}
+ }
+ const points=[],triangles=[],cells=8;
+ for(let y=0;y<=cells;y++)for(let x=0;x<=cells;x++)points.push({x:x/cells-.5,y:y/cells-.5});
+ for(let y=0;y<cells;y++)for(let x=0;x<cells;x++){const a=y*(cells+1)+x,b=a+1,c=a+cells+1,d=c+1;triangles.push([a,b,d],[a,d,c]);}
+ const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+ for(const control of controls){
+  const v=control.p;if(v.x<-.5||v.x>.5||v.y<-.5||v.y>.5)continue;
+  let found=false;for(const point of points){m.spend();if(point.x===v.x&&point.y===v.y){found=true;break;}}if(found)continue;
+  const index=points.length,split=[];let touched=false;
+  for(const t of triangles){
+   m.spend();const a=points[t[0]],b=points[t[1]],c=points[t[2]],area=cross(a,b,c),u=cross(a,b,v),w=cross(b,c,v),z=cross(c,a,v),epsilon=1e-14;
+   if(area>0&&u>=-epsilon&&w>=-epsilon&&z>=-epsilon){
+    touched=true;for(const [i,j] of [[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]])if(Math.abs(cross(points[i],points[j],v))>epsilon)split.push([i,j,index]);
+   }else split.push(t);
+  }
+  if(touched){points.push({x:v.x,y:v.y});triangles.splice(0,triangles.length,...split);}
+ }
+ function mapped(v){
+  let weight=0,px=0,py=0,qx=0,qy=0;const ws=[];
+  for(const control of controls){
+   m.spend();const dx=v.x-control.p.x,dy=v.y-control.p.y,d=dx*dx+dy*dy;
+   if(d<1e-24)return {...control.q};
+   const w=1/(d*d);ws.push(w);weight+=w;px+=w*control.p.x;py+=w*control.p.y;qx+=w*control.q.x;qy+=w*control.q.y;
+  }
+  px/=weight;py/=weight;qx/=weight;qy/=weight;
+  let xx=0,xy=0,yy=0,ax=0,ay=0,bx=0,by=0;
+  for(let i=0;i<controls.length;i++){
+   m.spend();const c=controls[i],w=ws[i],x=c.p.x-px,y=c.p.y-py,u=c.q.x-qx,t=c.q.y-qy;
+   xx+=w*x*x;xy+=w*x*y;yy+=w*y*y;ax+=w*u*x;ay+=w*u*y;bx+=w*t*x;by+=w*t*y;
+  }
+  const determinant=xx*yy-xy*xy,dx=v.x-px,dy=v.y-py;
+  const result=determinant>1e-15*(xx+yy)*(xx+yy)?{x:qx+((ax*yy-ay*xy)*dx+(ay*xx-ax*xy)*dy)/determinant,y:qy+((bx*yy-by*xy)*dx+(by*xx-bx*xy)*dy)/determinant}:{x:v.x+qx-px,y:v.y+qy-py};
+  if(!Number.isFinite(result.x)||!Number.isFinite(result.y))throw new NwDiagnosticError('GEOMETRIC_CONFLICT','Artwork deformation is not finite');
+  return result;
+ }
+ const targets=points.map(mapped);
+ if(points.every((v,i)=>Math.abs(v.x-targets[i].x)<1e-14&&Math.abs(v.y-targets[i].y)<1e-14))return null;
+ return {points,targets,triangles};
+}
+const nwWarpBuffers=new WeakMap(),nwWarpSources=new WeakMap();
+function nwOpaqueWarpSources(image){
+ let stored=nwWarpSources.get(image);if(stored)return stored;
+ const doc=image.ownerDocument,color=doc.createElement('canvas'),alpha=doc.createElement('canvas');color.width=alpha.width=image.width;color.height=alpha.height=image.height;
+ const raw=image.getContext('2d').getImageData(0,0,image.width,image.height),rgb=new ImageData(image.width,image.height),mask=new ImageData(image.width,image.height);
+ for(let i=0;i<raw.data.length;i+=4){const a=raw.data[i+3];for(let k=0;k<3;k++){rgb.data[i+k]=Math.round(raw.data[i+k]*a/255);mask.data[i+k]=a;}rgb.data[i+3]=mask.data[i+3]=255;}
+ color.getContext('2d').putImageData(rgb,0,0);alpha.getContext('2d').putImageData(mask,0,0);stored={color,alpha};nwWarpSources.set(image,stored);return stored;
+}
+function nwPaintWarpedImage(ctx,image,mesh){
+ const transform=ctx.getTransform(),epsilon=.8/Math.max(1,Math.min(Math.hypot(transform.a,transform.b),Math.hypot(transform.c,transform.d)));
+ for(const indices of mesh.triangles){
+  const source=indices.map(i=>({x:mesh.points[i].x,y:-mesh.points[i].y})),target=indices.map(i=>({x:mesh.targets[i].x,y:-mesh.targets[i].y}));
+  const [a,b,c]=source,[d,e,f]=target,sx=b.x-a.x,sy=b.y-a.y,tx=c.x-a.x,ty=c.y-a.y,det=sx*ty-sy*tx;
+  if(det===0)continue;
+  const ux=e.x-d.x,uy=e.y-d.y,vx=f.x-d.x,vy=f.y-d.y,A=(ux*ty-vx*sy)/det,B=(uy*ty-vy*sy)/det,C=(vx*sx-ux*tx)/det,D=(vy*sx-uy*tx)/det;
+  const center={x:(d.x+e.x+f.x)/3,y:(d.y+e.y+f.y)/3},expanded=target.map(v=>{const dx=v.x-center.x,dy=v.y-center.y,l=Math.hypot(dx,dy);return l?{x:v.x+dx/l*epsilon,y:v.y+dy/l*epsilon}:v;});
+  ctx.save();ctx.beginPath();ctx.moveTo(expanded[0].x,expanded[0].y);ctx.lineTo(expanded[1].x,expanded[1].y);ctx.lineTo(expanded[2].x,expanded[2].y);ctx.closePath();ctx.clip();
+  ctx.transform(A,B,C,D,d.x-A*a.x-C*a.y,d.y-B*a.x-D*a.y);ctx.drawImage(image,-.5,-.5,1,1);ctx.restore();
+ }
+}
+
 export function nwDrawImageFacade(ctx,a,camera,width,height){
   const p=a.imagePlacement,angle=a.imageAngle,c=Math.cos(angle),s=Math.sin(angle),pose=a.imagePose;
   const x=pose.x+p.x*c-p.y*s,y=pose.y+p.x*s+p.y*c,ux=p.ux*c-p.uy*s,uy=p.ux*s+p.uy*c,vx=p.vx*c-p.vy*s,vy=p.vx*s+p.vy*c;
   const image=nwImageCanvas(a.imagery,ctx.canvas.ownerDocument);ctx.save();
   if(p.clip){ctx.beginPath();for(const polygon of a.polygons)for(const ring of [polygon.outer,...polygon.holes]){ring.forEach((v,i)=>{const px=width/2+(v.x-camera.x)*camera.zoom,py=height/2-(v.y-camera.y)*camera.zoom;i?ctx.lineTo(px,py):ctx.moveTo(px,py);});ctx.closePath();}ctx.clip('evenodd');}
-  ctx.globalAlpha=p.opacity;ctx.transform(ux*camera.zoom,-uy*camera.zoom,-vx*camera.zoom,vy*camera.zoom,width/2+(x-camera.x)*camera.zoom,height/2-(y-camera.y)*camera.zoom);ctx.drawImage(image,-.5,-.5,1,1);ctx.restore();
+  ctx.globalAlpha=p.opacity;ctx.transform(ux*camera.zoom,-uy*camera.zoom,-vx*camera.zoom,vy*camera.zoom,width/2+(x-camera.x)*camera.zoom,height/2-(y-camera.y)*camera.zoom);if(p.warp){
+   const local=Object.hasOwn(a,'imageWarpMesh')?null:a.polygons.map(poly=>{const ring=r=>r.map(v=>{const x=v.x-pose.x,y=v.y-pose.y;return {x:x*c+y*s,y:-x*s+y*c};});return {outer:ring(poly.outer),holes:poly.holes.map(ring)};});
+   const mesh=Object.hasOwn(a,'imageWarpMesh')?a.imageWarpMesh:nwBuildImageWarpMesh(p,local);
+   if(mesh){
+    // Rasterize opaque premultiplied colour and alpha separately. Shared
+    // triangle edges can overlap without multiplying source transparency.
+    const matrix=ctx.getTransform(),screen=mesh.targets.map(v=>({x:matrix.a*v.x-matrix.c*v.y+matrix.e,y:matrix.b*v.x-matrix.d*v.y+matrix.f}));
+    const left=Math.max(0,Math.floor(Math.min(...screen.map(v=>v.x)))-2),top=Math.max(0,Math.floor(Math.min(...screen.map(v=>v.y)))-2),right=Math.min(ctx.canvas.width,Math.ceil(Math.max(...screen.map(v=>v.x)))+2),bottom=Math.min(ctx.canvas.height,Math.ceil(Math.max(...screen.map(v=>v.y)))+2);
+    if(right>left&&bottom>top){
+     let buffers=nwWarpBuffers.get(ctx.canvas);if(!buffers){buffers={color:ctx.canvas.ownerDocument.createElement('canvas'),alpha:ctx.canvas.ownerDocument.createElement('canvas')};nwWarpBuffers.set(ctx.canvas,buffers);}
+     const sources=nwOpaqueWarpSources(image),w=right-left,h=bottom-top;
+     for(const key of ['color','alpha']){const buffer=buffers[key];if(buffer.width!==w)buffer.width=w;if(buffer.height!==h)buffer.height=h;const target=buffer.getContext('2d',{willReadFrequently:true});target.setTransform(1,0,0,1,0,0);target.clearRect(0,0,w,h);target.setTransform(matrix.a,matrix.b,matrix.c,matrix.d,matrix.e-left,matrix.f-top);target.globalAlpha=1;target.globalCompositeOperation='source-over';nwPaintWarpedImage(target,sources[key],mesh);}
+     const rgb=buffers.color.getContext('2d').getImageData(0,0,w,h),mask=buffers.alpha.getContext('2d').getImageData(0,0,w,h);
+     for(let i=0;i<rgb.data.length;i+=4){const a=mask.data[i];for(let k=0;k<3;k++)rgb.data[i+k]=a?Math.round(rgb.data[i+k]*255/a):0;rgb.data[i+3]=Math.round(a*mask.data[i+3]/255);}
+     buffers.color.getContext('2d').putImageData(rgb,0,0);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(buffers.color,left,top);ctx.restore();
+    }
+   }else ctx.drawImage(image,-.5,-.5,1,1);
+  }else ctx.drawImage(image,-.5,-.5,1,1);ctx.restore();
 }

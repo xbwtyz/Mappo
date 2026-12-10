@@ -94,7 +94,7 @@ function nwRepTransform(c,e,m){
   if(c.axis){rotation=c.axis==='x'?Math.PI-rotation:-rotation;while(rotation>Math.PI)rotation-=2*Math.PI;while(rotation< -Math.PI)rotation+=2*Math.PI;rotation||=0;}
   geometry={...e.geometry,transform:{...t,...position,rotation},polygons:c.axis?polygons(e.geometry.polygons,local):e.geometry.polygons};
   if(c.axis)payload={...payload,ports:payload.ports.map(p=>({...p,point:local(p.point)}))};
-  if(c.axis&&payload.imagePlacement){const p=payload.imagePlacement;payload={...payload,imagePlacement:{...p,y:-p.y||0,uy:-p.uy||0,vy:-p.vy||0}};m.spend(3);}
+  if(c.axis&&payload.imagePlacement){const p=payload.imagePlacement;payload={...payload,imagePlacement:{...p,y:-p.y||0,uy:-p.uy||0,vy:-p.vy||0,...(p.warp?{warp:{polygons:p.warp.polygons.map(poly=>({outer:[...poly.outer].reverse(),holes:poly.holes.map(ring=>[...ring].reverse())}))}}:{})}};m.spend(3);}
  }
  return {...e,geometry,payload};
 }

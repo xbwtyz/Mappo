@@ -1,3 +1,4 @@
+import {nwImageBoundaryVisual} from './preview-vertices.js';
 import {nwBridgeJunctionFollowers} from './engine/world-geometry.js';
 import {nwCreateStructureMeter} from './engine/world-structure.js';
 import {nwPoseBasis} from './world-pose.js';
@@ -73,7 +74,7 @@ export function nwLiveBackground(plan,descriptor){
 // intent or public API; no new persistent identity is allocated.
 function nwLiveMapGeometry(descriptor,shift){
  const line=({record,first,last,all,follower})=>({...record,...(follower?{follower:true}: {}),points:record.points.map((p,i)=>all||i===0&&first||i===record.points.length-1&&last?shift(p):p)});
- return {areas:descriptor.areas.map(a=>({...a,polygons:a.polygons.map(p=>({outer:p.outer.map(shift),holes:p.holes.map(h=>h.map(shift))}))})),
+ return {areas:descriptor.areas.map(a=>nwImageBoundaryVisual(a,a.polygons.map(p=>({outer:p.outer.map(shift),holes:p.holes.map(h=>h.map(shift))})))),
  roads:descriptor.roads.map(line),paths:descriptor.paths.map(line),junctions:descriptor.junctions.map(j=>({...j,position:shift(j.position)})),targetId:descriptor.targetId};
 }
 export function nwLiveGeometry(descriptor,dx,dy){
