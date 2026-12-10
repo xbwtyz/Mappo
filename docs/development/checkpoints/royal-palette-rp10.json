@@ -13,7 +13,7 @@
     "Owner approved39 test workers:16 Node,13 retained browser lanes and10 dedicated RP-10 lanes.",
     "Owner approved the separate bounded existing-renderer correction2026-12-10."
   ],
-  "status": "Implementation and bounded local preflight passed; exact-head hosted qualification will be requested by batch push. Campaign acceptance remains pending.",
+  "status": "CI-only reference-read correction implemented; focused ownership regression, module import and standalone verification passed. New exact-head full qualification requested; prior success is not transferred.",
   "candidate": {
     "source": null,
     "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
@@ -39,7 +39,8 @@
     "Existing candidate identity, frozen baseline and substitution rejection passed after pinning the approved repaired build.",
     "Chromium and Firefox13-building full source/destination journeys, history, recovery and four pan/zoom routes passed.",
     "Chromium connected2048-building full source/destination journey, history and recovery passed in308.063 seconds.",
-    "Both supplements passed:4 pressure profiles,13 negative cases,6 DPR/zoom rows,2 physical edits and16 immutable-renderer comparisons per browser."
+    "Both supplements passed:4 pressure profiles,13 negative cases,6 DPR/zoom rows,2 physical edits and16 immutable-renderer comparisons per browser.",
+    "Scoped Git ownership-mismatch regression passed; worker graph imports and standalone verification passed. Candidate HTML remains19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884."
   ],
   "localFailuresAndCorrections": [
     "Original high-pixel edit exhausted Review;1.6M-pixel edit also exceeded16MiB history. Owner approved bounded adjusted coverage while preserving limits.",
@@ -58,5 +59,21 @@
     "Review all required receipts and owner-facing artifacts after same-run qualification; owner visual acceptance outstanding.",
     "Begin no Royal Canvas implementation without its separate authorization."
   ],
-  "rollback": "Revert the bounded RP-10 batch on the current draft branch. Preserve all historical artifacts and original qualified reference. No save grammar or engine budget changed."
+  "rollback": "Revert the bounded RP-10 batch on the current draft branch. Preserve all historical artifacts and original qualified reference. No save grammar or engine budget changed.",
+  "firstHostedQualification": {
+    "source": "991237703a90976c5f38441652ac2223deb3256f",
+    "run": 48596528932,
+    "attempt": 1,
+    "conclusion": "failure",
+    "nodeShardsPassed": 16,
+    "retainedBrowserLanesPassed": 13,
+    "primaryRp10JourneysPassed": 8,
+    "supplementFailures": 2,
+    "browserTimeoutFailures": 0,
+    "maximumRetainedBrowserSeconds": 755,
+    "maximumRp10BrowserSeconds": 269,
+    "cause": "Both supplement jobs reached original-renderer comparison, then unscoped git show failed the container checkout ownership check. Combined gate correctly failed closed.",
+    "correction": "Invoke Git with -C at the known repository root and per-command safe.directory scoped to that exact root. No global Git trust, app change, test omission, deadline or work-limit change.",
+    "regression": "GIT_TEST_ASSUME_DIFFERENT_OWNER reproduces the untrusted checkout refusal. With empty global Git config and an unrelated working directory, the corrected reference builder succeeds and reproduces both immutable renderer and standalone baseline hashes."
+  }
 }

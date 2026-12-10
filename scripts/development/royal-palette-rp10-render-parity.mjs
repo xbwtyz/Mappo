@@ -18,7 +18,7 @@ export const RP10_RENDER_BASE_SHA='8676e13df387c7a1c9914d587338f2fe095f88149064c
 export const RP10_RENDER_CASES=Object.freeze(['built-in','styled','concave-holed-rotated','wide-city-edge','wide-region-edge','wide-object-edge','warped-overhang','selected-hovered']);
 export async function rp10ReferenceBuild(directory,suffix=''){
  const root=fileURLToPath(new URL('../../',import.meta.url)),native=resolve(root,'src/native'),engine=resolve(native,'engine'),manifest=await currentEngineInventory(),names=new Set(manifest.modules.map(r=>r.name));
- const reference=execFileSync('git',['show',RP10_RENDER_BASE+':src/native/engine/preview-renderer.js'],{encoding:'utf8'});assert.equal(rp10Hash(reference),RP10_RENDER_BASE_SHA);
+ const reference=execFileSync('git',['-c','safe.directory='+resolve(root),'-C',root,'show',RP10_RENDER_BASE+':src/native/engine/preview-renderer.js'],{encoding:'utf8'});assert.equal(rp10Hash(reference),RP10_RENDER_BASE_SHA);
  const html=await buildNativePreviewGraph(file=>dirname(file)===native&&names.has(basename(file))?resolve(engine,basename(file)):file,file=>file===resolve(engine,'preview-renderer.js')?reference:readFile(file,'utf8'));
  const path=resolve(directory,'rp10-render-reference'+(suffix?'-'+suffix:'')+'.html');await writeFile(path,html);return {path,rendererSource:RP10_RENDER_BASE,rendererSha256:RP10_RENDER_BASE_SHA,htmlSha256:rp10Hash(html),scope:'current UI and engine graph with only the renderer replaced by immutable pre-repair source'};
 }
