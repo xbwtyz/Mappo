@@ -606,9 +606,14 @@ export async function qualifyPaintedWaters(browser,engine,directory='artifacts/n
  const blue=[34,102,136,255],gold=[221,170,51,255],green=[51,119,68,255];
  try{
   await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);await status('Native city generated');
+  // A separate water-free control preserves the exact world, camera and ground seed.
+  // Procedural ground varies by coordinate: a nearby dry pixel is not an oracle.
+  const groundDocument=structuredClone(document);groundDocument.project.world.entities=groundDocument.project.world.entities.filter(entity=>entity.kind!=='waterBody');
+  await get('open').setInputFiles({name:'water-free-control.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(groundDocument))});await status('Native archive opened');
+  const exposedGround={fill:await pixel(-35,16),land:await pixel(-41,16),islandSide:await pixel(-24,22)};
   await get('open').setInputFiles({name:'water-palette.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
   await status('Native archive opened');
-  const before=await snapshot(),ground=await pixel(-35,8),island=await pixel(-21,22);
+  const before=await snapshot(),island=await pixel(-21,22);
   for(const [slot,color,name] of [['water.lake.fill','#226688','Lake'],['water.river.fill','#337744','River'],['water.ocean.fill','#6655aa','Ocean']]){
    await open(slot);await field('name').fill(name);await field('color').fill(color);await commit();
   }
@@ -617,7 +622,7 @@ export async function qualifyPaintedWaters(browser,engine,directory='artifacts/n
   assert.deepEqual(await pixel(25,-20),[102,85,170,255]);receipt.fills=true;
 
   await open('water.lake.fill');await field('opacity').fill('0');await field('review').click();
-  assert.deepEqual(await pixel(-35,16),ground);
+  assert.deepEqual(await pixel(-35,16),exposedGround.fill);
   await get('cancel').click();assert.deepEqual(await pixel(-35,16),blue);receipt.opacity=true;receipt.cancel=true;
   await open('water.shore');await field('name').fill('Sand banks');await field('color').fill('#ddaa33');
   await field('edge-width').fill('2');await field('edge-side').selectOption('land');await commit();
@@ -626,8 +631,8 @@ export async function qualifyPaintedWaters(browser,engine,directory='artifacts/n
   assert.deepEqual(await pixel(11,20),blue);assert.deepEqual(await pixel(13,20),blue);receipt.overlap=true;
   const landStyle=await palette();
   await open('water.shore');await field('edge-side').selectOption('water');await commit();
-  assert.deepEqual(await pixel(-41,16),ground);assert.deepEqual(await pixel(-39,16),gold);
-  assert.deepEqual(await pixel(-26,22),gold);assert.deepEqual(await pixel(-24,22),island);receipt.waterSide=true;
+  assert.deepEqual(await pixel(-41,16),exposedGround.land);assert.deepEqual(await pixel(-39,16),gold);
+  assert.deepEqual(await pixel(-26,22),gold);assert.deepEqual(await pixel(-24,22),exposedGround.islandSide);receipt.waterSide=true;
   const waterStyle=await palette();
   assert.deepEqual(await snapshot(),before);receipt.physicalExact=true;
   await get('undo').click();assert.deepEqual(await palette(),landStyle);

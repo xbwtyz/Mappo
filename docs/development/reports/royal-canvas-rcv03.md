@@ -85,3 +85,14 @@ Focused validation: four selected workflow/concurrency tests passed; all60 image
 Restore the entire illustrated witness exactly from `f36edd56`, preserving its16 transaction proofs and every receipt/assertion. An exported-function diff audit against that source confirms only the intended imagery and artwork functions remain changed. No production code, app build, workflow, test inventory or limits change. The owner reported fire immediately after RCV-04 green; no RCV-04 implementation started and that batch remains paused. Targeted illustrated witnesses run in both browsers before the fresh same-source full qualification; partial earlier successes are not acceptance evidence.
 
 Both focused illustrated witnesses passed: Chromium6.180s, Firefox9.434s,16 proofs each and0 page errors. Build verification retains SHA256 `af41c9b6fbd056223937d791887ade7357212f418361cac1c1810773d4589deb`. Hosted correction qualification remains pending.
+
+
+## Water-palette exact-coordinate control
+
+[Run48635498234](https://github.com/xbwtyz/Mappo/actions/runs/48635498234), source `4e6a2600c0217e8b6a4d6ba31e0950546e4a6ccc`, progressed beyond corrected imagery/illustrated witnesses, then both law lanes failed RP-07. It compared exposed ground to a different dry coordinate, and island-edge ground to an interior island coordinate. Flat terrain previously made these equal; procedural terrain correctly differs. Both engines reported222/216/188 versus220/214/186. This is a stale spatial test oracle, not a timeout.
+
+The test now first opens a separate copy of the identical world and camera with waterBody entities removed, samples the exact three affected coordinates, and reopens the unchanged original fixture. Transparency, land-side and island-edge checks retain exact equality against that independent water-free control. All original material/opacity, banks, islands, overlaps, region precedence, physical edit, history, Save/Open, texture and bridge crossing checks remain. Export-function audit confirms only qualifyPaintedWaters changes. No production, fixture, receipt-verifier, workflow, inventory or limit change. RCV-04 remains paused.
+
+Validate the corrected water witness and both later law-lane palette campaigns (style exchange and creator handbook) in Chromium and Firefox before a fresh same-source gate. Earlier partial CI successes remain non-qualifying.
+
+Focused checks passed: RP-07 shoreline Node case1/1, no skips/TODO; Chromium water/style exchange/creator handbook4.257s/3.550s/8.923s; Firefox6.448s/5.285s/11.432s. All six browser campaigns passed their existing receipts. Fresh hosted qualification pending.

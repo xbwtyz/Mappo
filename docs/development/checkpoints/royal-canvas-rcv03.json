@@ -17,7 +17,7 @@
     "sha256": "af41c9b6fbd056223937d791887ade7357212f418361cac1c1810773d4589deb",
     "bytes": 1581847
   },
-  "status": "Initial flat-ground assertion fixed; subsequent qualification exposed an accidental illustrated-stamp harness edit. Original illustrated witness restored exactly; corrected-source full qualification pending.",
+  "status": "Imagery and illustrated corrections passed hosted execution; later water-palette harness compared different ground coordinates. Exact-coordinate water-free control added; corrected-source qualification pending.",
   "report": "../reports/royal-canvas-rcv03.md",
   "evidence": {
     "groundBrowsers": [
@@ -138,6 +138,38 @@
       },
       "pageErrors": 0,
       "runtimeSha256": "af41c9b6fbd056223937d791887ade7357212f418361cac1c1810773d4589deb"
+    }
+  },
+  "paintedWaterHarnessCorrection": {
+    "failedSource": "4e6a2600c0217e8b6a4d6ba31e0950546e4a6ccc",
+    "run": 48635498234,
+    "failedJobs": [
+      149470959115,
+      149470959150
+    ],
+    "cause": "RP-07 compared exposed terrain to a different dry/island coordinate, valid for old flat ground but invalid for deterministic spatial ground detail. Both engines reported actual222/216/188 versus expected220/214/186.",
+    "correction": "Open an independent copy of the same world and camera with only waterBody entities removed; sample exact fill/land/island-edge coordinates, then reopen unchanged original fixture. Preserve exact equality, all actions, geometry/history/save tests and receipt gates.",
+    "changedExportFunctions": [
+      "qualifyPaintedWaters"
+    ],
+    "runtimeChanged": false,
+    "limitsChanged": false,
+    "rcv04": "Paused during fire correction.",
+    "focusedChecks": {
+      "nodeShorelineCases": 1,
+      "browserCampaigns": {
+        "chromium": {
+          "paintedWatersMs": 4257,
+          "styleExchangeMs": 3550,
+          "creatorHandbookMs": 8923
+        },
+        "firefox": {
+          "paintedWatersMs": 6448,
+          "styleExchangeMs": 5285,
+          "creatorHandbookMs": 11432
+        }
+      },
+      "allPassed": true
     }
   }
 }
