@@ -5,7 +5,7 @@
   "branch": "feature/new-world-native-foundation",
   "pr": 165,
   "baselineSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
-  "lastFullyQualifiedRuntimeSource": "e3005d0ae1e0ebcded5008e1795f6f572e99ca9b",
+  "lastFullyQualifiedRuntimeSource": "df437fd612e4b5e331d45034ef4a09bf359e6f08",
   "localPreparationCommit": "5d086d78e0f9e32af83c3aa1f6d0490a82e598d3",
   "approval": [
     "Owner approved the RP-10 scene/action matrix and preserved tests, limits and paused Canvas. Launch CI without waiting.",
@@ -13,9 +13,9 @@
     "Owner approved39 test workers:16 Node,13 retained browser lanes and10 dedicated RP-10 lanes.",
     "Owner approved the separate bounded existing-renderer correction2026-12-10."
   ],
-  "status": "CI-only reference-read correction implemented; focused ownership regression, module import and standalone verification passed. New exact-head full qualification requested; prior success is not transferred.",
+  "status": "Implementation and exact-source automated qualification complete; documentation closeout complete. Owner hands-on visual acceptance not recorded; no merge/release or Canvas implementation authority.",
   "candidate": {
-    "source": null,
+    "source": "df437fd612e4b5e331d45034ef4a09bf359e6f08",
     "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
     "bytes": 1571410,
     "stage": "NW-09 development preview"
@@ -40,7 +40,8 @@
     "Chromium and Firefox13-building full source/destination journeys, history, recovery and four pan/zoom routes passed.",
     "Chromium connected2048-building full source/destination journey, history and recovery passed in308.063 seconds.",
     "Both supplements passed:4 pressure profiles,13 negative cases,6 DPR/zoom rows,2 physical edits and16 immutable-renderer comparisons per browser.",
-    "Scoped Git ownership-mismatch regression passed; worker graph imports and standalone verification passed. Candidate HTML remains19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884."
+    "Scoped Git ownership-mismatch regression passed; worker graph imports and standalone verification passed. Candidate HTML remains19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884.",
+    "Verified downloaded hosted receipts and exact standalone identity for all eight journeys and both supplements; independent combined gate passed. 41/41 jobs;1,223 Node tests;272 primary/destination actions and272 Undo/Redo traversals."
   ],
   "localFailuresAndCorrections": [
     "Original high-pixel edit exhausted Review;1.6M-pixel edit also exceeded16MiB history. Owner approved bounded adjusted coverage while preserving limits.",
@@ -54,10 +55,9 @@
     "Final new fixture-probe assertion initially omitted its required geometry meter; corrected and reran all14 RP-10 checks."
   ],
   "remaining": [
-    "Verify exact committed planner and every required file assignment once, then push completed batch.",
-    "Inspect exact-candidate hosted CI later; do not transfer local or prior-source results into a hosted acceptance claim.",
-    "Review all required receipts and owner-facing artifacts after same-run qualification; owner visual acceptance outstanding.",
-    "Begin no Royal Canvas implementation without its separate authorization."
+    "Owner hands-on visual acceptance is not recorded; do not claim it from scripted evidence.",
+    "RCV-01 implementation remains separately authorized; no Canvas work starts through documentation closeout.",
+    "Merge, release and deployment remain separately gated."
   ],
   "rollback": "Revert the bounded RP-10 batch on the current draft branch. Preserve all historical artifacts and original qualified reference. No save grammar or engine budget changed.",
   "firstHostedQualification": {
@@ -75,5 +75,33 @@
     "cause": "Both supplement jobs reached original-renderer comparison, then unscoped git show failed the container checkout ownership check. Combined gate correctly failed closed.",
     "correction": "Invoke Git with -C at the known repository root and per-command safe.directory scoped to that exact root. No global Git trust, app change, test omission, deadline or work-limit change.",
     "regression": "GIT_TEST_ASSUME_DIFFERENT_OWNER reproduces the untrusted checkout refusal. With empty global Git config and an unrelated working directory, the corrected reference builder succeeds and reproduces both immutable renderer and standalone baseline hashes."
-  }
+  },
+  "qualifiedEvidence": "../metrics/royal-palette-rp10-qualified-evidence.json",
+  "acceptanceReport": "../reports/royal-palette-rp10-acceptance.md",
+  "hostedQualification": {
+    "id": 48600887892,
+    "source": "df437fd612e4b5e331d45034ef4a09bf359e6f08",
+    "attempt": 1,
+    "conclusion": "success",
+    "url": "https://github.com/xbwtyz/Mappo/actions/runs/48600887892",
+    "createdAt": "2026-12-10T17:06:47Z",
+    "completedAt": "2026-12-10T17:20:10Z",
+    "wallSeconds": 803,
+    "jobsPassed": 41,
+    "jobsFailed": 0,
+    "nodeShards": 16,
+    "browserLanes": 23,
+    "nodeFiles": 105,
+    "nodeTests": 1223,
+    "primaryTransactions": 272,
+    "undoTraversals": 272,
+    "redoTraversals": 272,
+    "fastChecksRun": 48600887872,
+    "securityRun": 48600887946,
+    "combinedArtifactId": 16431802137,
+    "longestBrowserJobSeconds": 684
+  },
+  "documentationCloseoutComplete": true,
+  "ownerVisualAcceptance": "not recorded",
+  "campaignAccepted": false
 }

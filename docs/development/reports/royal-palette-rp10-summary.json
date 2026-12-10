@@ -1,0 +1,2111 @@
+{
+  "version": 1,
+  "kind": "royal-palette-rp10-summary",
+  "source": "df437fd612e4b5e331d45034ef4a09bf359e6f08",
+  "runId": "48600887892",
+  "attempt": "1",
+  "tier": "scout",
+  "status": "automated-evidence-complete-owner-review-pending",
+  "campaignAccepted": false,
+  "primaryTransactions": 272,
+  "sourceTransactions": 240,
+  "destinationTransactions": 32,
+  "undoTraversals": 272,
+  "redoTraversals": 272,
+  "limits": {
+    "review": 2000000,
+    "apply": 4000000,
+    "independent": 6000000
+  },
+  "sessions": [
+    {
+      "engine": "chromium",
+      "scene": "village",
+      "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+      "buildings": 13,
+      "sourceActions": 30,
+      "destinationActions": 4,
+      "undo": 34,
+      "redo": 34,
+      "elapsedSeconds": 26.402201986,
+      "maximumWork": {
+        "review": 38798,
+        "apply": 56605,
+        "independent": 26432
+      },
+      "maximumArchiveBytes": 153879,
+      "maximumHistoryBytes": 4367374,
+      "resourcePeaks": {
+        "totalDecodedPixels": 23552,
+        "combinedRecords": 116,
+        "relationships": 0,
+        "paintOperations": 5,
+        "effectiveRecipes": 23,
+        "libraries": 3,
+        "regionalLayers": 2,
+        "objectOverrides": 3,
+        "paintLayers": 2
+      },
+      "environment": {
+        "browserVersion": "141.0.7390.37",
+        "headless": true,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "release": "7.0.0-1018-aws",
+        "architecture": "x64",
+        "cpuModel": "Intel(R) Xeon(R) 6975P-C",
+        "logicalCpus": 4,
+        "totalMemoryBytes": 16464269312,
+        "dpr": 1,
+        "viewport": [
+          1800,
+          1100
+        ]
+      },
+      "panRoutes": [
+        {
+          "cold": true,
+          "elapsedMs": 881.0974929999993,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 872.9009990000013,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 868.9373590000032,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 890.3758299999972,
+          "registrationExact": true
+        }
+      ],
+      "inputTiming": {
+        "brush": {
+          "samples": 5,
+          "medianMs": 46.79999999998836,
+          "p95Ms": 53,
+          "p95Confidence": "low; five samples"
+        },
+        "camera": {
+          "samples": 5,
+          "medianMs": 56.09999999999127,
+          "p95Ms": 57.5,
+          "p95Confidence": "low; five samples"
+        }
+      },
+      "brushSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 46.79999999998836,
+          "eventToFrameOpportunityMs": 53.39999999999418
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 47.80000000000291,
+          "eventToFrameOpportunityMs": 49.80000000000291
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 53,
+          "eventToFrameOpportunityMs": 66.69999999999709
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 41.09999999999127,
+          "eventToFrameOpportunityMs": 49.59999999999127
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 40.5,
+          "eventToFrameOpportunityMs": 49.80000000000291
+        }
+      ],
+      "cameraSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 57.5,
+          "eventToFrameOpportunityMs": 60.19999999999709
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 57,
+          "eventToFrameOpportunityMs": 59.60000000000582
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 55.80000000000291,
+          "eventToFrameOpportunityMs": 58.80000000000291
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 53.59999999999127,
+          "eventToFrameOpportunityMs": 56.09999999999127
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 56.09999999999127,
+          "eventToFrameOpportunityMs": 58.69999999999709
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "scene": "connected",
+      "inputSha256": "070dc60da3ec7fb365b0dc90e4c039f1b10ea0bcaed4ba9cefaa056ac4e2641e",
+      "buildings": 2048,
+      "sourceActions": 30,
+      "destinationActions": 4,
+      "undo": 34,
+      "redo": 34,
+      "elapsedSeconds": 214.958581927,
+      "maximumWork": {
+        "review": 38798,
+        "apply": 3340919,
+        "independent": 2769306
+      },
+      "maximumArchiveBytes": 4546042,
+      "maximumHistoryBytes": 4369156,
+      "resourcePeaks": {
+        "totalDecodedPixels": 23552,
+        "combinedRecords": 8295,
+        "relationships": 8448,
+        "paintOperations": 5,
+        "effectiveRecipes": 23,
+        "libraries": 3,
+        "regionalLayers": 2,
+        "objectOverrides": 3,
+        "paintLayers": 2
+      },
+      "environment": {
+        "browserVersion": "141.0.7390.37",
+        "headless": true,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "release": "7.0.0-1020-azure",
+        "architecture": "x64",
+        "cpuModel": "AMD EPYC 7763 64-Core Processor",
+        "logicalCpus": 4,
+        "totalMemoryBytes": 16760320000,
+        "dpr": 1,
+        "viewport": [
+          1800,
+          1100
+        ]
+      },
+      "panRoutes": [
+        {
+          "cold": true,
+          "elapsedMs": 1928.6172570000053,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1899.1705209999927,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1862.6314360000251,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1875.5697539999965,
+          "registrationExact": true
+        }
+      ],
+      "inputTiming": {
+        "brush": {
+          "samples": 5,
+          "medianMs": 75.69999999998254,
+          "p95Ms": 79.89999999999418,
+          "p95Confidence": "low; five samples"
+        },
+        "camera": {
+          "samples": 5,
+          "medianMs": 90.20000000001164,
+          "p95Ms": 101.09999999997672,
+          "p95Confidence": "low; five samples"
+        }
+      },
+      "brushSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 79.89999999999418,
+          "eventToFrameOpportunityMs": 96.69999999998254
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 76.10000000000582,
+          "eventToFrameOpportunityMs": 85.29999999998836
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 73.39999999999418,
+          "eventToFrameOpportunityMs": 83.19999999998254
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 73,
+          "eventToFrameOpportunityMs": 83.19999999998254
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 75.69999999998254,
+          "eventToFrameOpportunityMs": 84.89999999999418
+        }
+      ],
+      "cameraSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 101.09999999997672,
+          "eventToFrameOpportunityMs": 107
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 90.20000000001164,
+          "eventToFrameOpportunityMs": 95.29999999998836
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 90.20000000001164,
+          "eventToFrameOpportunityMs": 95.20000000001164
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 92.19999999995343,
+          "eventToFrameOpportunityMs": 97.59999999997672
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 89.90000000002328,
+          "eventToFrameOpportunityMs": 94.90000000002328
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "scene": "sparse",
+      "inputSha256": "614a0526f4d9c9f81fffd05201b15d07ff5044f403bc4af07fecae0b5d9de994",
+      "buildings": 2048,
+      "sourceActions": 30,
+      "destinationActions": 4,
+      "undo": 34,
+      "redo": 34,
+      "elapsedSeconds": 224.77410702600002,
+      "maximumWork": {
+        "review": 38798,
+        "apply": 3411371,
+        "independent": 2839967
+      },
+      "maximumArchiveBytes": 4559390,
+      "maximumHistoryBytes": 4369156,
+      "resourcePeaks": {
+        "totalDecodedPixels": 23552,
+        "combinedRecords": 8295,
+        "relationships": 8448,
+        "paintOperations": 5,
+        "effectiveRecipes": 23,
+        "libraries": 3,
+        "regionalLayers": 2,
+        "objectOverrides": 3,
+        "paintLayers": 2
+      },
+      "environment": {
+        "browserVersion": "141.0.7390.37",
+        "headless": true,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "release": "7.0.0-1020-azure",
+        "architecture": "x64",
+        "cpuModel": "AMD EPYC 7763 64-Core Processor",
+        "logicalCpus": 4,
+        "totalMemoryBytes": 16760320000,
+        "dpr": 1,
+        "viewport": [
+          1800,
+          1100
+        ]
+      },
+      "panRoutes": [
+        {
+          "cold": true,
+          "elapsedMs": 1976.940036999993,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1965.4165250000078,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1952.717936000001,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1949.5453179999895,
+          "registrationExact": true
+        }
+      ],
+      "inputTiming": {
+        "brush": {
+          "samples": 5,
+          "medianMs": 78.59999999997672,
+          "p95Ms": 88.79999999998836,
+          "p95Confidence": "low; five samples"
+        },
+        "camera": {
+          "samples": 5,
+          "medianMs": 96.09999999997672,
+          "p95Ms": 105.69999999995343,
+          "p95Confidence": "low; five samples"
+        }
+      },
+      "brushSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 88.79999999998836,
+          "eventToFrameOpportunityMs": 100.89999999999418
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 79.79999999998836,
+          "eventToFrameOpportunityMs": 99.89999999999418
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 77.70000000001164,
+          "eventToFrameOpportunityMs": 87.70000000001164
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 78.59999999997672,
+          "eventToFrameOpportunityMs": 83.19999999998254
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 78,
+          "eventToFrameOpportunityMs": 87.89999999999418
+        }
+      ],
+      "cameraSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 96.09999999997672,
+          "eventToFrameOpportunityMs": 101.79999999998836
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 95.10000000003492,
+          "eventToFrameOpportunityMs": 100.70000000001164
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 98.70000000001164,
+          "eventToFrameOpportunityMs": 105.30000000004657
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 105.69999999995343,
+          "eventToFrameOpportunityMs": 111.19999999995343
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 93.90000000002328,
+          "eventToFrameOpportunityMs": 99
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "scene": "irregular",
+      "inputSha256": "e7f6167137b43b1e0db142c7dd84a29044bf3511dbeabec9f98a94f7836d83dc",
+      "buildings": 2048,
+      "sourceActions": 30,
+      "destinationActions": 4,
+      "undo": 34,
+      "redo": 34,
+      "elapsedSeconds": 209.35185935400003,
+      "maximumWork": {
+        "review": 38798,
+        "apply": 3341448,
+        "independent": 2769798
+      },
+      "maximumArchiveBytes": 4546113,
+      "maximumHistoryBytes": 4369156,
+      "resourcePeaks": {
+        "totalDecodedPixels": 23552,
+        "combinedRecords": 8295,
+        "relationships": 8448,
+        "paintOperations": 5,
+        "effectiveRecipes": 23,
+        "libraries": 3,
+        "regionalLayers": 2,
+        "objectOverrides": 3,
+        "paintLayers": 2
+      },
+      "environment": {
+        "browserVersion": "141.0.7390.37",
+        "headless": true,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "release": "7.0.0-1020-azure",
+        "architecture": "x64",
+        "cpuModel": "AMD EPYC 7763 64-Core Processor",
+        "logicalCpus": 4,
+        "totalMemoryBytes": 16760320000,
+        "dpr": 1,
+        "viewport": [
+          1800,
+          1100
+        ]
+      },
+      "panRoutes": [
+        {
+          "cold": true,
+          "elapsedMs": 1837.4310799999803,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1835.3086940000067,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1845.7313670000003,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1832.1092289999942,
+          "registrationExact": true
+        }
+      ],
+      "inputTiming": {
+        "brush": {
+          "samples": 5,
+          "medianMs": 74.19999999998254,
+          "p95Ms": 87.20000000001164,
+          "p95Confidence": "low; five samples"
+        },
+        "camera": {
+          "samples": 5,
+          "medianMs": 86.90000000002328,
+          "p95Ms": 87.5,
+          "p95Confidence": "low; five samples"
+        }
+      },
+      "brushSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 74.19999999998254,
+          "eventToFrameOpportunityMs": 84.39999999999418
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 87.20000000001164,
+          "eventToFrameOpportunityMs": 98
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 75.10000000000582,
+          "eventToFrameOpportunityMs": 84.39999999999418
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 73.40000000002328,
+          "eventToFrameOpportunityMs": 83.30000000001746
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 71.80000000001746,
+          "eventToFrameOpportunityMs": 83.10000000000582
+        }
+      ],
+      "cameraSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 87.5,
+          "eventToFrameOpportunityMs": 92.39999999996508
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 86.90000000002328,
+          "eventToFrameOpportunityMs": 91.90000000002328
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 87.40000000002328,
+          "eventToFrameOpportunityMs": 92.09999999997672
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 86.69999999995343,
+          "eventToFrameOpportunityMs": 91.39999999996508
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 86.5,
+          "eventToFrameOpportunityMs": 91.39999999996508
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "scene": "village",
+      "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+      "buildings": 13,
+      "sourceActions": 30,
+      "destinationActions": 4,
+      "undo": 34,
+      "redo": 34,
+      "elapsedSeconds": 27.246167182,
+      "maximumWork": {
+        "review": 38798,
+        "apply": 56605,
+        "independent": 26432
+      },
+      "maximumArchiveBytes": 153879,
+      "maximumHistoryBytes": 4367382,
+      "resourcePeaks": {
+        "totalDecodedPixels": 23552,
+        "combinedRecords": 116,
+        "relationships": 0,
+        "paintOperations": 5,
+        "effectiveRecipes": 23,
+        "libraries": 3,
+        "regionalLayers": 2,
+        "objectOverrides": 3,
+        "paintLayers": 2
+      },
+      "environment": {
+        "browserVersion": "142.0.1",
+        "headless": true,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "release": "7.0.0-1020-azure",
+        "architecture": "x64",
+        "cpuModel": "AMD EPYC 7763 64-Core Processor",
+        "logicalCpus": 4,
+        "totalMemoryBytes": 16760315904,
+        "dpr": 1,
+        "viewport": [
+          1800,
+          1100
+        ]
+      },
+      "panRoutes": [
+        {
+          "cold": true,
+          "elapsedMs": 798.6821649999983,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 786.4732169999988,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 813.8405099999982,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 805.1598779999986,
+          "registrationExact": true
+        }
+      ],
+      "inputTiming": {
+        "brush": {
+          "samples": 5,
+          "medianMs": 15,
+          "p95Ms": 19,
+          "p95Confidence": "low; five samples"
+        },
+        "camera": {
+          "samples": 5,
+          "medianMs": 13,
+          "p95Ms": 14,
+          "p95Confidence": "low; five samples"
+        }
+      },
+      "brushSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 15,
+          "eventToFrameOpportunityMs": 34
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 16,
+          "eventToFrameOpportunityMs": 34
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 19,
+          "eventToFrameOpportunityMs": 33
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 15,
+          "eventToFrameOpportunityMs": 34
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 14,
+          "eventToFrameOpportunityMs": 33
+        }
+      ],
+      "cameraSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 13,
+          "eventToFrameOpportunityMs": 32
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 14,
+          "eventToFrameOpportunityMs": 31
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 13,
+          "eventToFrameOpportunityMs": 31
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 12,
+          "eventToFrameOpportunityMs": 31
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 13,
+          "eventToFrameOpportunityMs": 29
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "scene": "connected",
+      "inputSha256": "070dc60da3ec7fb365b0dc90e4c039f1b10ea0bcaed4ba9cefaa056ac4e2641e",
+      "buildings": 2048,
+      "sourceActions": 30,
+      "destinationActions": 4,
+      "undo": 34,
+      "redo": 34,
+      "elapsedSeconds": 140.354728377,
+      "maximumWork": {
+        "review": 38798,
+        "apply": 3340919,
+        "independent": 2769306
+      },
+      "maximumArchiveBytes": 4546042,
+      "maximumHistoryBytes": 4369148,
+      "resourcePeaks": {
+        "totalDecodedPixels": 23552,
+        "combinedRecords": 8295,
+        "relationships": 8448,
+        "paintOperations": 5,
+        "effectiveRecipes": 23,
+        "libraries": 3,
+        "regionalLayers": 2,
+        "objectOverrides": 3,
+        "paintLayers": 2
+      },
+      "environment": {
+        "browserVersion": "142.0.1",
+        "headless": true,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "release": "7.0.0-1020-azure",
+        "architecture": "x64",
+        "cpuModel": "AMD EPYC 9V45 96-Core Processor",
+        "logicalCpus": 4,
+        "totalMemoryBytes": 16760320000,
+        "dpr": 1,
+        "viewport": [
+          1800,
+          1100
+        ]
+      },
+      "panRoutes": [
+        {
+          "cold": true,
+          "elapsedMs": 1036.1388259999949,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1128.7052579999872,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1063.1921910000092,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1145.7402049999946,
+          "registrationExact": true
+        }
+      ],
+      "inputTiming": {
+        "brush": {
+          "samples": 5,
+          "medianMs": 17,
+          "p95Ms": 18,
+          "p95Confidence": "low; five samples"
+        },
+        "camera": {
+          "samples": 5,
+          "medianMs": 14,
+          "p95Ms": 16,
+          "p95Confidence": "low; five samples"
+        }
+      },
+      "brushSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 15,
+          "eventToFrameOpportunityMs": 33
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 14,
+          "eventToFrameOpportunityMs": 33
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 17,
+          "eventToFrameOpportunityMs": 33
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 18,
+          "eventToFrameOpportunityMs": 35
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 17,
+          "eventToFrameOpportunityMs": 34
+        }
+      ],
+      "cameraSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 14,
+          "eventToFrameOpportunityMs": 29
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 14,
+          "eventToFrameOpportunityMs": 32
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 14,
+          "eventToFrameOpportunityMs": 31
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 16,
+          "eventToFrameOpportunityMs": 31
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 12,
+          "eventToFrameOpportunityMs": 31
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "scene": "sparse",
+      "inputSha256": "614a0526f4d9c9f81fffd05201b15d07ff5044f403bc4af07fecae0b5d9de994",
+      "buildings": 2048,
+      "sourceActions": 30,
+      "destinationActions": 4,
+      "undo": 34,
+      "redo": 34,
+      "elapsedSeconds": 173.818188795,
+      "maximumWork": {
+        "review": 38798,
+        "apply": 3411371,
+        "independent": 2839967
+      },
+      "maximumArchiveBytes": 4559390,
+      "maximumHistoryBytes": 4369148,
+      "resourcePeaks": {
+        "totalDecodedPixels": 23552,
+        "combinedRecords": 8295,
+        "relationships": 8448,
+        "paintOperations": 5,
+        "effectiveRecipes": 23,
+        "libraries": 3,
+        "regionalLayers": 2,
+        "objectOverrides": 3,
+        "paintLayers": 2
+      },
+      "environment": {
+        "browserVersion": "142.0.1",
+        "headless": true,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "release": "7.0.0-1020-azure",
+        "architecture": "x64",
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "logicalCpus": 4,
+        "totalMemoryBytes": 16760311808,
+        "dpr": 1,
+        "viewport": [
+          1800,
+          1100
+        ]
+      },
+      "panRoutes": [
+        {
+          "cold": true,
+          "elapsedMs": 1295.373621000006,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1237.7090679999965,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1288.1063840000133,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1300.3571039999952,
+          "registrationExact": true
+        }
+      ],
+      "inputTiming": {
+        "brush": {
+          "samples": 5,
+          "medianMs": 21,
+          "p95Ms": 22,
+          "p95Confidence": "low; five samples"
+        },
+        "camera": {
+          "samples": 5,
+          "medianMs": 20,
+          "p95Ms": 21,
+          "p95Confidence": "low; five samples"
+        }
+      },
+      "brushSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 18,
+          "eventToFrameOpportunityMs": 34
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 19,
+          "eventToFrameOpportunityMs": 34
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 22,
+          "eventToFrameOpportunityMs": 35
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 21,
+          "eventToFrameOpportunityMs": 33
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 21,
+          "eventToFrameOpportunityMs": 33
+        }
+      ],
+      "cameraSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 17,
+          "eventToFrameOpportunityMs": 31
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 18,
+          "eventToFrameOpportunityMs": 32
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 21,
+          "eventToFrameOpportunityMs": 32
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 20,
+          "eventToFrameOpportunityMs": 31
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 20,
+          "eventToFrameOpportunityMs": 32
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "scene": "irregular",
+      "inputSha256": "e7f6167137b43b1e0db142c7dd84a29044bf3511dbeabec9f98a94f7836d83dc",
+      "buildings": 2048,
+      "sourceActions": 30,
+      "destinationActions": 4,
+      "undo": 34,
+      "redo": 34,
+      "elapsedSeconds": 178.36843625600002,
+      "maximumWork": {
+        "review": 38798,
+        "apply": 3341448,
+        "independent": 2769798
+      },
+      "maximumArchiveBytes": 4546113,
+      "maximumHistoryBytes": 4369148,
+      "resourcePeaks": {
+        "totalDecodedPixels": 23552,
+        "combinedRecords": 8295,
+        "relationships": 8448,
+        "paintOperations": 5,
+        "effectiveRecipes": 23,
+        "libraries": 3,
+        "regionalLayers": 2,
+        "objectOverrides": 3,
+        "paintLayers": 2
+      },
+      "environment": {
+        "browserVersion": "142.0.1",
+        "headless": true,
+        "node": "v22.23.5",
+        "platform": "linux",
+        "release": "7.0.0-1020-azure",
+        "architecture": "x64",
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "logicalCpus": 4,
+        "totalMemoryBytes": 16760320000,
+        "dpr": 1,
+        "viewport": [
+          1800,
+          1100
+        ]
+      },
+      "panRoutes": [
+        {
+          "cold": true,
+          "elapsedMs": 1298.91948099999,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1283.451974000025,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1384.4990470000193,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1274.8621459999995,
+          "registrationExact": true
+        }
+      ],
+      "inputTiming": {
+        "brush": {
+          "samples": 5,
+          "medianMs": 22,
+          "p95Ms": 24,
+          "p95Confidence": "low; five samples"
+        },
+        "camera": {
+          "samples": 5,
+          "medianMs": 17,
+          "p95Ms": 20,
+          "p95Confidence": "low; five samples"
+        }
+      },
+      "brushSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 20,
+          "eventToFrameOpportunityMs": 33
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 24,
+          "eventToFrameOpportunityMs": 33
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 22,
+          "eventToFrameOpportunityMs": 33
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 21,
+          "eventToFrameOpportunityMs": 33
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 22,
+          "eventToFrameOpportunityMs": 32
+        }
+      ],
+      "cameraSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 17,
+          "eventToFrameOpportunityMs": 31
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 17,
+          "eventToFrameOpportunityMs": 30
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 20,
+          "eventToFrameOpportunityMs": 30
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 20,
+          "eventToFrameOpportunityMs": 32
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 17,
+          "eventToFrameOpportunityMs": 31
+        }
+      ]
+    }
+  ],
+  "supplements": [
+    {
+      "engine": "chromium",
+      "pressure": [
+        {
+          "id": "editable-1.5m",
+          "inputSha256": "a67aa7876fd31a0c80d05ac06ea390d9559a2f5546143c7e6186796d3a5bcb03",
+          "archiveBytes": 8028813,
+          "decodedPixels": 1500512,
+          "records": 77,
+          "admission": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 273504,
+            "remaining": 5726496
+          },
+          "open": true,
+          "sharedOwnership": true,
+          "edit": "applied",
+          "atomic": true,
+          "saveOpen": true
+        },
+        {
+          "id": "high-pixel-refusal",
+          "inputSha256": "ad9475aa9db0d260fc31ceb1f8c350c9848e038c6681d384a8fa9655219f43a2",
+          "archiveBytes": 18209415,
+          "decodedPixels": 3407872,
+          "records": 81,
+          "admission": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 601794,
+            "remaining": 5398206
+          },
+          "open": true,
+          "sharedOwnership": true,
+          "edit": "refused",
+          "atomic": true,
+          "refusal": "Native download prepared",
+          "saveOpen": true
+        },
+        {
+          "id": "archive-93-percent",
+          "inputSha256": "99f53dfd062721e837f977cead96e9c542da88d737aea18f92fb8c86dd5ceb50",
+          "archiveBytes": 19504443,
+          "decodedPixels": 3650512,
+          "records": 81,
+          "admission": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 643531,
+            "remaining": 5356469
+          },
+          "open": true,
+          "sharedOwnership": true,
+          "edit": "refused",
+          "atomic": true,
+          "refusal": "Native download prepared",
+          "saveOpen": true
+        },
+        {
+          "id": "records-92-percent",
+          "inputSha256": "245100482872ebd81a450685e9d593e0375340140153d00131a985e05712e037",
+          "archiveBytes": 1137249,
+          "decodedPixels": 513,
+          "records": 8472,
+          "admission": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 309871,
+            "remaining": 5690129
+          },
+          "open": true,
+          "sharedOwnership": true,
+          "edit": "applied",
+          "atomic": true,
+          "saveOpen": true
+        }
+      ],
+      "negativeCases": [
+        {
+          "id": "future-domain",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "missing-resource",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "wrong-slot",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "bad-number",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "duplicate-key",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "unsafe-key",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "script",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "external-url",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "executable-svg",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "archive-overflow",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "stale-file",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "stale-desk",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "locked-physical",
+          "expectedRefusal": true,
+          "atomic": true
+        }
+      ],
+      "visual": [
+        {
+          "dpr": 1,
+          "zoom": 1,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 1,
+          "zoom": 4,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 1,
+          "zoom": 8,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 2,
+          "zoom": 1,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 2,
+          "zoom": 4,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 2,
+          "zoom": 8,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        }
+      ],
+      "physical": [
+        {
+          "id": "styled-road-translate",
+          "paletteExact": true,
+          "nodeMirrorExact": true,
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18085,
+            "remaining": 5981915
+          }
+        },
+        {
+          "id": "styled-lake-bank",
+          "paletteExact": true,
+          "nodeMirrorExact": true,
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18085,
+            "remaining": 5981915
+          }
+        }
+      ],
+      "renderParity": {
+        "source": "df437fd612e4b5e331d45034ef4a09bf359e6f08",
+        "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
+        "bytes": 1571410,
+        "stage": "NW-09 development preview",
+        "engine": "chromium",
+        "runId": "48600887892",
+        "attempt": "1",
+        "reference": {
+          "path": "/__w/Mappo/Mappo/artifacts/native-preview/rp10-render-reference-chromium.html",
+          "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+          "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+          "htmlSha256": "a5c6fbd89204f581c2b24b4f04b45a673b0731b632bdd10b8f2a3a6032124bf2",
+          "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+        },
+        "rows": [
+          {
+            "id": "built-in",
+            "dpr": 1,
+            "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "4ef925377fca7668ecd83f59b2d4bb49726141421bd88c3b57a16594f9bd9a0a",
+            "candidatePngSha256": "4ef925377fca7668ecd83f59b2d4bb49726141421bd88c3b57a16594f9bd9a0a"
+          },
+          {
+            "id": "styled",
+            "dpr": 1,
+            "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "455a9ca4c950fa62535e2fb25779b1cd24e3cfb54bc6232438b138ce8d62f1db",
+            "candidatePngSha256": "455a9ca4c950fa62535e2fb25779b1cd24e3cfb54bc6232438b138ce8d62f1db"
+          },
+          {
+            "id": "concave-holed-rotated",
+            "dpr": 1,
+            "inputSha256": "e96506e952af1970282b87e6d1eeed5ce09868eeb84f225d0aa41794e46b50bd",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "e9d816c353b79b6d979e022e380248fe3daee4a1a35bf587bbb4fbc8f21049be",
+            "candidatePngSha256": "e9d816c353b79b6d979e022e380248fe3daee4a1a35bf587bbb4fbc8f21049be"
+          },
+          {
+            "id": "wide-city-edge",
+            "dpr": 1,
+            "inputSha256": "642b984a2b0b9fde0f5c3aa9fedb823201e3ccb853cdb72719e26d7d9ac2c2c6",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "3a06b371cb4850e63c4a224185f572e7c293862812e37e11df29621709f81176",
+            "candidatePngSha256": "3a06b371cb4850e63c4a224185f572e7c293862812e37e11df29621709f81176"
+          },
+          {
+            "id": "wide-region-edge",
+            "dpr": 1,
+            "inputSha256": "93bc2a79ca87d31818281d8dea2ff3b7874918055dfc02c9003e25a3ad6e5204",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "3a06b371cb4850e63c4a224185f572e7c293862812e37e11df29621709f81176",
+            "candidatePngSha256": "3a06b371cb4850e63c4a224185f572e7c293862812e37e11df29621709f81176"
+          },
+          {
+            "id": "wide-object-edge",
+            "dpr": 1,
+            "inputSha256": "50da77f6302bb09081718c2517119086f953824aa2c1b629297bf724e767a641",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "3a06b371cb4850e63c4a224185f572e7c293862812e37e11df29621709f81176",
+            "candidatePngSha256": "3a06b371cb4850e63c4a224185f572e7c293862812e37e11df29621709f81176"
+          },
+          {
+            "id": "warped-overhang",
+            "dpr": 1,
+            "inputSha256": "19bf66ca2b2609569b3ce74b97ac1b53333f388f43bc860c1a19ce4fb65935cd",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "b57aea5494bd0e7cee43d87ba874addc40f4e6c9e6275bd933a82d172aa1e073",
+            "candidatePngSha256": "b57aea5494bd0e7cee43d87ba874addc40f4e6c9e6275bd933a82d172aa1e073"
+          },
+          {
+            "id": "selected-hovered",
+            "dpr": 1,
+            "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "455a9ca4c950fa62535e2fb25779b1cd24e3cfb54bc6232438b138ce8d62f1db",
+            "candidatePngSha256": "455a9ca4c950fa62535e2fb25779b1cd24e3cfb54bc6232438b138ce8d62f1db"
+          },
+          {
+            "id": "built-in",
+            "dpr": 2,
+            "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "7aa7234f4d4520192b10daba8e74096646b26657ec138e81e7da45accc3cf80e",
+            "candidatePngSha256": "7aa7234f4d4520192b10daba8e74096646b26657ec138e81e7da45accc3cf80e"
+          },
+          {
+            "id": "styled",
+            "dpr": 2,
+            "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "efd479e47676be48a3224fefc4f51dfc61037a53a78cef90743077ff72686c7d",
+            "candidatePngSha256": "efd479e47676be48a3224fefc4f51dfc61037a53a78cef90743077ff72686c7d"
+          },
+          {
+            "id": "concave-holed-rotated",
+            "dpr": 2,
+            "inputSha256": "e96506e952af1970282b87e6d1eeed5ce09868eeb84f225d0aa41794e46b50bd",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "e33a12bac0b6848531c6de40db6eb625eed0dd674420bb0aef0da0c4cc6dd7cc",
+            "candidatePngSha256": "e33a12bac0b6848531c6de40db6eb625eed0dd674420bb0aef0da0c4cc6dd7cc"
+          },
+          {
+            "id": "wide-city-edge",
+            "dpr": 2,
+            "inputSha256": "642b984a2b0b9fde0f5c3aa9fedb823201e3ccb853cdb72719e26d7d9ac2c2c6",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "3556bec00301e4acfae0842dd1c8ede8b6f8d01efc68c34d96f75c02bd374e6b",
+            "candidatePngSha256": "3556bec00301e4acfae0842dd1c8ede8b6f8d01efc68c34d96f75c02bd374e6b"
+          },
+          {
+            "id": "wide-region-edge",
+            "dpr": 2,
+            "inputSha256": "93bc2a79ca87d31818281d8dea2ff3b7874918055dfc02c9003e25a3ad6e5204",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "3556bec00301e4acfae0842dd1c8ede8b6f8d01efc68c34d96f75c02bd374e6b",
+            "candidatePngSha256": "3556bec00301e4acfae0842dd1c8ede8b6f8d01efc68c34d96f75c02bd374e6b"
+          },
+          {
+            "id": "wide-object-edge",
+            "dpr": 2,
+            "inputSha256": "50da77f6302bb09081718c2517119086f953824aa2c1b629297bf724e767a641",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "3556bec00301e4acfae0842dd1c8ede8b6f8d01efc68c34d96f75c02bd374e6b",
+            "candidatePngSha256": "3556bec00301e4acfae0842dd1c8ede8b6f8d01efc68c34d96f75c02bd374e6b"
+          },
+          {
+            "id": "warped-overhang",
+            "dpr": 2,
+            "inputSha256": "19bf66ca2b2609569b3ce74b97ac1b53333f388f43bc860c1a19ce4fb65935cd",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "c9f01e02208309731fc0ef8f9df2034167e4258fb256acad512ecb8c1efb9cf1",
+            "candidatePngSha256": "c9f01e02208309731fc0ef8f9df2034167e4258fb256acad512ecb8c1efb9cf1"
+          },
+          {
+            "id": "selected-hovered",
+            "dpr": 2,
+            "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "efd479e47676be48a3224fefc4f51dfc61037a53a78cef90743077ff72686c7d",
+            "candidatePngSha256": "efd479e47676be48a3224fefc4f51dfc61037a53a78cef90743077ff72686c7d"
+          }
+        ],
+        "errors": [],
+        "network": []
+      },
+      "elapsedSeconds": 102.49694101000001
+    },
+    {
+      "engine": "firefox",
+      "pressure": [
+        {
+          "id": "editable-1.5m",
+          "inputSha256": "a67aa7876fd31a0c80d05ac06ea390d9559a2f5546143c7e6186796d3a5bcb03",
+          "archiveBytes": 8028813,
+          "decodedPixels": 1500512,
+          "records": 77,
+          "admission": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 273504,
+            "remaining": 5726496
+          },
+          "open": true,
+          "sharedOwnership": true,
+          "edit": "applied",
+          "atomic": true,
+          "saveOpen": true
+        },
+        {
+          "id": "high-pixel-refusal",
+          "inputSha256": "ad9475aa9db0d260fc31ceb1f8c350c9848e038c6681d384a8fa9655219f43a2",
+          "archiveBytes": 18209415,
+          "decodedPixels": 3407872,
+          "records": 81,
+          "admission": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 601794,
+            "remaining": 5398206
+          },
+          "open": true,
+          "sharedOwnership": true,
+          "edit": "refused",
+          "atomic": true,
+          "refusal": "Native download prepared",
+          "saveOpen": true
+        },
+        {
+          "id": "archive-93-percent",
+          "inputSha256": "99f53dfd062721e837f977cead96e9c542da88d737aea18f92fb8c86dd5ceb50",
+          "archiveBytes": 19504443,
+          "decodedPixels": 3650512,
+          "records": 81,
+          "admission": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 643531,
+            "remaining": 5356469
+          },
+          "open": true,
+          "sharedOwnership": true,
+          "edit": "refused",
+          "atomic": true,
+          "refusal": "Native download prepared",
+          "saveOpen": true
+        },
+        {
+          "id": "records-92-percent",
+          "inputSha256": "245100482872ebd81a450685e9d593e0375340140153d00131a985e05712e037",
+          "archiveBytes": 1137249,
+          "decodedPixels": 513,
+          "records": 8472,
+          "admission": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 309871,
+            "remaining": 5690129
+          },
+          "open": true,
+          "sharedOwnership": true,
+          "edit": "applied",
+          "atomic": true,
+          "saveOpen": true
+        }
+      ],
+      "negativeCases": [
+        {
+          "id": "future-domain",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "missing-resource",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "wrong-slot",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "bad-number",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "duplicate-key",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "unsafe-key",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "script",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "external-url",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "executable-svg",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "archive-overflow",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "stale-file",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "stale-desk",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "locked-physical",
+          "expectedRefusal": true,
+          "atomic": true
+        }
+      ],
+      "visual": [
+        {
+          "dpr": 1,
+          "zoom": 1,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 1,
+          "zoom": 4,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 1,
+          "zoom": 8,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 2,
+          "zoom": 1,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 2,
+          "zoom": 4,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 2,
+          "zoom": 8,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        }
+      ],
+      "physical": [
+        {
+          "id": "styled-road-translate",
+          "paletteExact": true,
+          "nodeMirrorExact": true,
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18085,
+            "remaining": 5981915
+          }
+        },
+        {
+          "id": "styled-lake-bank",
+          "paletteExact": true,
+          "nodeMirrorExact": true,
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18085,
+            "remaining": 5981915
+          }
+        }
+      ],
+      "renderParity": {
+        "source": "df437fd612e4b5e331d45034ef4a09bf359e6f08",
+        "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
+        "bytes": 1571410,
+        "stage": "NW-09 development preview",
+        "engine": "firefox",
+        "runId": "48600887892",
+        "attempt": "1",
+        "reference": {
+          "path": "/__w/Mappo/Mappo/artifacts/native-preview/rp10-render-reference-firefox.html",
+          "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+          "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+          "htmlSha256": "a5c6fbd89204f581c2b24b4f04b45a673b0731b632bdd10b8f2a3a6032124bf2",
+          "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+        },
+        "rows": [
+          {
+            "id": "built-in",
+            "dpr": 1,
+            "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "4859c9a7916c26957827da32a22fdaf7432a80c9202217f14d2b5f8434105cd3",
+            "candidatePngSha256": "4859c9a7916c26957827da32a22fdaf7432a80c9202217f14d2b5f8434105cd3"
+          },
+          {
+            "id": "styled",
+            "dpr": 1,
+            "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "8f0ddc34482677681aa60940751ceb2b72116f9874af82424699c446bb69cb9d",
+            "candidatePngSha256": "8f0ddc34482677681aa60940751ceb2b72116f9874af82424699c446bb69cb9d"
+          },
+          {
+            "id": "concave-holed-rotated",
+            "dpr": 1,
+            "inputSha256": "e96506e952af1970282b87e6d1eeed5ce09868eeb84f225d0aa41794e46b50bd",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "94b729d958a9a71ba6a48f137211f38d2a4b733c487665e289a2b7494ace8d88",
+            "candidatePngSha256": "94b729d958a9a71ba6a48f137211f38d2a4b733c487665e289a2b7494ace8d88"
+          },
+          {
+            "id": "wide-city-edge",
+            "dpr": 1,
+            "inputSha256": "642b984a2b0b9fde0f5c3aa9fedb823201e3ccb853cdb72719e26d7d9ac2c2c6",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "df0bba1464540ce312906a1c7c810b81c47dae1cc69b81d976a43a5834ea943f",
+            "candidatePngSha256": "df0bba1464540ce312906a1c7c810b81c47dae1cc69b81d976a43a5834ea943f"
+          },
+          {
+            "id": "wide-region-edge",
+            "dpr": 1,
+            "inputSha256": "93bc2a79ca87d31818281d8dea2ff3b7874918055dfc02c9003e25a3ad6e5204",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "df0bba1464540ce312906a1c7c810b81c47dae1cc69b81d976a43a5834ea943f",
+            "candidatePngSha256": "df0bba1464540ce312906a1c7c810b81c47dae1cc69b81d976a43a5834ea943f"
+          },
+          {
+            "id": "wide-object-edge",
+            "dpr": 1,
+            "inputSha256": "50da77f6302bb09081718c2517119086f953824aa2c1b629297bf724e767a641",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "df0bba1464540ce312906a1c7c810b81c47dae1cc69b81d976a43a5834ea943f",
+            "candidatePngSha256": "df0bba1464540ce312906a1c7c810b81c47dae1cc69b81d976a43a5834ea943f"
+          },
+          {
+            "id": "warped-overhang",
+            "dpr": 1,
+            "inputSha256": "19bf66ca2b2609569b3ce74b97ac1b53333f388f43bc860c1a19ce4fb65935cd",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "67e3b2b3e9c651a149e52e177f89bb89ac6728132c62265638f83f254bf3e8a2",
+            "candidatePngSha256": "67e3b2b3e9c651a149e52e177f89bb89ac6728132c62265638f83f254bf3e8a2"
+          },
+          {
+            "id": "selected-hovered",
+            "dpr": 1,
+            "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "8f0ddc34482677681aa60940751ceb2b72116f9874af82424699c446bb69cb9d",
+            "candidatePngSha256": "8f0ddc34482677681aa60940751ceb2b72116f9874af82424699c446bb69cb9d"
+          },
+          {
+            "id": "built-in",
+            "dpr": 2,
+            "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "4aefade71544561028543325253aedc7d7cc85b70bdf9b5fd58e9ccb901b6326",
+            "candidatePngSha256": "4aefade71544561028543325253aedc7d7cc85b70bdf9b5fd58e9ccb901b6326"
+          },
+          {
+            "id": "styled",
+            "dpr": 2,
+            "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "d3ad00fbc258e35c7d170f5f4f8395cd67826e0b7dc76228f31a76847865cdba",
+            "candidatePngSha256": "d3ad00fbc258e35c7d170f5f4f8395cd67826e0b7dc76228f31a76847865cdba"
+          },
+          {
+            "id": "concave-holed-rotated",
+            "dpr": 2,
+            "inputSha256": "e96506e952af1970282b87e6d1eeed5ce09868eeb84f225d0aa41794e46b50bd",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "168f8caa8dd53db822efd044e863549f5c6bf85b436f06b9e3bd38867ed5a4c3",
+            "candidatePngSha256": "168f8caa8dd53db822efd044e863549f5c6bf85b436f06b9e3bd38867ed5a4c3"
+          },
+          {
+            "id": "wide-city-edge",
+            "dpr": 2,
+            "inputSha256": "642b984a2b0b9fde0f5c3aa9fedb823201e3ccb853cdb72719e26d7d9ac2c2c6",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "dd3accb0ae67651e8967368fe1d599f800382600e41994dd60170e535b5fc027",
+            "candidatePngSha256": "dd3accb0ae67651e8967368fe1d599f800382600e41994dd60170e535b5fc027"
+          },
+          {
+            "id": "wide-region-edge",
+            "dpr": 2,
+            "inputSha256": "93bc2a79ca87d31818281d8dea2ff3b7874918055dfc02c9003e25a3ad6e5204",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "dd3accb0ae67651e8967368fe1d599f800382600e41994dd60170e535b5fc027",
+            "candidatePngSha256": "dd3accb0ae67651e8967368fe1d599f800382600e41994dd60170e535b5fc027"
+          },
+          {
+            "id": "wide-object-edge",
+            "dpr": 2,
+            "inputSha256": "50da77f6302bb09081718c2517119086f953824aa2c1b629297bf724e767a641",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "dd3accb0ae67651e8967368fe1d599f800382600e41994dd60170e535b5fc027",
+            "candidatePngSha256": "dd3accb0ae67651e8967368fe1d599f800382600e41994dd60170e535b5fc027"
+          },
+          {
+            "id": "warped-overhang",
+            "dpr": 2,
+            "inputSha256": "19bf66ca2b2609569b3ce74b97ac1b53333f388f43bc860c1a19ce4fb65935cd",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "2bc8220ca2c3ca62b915ca9fe5f96780efdc90921798b9e079f476fa56221b48",
+            "candidatePngSha256": "2bc8220ca2c3ca62b915ca9fe5f96780efdc90921798b9e079f476fa56221b48"
+          },
+          {
+            "id": "selected-hovered",
+            "dpr": 2,
+            "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "d3ad00fbc258e35c7d170f5f4f8395cd67826e0b7dc76228f31a76847865cdba",
+            "candidatePngSha256": "d3ad00fbc258e35c7d170f5f4f8395cd67826e0b7dc76228f31a76847865cdba"
+          }
+        ],
+        "errors": [],
+        "network": []
+      },
+      "elapsedSeconds": 121.280126439
+    }
+  ],
+  "measurementScope": "Distinct heterogeneous actions; Node work/timing from exact-source observer mirror, browser input to canvas and two-rAF opportunity; host elapsed includes harness overhead. Not FPS, compositor timing or an unmeasured speedup. Five event samples/category/session; p95 is low confidence. Manual owner visual acceptance and separate release authority remain outstanding."
+}

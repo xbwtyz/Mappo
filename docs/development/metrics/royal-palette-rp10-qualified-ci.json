@@ -1,0 +1,631 @@
+{
+  "run": {
+    "id": 48600887892,
+    "source": "df437fd612e4b5e331d45034ef4a09bf359e6f08",
+    "attempt": 1,
+    "conclusion": "success",
+    "url": "https://github.com/xbwtyz/Mappo/actions/runs/48600887892",
+    "createdAt": "2026-12-10T17:06:47Z",
+    "completedAt": "2026-12-10T17:20:10Z",
+    "wallSeconds": 803
+  },
+  "jobs": [
+    {
+      "id": 149346630179,
+      "name": "Plan exact native qualification",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:06:51Z",
+      "completedAt": "2026-12-10T17:07:14Z",
+      "seconds": 23
+    },
+    {
+      "id": 149346814189,
+      "name": "Successor scout Node (shard 12)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:09:16Z",
+      "seconds": 120
+    },
+    {
+      "id": 149346814236,
+      "name": "Successor scout Node (shard 10)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:08:58Z",
+      "seconds": 102
+    },
+    {
+      "id": 149346814246,
+      "name": "Successor scout Node (shard 1)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:17Z",
+      "completedAt": "2026-12-10T17:11:46Z",
+      "seconds": 269
+    },
+    {
+      "id": 149346814249,
+      "name": "Successor scout Node (shard 9)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:17Z",
+      "completedAt": "2026-12-10T17:09:13Z",
+      "seconds": 116
+    },
+    {
+      "id": 149346814253,
+      "name": "Successor scout Node (shard 13)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:08:41Z",
+      "seconds": 85
+    },
+    {
+      "id": 149346814254,
+      "name": "Successor scout Node (shard 4)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:10:22Z",
+      "seconds": 186
+    },
+    {
+      "id": 149346814271,
+      "name": "Successor scout Node (shard 5)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:09:31Z",
+      "seconds": 135
+    },
+    {
+      "id": 149346814288,
+      "name": "Successor scout Node (shard 11)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:10:08Z",
+      "seconds": 172
+    },
+    {
+      "id": 149346814294,
+      "name": "Successor scout Node (shard 3)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:17Z",
+      "completedAt": "2026-12-10T17:09:41Z",
+      "seconds": 144
+    },
+    {
+      "id": 149346814326,
+      "name": "Successor scout Node (shard 6)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:17Z",
+      "completedAt": "2026-12-10T17:10:25Z",
+      "seconds": 188
+    },
+    {
+      "id": 149346814333,
+      "name": "Successor scout Node (shard 15)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:09:30Z",
+      "seconds": 134
+    },
+    {
+      "id": 149346814345,
+      "name": "Successor scout Node (shard 8)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:10:14Z",
+      "seconds": 178
+    },
+    {
+      "id": 149346814356,
+      "name": "Successor scout Node (shard 2)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:17Z",
+      "completedAt": "2026-12-10T17:10:15Z",
+      "seconds": 178
+    },
+    {
+      "id": 149346814407,
+      "name": "Successor scout Node (shard 14)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:17Z",
+      "completedAt": "2026-12-10T17:10:16Z",
+      "seconds": 179
+    },
+    {
+      "id": 149346814416,
+      "name": "Successor scout Node (shard 16)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:09:37Z",
+      "seconds": 141
+    },
+    {
+      "id": 149346814432,
+      "name": "Successor scout offline browser witnesses (scout)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:12:34Z",
+      "seconds": 318
+    },
+    {
+      "id": 149346814462,
+      "name": "Successor scout offline browser witnesses (current-api-firefox)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:17Z",
+      "completedAt": "2026-12-10T17:18:41Z",
+      "seconds": 684
+    },
+    {
+      "id": 149346814473,
+      "name": "Successor scout offline browser witnesses (current-blockers-chromium)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:17:53Z",
+      "seconds": 637
+    },
+    {
+      "id": 149346814489,
+      "name": "Successor scout offline browser witnesses (current-law-firefox)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:17Z",
+      "completedAt": "2026-12-10T17:15:36Z",
+      "seconds": 499
+    },
+    {
+      "id": 149346814516,
+      "name": "Successor scout offline browser witnesses (current-law-chromium)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:16:51Z",
+      "seconds": 575
+    },
+    {
+      "id": 149346814517,
+      "name": "Successor scout offline browser witnesses (current-api-chromium)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:15:45Z",
+      "seconds": 509
+    },
+    {
+      "id": 149346814518,
+      "name": "Successor scout offline browser witnesses (palette-rp10-chromium-connected)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:11:30Z",
+      "seconds": 254
+    },
+    {
+      "id": 149346814537,
+      "name": "Successor scout offline browser witnesses (palette-rp10-chromium-irregular)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:11:27Z",
+      "seconds": 251
+    },
+    {
+      "id": 149346814544,
+      "name": "Successor scout offline browser witnesses (current-blockers-firefox)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:17Z",
+      "completedAt": "2026-12-10T17:13:51Z",
+      "seconds": 394
+    },
+    {
+      "id": 149346814545,
+      "name": "Successor scout offline browser witnesses (current-playability-firefox-sparse)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:17Z",
+      "completedAt": "2026-12-10T17:15:37Z",
+      "seconds": 500
+    },
+    {
+      "id": 149346814578,
+      "name": "Successor scout offline browser witnesses (palette-rp10-chromium-sparse)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:11:42Z",
+      "seconds": 266
+    },
+    {
+      "id": 149346814583,
+      "name": "Successor scout offline browser witnesses (palette-rp10-firefox-supplement)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:09:59Z",
+      "seconds": 163
+    },
+    {
+      "id": 149346814592,
+      "name": "Successor scout offline browser witnesses (palette-rp10-chromium-village)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:08:28Z",
+      "seconds": 72
+    },
+    {
+      "id": 149346814615,
+      "name": "Successor scout offline browser witnesses (palette-rp10-firefox-irregular)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:11:09Z",
+      "seconds": 233
+    },
+    {
+      "id": 149346814636,
+      "name": "Successor scout offline browser witnesses (current-playability-chromium-connected)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:17Z",
+      "completedAt": "2026-12-10T17:13:46Z",
+      "seconds": 389
+    },
+    {
+      "id": 149346814642,
+      "name": "Successor scout offline browser witnesses (current-playability-firefox-edited-courtyard)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:13:44Z",
+      "seconds": 388
+    },
+    {
+      "id": 149346814643,
+      "name": "Successor scout offline browser witnesses (palette-rp10-chromium-supplement)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:09:39Z",
+      "seconds": 143
+    },
+    {
+      "id": 149346814650,
+      "name": "Successor scout offline browser witnesses (current-playability-chromium-sparse)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:14:29Z",
+      "seconds": 433
+    },
+    {
+      "id": 149346814669,
+      "name": "Successor scout offline browser witnesses (palette-rp10-firefox-connected)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:10:21Z",
+      "seconds": 185
+    },
+    {
+      "id": 149346814673,
+      "name": "Successor scout offline browser witnesses (palette-rp10-firefox-sparse)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:10:56Z",
+      "seconds": 220
+    },
+    {
+      "id": 149346814676,
+      "name": "Successor scout Node (shard 7)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:09:15Z",
+      "seconds": 119
+    },
+    {
+      "id": 149346814758,
+      "name": "Successor scout offline browser witnesses (current-playability-firefox-connected)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:16Z",
+      "completedAt": "2026-12-10T17:13:59Z",
+      "seconds": 403
+    },
+    {
+      "id": 149346814778,
+      "name": "Successor scout offline browser witnesses (current-playability-chromium-edited-courtyard)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:18Z",
+      "completedAt": "2026-12-10T17:13:23Z",
+      "seconds": 365
+    },
+    {
+      "id": 149346815514,
+      "name": "Successor scout offline browser witnesses (palette-rp10-firefox-village)",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:07:17Z",
+      "completedAt": "2026-12-10T17:08:26Z",
+      "seconds": 69
+    },
+    {
+      "id": 149351865333,
+      "name": "Successor scout combined evidence completeness",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T17:18:43Z",
+      "completedAt": "2026-12-10T17:20:08Z",
+      "seconds": 85
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16432820034,
+      "name": "successor-browser-48600887892-1-current-playability-chromium-sparse",
+      "bytes": 741821,
+      "digest": "sha256:8dce3ea15de8efc4f6e522bd9dd12f73fe2fb29031ff71289da4ee7446963696",
+      "expiresAt": "2026-12-24T17:14:26Z"
+    },
+    {
+      "id": 16432740759,
+      "name": "successor-browser-48600887892-1-current-law-chromium",
+      "bytes": 1976933,
+      "digest": "sha256:73a4c53c261cd554e9b2a198b059b29d0725830ad31e71400add815f143a4fbf",
+      "expiresAt": "2026-12-24T17:16:48Z"
+    },
+    {
+      "id": 16432655089,
+      "name": "successor-browser-48600887892-1-current-playability-chromium-connected",
+      "bytes": 746023,
+      "digest": "sha256:973bd7d195eb32e2f140c897acefa12490e86cdf8ae2161bb58b5edc5965a9e9",
+      "expiresAt": "2026-12-24T17:13:41Z"
+    },
+    {
+      "id": 16432490082,
+      "name": "successor-browser-48600887892-1-palette-rp10-firefox-village",
+      "bytes": 415782,
+      "digest": "sha256:29d9abd9bc40cd1249548ab1dad7729e939574b9f3b1d69184a0b868ecb0df6d",
+      "expiresAt": "2026-12-24T17:08:22Z"
+    },
+    {
+      "id": 16432386027,
+      "name": "successor-browser-48600887892-1-scout",
+      "bytes": 743274,
+      "digest": "sha256:8a5f9db1d66956ddb98b37d52eb3052f14981cbb54f3deecf87352be13363c39",
+      "expiresAt": "2026-12-24T17:12:31Z"
+    },
+    {
+      "id": 16432291478,
+      "name": "successor-browser-48600887892-1-current-api-chromium",
+      "bytes": 1126644,
+      "digest": "sha256:e28d5c07ac1438e5028c46c741a1da49f3cc1f04755284e935d5b4db8bd98b47",
+      "expiresAt": "2026-12-24T17:15:41Z"
+    },
+    {
+      "id": 16432270583,
+      "name": "successor-report-48600887892-1-10",
+      "bytes": 921,
+      "digest": "sha256:0a07ccb4302d17c37b4e5ea9114982f0df270c78af0c80000075fa6cbbe559c3",
+      "expiresAt": "2026-12-24T17:08:54Z"
+    },
+    {
+      "id": 16432255791,
+      "name": "successor-report-48600887892-1-13",
+      "bytes": 948,
+      "digest": "sha256:f44f9e5f2a033dc9581580a38de9f8317484013a0161e519fe09933805885042",
+      "expiresAt": "2026-12-24T17:08:39Z"
+    },
+    {
+      "id": 16432151004,
+      "name": "successor-report-48600887892-1-2",
+      "bytes": 645,
+      "digest": "sha256:a3e5a7578dd2f3ec6d187f0578c38c02d00b01b96103f599448edd4e7cd0c679",
+      "expiresAt": "2026-12-24T17:10:11Z"
+    },
+    {
+      "id": 16431961081,
+      "name": "successor-browser-48600887892-1-palette-rp10-chromium-connected",
+      "bytes": 416075,
+      "digest": "sha256:ef099e5288ff0f1f9021e52cea0bebc78070b35c343e54fdce70bf953685e856",
+      "expiresAt": "2026-12-24T17:11:28Z"
+    },
+    {
+      "id": 16431941010,
+      "name": "successor-browser-48600887892-1-palette-rp10-firefox-irregular",
+      "bytes": 415983,
+      "digest": "sha256:488b07ad6721b38f2abf22818f3f4a9805faceee6b2e36432b3467447208eb5b",
+      "expiresAt": "2026-12-24T17:11:04Z"
+    },
+    {
+      "id": 16431926182,
+      "name": "successor-plan-48600887892-1",
+      "bytes": 8309,
+      "digest": "sha256:dc11ea867cbb2a952ba1f09d004eebec369f3d7f4a63b0381f3eb7c36af23d40",
+      "expiresAt": "2026-12-24T17:07:09Z"
+    },
+    {
+      "id": 16431802137,
+      "name": "successor-combined-evidence-48600887892-1",
+      "bytes": 2914,
+      "digest": "sha256:418f64aabf0289a613aa7e64b6170908714a7ebf9143bff9ea1c336f1f30936e",
+      "expiresAt": "2026-12-24T17:20:05Z"
+    },
+    {
+      "id": 16431753445,
+      "name": "successor-browser-48600887892-1-current-playability-firefox-edited-courtyard",
+      "bytes": 840796,
+      "digest": "sha256:b5ad6ac41562331d960c1919693d999fee5bd31f5ee364b2d88769ef641cb238",
+      "expiresAt": "2026-12-24T17:13:40Z"
+    },
+    {
+      "id": 16431603261,
+      "name": "successor-browser-48600887892-1-palette-rp10-chromium-irregular",
+      "bytes": 416144,
+      "digest": "sha256:1905e1b5c6826ca09557a5eccb6ca3345d75e4b9a7627c8e60431ac4c8246942",
+      "expiresAt": "2026-12-24T17:11:24Z"
+    },
+    {
+      "id": 16431589726,
+      "name": "successor-browser-48600887892-1-current-blockers-chromium",
+      "bytes": 988870,
+      "digest": "sha256:dbe3dcd9b42bf5bb8e469e7db5d998821b30161e09644d34b6cbda3ba99609cf",
+      "expiresAt": "2026-12-24T17:17:47Z"
+    },
+    {
+      "id": 16431558133,
+      "name": "successor-report-48600887892-1-11",
+      "bytes": 803,
+      "digest": "sha256:85a29cc6ae9fd918d6fb1634f69b6dee2b47fc45ed6652f6187fb6f5a2895bc4",
+      "expiresAt": "2026-12-24T17:10:05Z"
+    },
+    {
+      "id": 16431529615,
+      "name": "successor-browser-48600887892-1-current-api-firefox",
+      "bytes": 1237454,
+      "digest": "sha256:fc23d28747640fccddd5c10809b5e4a7bcc2949cb8bf37fe01780653065e20c1",
+      "expiresAt": "2026-12-24T17:18:36Z"
+    },
+    {
+      "id": 16431503397,
+      "name": "successor-report-48600887892-1-12",
+      "bytes": 843,
+      "digest": "sha256:3e4131c8bd2baf5cda76ab891c4050e425ee55e38cbaf7a5c8f6af160f8939a5",
+      "expiresAt": "2026-12-24T17:09:13Z"
+    },
+    {
+      "id": 16431498555,
+      "name": "successor-report-48600887892-1-5",
+      "bytes": 852,
+      "digest": "sha256:f1399de98bc1bd02a2cd3344efc55fbf563a1ce5ed4b2e3aa972172353f8a5b2",
+      "expiresAt": "2026-12-24T17:09:27Z"
+    },
+    {
+      "id": 16431498551,
+      "name": "successor-report-48600887892-1-15",
+      "bytes": 943,
+      "digest": "sha256:74cd4d23de9d9352670897973694890c044d6af740d66824b57f21644a48c361",
+      "expiresAt": "2026-12-24T17:09:27Z"
+    },
+    {
+      "id": 16431448356,
+      "name": "successor-browser-48600887892-1-palette-rp10-chromium-supplement",
+      "bytes": 2103324,
+      "digest": "sha256:152d2cf02e507cd70c73ee7e4677c45a0953c8c7fe327d37f03e17f8d27d5ef9",
+      "expiresAt": "2026-12-24T17:09:36Z"
+    },
+    {
+      "id": 16431413757,
+      "name": "successor-browser-48600887892-1-current-playability-chromium-edited-courtyard",
+      "bytes": 741414,
+      "digest": "sha256:1f3059916fb9498d326d8da4f2eedd75b81f140e202067298dc5d736ca56a4f5",
+      "expiresAt": "2026-12-24T17:13:20Z"
+    },
+    {
+      "id": 16431413237,
+      "name": "successor-report-48600887892-1-4",
+      "bytes": 811,
+      "digest": "sha256:72eb0350c3b8ea769751707cb122b21ddbe43d065791aa23db15df1b36334370",
+      "expiresAt": "2026-12-24T17:10:19Z"
+    },
+    {
+      "id": 16431353354,
+      "name": "successor-report-48600887892-1-14",
+      "bytes": 924,
+      "digest": "sha256:6ea9876651241a5d6dfea154e2a9deca6dd1d2c9256f48bcea87683567ac9fd2",
+      "expiresAt": "2026-12-24T17:10:11Z"
+    },
+    {
+      "id": 16431338190,
+      "name": "successor-report-48600887892-1-16",
+      "bytes": 766,
+      "digest": "sha256:bccfb34b6efa08b45ad592865fe06b5d19a33e0001c0ed9beeb8b005c02cc581",
+      "expiresAt": "2026-12-24T17:09:32Z"
+    },
+    {
+      "id": 16431123688,
+      "name": "successor-report-48600887892-1-8",
+      "bytes": 894,
+      "digest": "sha256:44ce2e91014ae25a6e45a4f650e6e475e33c480e0f57fcd10a352d0f11ff6d20",
+      "expiresAt": "2026-12-24T17:10:11Z"
+    },
+    {
+      "id": 16430937138,
+      "name": "successor-browser-48600887892-1-palette-rp10-firefox-connected",
+      "bytes": 415964,
+      "digest": "sha256:5292b18c5d36ad6d2973fd7b86bbc86d7dce0d739b79bb8e4b0d8c33d916ad41",
+      "expiresAt": "2026-12-24T17:10:18Z"
+    },
+    {
+      "id": 16430923166,
+      "name": "successor-browser-48600887892-1-current-playability-firefox-connected",
+      "bytes": 844604,
+      "digest": "sha256:b7513492183b71637401d2bb53817a273c47b4a1eb954aa8f473934ce688e88f",
+      "expiresAt": "2026-12-24T17:13:55Z"
+    },
+    {
+      "id": 16430917703,
+      "name": "successor-report-48600887892-1-6",
+      "bytes": 899,
+      "digest": "sha256:1f36b6b2761f0ed7cbcf2613d70a9f77a5498e0146abe21451dc73f12a683708",
+      "expiresAt": "2026-12-24T17:10:20Z"
+    },
+    {
+      "id": 16430883083,
+      "name": "successor-browser-48600887892-1-palette-rp10-chromium-sparse",
+      "bytes": 416138,
+      "digest": "sha256:a3e5683f9e1e81841184c4a8f92a59a1fe5a1135ceb58d678af1475ac8596172",
+      "expiresAt": "2026-12-24T17:11:39Z"
+    },
+    {
+      "id": 16430647244,
+      "name": "successor-browser-48600887892-1-palette-rp10-chromium-village",
+      "bytes": 415912,
+      "digest": "sha256:ceb2a01922039024811ccb31c0fcdddb83b7911f51390ad1c222a26abf34f33d",
+      "expiresAt": "2026-12-24T17:08:24Z"
+    },
+    {
+      "id": 16430613971,
+      "name": "successor-browser-48600887892-1-current-law-firefox",
+      "bytes": 2362898,
+      "digest": "sha256:981de9d2a34f0b6902571aef41ab02a3061ae189886c866a74016dda61233e79",
+      "expiresAt": "2026-12-24T17:15:30Z"
+    },
+    {
+      "id": 16430562958,
+      "name": "successor-browser-48600887892-1-current-blockers-firefox",
+      "bytes": 814856,
+      "digest": "sha256:508983490dc3f71847f403e9cd23602965001ef5946bc68088b56efd620d055e",
+      "expiresAt": "2026-12-24T17:13:48Z"
+    },
+    {
+      "id": 16430548179,
+      "name": "successor-report-48600887892-1-3",
+      "bytes": 647,
+      "digest": "sha256:3b0fcb6c2ec9acba8607d2771f7b1804625bda180e750b231acedbc3f7b63d5b",
+      "expiresAt": "2026-12-24T17:09:36Z"
+    },
+    {
+      "id": 16430463833,
+      "name": "successor-browser-48600887892-1-current-playability-firefox-sparse",
+      "bytes": 1060817,
+      "digest": "sha256:ccef23cc0cb82edc1679397ff8ca7ef14aa4dc27bd1d79c918340e1ccdca7674",
+      "expiresAt": "2026-12-24T17:15:32Z"
+    },
+    {
+      "id": 16430398438,
+      "name": "successor-browser-48600887892-1-palette-rp10-firefox-sparse",
+      "bytes": 415982,
+      "digest": "sha256:27fce3cb18fba214559ad5c12d3f2e1ffd11423607323381c6ffe5a0289ad965",
+      "expiresAt": "2026-12-24T17:10:50Z"
+    },
+    {
+      "id": 16430348673,
+      "name": "successor-report-48600887892-1-1",
+      "bytes": 648,
+      "digest": "sha256:eb9b0eb70008d1e8623c0085a501fdcc397b26e4042adb0fea879b635ad6339b",
+      "expiresAt": "2026-12-24T17:11:41Z"
+    },
+    {
+      "id": 16430267814,
+      "name": "successor-report-48600887892-1-7",
+      "bytes": 890,
+      "digest": "sha256:20bc3ec8a5bd157a85a9fe847e0d0831b6ef44f9b8707bbaf858d96ecc5989a8",
+      "expiresAt": "2026-12-24T17:09:12Z"
+    },
+    {
+      "id": 16430243454,
+      "name": "successor-report-48600887892-1-9",
+      "bytes": 844,
+      "digest": "sha256:06865f8c95a4bdf5e3dcd0b4cf7686e5bea10f0c137b317e1585d7860a72c292",
+      "expiresAt": "2026-12-24T17:09:07Z"
+    },
+    {
+      "id": 16430173702,
+      "name": "successor-browser-48600887892-1-palette-rp10-firefox-supplement",
+      "bytes": 2614322,
+      "digest": "sha256:8b74a357cf95ceb9d20f3160d670abe43227e947fae90aa94bd9bb31de7460d1",
+      "expiresAt": "2026-12-24T17:09:55Z"
+    }
+  ]
+}
