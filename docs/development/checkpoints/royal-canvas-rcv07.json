@@ -12,12 +12,12 @@
     "conclusion": "success"
   },
   "candidate": {
-    "sha256": "abb217840d7c9983665c3dc3587bd92f661bafb19aa570fbbc0fe18e6d026b4a",
-    "bytes": 1642876,
-    "baselineSha256": "0c481cdf821fca73c9226e31690e44d49d612176e06aec94816bb8f0b267c409",
-    "reason": "Normalize drawn scatter polygon winding in the UI; strict geometry and original RCV07 sealed build remain unchanged."
+    "sha256": "7779ae78e0e62943c299d03863cbdabe8faffc5440c63fb51ea382f35277bcbb",
+    "bytes": 1644605,
+    "baselineSha256": "abb217840d7c9983665c3dc3587bd92f661bafb19aa570fbbc0fe18e6d026b4a",
+    "reason": "Owner-approved live filled polygon previews, E finish-only, retained pending masks and north-up builtin pine presentation; no data or physical-law change."
   },
-  "status": "Polygon winding correction locally verified; exact published-source qualification pending.",
+  "status": "Owner-approved drawing controls locally verified; exact published-source qualification pending.",
   "scope": [
     "Deterministic painted distributions and weighted built-in/decorative-stamp variants",
     "Conservative physical/protected/custom exclusions, ordered erasing and stable suppression",
@@ -199,5 +199,29 @@
       "originalFileUnchanged": true,
       "storage": "Private owner deliverable; no user save or draft committed to repository."
     }
+  },
+  "drawingControls": {
+    "approval": "Owner explicitly selected all four recommended behaviors: filled cursor-following polygon, E finish-only, persistent pending areas, global north-up builtin pine appearance.",
+    "scope": [
+      "Live filled polygon and cursor-following edge",
+      "E/Enter/Finish shape completes drawing without Review or Apply",
+      "Pending paint/erase/exclusion overlays remain after pointer release and Stop drawing; Apply/Cancel/reload clears pending overlays",
+      "Cancel returns to accepted source settings",
+      "Builtin pine appearance always north-up; pine rotation controls display locked0; other variants retain rotation"
+    ],
+    "preserved": "Accepted scatter state and derived positions/identities/angles, physical city, formats, caps, renderer references and all39 workers remain. Pine orientation is presentation-only; existing stored angle ranges are retained.",
+    "node": {
+      "workbench": 22,
+      "historicalSeals": 2,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "status": "Local22 workbench plus2 historical checks, both real browser journeys and all32 retained pixel comparisons passed; exact published-source hosted qualification pending.",
+    "browsers": [
+      "chromium",
+      "firefox"
+    ],
+    "pixelComparisons": 32
   }
 }

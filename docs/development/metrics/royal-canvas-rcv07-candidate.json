@@ -21,16 +21,34 @@
   "existingLimitsChanged": false,
   "rcv05": "Pending; not included",
   "currentUiCandidate": {
-    "sha256": "abb217840d7c9983665c3dc3587bd92f661bafb19aa570fbbc0fe18e6d026b4a",
-    "bytes": 1642876,
-    "baselineSha256": "0c481cdf821fca73c9226e31690e44d49d612176e06aec94816bb8f0b267c409",
-    "reason": "Normalize drawn scatter polygon winding in the UI; strict geometry and original RCV07 sealed build remain unchanged."
+    "sha256": "7779ae78e0e62943c299d03863cbdabe8faffc5440c63fb51ea382f35277bcbb",
+    "bytes": 1644605,
+    "baselineSha256": "abb217840d7c9983665c3dc3587bd92f661bafb19aa570fbbc0fe18e6d026b4a",
+    "reason": "Owner-approved live filled polygon previews, E finish-only, retained pending masks and north-up builtin pine presentation; no data or physical-law change."
   },
   "currentUiReference": {
-    "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv07-winding/rp10-render-reference-winding-seal.html",
+    "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv07-controls/rp10-render-reference-controls-seal.html",
     "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
     "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
-    "htmlSha256": "382d57057d0b945b1fdc67eaceb24c7ef3359c4b907185c838441fc699119af2",
+    "htmlSha256": "03beffa11741aedefc1b81ded85a7b365bbb8fc66c41cc4f984211eb89a27ac3",
     "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
-  }
+  },
+  "uiHistory": [
+    {
+      "source": "b54c6a4de7331aa422f29972916caa765775521a",
+      "candidate": {
+        "sha256": "abb217840d7c9983665c3dc3587bd92f661bafb19aa570fbbc0fe18e6d026b4a",
+        "bytes": 1642876,
+        "baselineSha256": "0c481cdf821fca73c9226e31690e44d49d612176e06aec94816bb8f0b267c409",
+        "reason": "Normalize drawn scatter polygon winding in the UI; strict geometry and original RCV07 sealed build remain unchanged."
+      },
+      "reference": {
+        "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv07-winding/rp10-render-reference-winding-seal.html",
+        "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+        "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+        "htmlSha256": "382d57057d0b945b1fdc67eaceb24c7ef3359c4b907185c838441fc699119af2",
+        "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+      }
+    }
+  ]
 }

@@ -8,6 +8,7 @@ export function nwScatterPresentation(state,project,palette=null){
  let cache=NW_SCATTER_SCENES.get(state);if(cache?.has(project))return cache.get(project);const value=nwEvaluateScatter(state,project,nwCreateStructureMeter(),palette);
  if(Object.isFrozen(state)&&Object.isFrozen(project)){if(!cache){cache=new WeakMap();NW_SCATTER_SCENES.set(state,cache);}for(const row of value.instances)Object.freeze(row);Object.freeze(value.instances);cache.set(project,value);}return value;
 }
+export function nwScatterDrawRotation(instance){return instance.appearance.kind==='builtin'&&instance.appearance.key==='pine'?0:-instance.rotationDegrees*Math.PI/180;}
 export function nwDrawScatter(ctx,state,project,palette,view){
  const data=nwScatterPresentation(state,project,palette),{camera,width,height}=view,meter=nwCreateStructureMeter(),zoom=camera.zoom;let entities=null;
  for(const i of data.instances){const x=width/2+(i.x-camera.x)*zoom,y=height/2-(i.y-camera.y)*zoom,r=i.radius*zoom;if(x+r<0||x-r>width||y+r<0||y-r>height)continue;
@@ -16,7 +17,7 @@ export function nwDrawScatter(ctx,state,project,palette,view){
    const def=entities.get(i.appearance.definitionId),local=def.geometry.polygons.map(p=>({outer:p.outer.map(v=>({x:v.x*i.scale,y:v.y*i.scale})),holes:p.holes.map(ring=>ring.map(v=>({x:v.x*i.scale,y:v.y*i.scale})))})),pose={x:i.x,y:i.y,z:0,rotation:i.rotationDegrees*Math.PI/180},visual={geometry:{kind:'localArea',polygons:local,transform:pose}},polygons=nwGeometryWorldPolygons(visual,meter),image=nwResolveImagery(def,entities,meter);
    if(image){const original=nwImagePlacement(def,meter,image),placement={...original,...Object.fromEntries(['x','y','ux','uy','vx','vy'].map(k=>[k,original[k]*i.scale]))};nwDrawImageFacade(ctx,{polygons,imagery:image,imagePlacement:placement,imageAngle:pose.rotation,imagePose:pose},camera,width,height);}else{ctx.save();ctx.beginPath();for(const p of polygons)for(const ring of [p.outer,...p.holes]){ring.forEach((v,k)=>{const px=width/2+(v.x-camera.x)*zoom,py=height/2-(v.y-camera.y)*zoom;k?ctx.lineTo(px,py):ctx.moveTo(px,py);});ctx.closePath();}ctx.fillStyle='#7f8263';ctx.fill('evenodd');ctx.restore();}continue;
   }
-  ctx.save();ctx.translate(x,y);ctx.rotate(-i.rotationDegrees*Math.PI/180);ctx.scale(r,r);const circle=(x,y,r,color)=>{ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();};
+  ctx.save();ctx.translate(x,y);ctx.rotate(nwScatterDrawRotation(i));ctx.scale(r,r);const circle=(x,y,r,color)=>{ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();};
   circle(.1,.1,.8,'rgba(43,51,35,.14)');const key=i.appearance.key;
   if(key==='oak'){circle(0,0,.92,'#426744');circle(-.2,-.22,.58,'#668747');circle(.24,-.12,.55,'#789651');circle(.03,.25,.53,'#527a47');circle(-.1,-.28,.29,'#87a75c');}
   else if(key==='pine'){ctx.beginPath();ctx.moveTo(0,-.92);ctx.lineTo(.72,.58);ctx.lineTo(.18,.45);ctx.lineTo(.48,.8);ctx.lineTo(-.48,.8);ctx.lineTo(-.18,.45);ctx.lineTo(-.72,.58);ctx.closePath();ctx.fillStyle='#356b5b';ctx.fill();ctx.beginPath();ctx.moveTo(0,-.75);ctx.lineTo(.1,.6);ctx.lineTo(-.55,.5);ctx.closePath();ctx.fillStyle='#568c68';ctx.fill();}
