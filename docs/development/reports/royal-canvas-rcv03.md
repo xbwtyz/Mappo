@@ -76,3 +76,12 @@ As in owner-cited `d60665a`, preserve the historical reference while giving the 
 The owner requested lifting the CI time window. Native Node/browser qualification job wall caps change15 to30 minutes; Grand stays30, planning/aggregation stay5. This bound prevents indefinitely hung jobs and caps runner use; it is not an application capacity. Extra job time covers setup and several retained campaigns. All39 workers and strict same-source/run/build/attempt acceptance remain. RP-10 scenario acceptance remains900 seconds and individual browser actions remain15 seconds. This workflow change cannot extend already-running jobs; the next exact-source gate gets the new window.
 
 Focused validation: four selected workflow/concurrency tests passed; all60 imagery Node tests passed with0 skipped/TODO. Both imagery and courtyard browser witnesses passed directly in Chromium (6.721s/6.492s) and Firefox (7.922s/9.382s), with0 page errors. Full corrected-source hosted qualification remains mandatory and pending.
+
+
+## Illustrated-stamp harness correction
+
+[Run48633579602](https://github.com/xbwtyz/Mappo/actions/runs/48633579602), source `6be3bea1fa7561468ee541c8301dc6268dc5c92e`, passed the corrected imagery and courtyard witnesses in both browsers, then both current-law lanes failed with `ReferenceError: entity is not defined` in illustrated-stamp setup. The preceding correction used an overly broad text replacement and accidentally inserted courtyard-only setup into a second function. This was an agent-introduced test harness error, not a timeout or application failure.
+
+Restore the entire illustrated witness exactly from `f36edd56`, preserving its16 transaction proofs and every receipt/assertion. An exported-function diff audit against that source confirms only the intended imagery and artwork functions remain changed. No production code, app build, workflow, test inventory or limits change. The owner reported fire immediately after RCV-04 green; no RCV-04 implementation started and that batch remains paused. Targeted illustrated witnesses run in both browsers before the fresh same-source full qualification; partial earlier successes are not acceptance evidence.
+
+Both focused illustrated witnesses passed: Chromium6.180s, Firefox9.434s,16 proofs each and0 page errors. Build verification retains SHA256 `af41c9b6fbd056223937d791887ade7357212f418361cac1c1810773d4589deb`. Hosted correction qualification remains pending.

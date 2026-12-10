@@ -17,7 +17,7 @@
     "sha256": "af41c9b6fbd056223937d791887ade7357212f418361cac1c1810773d4589deb",
     "bytes": 1581847
   },
-  "status": "Ground implementation and focused evidence complete. Initial hosted source has stale flat-ground imagery assertions; corrected-source hosted qualification pending.",
+  "status": "Initial flat-ground assertion fixed; subsequent qualification exposed an accidental illustrated-stamp harness edit. Original illustrated witness restored exactly; corrected-source full qualification pending.",
   "report": "../reports/royal-canvas-rcv03.md",
   "evidence": {
     "groundBrowsers": [
@@ -111,6 +111,33 @@
         }
       },
       "browserErrors": 0
+    }
+  },
+  "illustratedHarnessCorrection": {
+    "failedSource": "6be3bea1fa7561468ee541c8301dc6268dc5c92e",
+    "run": 48633579602,
+    "failedJobs": [
+      149464231950,
+      149464232092
+    ],
+    "cause": "Previous broad text replacement inserted courtyard setup into qualifyIllustratedBrowser, where entity is undefined. Both browsers passed corrected imagery/artwork then failed illustrated setup.",
+    "correction": "Restore the complete illustrated witness byte-for-byte from f36edd56; preserve all assertions and actions. Audit confirms only intended qualifyImageryBrowser/qualifyArtworkBrowser differ from that source.",
+    "runtimeChanged": false,
+    "rcv04": "Owner green superseded by immediate fire; no RCV-04 implementation started.",
+    "fullGate": "Fresh exact-source qualification required; no reuse of partial earlier successes.",
+    "focusedChecks": {
+      "chromium": {
+        "passed": true,
+        "elapsedMs": 6180,
+        "proofs": 16
+      },
+      "firefox": {
+        "passed": true,
+        "elapsedMs": 9434,
+        "proofs": 16
+      },
+      "pageErrors": 0,
+      "runtimeSha256": "af41c9b6fbd056223937d791887ade7357212f418361cac1c1810773d4589deb"
     }
   }
 }
