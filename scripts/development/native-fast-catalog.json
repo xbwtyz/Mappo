@@ -945,7 +945,8 @@
         "RP-05 brush samples preserve coverage and reject overflow without dropping a point",
         "RP-05 polygon, brush and erase retain order through atomic history and portable admission",
         "RP-06 road texture frames keep cumulative metre phase through bends and reversed carriers",
-        "RP-06 mixed junction styles follow physical incident IDs and explicit overrides remain inspectable"
+        "RP-06 mixed junction styles follow physical incident IDs and explicit overrides remain inspectable",
+        "RP-07 shoreline paths preserve ordered outer rings, island rings and independent material state"
       ],
       "deferred": ["RP-02 a styled actual 2048-building city still supports physical Apply and history"]
     }

@@ -208,3 +208,35 @@ built-in appearance when no material is assigned.
 
 The rendering behavior uses the existing recipe and archive grammar.
 Shoreline edges remain in RP-07.
+
+## RP-07 water fills and shores
+
+River, lake and ocean fills retain independent recipes. Their opacity
+reveals the accepted ground and decorative paint beneath the water.
+Regional fills and explicit object overrides retain the existing
+precedence. Styled water bodies use fill masks from their physical
+polygons, including islands and separate parts.
+
+Choose **Water shore** in Palette and set width in metres and side.
+**Land** extends the full treatment width onto dry land. At an island it
+extends into the island. **Water** extends into the wet side.
+**Center** splits its declared width equally across the physical boundary.
+Shore materials draw after water fills and before roads, bridges and
+buildings. With no shore override, the neutral shore uses a one-pixel
+outline.
+
+The renderer clips against the union of accepted water polygons. Water
+overlapping another body's shore hides that internal boundary. A hole
+covered by another water body remains wet in this union. Individual
+body styles never modify physical water, islands or crossing permission.
+
+**Follow shoreline** repeats image materials along each stored ring,
+starting at its first vertex. Distance resets at each outer or island
+ring, and across separate polygon parts. Source ring order determines
+orientation. Changing the bank recomputes that ring's texture distance.
+World-grid materials keep their map origin. Patterned shores share the
+documented sharp-corner overlap convention for road materials.
+
+Opacity, regional shore masks, pixels, exact recipes and geometry remain
+portable through the existing Palette save grammar. No new format or
+feature domain is introduced by this renderer batch.

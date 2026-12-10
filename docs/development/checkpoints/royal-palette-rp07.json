@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "campaign": "RP-07 The Painted Waters",
+  "date": "2026-12-09 Pacific",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "baselineSource": "84e17090b9525d3e64cb5d117f504ffdfedc0ad6",
+  "baselineQualificationRun": 48435431663,
+  "approval": "Owner green-lighted continuation after RP-06. Continue Royal Palette with RP-07 and launch qualification without waiting.",
+  "status": "implemented; exact-head hosted qualification requested with batch push",
+  "candidate": {
+    "source": null,
+    "sha256": "c1d211fa121b2c8f251737281924c3d16baf68c2939e4aa433b867dbb2922537",
+    "bytes": 1512439,
+    "stage": "NW-09 development preview"
+  },
+  "scope": [
+    "River, lake and ocean fills with ground-revealing opacity",
+    "Land-side, water-side and centered shore materials on outer and island rings",
+    "Regional shore priority, water-union masking and bank-edit recovery"
+  ],
+  "verification": [
+    "Standalone build and verification",
+    "51 focused Node tests",
+    "Offline Chromium and Firefox checks for all fills, opacity, island shores, overlaps, regional precedence, ring-relative image materials, physical bank edit, iron bridge layering, Cancel, history and reopen",
+    "Earlier Palette and road browser witnesses retained in both engines"
+  ],
+  "textureConvention": "Ring-relative image phase starts at each stored ring’s first vertex and restarts after bank edits. Sharp corners use the existing outgoing-segment convention.",
+  "remaining": [
+    "Portable style exchange and updates follow in RP-08",
+    "Creator templates and packaging follow in RP-09",
+    "RP-10 remains separately approved"
+  ],
+  "rollback": "Revert the batch. Existing recipes and city grammar remain compatible."
+}

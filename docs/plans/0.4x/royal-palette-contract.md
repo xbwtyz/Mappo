@@ -226,3 +226,12 @@ interval order. Directional tiles retain scale through bends and use
 outgoing-segment overlap at sharp corners. See the
 [RP-06 checkpoint](../../development/checkpoints/royal-palette-rp06.json)
 for qualification evidence and the recorded corner convention.
+
+## RP-07 implementation checkpoint — December 9, 2026 Pacific
+
+The Painted Waters completes the fill opacity and shoreline renderer,
+with land/water/center placement, island and multipart rings, cumulative
+ring-distance textures, regional priority and union clipping for
+overlapping water. Bank edits refresh the derived shore geometry.
+See the [RP-07 checkpoint](../../development/checkpoints/royal-palette-rp07.json)
+for source identity, test evidence and qualification status.

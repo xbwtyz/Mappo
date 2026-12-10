@@ -46,3 +46,23 @@ export function dressedHighwaysInput(){
 export function dressedHighwaysIdentity(){
  return {inputSha256:createHash('sha256').update(JSON.stringify(dressedHighwaysInput())).digest('hex')};
 }
+
+export function paintedWatersInput(){
+ const {document}=paletteTapestryInput(),world=document.project.world,allocation=world.allocation.namespaces[0];
+ world.entities=world.entities.filter(entity=>entity.kind!=='waterBody');
+ const add=(kind,geometry,payload)=>{
+  const entity={id:'e:'+allocation.namespace+':'+(++allocation.highWater),kind,origin:'authored',geometry,payload};
+  world.entities.push(entity);return entity.id;
+ };
+ const rectangle=(a,b,c,d)=>[{x:a,y:b},{x:c,y:b},{x:c,y:d},{x:a,y:d}];
+ const water=(kind,outer,holes=[])=>add('waterBody',{kind:'area',z:0,polygons:[{outer,holes}]},{waterKind:kind,name:kind});
+ const lake=water('lake',rectangle(-40,10,12,35),[rectangle(-25,18,-17,26).reverse()]);
+ const neighbor=water('lake',rectangle(0,12,32,33));
+ const river=water('river',rectangle(-42,-28,-5,-17));
+ const ocean=water('ocean',rectangle(12,-30,40,-10));
+ document.workspace.view.camera={x:0,y:3,zoom:6};
+ return {document,lake,neighbor,river,ocean};
+}
+export function paintedWatersIdentity(){
+ return {inputSha256:createHash('sha256').update(JSON.stringify(paintedWatersInput())).digest('hex')};
+}

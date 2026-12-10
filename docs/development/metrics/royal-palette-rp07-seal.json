@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "campaign": "RP-07 The Painted Waters",
+  "baselineSource": "84e17090b9525d3e64cb5d117f504ffdfedc0ad6",
+  "baselineSha256": "59780fcebbb80449a977b7540defae14b51bb8068b282cdf4210cf4f811ef731",
+  "candidate": {
+    "source": null,
+    "sha256": "c1d211fa121b2c8f251737281924c3d16baf68c2939e4aa433b867dbb2922537",
+    "bytes": 1512439,
+    "stage": "NW-09 development preview"
+  },
+  "apiVersion": "0.62.0",
+  "schemaVersion": 12,
+  "engineModules": 45,
+  "status": "local evidence; exact-head hosted qualification requested with batch push"
+}

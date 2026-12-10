@@ -569,3 +569,126 @@ export async function qualifyDressedHighways(browser,engine,directory='artifacts
   console.log('ROYAL_DRESSED_HIGHWAYS '+JSON.stringify({engine,reopened:true}));
  }finally{await page.close();}
 }
+
+export {paintedWatersIdentity} from './royal-palette-fixture.mjs';
+export function verifyPaintedWatersReceipt(receipt,expected){
+ assert.equal(receipt.version,1);assert.equal(receipt.kind,'royal-palette-rp07');
+ for(const key of ['source','sha256','engine','runId','attempt','inputSha256'])assert.equal(receipt[key],expected[key],key);
+ for(const key of ['fills','opacity','landSide','waterSide','islands','overlap','cancel','bankEdit','regional','texture','crossing','history','reopened','physicalExact'])assert.equal(receipt[key],true,key);
+ assert.deepEqual(receipt.errors,[]);assert.deepEqual(receipt.network,[]);
+}
+export async function qualifyPaintedWaters(browser,engine,directory='artifacts/native-preview'){
+ const {paintedWatersInput,paintedWatersIdentity}=await import('./royal-palette-fixture.mjs');
+ const {document,lake}=paintedWatersInput(),manifest=await verifyNativePreview(directory);
+ const expected={...manifest,...paintedWatersIdentity(),engine,runId:process.env.GITHUB_RUN_ID??null,attempt:process.env.GITHUB_RUN_ATTEMPT??null};
+ const receipt={version:1,kind:'royal-palette-rp07',...expected,errors:[],network:[]};
+ const page=await browser.newPage({viewport:{width:1600,height:1000},offline:true,acceptDownloads:true});
+ page.on('pageerror',e=>receipt.errors.push(e.message));
+ page.on('request',r=>{if(/^https?:/.test(r.url()))receipt.network.push(r.url());});
+ const get=id=>page.locator('#nw-'+id),field=id=>get('palette-'+id);
+ const status=text=>page.waitForFunction(value=>document.getElementById('nw-status').textContent===value,text);
+ const palette=()=>page.evaluate(()=>JSON.parse(Mappo.world.exportArchive()).palette);
+ const snapshot=()=>page.evaluate(()=>{
+  const p=Mappo.world.getSnapshot().project,w=p.world;
+  const ordered=rows=>[...rows].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+  return {...p,world:{...w,entities:ordered(w.entities),relations:ordered(w.relations)}};
+ });
+ const frame=()=>nwCaptureCameraFrame(()=>page.evaluate(nwReadMountedArchive,{cameraOnly:true}),()=>get('map').boundingBox());
+ const pixel=async(x,y)=>{
+  const camera=await frame(),p=nwFramePoint(camera,{x,y});
+  return get('map').evaluate((canvas,[x,y])=>{
+   const r=canvas.getBoundingClientRect();
+   return [...canvas.getContext('2d').getImageData(Math.round(x*canvas.width/r.width),Math.round(y*canvas.height/r.height),1,1).data];
+  },[p.x-camera.rect.x,p.y-camera.rect.y]);
+ };
+ const open=async slot=>{await field('open').click();await field('slot').selectOption(slot);};
+ const commit=async()=>{await field('review').click();await get('apply').click();await status('City style applied');};
+ const blue=[34,102,136,255],gold=[221,170,51,255],green=[51,119,68,255];
+ try{
+  await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);await status('Native city generated');
+  await get('open').setInputFiles({name:'water-palette.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
+  await status('Native archive opened');
+  const before=await snapshot(),ground=await pixel(-35,8),island=await pixel(-21,22);
+  for(const [slot,color,name] of [['water.lake.fill','#226688','Lake'],['water.river.fill','#337744','River'],['water.ocean.fill','#6655aa','Ocean']]){
+   await open(slot);await field('name').fill(name);await field('color').fill(color);await commit();
+  }
+  assert.deepEqual(await pixel(-35,16),blue);
+  assert.deepEqual(await pixel(-25,-22),green);
+  assert.deepEqual(await pixel(25,-20),[102,85,170,255]);receipt.fills=true;
+
+  await open('water.lake.fill');await field('opacity').fill('0');await field('review').click();
+  assert.deepEqual(await pixel(-35,16),ground);
+  await get('cancel').click();assert.deepEqual(await pixel(-35,16),blue);receipt.opacity=true;receipt.cancel=true;
+  await open('water.shore');await field('name').fill('Sand banks');await field('color').fill('#ddaa33');
+  await field('edge-width').fill('2');await field('edge-side').selectOption('land');await commit();
+  assert.deepEqual(await pixel(-41,16),gold);assert.deepEqual(await pixel(-39,16),blue);receipt.landSide=true;
+  assert.deepEqual(await pixel(-24,22),gold);assert.deepEqual(await pixel(-21,22),island);receipt.islands=true;
+  assert.deepEqual(await pixel(11,20),blue);assert.deepEqual(await pixel(13,20),blue);receipt.overlap=true;
+  const landStyle=await palette();
+  await open('water.shore');await field('edge-side').selectOption('water');await commit();
+  assert.deepEqual(await pixel(-41,16),ground);assert.deepEqual(await pixel(-39,16),gold);
+  assert.deepEqual(await pixel(-26,22),gold);assert.deepEqual(await pixel(-24,22),island);receipt.waterSide=true;
+  const waterStyle=await palette();
+  assert.deepEqual(await snapshot(),before);receipt.physicalExact=true;
+  await get('undo').click();assert.deepEqual(await palette(),landStyle);
+  await get('redo').click();assert.deepEqual(await palette(),waterStyle);receipt.history=true;
+
+  await open('water.shore');await field('scope').selectOption('region');
+  await field('collection').selectOption('');await field('name').fill('Hidden regional shore');
+  await field('edge-width').fill('4');await field('edge-side').selectOption('land');await field('opacity').fill('0');await commit();
+  assert.deepEqual(await pixel(-29,11),blue);
+  assert.deepEqual(await pixel(-39,11),gold);
+  await get('undo').click();assert.deepEqual(await palette(),waterStyle);receipt.regional=true;
+
+  // A physical bank edit must move its visual shore without changing the palette.
+  const camera=await frame(),point=nwFramePoint(camera,{x:-34,y:28});
+  await page.mouse.click(point.x,point.y);
+  assert.equal(await get('entity').inputValue(),lake);
+  await get('water-toggle').click();await get('water-reshape').click();
+  const drawing=await frame();
+  for(const [x,y] of [[-44,10],[12,10],[12,35],[-44,35]]){
+   const p=nwFramePoint(drawing,{x,y});await page.mouse.click(p.x,p.y);
+  }
+  await get('map').focus();await page.keyboard.press('e');
+  assert(await get('apply').isEnabled(),await get('status').textContent());
+  await page.keyboard.press('e');
+  assert.deepEqual(await palette(),waterStyle);
+  const changed=await snapshot();
+  assert.notDeepEqual(changed,before);
+  assert.deepEqual(changed.world.entities.find(entity=>entity.id===lake).geometry.polygons[0].holes,
+   before.world.entities.find(entity=>entity.id===lake).geometry.polygons[0].holes);
+  await get('map').focus();await page.keyboard.press('Escape');
+  // Move the pointer away from selection/hover guides before reading material.
+  const empty=nwFramePoint(await frame(),{x:0,y:-36});await page.mouse.move(empty.x,empty.y);
+  assert.deepEqual(await pixel(-43,16),gold);receipt.bankEdit=true;
+  const download=page.waitForEvent('download');await get('save').click();
+  await get('open').setInputFiles(await (await download).path());await status('Native archive opened');
+  assert.deepEqual(await palette(),waterStyle);assert.deepEqual(await snapshot(),changed);
+  assert.deepEqual(await pixel(-43,16),gold);receipt.reopened=true;
+  await open('water.shore');await field('scope').selectOption('city');
+  await field('slot').selectOption('water.shore');await field('material').selectOption('image');
+  const png=await page.evaluate(()=>{
+   const c=document.createElement('canvas');c.width=c.height=8;const ctx=c.getContext('2d');
+   ctx.fillStyle='#cc4422';ctx.fillRect(0,0,4,8);ctx.fillStyle='#2255cc';ctx.fillRect(4,0,4,8);
+   return c.toDataURL().split(',')[1];
+  });
+  await field('file').setInputFiles({name:'shore.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await page.waitForFunction(()=>document.getElementById('nw-palette-status').textContent==='shore.png');
+  await field('anchor').selectOption('surface');await field('width').fill('8');await field('height').fill('8');
+  await commit();
+  assert.deepEqual(await pixel(15,-29),[204,68,34,255]);assert.deepEqual(await pixel(19,-29),[34,85,204,255]);
+  receipt.texture=true;
+  const {automaticBridgesInputs}=await import('./royal-automatic-bridges-browser.mjs');
+  const chain=automaticBridgesInputs().chainDocument;
+  await get('open').setInputFiles({name:'shore-crossing.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(chain))});
+  await status('Native archive opened');const chainBefore=await snapshot();
+  await open('water.shore');await field('name').fill('Bridge bank');await field('color').fill('#ddaa33');
+  await field('edge-width').fill('3');await field('edge-side').selectOption('water');await commit();
+  // The accepted iron deck remains above shoreline appearance.
+  assert.deepEqual(await pixel(50,0),[141,164,174,255]);
+  assert.deepEqual(await snapshot(),chainBefore);receipt.crossing=true;
+  verifyPaintedWatersReceipt(receipt,expected);
+  await writeFile(resolve(directory,'royal-painted-waters-'+engine+'.json'),JSON.stringify(receipt,null,2)+'\n');
+  console.log('ROYAL_PAINTED_WATERS '+JSON.stringify({engine,reopened:true}));
+ }finally{await page.close();}
+}

@@ -17,7 +17,7 @@ export function nwRenderPlan(project,m=nwCreateStructureMeter()){
    const polygons=nwGeometryWorldPolygons(e,m);
    for(const p of polygons){for(const v of p.outer)add(v);for(const h of p.holes)for(const v of h)add(v);}
    const image=nwResolveImagery(e,entities,m);
-   areas.push({id:e.id,kind:e.kind,polygons,...(image?{imagery:image,imageAngle:e.geometry.transform.rotation,imagePose:e.geometry.transform,imagePlacement:nwImagePlacement(e,m,image)}:{}),...(e.kind==='building'&&e.payload.functionalClass==='access-required'&&!bound.has(e.id)?{disconnected:true}:{})});
+   areas.push({id:e.id,kind:e.kind,polygons,...(e.kind==='waterBody'?{waterKind:e.payload.waterKind}:{}),...(image?{imagery:image,imageAngle:e.geometry.transform.rotation,imagePose:e.geometry.transform,imagePlacement:nwImagePlacement(e,m,image)}:{}),...(e.kind==='building'&&e.payload.functionalClass==='access-required'&&!bound.has(e.id)?{disconnected:true}:{})});
   }else if(g.kind==='point'){add(g.position);junctions.push({id:e.id,position:g.position});}
   else if(e.kind==='bridgeSpan'){for(const deck of nwBridgeDecks(e,entities,m)){for(const p of deck.points){const r=deck.width/2;add({x:p.x-r,y:p.y-r});add({x:p.x+r,y:p.y+r});}paths.push({...deck,kind:'bridgeSpan'});}}
   else{
@@ -229,10 +229,26 @@ function nwPaintRoadEdge(ctx,record,style,xy,zoom){
  }finally{ctx.restore();}
 }
 
+export function nwWaterShorePaths(polygons){
+ return polygons.flatMap((polygon,part)=>[polygon.outer,...polygon.holes].map((ring,index)=>({
+  part,ring:index,points:[...ring,ring[0]]
+ })));
+}
+const NW_WATER_GROUND_BUFFERS=new WeakMap();
+function nwWaterGroundBuffer(ctx){
+ let canvas=NW_WATER_GROUND_BUFFERS.get(ctx.canvas);
+ if(!canvas){canvas=ctx.canvas.ownerDocument.createElement('canvas');NW_WATER_GROUND_BUFFERS.set(ctx.canvas,canvas);}
+ if(canvas.width!==ctx.canvas.width)canvas.width=ctx.canvas.width;
+ if(canvas.height!==ctx.canvas.height)canvas.height=ctx.canvas.height;
+ const target=canvas.getContext('2d');target.resetTransform();
+ target.clearRect(0,0,canvas.width,canvas.height);target.drawImage(ctx.canvas,0,0);
+ return canvas;
+}
+
 export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null,entities=[]){
  const xy=p=>nwWorldToScreen(p,camera,width,height);
  function ring(points){const p=xy(points[0]);ctx.moveTo(p.x,p.y);for(let i=1;i<points.length;i++){const q=xy(points[i]);ctx.lineTo(q.x,q.y);}ctx.closePath();}
- function area(a,fill,stroke){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.fillStyle=fill;ctx.fill('evenodd');ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
+ function area(a,fill,stroke){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.fillStyle=fill;ctx.fill('evenodd');if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}}
  function line(a,stroke){ctx.beginPath();const p=xy(a.points[0]);ctx.moveTo(p.x,p.y);for(const v of a.points.slice(1)){const q=xy(v);ctx.lineTo(q.x,q.y);}ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(.5,a.width*camera.zoom);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
  function bridgeDeck(a){const colors={wood:['#705444','#d8bc86'],stone:['#666965','#c3c6bf'],iron:['#344751','#8da4ae']}[a.appearance??'wood'];line(a,colors[0]);line({...a,width:Math.max(.01,a.width-Math.min(1,a.width*.3))},colors[1]);}
  const styles=nwPaletteRenderIndex(palette),worldOrigin=xy({x:0,y:0}),paletteMeter=styles?.regions.size?nwCreateStructureMeter():null;
@@ -310,12 +326,76 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
  }
  for(const a of plan.areas)if(a.kind==='parcel')area(a,'#dbe0ca','#9ca88d');
  if(styles?.paint.length)nwDrawPaintLayers(ctx,styles.paint,xy,worldOrigin,camera.zoom,width,height);
- for(const a of plan.areas)if(a.kind==='waterBody'){
-  area(a,'#8ec8df','#367f9d');
-  if(styles)styleSurface('water.'+waterKinds.get(a.id)+'.fill',a.id,a.polygons.flatMap(p=>p.outer),0,(style,replace)=>{
-   if(replace)area(a,'#8ec8df','#367f9d');
-   clipped(a,()=>nwDrawPaletteMaterial(ctx,style,0,0,width,height,worldOrigin,camera.zoom));
+ const waterBodies=plan.areas.filter(area=>area.kind==='waterBody');
+ const waterGround=styles&&waterBodies.length?nwWaterGroundBuffer(ctx):null;
+ for(const a of waterBodies){
+  area(a,'#8ec8df',styles?null:'#367f9d');
+  if(styles)styleSurface('water.'+(a.waterKind??waterKinds.get(a.id))+'.fill',a.id,a.polygons.flatMap(p=>p.outer),0,style=>{
+   clipped(a,()=>{
+    // Restore the complete ground appearance before applying opacity.
+    ctx.save();ctx.resetTransform();ctx.drawImage(waterGround,0,0);ctx.restore();
+    nwDrawPaletteMaterial(ctx,style,0,0,width,height,worldOrigin,camera.zoom);
+   });
   });
+ }
+ function traceWater(target,bodies){
+  target.beginPath();
+  for(const body of bodies)for(const polygon of body.polygons)for(const ring of [polygon.outer,...polygon.holes]){
+   const first=xy(ring[0]);target.moveTo(first.x,first.y);
+   for(const point of ring.slice(1)){const p=xy(point);target.lineTo(p.x,p.y);}
+   target.closePath();
+  }
+ }
+ function waterShore(body,style){
+  const buffer=nwPaintViewportBuffer(ctx),target=buffer.getContext('2d'),edge=style.recipe.edge;
+  target.resetTransform();target.clearRect(0,0,buffer.width,buffer.height);target.setTransform(ctx.getTransform());
+  function stroke(record,color){
+   const first=xy(record.points[0]);target.beginPath();target.moveTo(first.x,first.y);
+   for(const point of record.points.slice(1)){const p=xy(point);target.lineTo(p.x,p.y);}
+   target.lineWidth=record.width*camera.zoom;target.lineJoin='round';target.lineCap='round';target.strokeStyle=color;target.stroke();
+  }
+  target.save();
+  // Only exposed portions of this body's ordered rings receive treatment.
+  for(const path of nwWaterShorePaths(body.polygons)){
+   nwPaintRoadMaterial(target,{points:path.points,width:edge.side==='center'?edge.width:2*edge.width},style,xy,camera.zoom,stroke);
+  }
+  target.globalCompositeOperation='destination-out';
+  traceWater(target,waterBodies.filter(other=>other.id!==body.id));target.fill('nonzero');
+  if(edge.side==='land'){traceWater(target,waterBodies);target.fill('nonzero');}
+  else if(edge.side==='water'){
+   // Keep just the intersection with the union of accepted wet polygons.
+   target.globalCompositeOperation='destination-in';
+   traceWater(target,waterBodies);target.fill('nonzero');
+  }
+  target.restore();
+  ctx.save();ctx.resetTransform();ctx.drawImage(buffer,0,0);ctx.restore();
+ }
+ if(styles)for(const body of waterBodies){
+  const explicit=styles.objects.get(body.id)?.get('water.shore');
+  if(explicit){waterShore(body,explicit);continue;}
+  const inherited=styles.city.get('water.shore')??{recipe:{
+   opacity:1,material:{kind:'solid',color:'#367f9dff'},
+   edge:{width:1/camera.zoom,side:'center'}
+  }};
+  const layers=styles.regions.get('water.shore')??[];
+  function excludeRegions(after){
+   for(const mask of after){
+    const shape=regionShapes.get(mask.id);
+    if(!shape)continue;
+    ctx.beginPath();ctx.rect(0,0,width,height);
+    for(const polygon of shape.area.polygons){
+     ring(polygon.outer);for(const hole of polygon.holes)ring(hole);
+    }
+    ctx.clip('evenodd');
+   }
+  }
+  ctx.save();
+  excludeRegions(layers);waterShore(body,inherited);ctx.restore();
+  for(let index=0;index<layers.length;index++){
+   const mask=layers[index],shape=regionShapes.get(mask.id);
+   if(!shape)continue;
+   clipped(shape.area,()=>{excludeRegions(layers.slice(index+1));waterShore(body,mask.style);});
+  }
  }
  for(const r of plan.roads)paletteLine(r,'road.surface','#f8f4e9');
  for(const r of plan.paths)if(r.kind!=='bridgeSpan')paletteLine(r,'path.surface','#a89a80');

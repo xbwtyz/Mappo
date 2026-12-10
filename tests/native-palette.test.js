@@ -237,3 +237,23 @@ test('RP-06 mixed junction styles follow physical incident IDs and explicit over
  palette.objects.push({targetId:center,bindings:[ref('override','junction.surface')]});
  assert.equal(nwResolvePaletteJunction(palette,document.project,{junctionId:center}).recipe.key,'override');
 });
+
+test('RP-07 shoreline paths preserve ordered outer rings, island rings and independent material state',async()=>{
+ const {nwWaterShorePaths}=await import('../src/native/engine/preview-renderer.js');
+ const {paintedWatersInput}=await import('../scripts/development/royal-palette-fixture.mjs');
+ const {document,lake}=paintedWatersInput(),host=nwCreateEditorHost();
+ const base=host.open(new TextEncoder().encode(JSON.stringify(document))),palette=state();
+ palette.libraries[0].pack.recipes.push(color('shore','water.shore'),color('lake','water.lake.fill'));
+ palette.libraries[0].pack.recipes.at(-2).edge={width:2,side:'land'};
+ palette.city.push(ref('shore','water.shore'),ref('lake','water.lake.fill'));
+ const body=document.project.world.entities.find(entity=>entity.id===lake),before=structuredClone(body.geometry.polygons);
+ const paths=nwWaterShorePaths(body.geometry.polygons);
+ assert.deepEqual(paths.map(path=>[path.part,path.ring]),[[0,0],[0,1]]);
+ assert.deepEqual(paths[0].points,[...before[0].outer,before[0].outer[0]]);
+ assert.deepEqual(paths[1].points,[...before[0].holes[0],before[0].holes[0][0]]);
+ const styled=host.applyPalette(host.previewPalette(JSON.stringify(palette),base));
+ assert.equal(styled.document.project,base.document.project);
+ host.undo();host.redo();
+ assert.deepEqual(host.open(host.save()).document.palette,styled.document.palette);
+ assert.deepEqual(body.geometry.polygons,before);
+});

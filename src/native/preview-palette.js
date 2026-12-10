@@ -120,7 +120,7 @@ export function nwMountPaletteDesk({doc,view,busy,identity,selection,resolveStyl
   rotation.value=String(recipe?.material.rotationDegrees??0);
   offsetX.value=String(recipe?.material.offset?.x??0);offsetY.value=String(recipe?.material.offset?.y??0);
   const anchors=activeSlot()==='ground.fill'||activeSlot().startsWith('water.')&&activeSlot()!=='water.shore'?['world']:activeSlot()==='junction.surface'?['world','object']:['world','surface'];
-  options(anchor,anchors.map(value=>[value,value==='surface'?'Follow road / carrier':value==='object'?'Junction origin':'World grid']),recipe?.material.anchor??'world');
+  options(anchor,anchors.map(value=>[value,value==='surface'?(activeSlot()==='water.shore'?'Follow shoreline':'Follow road / carrier'):value==='object'?'Junction origin':'World grid']),recipe?.material.anchor??'world');
   edgeWidth.value=String(recipe?.edge?.width??1);
   const sides=activeSlot()==='water.shore'?['land','water','center']:['inside','outside','center'];
   options(edgeSide,sides.map(side=>[side,side]),recipe?.edge?.side??sides[0]);
@@ -148,7 +148,7 @@ export function nwMountPaletteDesk({doc,view,busy,identity,selection,resolveStyl
   order.textContent=regionLayers().length?'Priority (low to high) · '+regionLayers().map(row=>labels.get(row.regionId)).join(' → '):'No regional overrides';
   lower.disabled=layer<=0;higher.disabled=layer<0||layer>=regionLayers().length-1;
   sourceLabel.textContent=current?'Explicit style for '+scopeLabel():scope.value==='city'?'Using the built-in style':'Inheriting by location and surface';
-  surfaceHelp.textContent=activeSlot()==='water.shore'?'Shoreline treatments preview here. Shore rendering follows in RP-07.':'Review shows this material on the map.';
+  surfaceHelp.textContent=activeSlot()==='water.shore'?'Width is in metres. Land and water choose the side of the physical shore.':'Review shows this material on the map.';
   const style=read();
   const fieldsValid=[opacity,...(texture.hidden?[]:[width,height,rotation,offsetX,offsetY]),...(edge.hidden?[]:[edgeWidth])].every(input=>input.checkValidity());
   save.disabled=!fieldsValid||!style.recipe.name||!texture.hidden&&!image;
