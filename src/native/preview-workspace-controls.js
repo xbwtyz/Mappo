@@ -1,3 +1,4 @@
+import {NW_PRESENTATION_MODES} from './preview-scene.js';
 // R8a: relocate canonical controls, preserving existing dispatch and authority.
 export function nwCreateWorkspaceControls(doc,aside,advancedPanel){
  const get=id=>doc.getElementById(id),homes=new Map();
@@ -15,7 +16,12 @@ export function nwCreateWorkspaceControls(doc,aside,advancedPanel){
  const layers=field('nw-workspace-layers','Visible layers','Hidden layers are excluded from map picking, marquee and snap targets. Explicit selection reveals its layer.',workspace);
  const prefs=field('nw-workspace-preferences','Editor preferences','Save explicitly to remember bindings and current snap/nudge settings; edit authority is never saved.',workspace);
  const diagnostics=field('nw-workspace-diagnostics','Diagnostics and local recovery','Reports remain local; world data is excluded by default. Restore requires explicit replacement consent.',workspace);
+ const displayLabel=make('label',null,'Display'),display=make('select','nw-display-mode');display.setAttribute('aria-label','Map display');
+ for(const mode of NW_PRESENTATION_MODES){const option=make('option',null,mode[0].toUpperCase()+mode.slice(1));option.value=mode;display.append(option);}
+ display.value='artistic';display.title='Artistic: current artwork. Hybrid: artwork and physical outlines. Physical: geometry without artwork. Session only.';
+ displayLabel.append(display);get('nw-layer-settlement').closest('label').before(displayLabel);
  const rows=[
+  [workspace,['nw-display-mode']],
   [frontage,['nw-frontage-current','nw-frontage-pick','nw-frontage-edge','nw-frontage-preview']],
   [land,['nw-land-operation','nw-land-load','nw-land-minx','nw-land-miny','nw-land-maxx','nw-land-maxy','nw-land-axis','nw-land-cut','nw-land-preview']],
   [measure,['nw-surveyor']],

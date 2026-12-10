@@ -1,3 +1,4 @@
+import {nwCreatePresentation,nwComposePresentation,nwRenderPresentation} from './preview-scene.js';
 import {nwMountStyleExchange} from './preview-style-exchange.js';
 import {nwDrawPaintStroke} from './engine/preview-renderer.js';
 import {nwMountGroundPaint,nwAppendBrushSample} from './preview-ground-paint.js';
@@ -158,7 +159,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  diagnosticHeadline.id='nw-diagnostic-headline';diagnosticObjects.id='nw-diagnostic-objects';el('nw-diagnostic-evidence-empty').after(diagnosticObjects);diagnosticIssues.id='nw-diagnostic-issues';diagnosticIssues.setAttribute('aria-label','Why the edit stopped and what to try');diagnosticTechnical.id='nw-diagnostic-technical';diagnosticTechnicalTitle.textContent='Technical details and rejected attempts';diagnosticTechnical.append(diagnosticTechnicalTitle);
  for(const id of ['nw-diagnostic-code','nw-diagnostic-message','nw-diagnostic-precision','nw-diagnostic-causes','nw-diagnostic-evidence'])diagnosticTechnical.append(el(id));
  diagnosticPanel.prepend(diagnosticHeadline,diagnosticIssues);diagnosticPanel.append(diagnosticTechnical);diagnosticPanel.setAttribute('aria-live','polite');
- let collection=null,imagery=null,paletteDesk=null,groundPaint=null,styleExchange=null;const host=nwCreateEditorHost();let camera=null,canvasCenter=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
+ let collection=null,imagery=null,paletteDesk=null,groundPaint=null,styleExchange=null;const host=nwCreateEditorHost(),presentation=nwCreatePresentation();let camera=null,canvasCenter=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
  let bridgeWidgetCache=null;let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,clipboardCache=null,weldPick=null,bridgePick=null,roadDraft=null,roadContextPoint=null,roadSplitContext=null,insertContextPoint=null,vertexContextPoint=null,ringContextPoint=null;
  let landDraft=null,insertionDraft=null,stampDraft=null,vertexReturnTool='select',waterControlTarget=null;
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
@@ -530,7 +531,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   // A moving object is drawn exactly once, on the frozen visual scene
   // captured at pointerdown. Neither the accepted pose nor the previous
   // reviewed pose is drawn underneath its live replacement.
-  nwDrawNative(ctx,layerPlan(live?gesture.background:vertexLive||review?.plan||view.plan),camera,width,height,live?null:selectedIds,live,gesture?null:hoverId,gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null,review?.intent.operation==='city-palette'?review.palette:view.document.palette,view.document.project.world.entities);
+  const scene=presentation.scene({plan:layerPlan(live?gesture.background:vertexLive||review?.plan||view.plan),palette:review?.intent.operation==='city-palette'?review.palette:view.document.palette,entities:view.document.project.world.entities,revision:view.revision,draft:!!(live||vertexLive||review)});
+  nwRenderPresentation(ctx,nwComposePresentation(scene,{camera,width,height,dpr,mode:el('nw-display-mode').value}),{selected:live?null:selectedIds,live,hover:gesture?null:hoverId,marquee:gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null});
   const followerIds=new Set(shownStubFollowers.map(f=>f.roadId));
   if(followerIds.size){ctx.save();ctx.strokeStyle='#a76612';ctx.lineWidth=3;ctx.setLineDash([5,3]);for(const row of (live?.roads??review?.plan.roads??[])){if(!followerIds.has(row.id))continue;ctx.beginPath();const a=nwWorldToScreen(row.points[0],camera,width,height);ctx.moveTo(a.x,a.y);for(const p of row.points.slice(1)){const q=nwWorldToScreen(p,camera,width,height);ctx.lineTo(q.x,q.y);}ctx.stroke();for(const p of [row.points[0],row.points.at(-1)]){const q=nwWorldToScreen(p,camera,width,height);ctx.beginPath();ctx.arc(q.x,q.y,8,0,2*Math.PI);ctx.stroke();}}ctx.restore();}
   const overlay=diagnosticOverlay(view);if(!live)nwDrawDiagnosticOverlay(ctx,overlay,camera,width,height);paintBridgePick(width,height);paintRoadDraft(width,height);paintLandDraft(width,height);paintInsertionDraft(width,height);paintStampDraft(width,height);imagery?.paintDraft(ctx,camera,width,height);const stampHint=collection?.paintGhost(ctx,camera,width,height);if(stampHint)el('nw-live-feedback').textContent=stampHint;
@@ -1497,6 +1499,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-origin-filter').addEventListener('change',()=>{filterCache=null;cancelGesture();if(clearHover())paint();});
  const bridgeOption=doc.createElement('option');bridgeOption.value='bridgeSpan';bridgeOption.textContent='Bridge';el('nw-kind').append(bridgeOption);const bridgeLayerLabel=doc.createElement('label'),bridgeLayer=doc.createElement('input');bridgeLayer.type='checkbox';bridgeLayer.id='nw-layer-bridgeSpan';bridgeLayer.checked=true;bridgeLayerLabel.append(bridgeLayer,doc.createTextNode('Bridges'));el('nw-layers-all').before(bridgeLayerLabel);
  const waterOption=doc.createElement('option');waterOption.value='waterBody';waterOption.textContent='Water';el('nw-kind').append(waterOption);const waterLayerLabel=doc.createElement('label'),waterLayer=doc.createElement('input');waterLayer.type='checkbox';waterLayer.id='nw-layer-waterBody';waterLayer.checked=true;waterLayerLabel.append(waterLayer,doc.createTextNode('Water'));el('nw-layers-all').before(waterLayerLabel);
+ el('nw-display-mode').addEventListener('change',()=>{paint();});
  for(const kind of NW_ADMIN_LAYERS)el('nw-layer-'+kind).addEventListener('change',()=>{
   const field=el('nw-layer-'+kind);
   if(!adminIdle()||vertexMode()!=='off'&&inspectorInfo?.kind===kind&&!field.checked){field.checked=!hiddenLayers.has(kind);return;}

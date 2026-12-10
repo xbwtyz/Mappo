@@ -112,3 +112,8 @@ export function buildPackDefaultsBaseline(){return buildFrozenBaseline('86cda0cc
 
 // Retain the pre-deformation whole-pack artifact even though its first full run failed.
 export function buildBoundaryArtworkBaseline(){return buildFrozenBaseline('dd5acc5861200ed1ec19ebef97eb48c763f82d1e','9fd6b27ae6ee9406789f4f3e7ae92d916e922ce75fdebd3ffe1795de141fa351');}
+
+// Preserve the final Palette and its immutable pre-repair render reference
+// when later presentation batches change the current UI/composition graph.
+export function buildRoyalPaletteBaseline(){return buildFrozenBaseline('02a16805c7dfce27d8b02be478974b7bf21a939d','19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884');}
+export function buildRoyalPaletteReferenceBaseline(){return buildFrozenBaseline('2493d16126f29530fa44fead640d2d33c9b80fc4','a5c6fbd89204f581c2b24b4f04b45a673b0731b632bdd10b8f2a3a6032124bf2');}

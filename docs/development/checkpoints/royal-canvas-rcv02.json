@@ -1,0 +1,147 @@
+{
+  "version": 2,
+  "kind": "royal-canvas-rcv02",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "date": "2026-12-10 Pacific",
+  "baselineSource": "02a16805c7dfce27d8b02be478974b7bf21a939d",
+  "baselineQualification": {
+    "run": 48613251971,
+    "attempt": 1,
+    "jobsPassed": 41,
+    "files": 105,
+    "tests": 1223,
+    "aggregateJob": 149400542377,
+    "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884"
+  },
+  "approval": "Owner explicitly requested start RCV-02; no later batch authority.",
+  "status": "Implementation and local functional/pixel evidence complete. Hosted qualification, proposed performance acceptance and owner visual review pending.",
+  "candidate": {
+    "sha256": "399a3762a331d6999190b1c6c3c0826e157f090bb6d0ad373d262867d0616365",
+    "bytes": 1576429
+  },
+  "report": "../reports/royal-canvas-rcv02.md",
+  "receipts": [
+    "../metrics/royal-canvas-rcv02-ui-chromium.json",
+    "../metrics/royal-canvas-rcv02-overhead-chromium.json",
+    "../metrics/royal-canvas-rcv02-ui-firefox.json",
+    "../metrics/royal-canvas-rcv02-overhead-firefox.json"
+  ],
+  "localEvidence": {
+    "mountedBrowsers": [
+      "chromium",
+      "firefox"
+    ],
+    "uiModes": [
+      "artistic",
+      "hybrid",
+      "physical",
+      "artistic"
+    ],
+    "compactWorkspace": true,
+    "paletteLifecycle": true,
+    "physicalDragHistory": true,
+    "saveOpen": true,
+    "pixelViewsExact": 32,
+    "sceneConfigurations": 16,
+    "timedDrawSamples": 512,
+    "proposedGuardPasses": 24,
+    "proposedGuardMisses": 8,
+    "proposedGuardFailures": [
+      {
+        "engine": "chromium",
+        "scene": "13-palette",
+        "view": "local",
+        "directP95": 40.5,
+        "adapterP95": 49.29999999888241,
+        "ceiling": 46.550000000000004
+      },
+      {
+        "engine": "chromium",
+        "scene": "13-palette",
+        "view": "overview",
+        "directP95": 84.90000000037253,
+        "adapterP95": 104,
+        "ceiling": 95.39000000040978
+      },
+      {
+        "engine": "chromium",
+        "scene": "100-palette",
+        "view": "overview",
+        "directP95": 325.3999999985099,
+        "adapterP95": 366,
+        "ceiling": 359.9399999983609
+      },
+      {
+        "engine": "chromium",
+        "scene": "1000-builtin",
+        "view": "local",
+        "directP95": 7.900000000372529,
+        "adapterP95": 11.300000000745058,
+        "ceiling": 10.690000000409782
+      },
+      {
+        "engine": "chromium",
+        "scene": "1000-builtin",
+        "view": "overview",
+        "directP95": 46.29999999888241,
+        "adapterP95": 56.79999999888241,
+        "ceiling": 52.92999999877066
+      },
+      {
+        "engine": "firefox",
+        "scene": "1000-builtin",
+        "view": "local",
+        "directP95": 16,
+        "adapterP95": 25,
+        "ceiling": 19.6
+      },
+      {
+        "engine": "firefox",
+        "scene": "1000-palette",
+        "view": "overview",
+        "directP95": 183,
+        "adapterP95": 212,
+        "ceiling": 203.3
+      },
+      {
+        "engine": "firefox",
+        "scene": "2000-builtin",
+        "view": "overview",
+        "directP95": 355,
+        "adapterP95": 407,
+        "ceiling": 392.50000000000006
+      }
+    ],
+    "ownerVisualAcceptance": "not recorded",
+    "sharedBrowserProfile": true,
+    "receiptNegativeMutations": 10
+  },
+  "environmentAtFreeze": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "release": "6.18.64",
+    "arch": "x64",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cpuCount": 9,
+    "memoryBytes": 10451402752
+  },
+  "preserved": {
+    "engineFModulesChanged": 0,
+    "engineFModules": 45,
+    "schema": 12,
+    "api": "0.62.0",
+    "limitsChanged": false,
+    "existingTestsRemoved": 0,
+    "nodeShards": 16,
+    "browserLanes": 23,
+    "workers": 39,
+    "browserDeadlineSeconds": 900,
+    "newWorkers": 0,
+    "workflowYamlChanged": false
+  },
+  "ciEvidenceChange": "Additive mounted UI witness in existing current-api Chromium/Firefox lanes; aggregate requires exact source/build/run/attempt/engine/producer/input-bound receipts.",
+  "formatChanges": null,
+  "nextAction": "Verify exact-head hosted qualification; review proposed performance guard misses and view captures. Obtain separate RCV-03 scope/format approval before further Canvas features.",
+  "rollback": "Revert this bounded scene/UI/tooling batch; preserve all prior sealed builds, tests and contracts."
+}

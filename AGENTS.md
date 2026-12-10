@@ -1,3 +1,7 @@
+## Royal Canvas RCV-02 — owner approved 2026-12-10
+
+The owner approved RCV-02: extract read-only scene/presentation interfaces, preserve the existing Artistic fallback, add Hybrid/Physical inspection views, and qualify same-world/gesture/pixel parity plus measured overhead. RCV-01 exact head02a16805 passed all41 required jobs. No Engine F physical changes, new saved formats, capacity increases, GPU activation, animation, later Canvas batches, merge or publication authority. Preserve every existing test/limit and the39-worker/900-second completed-batch gate. New mode witnesses run additively in the two existing API lanes, with strict aggregate receipt checks; no worker or deadline changes.
+
 ## Royal Canvas RCV-01 — owner approved 2026-12-10
 
 The owner explicitly approved RCV-01: renderer/resource/contract audit, reproducible13/100/1,000/2,000-building baseline fixtures and measurement tooling, proposed presentation interfaces and numerical budgets. No visual runtime, schema/pack format, limit, backend or workflow changes. Later Canvas batches require separate approval. This supersedes older blanket Canvas-pause statements only for this bounded audit/measurement batch. Preserve all tests, limits,39-worker completed qualification and the15-minute routine browser deadline. See `docs/development/reports/royal-canvas-rcv01.md` and its checkpoint for actual evidence and outstanding decisions.

@@ -23,6 +23,7 @@
     "src/native/preview-preferences.js",
     "src/native/preview-renderer.js",
     "src/native/preview-road-controls.js",
+    "src/native/preview-scene.js",
     "src/native/preview-snap.js",
     "src/native/preview-style-exchange.js",
     "src/native/preview-survey.js",
@@ -326,7 +327,12 @@
         "workbench preserves active tool while a proposal or gesture is busy",
         "workbench fit centers geometry in unobscured screen space without changing bounds",
         "workbench camera offset remains within archive coordinate limits",
-        "unified editor has no separate transformation modes"
+        "unified editor has no separate transformation modes",
+        "RCV-02 presentation borrows immutable accepted inputs and invalidates on revision style plan and draft changes",
+        "RCV-02 artistic adapter preserves the complete original draw stream and overlay arguments",
+        "RCV-02 physical inspection suppresses accepted and live artwork without mutating geometry palette or resources",
+        "RCV-02 hybrid outlines preserve picking authority and session display choices never enter archives or history",
+        "RCV-02 worker receipts reject missing modes mutated physical evidence stale identities and foreign artwork proofs"
       ],
       "deferred": []
     },

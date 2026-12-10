@@ -1,0 +1,659 @@
+{
+  "version": 1,
+  "kind": "RCV-02 matched local adapter comparison",
+  "qualification": false,
+  "engine": "firefox",
+  "browserVersion": "142.0.1",
+  "probeSha256": "51cb90b85dcfe10120d3473270d2c8e4cdf7a28edb2db1c74695e62dfded7081",
+  "base": "02a16805c7dfce27d8b02be478974b7bf21a939d",
+  "engineManifestSha256": "2c2a30df654796a9343c78191028a1440f3783c4e1640c3c8790c71736b86eeb",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "dpr": 1,
+  "samplesPerPath": 8,
+  "order": "alternating direct/adapter pairs, one warmup each",
+  "cases": [
+    {
+      "id": "13-builtin",
+      "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+      "rows": [
+        {
+          "id": "local",
+          "camera": {
+            "x": 30,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": {
+            "direct": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "adapted": [
+              1,
+              2,
+              1,
+              2,
+              3,
+              1,
+              0,
+              1
+            ]
+          },
+          "pixelsExact": true,
+          "directP95": 1,
+          "adaptedP95": 3,
+          "proposedCeiling": 3.1,
+          "withinProposedGuard": true
+        },
+        {
+          "id": "overview",
+          "camera": {
+            "x": -59,
+            "y": 199,
+            "zoom": 0.8179551122194514
+          },
+          "samples": {
+            "direct": [
+              1,
+              1,
+              1,
+              2,
+              1,
+              1,
+              1,
+              2
+            ],
+            "adapted": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "pixelsExact": true,
+          "directP95": 2,
+          "adaptedP95": 1,
+          "proposedCeiling": 4.2,
+          "withinProposedGuard": true
+        }
+      ],
+      "physicalExact": true,
+      "errors": [],
+      "network": []
+    },
+    {
+      "id": "13-palette",
+      "inputSha256": "ea3301ad65c29a42061e2990095cdcfb1181f8f14f766f8baad5c9b145038c1d",
+      "rows": [
+        {
+          "id": "local",
+          "camera": {
+            "x": 30,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": {
+            "direct": [
+              10,
+              10,
+              9,
+              15,
+              11,
+              9,
+              8,
+              10
+            ],
+            "adapted": [
+              11,
+              9,
+              9,
+              9,
+              10,
+              9,
+              14,
+              11
+            ]
+          },
+          "pixelsExact": true,
+          "directP95": 15,
+          "adaptedP95": 14,
+          "proposedCeiling": 18.5,
+          "withinProposedGuard": true
+        },
+        {
+          "id": "overview",
+          "camera": {
+            "x": -59,
+            "y": 199,
+            "zoom": 0.8179551122194514
+          },
+          "samples": {
+            "direct": [
+              9,
+              11,
+              9,
+              10,
+              10,
+              9,
+              8,
+              7
+            ],
+            "adapted": [
+              10,
+              10,
+              9,
+              9,
+              8,
+              9,
+              8,
+              9
+            ]
+          },
+          "pixelsExact": true,
+          "directP95": 11,
+          "adaptedP95": 10,
+          "proposedCeiling": 14.100000000000001,
+          "withinProposedGuard": true
+        }
+      ],
+      "physicalExact": true,
+      "errors": [],
+      "network": []
+    },
+    {
+      "id": "100-builtin",
+      "inputSha256": "635be77bcddb488aa0733c55a118cc5878036e0d1abb811f72c62c01c77f5e40",
+      "rows": [
+        {
+          "id": "local",
+          "camera": {
+            "x": 48,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": {
+            "direct": [
+              2,
+              3,
+              1,
+              1,
+              2,
+              2,
+              1,
+              2
+            ],
+            "adapted": [
+              2,
+              2,
+              2,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "pixelsExact": true,
+          "directP95": 3,
+          "adaptedP95": 2,
+          "proposedCeiling": 5.300000000000001,
+          "withinProposedGuard": true
+        },
+        {
+          "id": "overview",
+          "camera": {
+            "x": 348,
+            "y": 96,
+            "zoom": 1.6983240223463687
+          },
+          "samples": {
+            "direct": [
+              2,
+              4,
+              4,
+              2,
+              2,
+              2,
+              3,
+              3
+            ],
+            "adapted": [
+              3,
+              2,
+              3,
+              3,
+              3,
+              3,
+              2,
+              3
+            ]
+          },
+          "pixelsExact": true,
+          "directP95": 4,
+          "adaptedP95": 3,
+          "proposedCeiling": 6.4,
+          "withinProposedGuard": true
+        }
+      ],
+      "physicalExact": true,
+      "errors": [],
+      "network": []
+    },
+    {
+      "id": "100-palette",
+      "inputSha256": "09488902f3e7e9d6bb12f3ceb5a0c3a6ae43c9924bf295b3ff94772f0413eab2",
+      "rows": [
+        {
+          "id": "local",
+          "camera": {
+            "x": 48,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": {
+            "direct": [
+              12,
+              10,
+              10,
+              10,
+              10,
+              9,
+              9,
+              7
+            ],
+            "adapted": [
+              12,
+              11,
+              8,
+              9,
+              10,
+              9,
+              10,
+              9
+            ]
+          },
+          "pixelsExact": true,
+          "directP95": 12,
+          "adaptedP95": 12,
+          "proposedCeiling": 15.200000000000001,
+          "withinProposedGuard": true
+        },
+        {
+          "id": "overview",
+          "camera": {
+            "x": 348,
+            "y": 96,
+            "zoom": 1.6983240223463687
+          },
+          "samples": {
+            "direct": [
+              21,
+              16,
+              18,
+              15,
+              17,
+              15,
+              16,
+              15
+            ],
+            "adapted": [
+              23,
+              19,
+              13,
+              16,
+              17,
+              18,
+              15,
+              18
+            ]
+          },
+          "pixelsExact": true,
+          "directP95": 21,
+          "adaptedP95": 23,
+          "proposedCeiling": 25.1,
+          "withinProposedGuard": true
+        }
+      ],
+      "physicalExact": true,
+      "errors": [],
+      "network": []
+    },
+    {
+      "id": "1000-builtin",
+      "inputSha256": "cf738c9848b6844bc9acae783a0051c71c00a2a93d8d46589298e9308040f07f",
+      "rows": [
+        {
+          "id": "local",
+          "camera": {
+            "x": 48,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": {
+            "direct": [
+              16,
+              12,
+              9,
+              7,
+              9,
+              10,
+              6,
+              7
+            ],
+            "adapted": [
+              8,
+              4,
+              11,
+              10,
+              9,
+              9,
+              5,
+              25
+            ]
+          },
+          "pixelsExact": true,
+          "directP95": 16,
+          "adaptedP95": 25,
+          "proposedCeiling": 19.6,
+          "withinProposedGuard": false
+        },
+        {
+          "id": "overview",
+          "camera": {
+            "x": 948,
+            "y": 384,
+            "zoom": 0.6346555323590815
+          },
+          "samples": {
+            "direct": [
+              28,
+              26,
+              25,
+              31,
+              20,
+              24,
+              18,
+              25
+            ],
+            "adapted": [
+              24,
+              27,
+              26,
+              19,
+              24,
+              21,
+              28,
+              20
+            ]
+          },
+          "pixelsExact": true,
+          "directP95": 31,
+          "adaptedP95": 28,
+          "proposedCeiling": 36.1,
+          "withinProposedGuard": true
+        }
+      ],
+      "physicalExact": true,
+      "errors": [],
+      "network": []
+    },
+    {
+      "id": "1000-palette",
+      "inputSha256": "770cfbcdcec3d80bcef9416f403d1e1596711dbbeba40d3a9d9926c4d4aa0e2f",
+      "rows": [
+        {
+          "id": "local",
+          "camera": {
+            "x": 48,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": {
+            "direct": [
+              41,
+              22,
+              22,
+              29,
+              32,
+              22,
+              21,
+              18
+            ],
+            "adapted": [
+              21,
+              22,
+              38,
+              26,
+              25,
+              24,
+              19,
+              17
+            ]
+          },
+          "pixelsExact": true,
+          "directP95": 41,
+          "adaptedP95": 38,
+          "proposedCeiling": 47.1,
+          "withinProposedGuard": true
+        },
+        {
+          "id": "overview",
+          "camera": {
+            "x": 948,
+            "y": 384,
+            "zoom": 0.6346555323590815
+          },
+          "samples": {
+            "direct": [
+              126,
+              140,
+              117,
+              174,
+              154,
+              183,
+              183,
+              144
+            ],
+            "adapted": [
+              150,
+              169,
+              140,
+              142,
+              141,
+              212,
+              153,
+              143
+            ]
+          },
+          "pixelsExact": true,
+          "directP95": 183,
+          "adaptedP95": 212,
+          "proposedCeiling": 203.3,
+          "withinProposedGuard": false
+        }
+      ],
+      "physicalExact": true,
+      "errors": [],
+      "network": []
+    },
+    {
+      "id": "2000-builtin",
+      "inputSha256": "eaf2471b5a09bd16e06edfaea2624e58418cd1248eff5e2bda1731ee34558a51",
+      "rows": [
+        {
+          "id": "local",
+          "camera": {
+            "x": 48,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": {
+            "direct": [
+              181,
+              206,
+              218,
+              155,
+              137,
+              191,
+              214,
+              214
+            ],
+            "adapted": [
+              155,
+              150,
+              198,
+              193,
+              224,
+              193,
+              194,
+              204
+            ]
+          },
+          "pixelsExact": true,
+          "directP95": 218,
+          "adaptedP95": 224,
+          "proposedCeiling": 241.8,
+          "withinProposedGuard": true
+        },
+        {
+          "id": "overview",
+          "camera": {
+            "x": 948,
+            "y": 768,
+            "zoom": 0.4151898734177215
+          },
+          "samples": {
+            "direct": [
+              288,
+              330,
+              345,
+              351,
+              299,
+              355,
+              339,
+              321
+            ],
+            "adapted": [
+              268,
+              261,
+              407,
+              366,
+              319,
+              387,
+              339,
+              288
+            ]
+          },
+          "pixelsExact": true,
+          "directP95": 355,
+          "adaptedP95": 407,
+          "proposedCeiling": 392.50000000000006,
+          "withinProposedGuard": false
+        }
+      ],
+      "physicalExact": true,
+      "errors": [],
+      "network": []
+    },
+    {
+      "id": "2000-palette",
+      "inputSha256": "84bb6c78f84ff00347925e1687d849ac72c2a1bf7f9ed750d9a7911653ad3c42",
+      "rows": [
+        {
+          "id": "local",
+          "camera": {
+            "x": 48,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": {
+            "direct": [
+              212,
+              257,
+              234,
+              199,
+              240,
+              215,
+              225,
+              155
+            ],
+            "adapted": [
+              211,
+              184,
+              188,
+              231,
+              227,
+              170,
+              228,
+              175
+            ]
+          },
+          "pixelsExact": true,
+          "directP95": 257,
+          "adaptedP95": 231,
+          "proposedCeiling": 284.70000000000005,
+          "withinProposedGuard": true
+        },
+        {
+          "id": "overview",
+          "camera": {
+            "x": 948,
+            "y": 768,
+            "zoom": 0.4151898734177215
+          },
+          "samples": {
+            "direct": [
+              1010,
+              640,
+              640,
+              680,
+              588,
+              976,
+              725,
+              930
+            ],
+            "adapted": [
+              887,
+              749,
+              755,
+              706,
+              858,
+              795,
+              812,
+              983
+            ]
+          },
+          "pixelsExact": true,
+          "directP95": 1010,
+          "adaptedP95": 983,
+          "proposedCeiling": 1113,
+          "withinProposedGuard": true
+        }
+      ],
+      "physicalExact": true,
+      "errors": [],
+      "network": []
+    }
+  ],
+  "source": "02a16805c7dfce27d8b02be478974b7bf21a939d",
+  "standalone": {
+    "source": null,
+    "sha256": "399a3762a331d6999190b1c6c3c0826e157f090bb6d0ad373d262867d0616365",
+    "bytes": 1576429,
+    "stage": "NW-09 development preview"
+  },
+  "producerSha256": "1765083a0d459d249a8dd33ff22ea6a839adf30c3851d68e08a146d4d087a548"
+}

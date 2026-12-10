@@ -1,0 +1,57 @@
+{
+  "kind": "RCV-02 mounted local witness",
+  "engine": "chromium",
+  "browserVersion": "141.0.7390.37",
+  "fixtureSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+  "errors": [],
+  "network": [],
+  "modes": [
+    {
+      "mode": "artistic",
+      "sha256": "b40ae6505c5de49ff0b5cc3346cc1dab5b13101c57b9e7be83389a8639e380c6",
+      "physicalExact": true,
+      "pickingExact": true,
+      "historyExact": true,
+      "cameraExact": true
+    },
+    {
+      "mode": "hybrid",
+      "sha256": "fb909a95a0067fb25618c2dbe4eb9e03e1f6e9ee180657bb16ad5bb4bd274522",
+      "physicalExact": true,
+      "pickingExact": true,
+      "historyExact": true,
+      "cameraExact": true
+    },
+    {
+      "mode": "physical",
+      "sha256": "4f4fb82bc75972c795d476edf28d67393f75b94f654d935909cc7824de762437",
+      "physicalExact": true,
+      "pickingExact": true,
+      "historyExact": true,
+      "cameraExact": true
+    },
+    {
+      "mode": "artistic",
+      "sha256": "b40ae6505c5de49ff0b5cc3346cc1dab5b13101c57b9e7be83389a8639e380c6",
+      "physicalExact": true,
+      "pickingExact": true,
+      "historyExact": true,
+      "cameraExact": true
+    }
+  ],
+  "paletteReviewCancelApplyUndoRedo": true,
+  "physicalGestureUndoRedo": true,
+  "saveOpenExact": true,
+  "compactControl": true,
+  "sessionOnly": true,
+  "sharedProfile": true,
+  "source": "ccf069d694585f9276a2c1e18b79cf5ff7944e2c",
+  "standalone": {
+    "source": null,
+    "sha256": "399a3762a331d6999190b1c6c3c0826e157f090bb6d0ad373d262867d0616365",
+    "bytes": 1576429,
+    "stage": "NW-09 development preview"
+  },
+  "producerSha256": "1765083a0d459d249a8dd33ff22ea6a839adf30c3851d68e08a146d4d087a548",
+  "preflight": "local shared-profile witness; no hosted qualification credit"
+}

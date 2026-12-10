@@ -37,3 +37,41 @@ test('unified editor has no separate transformation modes',()=>{
  assert.equal(tools.current(),'select');assert(tools.choose('select',true));
  for(const tool of ['vertices','road-shape','measure']){assert(tools.choose(tool));assert.equal(tools.choose(tool),true);assert(tools.choose('select'));}
 });
+
+test('RCV-02 presentation borrows immutable accepted inputs and invalidates on revision style plan and draft changes',async()=>{
+ const {nwCreatePresentation,nwComposePresentation}=await import('../src/native/preview-scene.js');
+ const {nwCreateEditorHost}=await import('../src/native/engine/preview-host.js');
+ const view=nwCreateEditorHost({entropy:(()=>{let n=0;return()=>String(++n).padStart(32,'0');})()}).generate({preset:'small',seed:42,name:'Canvas'}),p=nwCreatePresentation();
+ const input={plan:view.plan,entities:view.document.project.world.entities,revision:view.revision},scene=p.scene(input),before=JSON.stringify(view);
+ assert(Object.isFrozen(scene));assert.equal(scene.plan,view.plan);assert.equal(p.scene(input),scene);
+ for(const change of [{revision:view.revision+1},{palette:{}},{plan:{...view.plan}},{draft:true},{entities:[...input.entities]}])assert.notEqual(p.scene({...input,...change}),scene);
+ const frame=nwComposePresentation(scene,{camera:{x:0,y:0,zoom:3},width:1280,height:720});assert(Object.isFrozen(frame));assert(Object.isFrozen(frame.view.camera));assert.equal(frame.view.mode,'artistic');assert.equal(frame.view.time,null);
+ assert.throws(()=>nwComposePresentation(scene,{camera:{x:0,y:0,zoom:0},width:1280,height:720}));assert.throws(()=>nwComposePresentation(scene,{camera:{x:0,y:0,zoom:3},width:1280,height:720,mode:'gpu'}));assert.throws(()=>nwComposePresentation(scene,{camera:{x:0,y:0,zoom:3},width:1280,height:720,time:1}));assert.throws(()=>p.scene({...input,revision:-1}));
+ assert.equal(JSON.stringify(view),before);
+});
+test('RCV-02 artistic adapter preserves the complete original draw stream and overlay arguments',async()=>{
+ const {nwCreatePresentation,nwComposePresentation,nwRenderPresentation}=await import('../src/native/preview-scene.js');
+ const {nwCreateEditorHost}=await import('../src/native/engine/preview-host.js');const {nwDrawNative,nwFitCamera}=await import('../src/native/engine/preview-renderer.js');
+ const v=nwCreateEditorHost().generate({preset:'small',seed:42,name:'Parity'}),camera=nwFitCamera(v.plan.bounds,1280,720),selected=[v.plan.areas[0].id],hover=v.plan.roads[0].id,marquee={start:{x:0,y:0},end:{x:100,y:100}};
+ const trace=()=>{const calls=[],ctx=new Proxy({miterLimit:10},{get:(o,k)=>k in o?o[k]:(...args)=>{calls.push([k,...args]);},set:(o,k,value)=>{o[k]=value;calls.push(['set',k,value]);return true;}});return {calls,ctx};},a=trace(),b=trace();
+ nwDrawNative(a.ctx,v.plan,camera,1280,720,selected,null,hover,marquee,null,v.document.project.world.entities);
+ const scene=nwCreatePresentation().scene({plan:v.plan,entities:v.document.project.world.entities,revision:v.revision});nwRenderPresentation(b.ctx,nwComposePresentation(scene,{camera,width:1280,height:720}),{selected,hover,marquee});assert.deepEqual(b.calls,a.calls);
+});
+test('RCV-02 physical inspection suppresses accepted and live artwork without mutating geometry palette or resources',async()=>{
+ const {nwCreatePresentation,nwComposePresentation,nwRenderPresentation}=await import('../src/native/preview-scene.js');const {rp10RenderFixture}=await import('../scripts/development/royal-palette-rp10-render-parity.mjs');const {nwCreateEditorHost}=await import('../src/native/engine/preview-host.js');
+ const f=rp10RenderFixture('styled'),h=nwCreateEditorHost({now:()=> '2026-12-10T00:00:00.000Z'});h.open(new TextEncoder().encode(JSON.stringify(f.document)));const v=h.view(),before=new TextDecoder().decode(h.save()),calls=[],ctx=new Proxy({miterLimit:10},{get:(o,k)=>k in o?o[k]:(...args)=>calls.push([k,...args]),set:(o,k,value)=>(o[k]=value,true)});
+ const scene=nwCreatePresentation().scene({plan:v.plan,palette:v.document.palette,entities:v.document.project.world.entities,revision:v.revision}),frame=nwComposePresentation(scene,{camera:{x:30,y:0,zoom:3},width:1280,height:720,mode:'physical'}),image=v.plan.areas.find(a=>a.imagery);assert(image);
+ nwRenderPresentation(ctx,frame,{live:{areas:[image],roads:[],paths:[],junctions:[]}});assert(!calls.some(c=>['drawImage','createPattern','putImageData'].includes(c[0])));assert(calls.some(c=>c[0]==='fill'));assert.equal(new TextDecoder().decode(h.save()),before);assert.equal(scene.plan,v.plan);
+});
+test('RCV-02 hybrid outlines preserve picking authority and session display choices never enter archives or history',async()=>{
+ const {nwCreatePresentation,nwComposePresentation,nwRenderPresentation}=await import('../src/native/preview-scene.js');const {nwCreateEditorHost}=await import('../src/native/engine/preview-host.js');const {nwPickNativeCandidates}=await import('../src/native/preview-inspection.js');
+ const h=nwCreateEditorHost({now:()=> '2026-12-10T00:00:00.000Z'}),v=h.generate({preset:'small',seed:42,name:'Inspection'}),p=nwCreatePresentation(),scene=p.scene({plan:v.plan,entities:v.document.project.world.entities,revision:v.revision}),camera={x:30,y:0,zoom:3},before=new TextDecoder().decode(h.save()),history=h.history(),hits=nwPickNativeCandidates(v.plan,{x:5,y:5},camera);
+ const calls=[],ctx=new Proxy({miterLimit:10},{get:(o,k)=>k in o?o[k]:(...args)=>calls.push([k,...args]),set:(o,k,value)=>(o[k]=value,true)});
+ for(const mode of ['artistic','hybrid','physical','artistic']){nwRenderPresentation(ctx,nwComposePresentation(scene,{camera,width:1280,height:720,mode}));assert.deepEqual(nwPickNativeCandidates(v.plan,{x:5,y:5},camera),hits);assert.equal(new TextDecoder().decode(h.save()),before);assert.deepEqual(h.history(),history);}
+ assert(calls.some(c=>c[0]==='setLineDash'&&JSON.stringify(c[1])==='[4,3]'));
+});
+test('RCV-02 worker receipts reject missing modes mutated physical evidence stale identities and foreign artwork proofs',async()=>{
+ const {verifyRcv02WorkflowWitness}=await import('../scripts/development/royal-canvas-rcv02-evidence.mjs');
+ const expected={source:'a'.repeat(40),sha256:'b'.repeat(64),bytes:100,runId:'1',attempt:'1',engine:'chromium',producerSha256:'c'.repeat(64),inputSha256:'d'.repeat(64)},r={version:1,kind:'royal-canvas-rcv02-worker',...expected,witness:{kind:'RCV-02 mounted local witness',engine:'chromium',fixtureSha256:expected.inputSha256,errors:[],network:[],modes:['artistic','hybrid','physical','artistic'].map((mode,i)=>({mode,sha256:(i===3?'1':String(i+1)).repeat(64),physicalExact:true,pickingExact:true,historyExact:true,cameraExact:true})),paletteReviewCancelApplyUndoRedo:true,physicalGestureUndoRedo:true,saveOpenExact:true,sessionOnly:true,compactControl:true,sharedProfile:true}};
+ assert(verifyRcv02WorkflowWitness(r,expected));for(const mutate of [r=>r.witness.modes.pop(),r=>r.witness.modes[1].physicalExact=false,r=>r.source='f'.repeat(40),r=>r.attempt='2',r=>r.witness.network.push('https://unexpected.invalid'),r=>r.witness.modes[2].sha256=r.witness.modes[0].sha256,r=>r.producerSha256='f'.repeat(64),r=>r.witness.physicalGestureUndoRedo=false,r=>r.witness.compactControl=false,r=>r.witness.sharedProfile=false]){const bad=structuredClone(r);mutate(bad);assert.throws(()=>verifyRcv02WorkflowWitness(bad,expected));}
+});
