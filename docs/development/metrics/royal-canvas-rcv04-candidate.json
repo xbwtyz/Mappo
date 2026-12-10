@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv04-prepared-candidate",
+  "status": "Prepared; hosted qualification and visual review pending",
+  "baselineSource": "7f4318bc8a218c4fe7574070c6177e08be3a4b27",
+  "baselineSha256": "af41c9b6fbd056223937d791887ade7357212f418361cac1c1810773d4589deb",
+  "candidate": {
+    "sha256": "c19884a2f119330ac2d67ed45bf7629075688ccc7e3a80e299be77e7cab85184",
+    "bytes": 1586750
+  },
+  "reference": {
+    "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv04/rp10-render-reference-rcv04-seal.html",
+    "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+    "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+    "htmlSha256": "b74d815183fe3864747327f00fc669870caf6521260e9ed1b0832bd846491516",
+    "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+  },
+  "technicalReference": "Public Ground detail-off and Water detail-off; immutable original renderer and retained DPR cases",
+  "physicalRulesChanged": false,
+  "formatsChanged": false,
+  "limitsChanged": false
+}

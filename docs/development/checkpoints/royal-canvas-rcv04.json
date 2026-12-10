@@ -1,0 +1,65 @@
+{
+  "version": 2,
+  "kind": "royal-canvas-rcv04",
+  "date": "2026-12-10 Pacific",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner explicitly approved RCV-04, paused on fires, then resumed with green after RCV-03 all41 jobs passed. No RCV-05 authority.",
+  "baselineSource": "7f4318bc8a218c4fe7574070c6177e08be3a4b27",
+  "baselineQualification": {
+    "run": 48637367141,
+    "conclusion": "success",
+    "jobs": 41
+  },
+  "candidate": {
+    "sha256": "c19884a2f119330ac2d67ed45bf7629075688ccc7e3a80e299be77e7cab85184",
+    "bytes": 1586750
+  },
+  "status": "Implemented; local focused and retained browser evidence passed. Exact-source hosted qualification and owner visual review pending.",
+  "scope": [
+    "Static deterministic world-anchored lake/river/ocean detail",
+    "Outside banks and inside shallow bands masked against union of wet geometry",
+    "Public session-only Water detail switch; Physical bypass",
+    "Explicit water Palette bindings retain the entire legacy water compositor, including outside the styled region",
+    "New source/run/attempt/build/producer/input-bound evidence in two existing API lanes"
+  ],
+  "coverage": {
+    "waterBrowsers": [
+      "chromium",
+      "firefox"
+    ],
+    "highDpr": 2,
+    "technicalParityRows": 32,
+    "nodeWorkbench": 16,
+    "nodeRp10": 14,
+    "historicalSealCase": 1,
+    "groundBrowserRetained": true,
+    "retainedPaletteCampaignsPerBrowser": [
+      "tapestry",
+      "painted ground",
+      "living brush",
+      "painted water"
+    ]
+  },
+  "resourceBounds": {
+    "tileEntries": 8,
+    "tileEdgePixels": 128,
+    "tileBytes": 524288,
+    "extraViewportCanvasesPerContext": 1,
+    "viewportBytes": "4 * active backing width * active backing height; reused and resized, never world-sized"
+  },
+  "limitsChanged": false,
+  "formatsChanged": false,
+  "physicalRulesChanged": false,
+  "testInventory": "105 files on16 Node shards plus23 browser lanes; all retained; canonical planner verification required before push",
+  "qualification": "Fresh complete same-source gate mandatory; local receipts have null hosted run/source and are not hosted qualification.",
+  "report": "../reports/royal-canvas-rcv04.md",
+  "limitations": [
+    "Static stylized effect, no animation or authored water controls",
+    "Any explicit Palette water binding selects legacy water compositing for the scene; mixed procedural/imported water outside regional bindings is deferred",
+    "Gradient bands are bounded nested strokes rather than physical bathymetry",
+    "Headless draw timings are descriptive only; render cost is tracked for RCV-10",
+    "Manual artistic acceptance and hosted qualification pending"
+  ],
+  "rollback": "Revert this bounded presentation batch; retain frozen RCV-03 and all prior hashes/tests."
+}

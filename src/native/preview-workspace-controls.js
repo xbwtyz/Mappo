@@ -21,8 +21,9 @@ export function nwCreateWorkspaceControls(doc,aside,advancedPanel){
  display.value='artistic';display.title='Artistic: current artwork. Hybrid: artwork and physical outlines. Physical: geometry without artwork. Session only.';
  displayLabel.append(display);get('nw-layer-settlement').closest('label').before(displayLabel);
  const groundLabel=make('label',null,'Ground detail'),ground=make('input','nw-ground-detail');ground.type='checkbox';ground.checked=true;ground.title='Procedural built-in terrain; turn off for the original technical appearance. Session only.';groundLabel.prepend(ground);displayLabel.after(groundLabel);
+ const waterLabel=make('label',null,'Water detail'),water=make('input','nw-water-detail');water.type='checkbox';water.checked=true;water.title='Static built-in water and banks; imported water styles keep their original appearance. Session only.';waterLabel.prepend(water);groundLabel.after(waterLabel);
  const rows=[
-  [workspace,['nw-display-mode','nw-ground-detail']],
+  [workspace,['nw-display-mode','nw-ground-detail','nw-water-detail']],
   [frontage,['nw-frontage-current','nw-frontage-pick','nw-frontage-edge','nw-frontage-preview']],
   [land,['nw-land-operation','nw-land-load','nw-land-minx','nw-land-miny','nw-land-maxx','nw-land-maxy','nw-land-axis','nw-land-cut','nw-land-preview']],
   [measure,['nw-surveyor']],

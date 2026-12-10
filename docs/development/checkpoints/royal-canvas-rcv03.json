@@ -17,7 +17,7 @@
     "sha256": "af41c9b6fbd056223937d791887ade7357212f418361cac1c1810773d4589deb",
     "bytes": 1581847
   },
-  "status": "Imagery and illustrated corrections passed hosted execution; later water-palette harness compared different ground coordinates. Exact-coordinate water-free control added; corrected-source qualification pending.",
+  "status": "Qualified exact source7f4318bc: all41 required jobs passed. RCV-04 separately approved and resumed after owner green.",
   "report": "../reports/royal-canvas-rcv03.md",
   "evidence": {
     "groundBrowsers": [
@@ -68,7 +68,7 @@
     "Only built-in ground enhancement; authored variation/format remains separately gated",
     "Owner visual acceptance not recorded"
   ],
-  "nextAction": "Verify exact-head full qualification and review ground appearance; obtain separate RCV-04 approval.",
+  "nextAction": "RCV-04 separately owner-approved and in progress; preserve this qualified ground baseline.",
   "rollback": "Revert this bounded ground batch; retain all immutable historical graphs, references and tests.",
   "qualificationCorrection": {
     "failedSource": "f36edd560c46ee877df0593bbb0d5097809ad2f7",
@@ -171,5 +171,13 @@
       },
       "allPassed": true
     }
+  },
+  "qualification": {
+    "source": "7f4318bc8a218c4fe7574070c6177e08be3a4b27",
+    "run": 48637367141,
+    "jobs": 41,
+    "successfulJobs": 41,
+    "conclusion": "success",
+    "verified": "2026-12-10 Pacific"
   }
 }

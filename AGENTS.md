@@ -1,3 +1,7 @@
+## Royal Canvas RCV-04 — owner approved 2026-12-10
+
+RCV-03 exact head7f4318bc passed all41 required jobs in run48637367141. Owner approved RCV-04, paused for reported fires, then resumed with green. Implement static built-in water variation, shoreline gradients/banks and compositing only. Water detail is session-local and Physical/technical fallback remain original. Explicit Palette water styles retain their complete original compositor (including regional opacity); no authored format, capacities, physical rules, animation/GPU or later batch authority. Preserve every test,39 workers,30-minute qualification wall caps and900-second RP-10 scenario guards. Add same-source water evidence to existing API lanes; legacy pixel witnesses use the public Water detail-off control where needed.
+
 ## Qualification wall-time amendment — owner requested 2026-12-10
 
 The owner requested lifting the CI time window. Native qualification Node/browser jobs now have30-minute wall-time caps (Grand remains30); planner/aggregate remain5. Preserve all39 test workers, every existing test and strict same-source/run/attempt receipts. RP-10 per-scenario900-second guards, individual browser action timeouts, application capacities and Review/Apply/history work limits remain unchanged. This supersedes older15-minute job-cap preservation statements only for these qualification jobs; it does not approve later Canvas batches.

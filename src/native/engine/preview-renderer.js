@@ -247,7 +247,7 @@ function nwWaterGroundBuffer(ctx){
  return canvas;
 }
 
-export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null,entities=[],ground=null){
+export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null,entities=[],ground=null,water=null){
  const xy=p=>nwWorldToScreen(p,camera,width,height);
  // Only discard ordinary submissions whose complete visual bounds miss the view.
  // Keep the full plan for picking/validation and keep overlays, water composition
@@ -352,8 +352,11 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
  if(styles?.paint.length)nwDrawPaintLayers(ctx,styles.paint,xy,worldOrigin,camera.zoom,width,height);
  const waterBodies=plan.areas.filter(area=>area.kind==='waterBody');
  const waterGround=styles&&waterBodies.length?nwWaterGroundBuffer(ctx):null;
+ // Explicit Palette water materials/shorelines keep their existing complete compositor.
+ const customWater=styles&&[...styles.city.keys(),...styles.regions.keys(),...[...styles.objects.values()].flatMap(map=>[...map.keys()])].some(slot=>slot.startsWith('water.'));
+ let detailedWater=false;if(water&&!customWater){ctx.save();try{detailedWater=water(ctx,waterBodies)===true;}finally{ctx.restore();}}
  for(const a of waterBodies){
-  area(a,'#8ec8df',styles?null:'#367f9d');
+  if(!detailedWater)area(a,'#8ec8df',styles?null:'#367f9d');
   if(styles)styleSurface('water.'+(a.waterKind??waterKinds.get(a.id))+'.fill',a.id,a.polygons.flatMap(p=>p.outer),0,style=>{
    clipped(a,()=>{
     // Restore the complete ground appearance before applying opacity.
@@ -394,7 +397,7 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
   target.restore();
   ctx.save();ctx.resetTransform();ctx.drawImage(buffer,0,0);ctx.restore();
  }
- if(styles)for(const body of waterBodies){
+ if(styles&&!detailedWater)for(const body of waterBodies){
   const explicit=styles.objects.get(body.id)?.get('water.shore');
   if(explicit){waterShore(body,explicit);continue;}
   const inherited=styles.city.get('water.shore')??{recipe:{

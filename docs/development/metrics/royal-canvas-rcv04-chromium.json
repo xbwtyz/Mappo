@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv04-water",
+  "source": null,
+  "sha256": "c19884a2f119330ac2d67ed45bf7629075688ccc7e3a80e299be77e7cab85184",
+  "bytes": 1586750,
+  "stage": "NW-09 development preview",
+  "producerSha256": "ded17c03765c63178d76cffb1d56aefebd297280ac6ed2a007916cf0d3e2a23d",
+  "inputSha256": "a938a7839794975090ea7d97485196f9924007ae4c0c59aaac58c3f4234dd60e",
+  "engine": "chromium",
+  "runId": null,
+  "attempt": null,
+  "probeSha256": "017ece2fb062803658383f45b4669c4edf5f1956d3555a3fca84270f6f3997cd",
+  "beforeSha256": "b269149968c01095612c7feac0c963f1407c318c060066001d744af3304fc4c7",
+  "afterSha256": "7e80233333be64de7274e6742f4502d9cce23f435ed308bc914cbacd2570b797",
+  "toggleAtomic": true,
+  "worldAnchors": true,
+  "zoomReturn": true,
+  "highDpr": true,
+  "holes": true,
+  "multipart": true,
+  "boundedBanks": true,
+  "unionExact": true,
+  "regionalOpacityExact": true,
+  "crossingsExact": true,
+  "physicalModeExact": true,
+  "inputExact": true,
+  "saveOpen": true,
+  "cache": {
+    "entries": 8,
+    "tileBytes": 524288,
+    "entryLimit": 8,
+    "viewportBytes": 3145728
+  },
+  "timings": {
+    "technicalMs": 0.2999999988824129,
+    "coldDetailMs": 59.59999999962747,
+    "warmTechnical": [
+      0.40000000037252903,
+      0.30000000074505806,
+      4
+    ],
+    "warmDetail": [
+      20.59999999962747,
+      22,
+      122.29999999888241
+    ]
+  },
+  "errors": [],
+  "network": []
+}

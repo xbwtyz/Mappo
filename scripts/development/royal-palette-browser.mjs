@@ -187,6 +187,8 @@ export async function qualifyPaletteTapestry(browser,engine,directory='artifacts
  try{
   await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);
   await status('Native city generated');
+  // Retain exact pre-Canvas water pixels; RCV-04 owns separate default-water witnesses.
+  await control('all-controls').click();if(!await control('administration').evaluate(e=>e.open))await page.locator('#nw-administration > summary').click();await control('water-detail').uncheck();
   await control('open').setInputFiles({name:'districts.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
   await status('Native archive opened');
   const baseline=await snapshot();
@@ -290,6 +292,8 @@ export async function qualifyPaintedGround(browser,engine,directory='artifacts/n
  const green=[51,119,68,255],gold=[187,153,51,255];
  try{
   await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);await status('Native city generated');
+  // Retain exact pre-Canvas water pixels; RCV-04 owns separate default-water witnesses.
+  await control('all-controls').click();if(!await control('administration').evaluate(e=>e.open))await page.locator('#nw-administration > summary').click();await control('water-detail').uncheck();
   await control('open').setInputFiles(stateFixture);await status('Native archive opened');
   const baseline=await snapshot(),outside=await pixel(-15,5);
   await field('open').click();await field('color').fill('#337744');
@@ -403,6 +407,8 @@ export async function qualifyLivingBrush(browser,engine,directory='artifacts/nat
  const under=[51,119,68,255],top=[187,153,51,255],purple=[115,78,160,255];
  try{
   await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);await status('Native city generated');
+  // Retain exact pre-Canvas water pixels; RCV-04 owns separate default-water witnesses.
+  await control('all-controls').click();if(!await control('administration').evaluate(e=>e.open))await page.locator('#nw-administration > summary').click();await control('water-detail').uncheck();
   await control('open').setInputFiles({name:'brush-scene.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
   await status('Native archive opened');const baseline=await snapshot();
 

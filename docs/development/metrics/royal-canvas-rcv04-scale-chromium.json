@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "kind": "RCV-04 local descriptive scale observations",
+  "qualification": false,
+  "engine": "chromium",
+  "browserVersion": "141.0.7390.37",
+  "standaloneSha256": "c19884a2f119330ac2d67ed45bf7629075688ccc7e3a80e299be77e7cab85184",
+  "probeSha256": "16c2d05d3b1e25ce305a1ef9ab391b5c9d9d9399d3a53ed87d6e9679d43b93f3",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "dpr": 1,
+  "samplesPerPath": 3,
+  "environment": {
+    "node": "v24.22.3",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cpuCount": 9,
+    "memoryBytes": 10451402752,
+    "platform": "linux",
+    "release": "6.18.64"
+  },
+  "cases": [
+    {
+      "buildings": 100,
+      "inputSha256": "8bc9dffed30e33338aba480c37051b18aaf2b17e4e0f0cde8934e01998aa010f",
+      "rows": [
+        {
+          "name": "local",
+          "camera": {
+            "x": -20,
+            "y": 30,
+            "zoom": 3
+          },
+          "samples": {
+            "technical": [
+              1.900000000372529,
+              1.300000000745058,
+              2.099999999627471
+            ],
+            "detail": [
+              86.09999999962747,
+              37.09999999962747,
+              50.70000000111759
+            ]
+          }
+        },
+        {
+          "name": "overview",
+          "camera": {
+            "x": 283,
+            "y": 72,
+            "zoom": 1.4373522458628842
+          },
+          "samples": {
+            "technical": [
+              3.800000000745058,
+              4.200000001117587,
+              3.099999999627471
+            ],
+            "detail": [
+              88.69999999925494,
+              39.5,
+              58.09999999962747
+            ]
+          }
+        }
+      ],
+      "cache": {
+        "entries": 3,
+        "tileBytes": 196608,
+        "entryLimit": 8,
+        "viewportBytes": 3686400
+      },
+      "physicalExact": true,
+      "waterBodies": 4,
+      "errors": []
+    },
+    {
+      "buildings": 2000,
+      "inputSha256": "cd19d896854f8887afdc3348992e6acc4802fe468466e5ebd25385e0dcc338db",
+      "rows": [
+        {
+          "name": "local",
+          "camera": {
+            "x": -20,
+            "y": 30,
+            "zoom": 3
+          },
+          "samples": {
+            "technical": [
+              13.300000000745058,
+              7.900000000372529,
+              10.599999999627471
+            ],
+            "detail": [
+              65.89999999850988,
+              41.90000000037253,
+              82.20000000111759
+            ]
+          }
+        },
+        {
+          "name": "overview",
+          "camera": {
+            "x": 883,
+            "y": 744,
+            "zoom": 0.40294840294840295
+          },
+          "samples": {
+            "technical": [
+              117.60000000149012,
+              146.5,
+              107.69999999925494
+            ],
+            "detail": [
+              156.39999999850988,
+              191.60000000149012,
+              249.19999999925494
+            ]
+          }
+        }
+      ],
+      "cache": {
+        "entries": 3,
+        "tileBytes": 196608,
+        "entryLimit": 8,
+        "viewportBytes": 3686400
+      },
+      "physicalExact": true,
+      "waterBodies": 4,
+      "errors": []
+    }
+  ]
+}
