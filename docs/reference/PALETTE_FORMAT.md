@@ -295,3 +295,12 @@ Both actions use normal Review/Apply, bounded history and offline
 Save/Open. Local author-created collections from earlier versions
 remain supported. Updating such a collection treats its current recipes
 as local choices by default.
+
+
+## Apply a pack to city defaults
+
+In **Style Packs**, select an installed collection and choose **Apply pack to city defaults**. The panel lists each available surface with its current default and the incoming recipe. Single-recipe surfaces are preselected; a surface with several choices requires an explicit selection unless its current recipe already belongs to this collection. **Keep current default** skips that surface. Missing pack surfaces are left alone.
+
+**Review city defaults** previews all selected assignments together. Normal **Apply** accepts them as one history action; Cancel and stale reviews preserve the accepted state. One Undo/Redo restores/reapplies the entire assignment batch. Existing library recipes, local customization, regional and object overrides, and paint sources remain byte-for-byte equivalent. The action selects effective recipes, including retained entries/local overrides, rather than resetting a collection to its installed base.
+
+This is an editor convenience using the existing Palette grammar and appearance transaction. It introduces no save domain, public API method, physical edit or increased allowance. The existing full candidate validation and bounded history can refuse oversized updates.

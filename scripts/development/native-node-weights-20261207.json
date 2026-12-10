@@ -652,7 +652,7 @@
     {
       "file": "tests/native-palette.test.js",
       "ms": 9000,
-      "tests": 42,
+      "tests": 45,
       "basis": "conservative estimate for palette validation, image and capacity bounds, and actual2K styled edit and history checks"
     }
   ],

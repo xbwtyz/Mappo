@@ -1,8 +1,32 @@
 import {NW_CREATOR_GUIDE,NW_CREATOR_SURFACES,nwCreatorStarterPack,nwCreatorHandbookText,nwCreatorTileGuide,nwCreatorDiagnostic} from './preview-creator-handbook.js';
 import {nwPaletteParseText,nwEncodePalettePack,nwEncodeStyleCollection,NW_ARCHIVE_LIMITS} from './engine/world-archive.js';
-import {nwValidatePalettePack,nwValidateStyleCollection,nwPaletteInstall,nwPaletteUpdate,nwPaletteRemoveLibrary,nwPaletteReferenceCount,nwPaletteExportLibrary,nwPaletteLibraryRecipes,nwPaletteResource} from './engine/world-palette.js';
+import {NW_PALETTE_SLOTS,nwValidatePalettePack,nwValidateStyleCollection,nwPaletteInstall,nwPaletteUpdate,nwPaletteRemoveLibrary,nwPaletteReferenceCount,nwPaletteExportLibrary,nwPaletteLibraryRecipes,nwPaletteResource} from './engine/world-palette.js';
 import {nwDrawPaletteMaterial} from './engine/preview-renderer.js';
 import {NwDiagnosticError} from './world-diagnostic.js';
+
+// Construct bindings only; the existing host validates/reviews the full candidate.
+export function nwPackCityDefaults(palette,libraryKey,choices){
+ const fail=message=>{throw new NwDiagnosticError('INVALID_INPUT',message);};
+ const library=palette?.libraries?.find(row=>row.key===libraryKey);
+ if(!library||!Array.isArray(choices))fail('Choose an installed style collection');
+ const recipes=nwPaletteLibraryRecipes(library),slots=new Map();
+ for(const recipe of recipes){const rows=slots.get(recipe.slot)??[];rows.push(recipe);slots.set(recipe.slot,rows);}
+ if(choices.length!==slots.size)fail('Choose a recipe or keep the current default for each listed surface');
+ const selected=new Map();
+ for(const choice of choices){
+  if(!choice||Object.keys(choice).length!==2||!Object.hasOwn(choice,'slot')||!Object.hasOwn(choice,'recipeKey')||!slots.has(choice.slot)||selected.has(choice.slot))fail('Invalid or duplicate pack surface choice');
+  if(choice.recipeKey!==null&&!slots.get(choice.slot).some(recipe=>recipe.key===choice.recipeKey))fail('Choose a matching recipe for '+choice.slot);
+  selected.set(choice.slot,choice.recipeKey);
+ }
+ const city=new Map(palette.city.map(binding=>[binding.slot,binding])),assignments=[];
+ for(const slot of NW_PALETTE_SLOTS){
+  const recipeKey=selected.get(slot);if(recipeKey===undefined||recipeKey===null)continue;
+  const before=city.get(slot)??null,after={slot,libraryKey,recipeKey};
+  if(before?.libraryKey===libraryKey&&before.recipeKey===recipeKey)continue;
+  city.set(slot,after);assignments.push({slot,before,after});
+ }
+ return {state:assignments.length?{...palette,city:NW_PALETTE_SLOTS.filter(slot=>city.has(slot)).map(slot=>city.get(slot))}:palette,assignments};
+}
 
 export function nwMountStyleExchange({doc,view,busy,identity,review,onError}){
  const make=(tag,text,id)=>{
@@ -52,6 +76,9 @@ export function nwMountStyleExchange({doc,view,busy,identity,review,onError}){
   submit({...base.document.palette,libraries:libraries().map(row=>row.key===library.key?replacement:row)},'Reset local style to installed revision');
  });
  const usage=make('p',null,'usage');dialog.append(usage);
+ const applyPack=button('Apply pack to city defaults','apply-pack',showPackDefaults);
+ const packChanges=make('section',null,'pack-defaults');packChanges.hidden=true;dialog.append(packChanges);
+
  const mode=field('Import action','mode');
  options(mode,[['separate','Import as separate collections'],['update','Update selected installed collection']],'separate');
  const file=field('Style pack or collection file','file','file');file.accept='.json,application/json';
@@ -98,7 +125,34 @@ export function nwMountStyleExchange({doc,view,busy,identity,review,onError}){
   usage.textContent=library?library.pack.name+' · installed revision '+library.pack.revision+' · '+references+' bindings · '+(library.resources?.length??0)+' retained local images':'No installed style collections';
   remove.disabled=!library||references>0;
   reset.disabled=!library?.overrides?.some(row=>row.key===recipe.value);
-  choices=[];changes.replaceChildren();commit.disabled=true;
+  choices=[];changes.replaceChildren();commit.disabled=true;packChanges.replaceChildren();packChanges.hidden=true;applyPack.disabled=!library;
+ }
+ function showPackDefaults(){
+  validateBase();
+  const library=current();if(!library)throw new NwDiagnosticError('INVALID_INPUT','Choose an installed style collection');
+  packChanges.replaceChildren();packChanges.hidden=false;
+  packChanges.append(make('h3','City defaults from '+library.pack.name),make('p','Listed surfaces replace city defaults only. Missing surfaces, regional and object overrides, and ground paint retain their existing settings. Choose explicitly when a pack offers multiple recipes.'));
+  const selections=[];
+  for(const slot of NW_PALETTE_SLOTS){
+   const candidates=nwPaletteLibraryRecipes(library).filter(recipe=>recipe.slot===slot);if(!candidates.length)continue;
+   const before=base.document.palette.city.find(binding=>binding.slot===slot),owner=libraries().find(row=>row.key===before?.libraryKey),prior=owner?nwPaletteLibraryRecipes(owner).find(recipe=>recipe.key===before.recipeKey):null;
+   const row=make('label',slot+' · current: '+(prior?.name??'Built-in')+' → '),select=make('select');select.dataset.packDefaultSlot=slot;
+   const rows=[...(candidates.length>1?[['','Choose a recipe']]:[]),['__keep__','Keep current default'],...candidates.map(recipe=>[recipe.key,recipe.name])];
+   options(select,rows,candidates.length===1?candidates[0].key:before?.libraryKey===library.key?before.recipeKey:'');
+   row.style.cssText='display:block;margin:8px 0';row.append(select);packChanges.append(row);selections.push({slot,select});
+  }
+  const summary=make('p',null,'pack-defaults-summary'),reviewPack=make('button','Review city defaults','review-pack-defaults');reviewPack.type='button';packChanges.append(summary,reviewPack);
+  const proposal=()=>nwPackCityDefaults(base.document.palette,library.key,selections.map(({slot,select})=>({slot,recipeKey:select.value==='__keep__'?null:select.value})));
+  function refresh(){
+   try{const result=proposal();reviewPack.disabled=!result.assignments.length;summary.textContent=result.assignments.length+' city default(s) will change in one undoable action.';}
+   catch(error){reviewPack.disabled=true;summary.textContent=error.message;}
+  }
+  for(const {select} of selections)select.addEventListener('change',refresh);
+  reviewPack.addEventListener('click',()=>guarded(()=>{
+   validateBase();const result=proposal();if(!result.assignments.length)throw new NwDiagnosticError('INVALID_INPUT','These city defaults are already applied');
+   submit(result.state,'Apply pack to '+result.assignments.length+' city defaults · '+result.assignments.map(row=>row.slot).join(', '));
+  }));
+  refresh();
  }
  function buildUpdate(){
   if(pending?.length!==1)throw new NwDiagnosticError('INVALID_INPUT','An update requires exactly one incoming pack');
@@ -166,7 +220,7 @@ export function nwMountStyleExchange({doc,view,busy,identity,review,onError}){
  }));
  installed.addEventListener('change',refreshCollection);
  recipe.addEventListener('change',()=>{reset.disabled=!current()?.overrides?.some(row=>row.key===recipe.value);});
- mode.addEventListener('change',()=>{choices=[];changes.replaceChildren();commit.disabled=true;});
+ mode.addEventListener('change',()=>{choices=[];changes.replaceChildren();commit.disabled=true;packChanges.replaceChildren();packChanges.hidden=true;});
  file.addEventListener('change',async()=>{
   const selected=file.files[0],request=++serial;
   pending=null;keys=[];commit.disabled=true;preview.disabled=true;changes.replaceChildren();

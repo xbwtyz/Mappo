@@ -71,6 +71,16 @@ export function paintedWatersIdentity(){
 export async function creatorBrowserInput(){
  const {readFile}=await import('node:fs/promises');
  const collection=JSON.parse(await readFile(new URL('../../docs/reference/palette/1/creator/surface-examples.mappo-styles.json',import.meta.url),'utf8'));
- return {document:(await paletteBrowserInput()).document,collection};
+ const scoped=paletteTapestryInput(),defaultsDocument=scoped.document;
+ const oldRecipe=(key,slot,color)=>({key,name:key,slot,material:{kind:'solid',color},opacity:1,edge:null});
+ const oldPack={format:'mappo-style-pack',formatVersion:1,requiredDomains:['mappo.palette/1'],lineage:'d'.repeat(32),revision:1,name:'Existing custom styles',metadata:{author:'Fixture',description:'Retained city and scoped styles',license:'Test fixture'},recipes:[oldRecipe('ground','ground.fill','#b4aa88ff'),oldRecipe('road','road.surface','#999999ff'),oldRecipe('region','ground.fill','#883333ff'),oldRecipe('object','road.surface','#334488ff')],resources:[]};
+ defaultsDocument.palette={format:'mappo-palette-state',formatVersion:1,requiredDomains:['mappo.palette/1'],libraries:[{key:'original',pack:oldPack}],city:[{slot:'ground.fill',libraryKey:'original',recipeKey:'ground'},{slot:'road.surface',libraryKey:'original',recipeKey:'road'}],regions:[{regionId:scoped.west,bindings:[{slot:'ground.fill',libraryKey:'original',recipeKey:'region'}]}],objects:[{targetId:scoped.road,bindings:[{slot:'road.surface',libraryKey:'original',recipeKey:'object'}]}],paintLayers:[]};
+ defaultsDocument.palette.paintLayers=[{key:'keep-paint',name:'Retained paint',operations:[{key:'keep-op',mode:'paint',shape:{kind:'polygon',polygons:[{outer:[{x:-5,y:-5},{x:5,y:-5},{x:5,y:5},{x:-5,y:5}],holes:[]}]},binding:{slot:'ground.fill',libraryKey:'original',recipeKey:'ground'}}]}];
+ defaultsDocument.palette.requiredDomains.push('mappo.palette-paint/1');
+ defaultsDocument.requiredDomains.push('mappo.palette-city/1','mappo.palette-scopes/1','mappo.palette-paint/1');
+ const defaultsPack={...structuredClone(collection.packs[0]),lineage:'e'.repeat(32),name:'Whole-pack fixture',recipes:[],resources:[]};
+ for(const pack of collection.packs){const recipe=structuredClone(pack.recipes[0]),resource=structuredClone(pack.resources[0]);recipe.key=recipe.slot;recipe.material.resourceKey=recipe.slot;resource.key=recipe.slot;defaultsPack.recipes.push(recipe);defaultsPack.resources.push(resource);}
+ defaultsPack.recipes.push(oldRecipe('alternative-road','road.surface','#225522ff'));
+ return {document:(await paletteBrowserInput()).document,collection,defaultsDocument,defaultsPack};
 }
 export async function creatorBrowserIdentity(){return {inputSha256:createHash('sha256').update(JSON.stringify(await creatorBrowserInput())).digest('hex')};}

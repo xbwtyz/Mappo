@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "campaign": "Whole-pack city defaults",
+  "baselineSource": "86cda0ccfd0dca311c1cf52f1a5343c10013fcb8",
+  "baselineSha256": "53f2939393d4124dc2ed4dddf9b6a2c900423e2582693d1965be544696afed00",
+  "candidate": {
+    "source": null,
+    "sha256": "9fd6b27ae6ee9406789f4f3e7ae92d916e922ce75fdebd3ffe1795de141fa351",
+    "bytes": 1553133,
+    "stage": "NW-09 development preview"
+  },
+  "apiVersion": "0.62.0",
+  "schemaVersion": 12,
+  "engineModules": 45,
+  "status": "local verification passed; exact-head full qualification requested with batch push"
+}

@@ -72,3 +72,5 @@ See the [inspection checklist](native-inspection.md) for manual verification. Au
 ## Create and share styles
 
 Open **Style Packs → The Creator’s Handbook** for offline authoring instructions, clean surface/edge PNG templates, a labeled guide and starter recipes for all sixteen supported surfaces. Selected export name and authorship lets you set metadata and create a new pack family. See the [public Creator’s Handbook](../reference/palette/1/creator/README.md) for the complete no-code authoring/export/import path, independent examples and AI handoff.
+
+After installing a style pack, select it in **Style Packs → Apply pack to city defaults** to review all surface assignments together. Surfaces with multiple recipes require a choice. Missing surfaces, regional/object overrides and existing ground paint retain their settings. Apply is one Undo/Redo action.

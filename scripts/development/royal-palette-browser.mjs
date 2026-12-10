@@ -842,7 +842,7 @@ export function verifyCreatorReceipt(receipt,expected){
  for(const key of ['source','sha256','engine','runId','attempt','inputSha256'])assert.equal(receipt[key],expected[key],key);
  assert(['chromium','firefox'].includes(receipt.engine));
  assert.deepEqual(receipt.slots,['ground.fill','road.surface','road.edge','path.surface','path.edge','junction.surface','water.river.fill','water.lake.fill','water.ocean.fill','water.shore','bridge.wood.deck','bridge.wood.edge','bridge.stone.deck','bridge.stone.edge','bridge.iron.deck','bridge.iron.edge']);
- for(const key of ['handbook','templates','starter','documentedScale','noCode','authorship','exportImport','invalidAtomic','history','reopened','physicalExact'])assert.equal(receipt[key],true,key);
+ for(const key of ['handbook','templates','starter','documentedScale','noCode','authorship','exportImport','invalidAtomic','history','reopened','physicalExact','packDefaults','packDefaultsCancel','packDefaultsScopes','packDefaultsChoice','packDefaultsStale'])assert.equal(receipt[key],true,key);
  assert.deepEqual(receipt.errors,[]);assert.deepEqual(receipt.network,[]);
  return true;
 }
@@ -922,6 +922,33 @@ export async function qualifyCreatorHandbook(browser,engine,directory='artifacts
   const saved=await download(get('save'));await get('open').setInputFiles(saved);await status('Native archive opened');
   assert.deepEqual((await archive()).palette,accepted.palette);assert.deepEqual((await archive()).project,before.project);
   receipt.reopened=true;receipt.physicalExact=true;
+  // Whole-pack city defaults use actual controls and one normal history entry.
+  await get('open').setInputFiles(payload(input.defaultsDocument));await status('Native archive opened');
+  await style('open').click();await upload(input.defaultsPack);await style('preview').click();await style('review').click();await apply();
+  const baselineDefaults=(await archive()).palette,installedKey=baselineDefaults.libraries.at(-1).key;
+  const openDefaults=async()=>{await style('open').click();await style('installed').selectOption(installedKey);await style('apply-pack').click();};
+  await openDefaults();
+  assert(await style('review-pack-defaults').isDisabled());
+  await page.locator('[data-pack-default-slot="road.surface"]').selectOption('road.surface');
+  assert.equal(await style('review-pack-defaults').isDisabled(),false);receipt.packDefaultsChoice=true;
+  const undoCount=await page.evaluate(()=>Mappo.edit.history().undo);
+  await style('review-pack-defaults').click();assert.deepEqual((await archive()).palette,baselineDefaults);
+  await get('cancel').click();assert.deepEqual((await archive()).palette,baselineDefaults);assert.equal(await page.evaluate(()=>Mappo.edit.history().undo),undoCount);receipt.packDefaultsCancel=true;
+  await openDefaults();await page.locator('[data-pack-default-slot="road.surface"]').selectOption('road.surface');
+  await style('review-pack-defaults').click();await apply();
+  const defaults=(await archive()).palette;
+  assert.equal(defaults.city.length,16);assert(defaults.city.every(binding=>binding.libraryKey===installedKey));
+  assert.deepEqual(defaults.regions,baselineDefaults.regions);assert.deepEqual(defaults.objects,baselineDefaults.objects);assert.deepEqual(defaults.paintLayers,baselineDefaults.paintLayers);assert.deepEqual(defaults.libraries,baselineDefaults.libraries);receipt.packDefaultsScopes=true;
+  assert.equal(await page.evaluate(()=>Mappo.edit.history().undo),undoCount+1);
+  await get('undo').click();assert.deepEqual((await archive()).palette,baselineDefaults);await get('redo').click();assert.deepEqual((await archive()).palette,defaults);
+  const defaultsSave=await download(get('save'));await get('open').setInputFiles(defaultsSave);await status('Native archive opened');assert.deepEqual((await archive()).palette,defaults);
+  assert.deepEqual((await archive()).project,input.defaultsDocument.project);receipt.packDefaults=true;
+  await openDefaults();assert(await style('review-pack-defaults').isDisabled());
+  await page.locator('[data-pack-default-slot="road.surface"]').selectOption('alternative-road');
+  await page.evaluate(text=>Mappo.world.importArchive({text,replace:true}),JSON.stringify(input.defaultsDocument));
+  await style('review-pack-defaults').click();
+  assert((await style('status').innerText()).includes('Reopen Style Packs'));assert.deepEqual((await archive()).palette,input.defaultsDocument.palette);receipt.packDefaultsStale=true;
+  await style('cancel').click();
   verifyCreatorReceipt(receipt,expected);await writeFile(resolve(directory,'royal-creator-handbook-'+engine+'.json'),JSON.stringify(receipt,null,2)+'\n');
   console.log('ROYAL_CREATOR_HANDBOOK '+JSON.stringify({engine,surfaces:receipt.slots.length,noCode:true,reopened:true}));return receipt;
  }finally{await page.close();}

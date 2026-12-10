@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "campaign": "Whole-pack city defaults",
+  "date": "2026-12-09 Pacific",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "baselineSource": "86cda0ccfd0dca311c1cf52f1a5343c10013fcb8",
+  "baselineQualificationRun": 48447292429,
+  "approval": "Owner explicitly requested adding whole-pack application and pushing it after the reviewed one-transaction design.",
+  "status": "implemented; local verification passed; exact-head hosted qualification requested",
+  "candidate": {
+    "source": null,
+    "sha256": "9fd6b27ae6ee9406789f4f3e7ae92d916e922ce75fdebd3ffe1795de141fa351",
+    "bytes": 1553133,
+    "stage": "NW-09 development preview"
+  },
+  "scope": [
+    "Apply the selected installed pack to city defaults in one reviewed appearance transaction",
+    "Explicit recipe selection for ambiguous slots; optional keep; preserve missing surfaces",
+    "Preserve region/object overrides, paint, library resources and local customizations",
+    "One Undo/Redo, Cancel/no-op/stale guards and portable recovery"
+  ],
+  "contracts": [
+    "Existing Palette grammar and host Review/Apply; no new public methods or save domain",
+    "No engine graph, original physical geometry, authority or allowance changes",
+    "Existing same-run creator receipt now requires bulk-application cancellation/scopes/choices/stale witnesses"
+  ],
+  "verification": [
+    "45 Palette tests and 17 retained browser-tier/routing tests",
+    "Frozen baseline and exact deterministic build identity",
+    "Offline Firefox and Chromium retained RP-08 exchange and RP-09 creator journeys, plus whole-pack application, ambiguity, scopes, paint, Cancel, one history action, no-op, stale city and Save/Open",
+    "Actual delivered Mossvale pack: all16 defaults applied with one action in both browsers, exact Undo/Redo and Save/Open; no physical mutation"
+  ],
+  "localFailure": "Initial event-handler edit referenced a collection-local variable from the import-mode change listener. Retained RP-08 browser regression caught the page errors; the reference was removed before push and both retained journeys passed.",
+  "remaining": [
+    "Exact-head hosted full qualification pending",
+    "RP-10 final campaign remains separately approved"
+  ],
+  "rollback": "Revert this bounded convenience change; all saved data uses the existing supported Palette schema and domains."
+}

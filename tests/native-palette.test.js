@@ -381,7 +381,41 @@ test('RP-09 invalid pack diagnostics preserve refusal and give actionable author
 test('RP-09 creator receipts reject missing surfaces flags wrong builds and foreign attempts',async()=>{
  const {verifyCreatorReceipt}=await import('../scripts/development/royal-palette-browser.mjs');
  const expected={source:'a'.repeat(40),sha256:'b'.repeat(64),engine:'firefox',runId:'42',attempt:'1',inputSha256:'c'.repeat(64)},receipt={version:1,kind:'royal-palette-rp09',...expected,slots:[...NW_PALETTE_SLOTS],errors:[],network:[]};
- for(const key of ['handbook','templates','starter','documentedScale','noCode','authorship','exportImport','invalidAtomic','history','reopened','physicalExact'])receipt[key]=true;
+ for(const key of ['handbook','templates','starter','documentedScale','noCode','authorship','exportImport','invalidAtomic','history','reopened','physicalExact','packDefaults','packDefaultsCancel','packDefaultsScopes','packDefaultsChoice','packDefaultsStale'])receipt[key]=true;
  assert.equal(verifyCreatorReceipt(receipt,expected),true);
- for(const mutate of [r=>r.slots.pop(),r=>r.slots.reverse(),r=>r.authorship=false,r=>delete r.templates,r=>r.sha256='0'.repeat(64),r=>r.attempt='2',r=>r.network.push('https://invalid.example'),r=>r.errors.push('failure')]){const bad=structuredClone(receipt);mutate(bad);assert.throws(()=>verifyCreatorReceipt(bad,expected));}
+ for(const mutate of [r=>r.slots.pop(),r=>r.slots.reverse(),r=>r.authorship=false,r=>delete r.templates,r=>r.packDefaultsScopes=false,r=>r.sha256='0'.repeat(64),r=>r.attempt='2',r=>r.network.push('https://invalid.example'),r=>r.errors.push('failure')]){const bad=structuredClone(receipt);mutate(bad);assert.throws(()=>verifyCreatorReceipt(bad,expected));}
+});
+
+test('Whole-pack defaults bind every chosen slot once and preserve scoped styles paint and library pixels',async()=>{
+ const {nwPackCityDefaults}=await import('../src/native/preview-style-exchange.js');
+ const {nwPaletteInstall}=await import('../src/native/engine/world-palette.js');
+ const {creatorBrowserInput}=await import('../scripts/development/royal-palette-fixture.mjs');
+ const {defaultsDocument,defaultsPack}=await creatorBrowserInput(),host=source();host.open(new TextEncoder().encode(JSON.stringify(defaultsDocument)));
+ const installed=nwPaletteInstall(host.view().document.palette,[defaultsPack],['whole'],host.view().document.project);
+ host.applyPalette(host.previewPalette(JSON.stringify(installed),host.view()));
+ const before=host.view(),choices=NW_PALETTE_SLOTS.map(slot=>({slot,recipeKey:slot})),result=nwPackCityDefaults(before.document.palette,'whole',choices);
+ assert.equal(result.assignments.length,16);assert.equal(before.document.palette.city.length,2);
+ for(const key of ['libraries','regions','objects','paintLayers'])assert.equal(result.state[key],before.document.palette[key]);
+ const undo=host.history().undo;host.applyPalette(host.previewPalette(JSON.stringify(result.state),before));const accepted=host.view();assert.equal(host.history().undo,undo+1);
+ host.undo();assert.deepEqual(host.view().document.palette,before.document.palette);host.redo();assert.deepEqual(host.view().document.palette,accepted.document.palette);
+ assert.deepEqual(host.open(host.save()).document.palette,accepted.document.palette);
+});
+
+test('Whole-pack defaults preserve missing surfaces and explicit keep choices and reuse effective local recipes',async()=>{
+ const {nwPackCityDefaults}=await import('../src/native/preview-style-exchange.js');
+ const p=pack(),local={...p.recipes[0],opacity:.4},state={libraries:[{key:'main',pack:p,overrides:[local]}],city:[{slot:'road.surface',libraryKey:'other',recipeKey:'other'}],regions:[],objects:[],paintLayers:[]};
+ const kept=nwPackCityDefaults(state,'main',[{slot:'ground.fill',recipeKey:null}]);assert.equal(kept.state,state);assert.equal(kept.assignments.length,0);
+ const result=nwPackCityDefaults(state,'main',[{slot:'ground.fill',recipeKey:'grass'}]);assert.deepEqual(result.state.city[1],state.city[0]);assert.equal(result.state.libraries,state.libraries);assert.equal(result.state.libraries[0].overrides[0],local);
+ assert.equal(nwPackCityDefaults(result.state,'main',[{slot:'ground.fill',recipeKey:'grass'}]).state,result.state);
+});
+
+test('Whole-pack defaults reject missing ambiguous duplicate foreign and wrong-slot choices without mutation',async()=>{
+ const {nwPackCityDefaults}=await import('../src/native/preview-style-exchange.js');
+ const state={libraries:[{key:'main',pack:{...pack(),recipes:[color(),color('other')]}}],city:[],regions:[],objects:[],paintLayers:[]};
+ const before=JSON.stringify(state);
+ for(const choices of [[],[{slot:'ground.fill',recipeKey:''}],[{slot:'ground.fill',recipeKey:'missing'}],[{slot:'road.surface',recipeKey:'grass'}],[{slot:'ground.fill',recipeKey:'grass',extra:1}],[{slot:'ground.fill',recipeKey:'grass'},{slot:'ground.fill',recipeKey:'other'}]]){
+  assert.throws(()=>nwPackCityDefaults(state,'main',choices));assert.equal(JSON.stringify(state),before);
+ }
+ assert.throws(()=>nwPackCityDefaults(state,'foreign',[{slot:'ground.fill',recipeKey:'grass'}]));
+ assert.equal(nwPackCityDefaults(state,'main',[{slot:'ground.fill',recipeKey:'other'}]).state.city[0].recipeKey,'other');
 });
