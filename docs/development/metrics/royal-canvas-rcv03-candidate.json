@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv03-prepared-candidate",
+  "status": "Prepared; exact-source qualification and owner review pending",
+  "baselineSource": "d60665a1b9a0b71433945249f47208152e52063a",
+  "baselineSha256": "399a3762a331d6999190b1c6c3c0826e157f090bb6d0ad373d262867d0616365",
+  "candidate": {
+    "sha256": "af41c9b6fbd056223937d791887ade7357212f418361cac1c1810773d4589deb",
+    "bytes": 1581847
+  },
+  "reference": {
+    "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv03/rp10-render-reference-rcv03-seal.html",
+    "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+    "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+    "htmlSha256": "daa9f4dfec397a8a41a7a068b3e5317bd2af86de9f16fc906133ae127c97bbcb",
+    "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+  },
+  "technicalReference": "Public Ground detail-off; original immutable renderer, all retained cases",
+  "physicalEngineChanged": false,
+  "saveFormatsChanged": false,
+  "limitsChanged": false
+}

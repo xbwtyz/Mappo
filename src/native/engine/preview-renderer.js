@@ -247,7 +247,7 @@ function nwWaterGroundBuffer(ctx){
  return canvas;
 }
 
-export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null,entities=[]){
+export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null,entities=[],ground=null){
  const xy=p=>nwWorldToScreen(p,camera,width,height);
  // Only discard ordinary submissions whose complete visual bounds miss the view.
  // Keep the full plan for picking/validation and keep overlays, water composition
@@ -267,7 +267,7 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
   return a.kind!=='waterBody'&&offscreen(a.polygons.flatMap(p=>[...p.outer,...p.holes.flat()]),(Math.max(1,ctx.miterLimit||10)+2)/camera.zoom);
  }
  function ring(points){const p=xy(points[0]);ctx.moveTo(p.x,p.y);for(let i=1;i<points.length;i++){const q=xy(points[i]);ctx.lineTo(q.x,q.y);}ctx.closePath();}
- function area(a,fill,stroke){if(offscreenArea(a)){ctx.beginPath();ctx.fillStyle=fill;if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;}return;}ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.fillStyle=fill;ctx.fill('evenodd');if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}}
+ function area(a,fill,stroke,terrain=null){if(offscreenArea(a)){ctx.beginPath();ctx.fillStyle=fill;if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;}return;}const trace=()=>{ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}};trace();let painted=false;if(terrain){ctx.save();try{ctx.clip('evenodd');painted=terrain(ctx,a)===true;}finally{ctx.restore();}trace();}if(!painted){ctx.fillStyle=fill;ctx.fill('evenodd');}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}}
  function line(a,stroke){if(offscreen(a.points,Math.max(.25/camera.zoom,a.width/2)+2/camera.zoom)){ctx.beginPath();ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(.5,a.width*camera.zoom);ctx.lineCap='round';ctx.lineJoin='round';return;}ctx.beginPath();const p=xy(a.points[0]);ctx.moveTo(p.x,p.y);for(const v of a.points.slice(1)){const q=xy(v);ctx.lineTo(q.x,q.y);}ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(.5,a.width*camera.zoom);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
  function bridgeDeck(a){const colors={wood:['#705444','#d8bc86'],stone:['#666965','#c3c6bf'],iron:['#344751','#8da4ae']}[a.appearance??'wood'];line(a,colors[0]);line({...a,width:Math.max(.01,a.width-Math.min(1,a.width*.3))},colors[1]);}
  const styles=nwPaletteRenderIndex(palette),worldOrigin=xy({x:0,y:0}),paletteMeter=styles?.regions.size?nwCreateStructureMeter():null;
@@ -335,11 +335,11 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
    nwPaintRoadEdge(ctx,record,style,xy,camera.zoom);
   });
  }
- ctx.fillStyle='#e6e5d8';ctx.fillRect(0,0,width,height);
+ ctx.fillStyle='#e6e5d8';ctx.fillRect(0,0,width,height);if(ground){ctx.save();try{ground(ctx,{kind:'ground'});}finally{ctx.restore();}}
  nwDrawPaletteMaterial(ctx,styles?.city.get('ground.fill'),0,0,width,height,worldOrigin,camera.zoom);
  for(const kind of ['settlement','region'])for(const a of plan.areas)if(a.kind===kind){
-  if(kind==='settlement')area(a,'#d1d7bf','#7e9078');
-  else area(a,'#c4ccb2','#a2ad92');
+  if(kind==='settlement')area(a,'#d1d7bf','#7e9078',ground);
+  else area(a,'#c4ccb2','#a2ad92',ground);
  }
  for(const mask of styles?.regions.get('ground.fill')??[]){
   const shape=regionShapes.get(mask.id);
@@ -348,7 +348,7 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
   area(shape.area,'#c4ccb2','#a2ad92');
   clipped(shape.area,()=>nwDrawPaletteMaterial(ctx,mask.style,0,0,width,height,worldOrigin,camera.zoom));
  }
- for(const a of plan.areas)if(a.kind==='parcel')area(a,'#dbe0ca','#9ca88d');
+ for(const a of plan.areas)if(a.kind==='parcel')area(a,'#dbe0ca','#9ca88d',ground);
  if(styles?.paint.length)nwDrawPaintLayers(ctx,styles.paint,xy,worldOrigin,camera.zoom,width,height);
  const waterBodies=plan.areas.filter(area=>area.kind==='waterBody');
  const waterGround=styles&&waterBodies.length?nwWaterGroundBuffer(ctx):null;

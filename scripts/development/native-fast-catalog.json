@@ -12,6 +12,7 @@
     "src/native/preview-failure.js",
     "src/native/preview-frontage.js",
     "src/native/preview-ground-paint.js",
+    "src/native/preview-ground.js",
     "src/native/preview-group-controls.js",
     "src/native/preview-handles.js",
     "src/native/preview-host.js",
@@ -332,7 +333,11 @@
         "RCV-02 artistic adapter preserves the complete original draw stream and overlay arguments",
         "RCV-02 physical inspection suppresses accepted and live artwork without mutating geometry palette or resources",
         "RCV-02 hybrid outlines preserve picking authority and session display choices never enter archives or history",
-        "RCV-02 worker receipts reject missing modes mutated physical evidence stale identities and foreign artwork proofs"
+        "RCV-02 worker receipts reject missing modes mutated physical evidence stale identities and foreign artwork proofs",
+        "RCV-03 ground noise is deterministic periodic bounded and has no camera-dependent seed",
+        "RCV-03 derived ground textures have an eight-entry bounded cache and preserve world-aligned pattern transforms",
+        "RCV-03 terrain pass is clipped even-odd before paint and water and cannot mutate accepted world or material data",
+        "RCV-03 receipts fail closed on missing terrain masks opacity anchors resource caps and foreign source proofs"
       ],
       "deferred": []
     },

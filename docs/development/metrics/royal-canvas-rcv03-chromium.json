@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv03-ground",
+  "source": null,
+  "sha256": "af41c9b6fbd056223937d791887ade7357212f418361cac1c1810773d4589deb",
+  "bytes": 1581847,
+  "stage": "NW-09 development preview",
+  "producerSha256": "92c2701b3a52de68fa8953c3bdd7d8ef5a25502d34f488a38e984113e369bf8f",
+  "inputSha256": "11d075fbb25b66b62fe7d79f3202b4153b902ebf571d95e16b6ca15f84e009bd",
+  "engine": "chromium",
+  "runId": null,
+  "attempt": null,
+  "probeSha256": "5a949e8fe9fea3af0ec96186715973d3796215ec5af03a8b732244fd9690ee49",
+  "beforeSha256": "6b45f0e60783a335ba19e2615fe3e677a3de0ada9ffce271553b5c2fe760d190",
+  "afterSha256": "d5041a6b6f126a7e3f501e2c02a5047948838d2da25c9284b46fec4721d058ea",
+  "toggleAtomic": true,
+  "technicalSha": null,
+  "worldAnchors": true,
+  "zoomReturn": true,
+  "opaquePaint": true,
+  "eraseExact": true,
+  "holesAndConcavity": true,
+  "waterAndRoadExact": true,
+  "importedOpacityExact": true,
+  "physicalModeExact": true,
+  "inputExact": true,
+  "saveOpen": true,
+  "cache": {
+    "entries": 3,
+    "rgbaBytes": 196608,
+    "entryLimit": 8
+  },
+  "timings": {
+    "technicalMs": 0.5,
+    "coldDetailMs": 16.5,
+    "warmDetailMs": 0.40000000037252903
+  },
+  "errors": [],
+  "network": []
+}

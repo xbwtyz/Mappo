@@ -17,10 +17,11 @@ export function buildBridgeApproachBaseline(){return buildFrozenBaseline('a20653
 export function buildBridgeStationBaseline(){return buildFrozenBaseline('0957f538839797060b43c06e67fc25359bb456ca','1848ac23deba0e5acfb34d2c624eae8f7e4f02600c000bbf84cc44af0dc0ff30');}
 export function buildBridgeMoveRepairBaseline(){return buildFrozenBaseline('126a81d6a7aa7d302434f08b465608088ef406b4','6a252bac6699818348c627c6ab440f678972b1603aa9f42d58093e0251ba27f9');}
 export function buildWaterMovementBaseline(){return buildFrozenBaseline('2f232cdb27c35835b6ea6b7d4100bfefceccdec3','8f023ba448101f87bf415cb844bd2782174f0c094b30883c68328fd70dbd01e8');}
-async function buildFrozenBaseline(revision,expected){
+async function buildFrozenBaseline(revision,expected,rendererReference=null){
  const root=resolve(fileURLToPath(new URL('../../src/native/',import.meta.url))),overlay=resolve(root,'engine'),cache=new Map(),hash=x=>createHash('sha256').update(x).digest('hex'),source=p=>{if(!cache.has(p))cache.set(p,execFileSync('git',['show',revision+':src/native/'+p],{encoding:'utf8',maxBuffer:8*1024*1024}));return cache.get(p);};
  const m=JSON.parse(source('engine/manifest.json')),names=new Set(m.modules.map(x=>x.name));for(const row of m.modules)assert.equal(hash(source('engine/'+row.name)),row.sha256);
- const html=await buildNativePreviewGraph(file=>dirname(file)===root&&names.has(basename(file))?resolve(overlay,basename(file)):file,file=>dirname(file)===overlay?source('engine/'+basename(file)):dirname(file)===root?source(basename(file)):readFile(file,'utf8'));assert.equal(hash(html),expected);return html;
+ const renderer=rendererReference?execFileSync('git',['show',rendererReference.source+':src/native/engine/preview-renderer.js'],{encoding:'utf8'}):null;if(rendererReference)assert.equal(hash(renderer),rendererReference.sha256);
+ const html=await buildNativePreviewGraph(file=>dirname(file)===root&&names.has(basename(file))?resolve(overlay,basename(file)):file,file=>rendererReference&&file===resolve(overlay,'preview-renderer.js')?renderer:dirname(file)===overlay?source('engine/'+basename(file)):dirname(file)===root?source(basename(file)):readFile(file,'utf8'));assert.equal(hash(html),expected);return html;
 }
 
 export function buildDryBridgeBaseline(){return buildFrozenBaseline('a39ccb4c354ff8aa646ac18c3b45fcfacb8c8c27','c1c6ba81b33bd9e62f2f5aeb83d374e0c3732199dea9029c4be4ea17f15e5eeb');}
@@ -117,3 +118,6 @@ export function buildBoundaryArtworkBaseline(){return buildFrozenBaseline('dd5ac
 // when later presentation batches change the current UI/composition graph.
 export function buildRoyalPaletteBaseline(){return buildFrozenBaseline('02a16805c7dfce27d8b02be478974b7bf21a939d','19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884');}
 export function buildRoyalPaletteReferenceBaseline(){return buildFrozenBaseline('2493d16126f29530fa44fead640d2d33c9b80fc4','a5c6fbd89204f581c2b24b4f04b45a673b0731b632bdd10b8f2a3a6032124bf2');}
+
+export function buildRoyalCanvas02Baseline(){return buildFrozenBaseline('d60665a1b9a0b71433945249f47208152e52063a','399a3762a331d6999190b1c6c3c0826e157f090bb6d0ad373d262867d0616365');}
+export function buildRoyalCanvas02ReferenceBaseline(){return buildFrozenBaseline('d60665a1b9a0b71433945249f47208152e52063a','4863e2e85d44df8b95eabffa38bf1a7f3f73bf887581ea6b6d4f549c60b12449',{source:'2493d16126f29530fa44fead640d2d33c9b80fc4',sha256:'8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b'});}

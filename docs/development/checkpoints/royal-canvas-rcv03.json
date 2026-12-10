@@ -1,0 +1,73 @@
+{
+  "version": 2,
+  "kind": "royal-canvas-rcv03",
+  "date": "2026-12-10 Pacific",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner explicitly requested start RCV-03; implementation and bounded qualification only.",
+  "baselineSource": "d60665a1b9a0b71433945249f47208152e52063a",
+  "baselineQualification": {
+    "run": 48624056063,
+    "conclusion": "cancelled",
+    "qualifying": false,
+    "fastChecks": "success",
+    "security": "success"
+  },
+  "candidate": {
+    "sha256": "af41c9b6fbd056223937d791887ade7357212f418361cac1c1810773d4589deb",
+    "bytes": 1581847
+  },
+  "status": "Ground implementation and local focused/retained browser evidence complete; exact-source hosted qualification and owner review pending.",
+  "report": "../reports/royal-canvas-rcv03.md",
+  "evidence": {
+    "groundBrowsers": [
+      "chromium",
+      "firefox"
+    ],
+    "technicalParityRows": 32,
+    "workbenchNodeTestsPassed": 13,
+    "rp10NodeTestsPassed": 14,
+    "historicalSealCasePassed": true,
+    "retainedModeGestureLifecycleBrowsers": [
+      "chromium",
+      "firefox"
+    ],
+    "worldAnchors": true,
+    "paintEraseMasks": true,
+    "opaqueRoadWater": true,
+    "importedRegionalOpacity": true,
+    "physicalAndArchiveState": true,
+    "scaleSamplesPerPath": 3,
+    "scaleBuildings": [
+      100,
+      2000
+    ],
+    "cacheEntryCap": 8,
+    "ownedRgbaByteCapPerContext": 524288
+  },
+  "resourceAndDataPolicy": {
+    "acceptedArtworkLimitsChanged": false,
+    "historyArchiveWorkLimitsChanged": false,
+    "newSaveFields": false,
+    "newFormat": false,
+    "persistedDisplayChoice": false,
+    "physicalWorldChanges": false
+  },
+  "retainedCI": {
+    "nodeShards": 16,
+    "browserLanes": 23,
+    "workers": 39,
+    "browserSeconds": 900,
+    "testsRemoved": 0,
+    "workflowYamlChanged": false
+  },
+  "limitations": [
+    "Headless descriptive timing only; no general performance acceptance or FPS claim",
+    "RCV-02 timing-guard misses remain unresolved",
+    "Transitions use built-in parent tones, not arbitrary imported-neighbor sampling",
+    "Only built-in ground enhancement; authored variation/format remains separately gated",
+    "Owner visual acceptance not recorded"
+  ],
+  "nextAction": "Verify exact-head full qualification and review ground appearance; obtain separate RCV-04 approval.",
+  "rollback": "Revert this bounded ground batch; retain all immutable historical graphs, references and tests."
+}

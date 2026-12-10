@@ -1,3 +1,4 @@
+import {nwDrawGroundSurface} from './preview-ground.js';
 import {nwDrawNative,nwWorldToScreen} from './engine/preview-renderer.js';
 // Royal Canvas presentation only. Borrow accepted immutable geometry; never
 // create an editable world, validate an edit or serialize a display choice.
@@ -17,17 +18,17 @@ function nwCanvasPhysicalPlan(plan){
 export function nwCreatePresentation(){
  let previous=null;
  return Object.freeze({
-  scene({plan,palette=null,entities,revision,draft=false}){
-   if(previous?.plan===plan&&previous.palette===palette&&previous.entities===entities&&previous.revision===revision&&previous.draft===draft)return previous;
+  scene({plan,palette=null,entities,revision,draft=false,worldId=null}){
+   if(previous?.plan===plan&&previous.palette===palette&&previous.entities===entities&&previous.revision===revision&&previous.draft===draft&&previous.worldId===worldId)return previous;
    if(!plan||!Array.isArray(plan.areas)||!Array.isArray(plan.roads)||!Array.isArray(plan.paths)||!Array.isArray(plan.junctions)||!Array.isArray(entities)||!Number.isSafeInteger(revision)||revision<0||typeof draft!=='boolean')throw Error('Invalid presentation source');
-   previous=Object.freeze({plan,palette,entities,revision,draft,passes:NW_PRESENTATION_PASSES});return previous;
+   previous=Object.freeze({plan,palette,entities,revision,draft,worldId,passes:NW_PRESENTATION_PASSES});return previous;
   }
  });
 }
-export function nwComposePresentation(scene,{camera,width,height,dpr=1,mode='artistic',time=null}){
- if(!scene||!NW_PRESENTATION_MODES.includes(mode)||!camera||![camera.x,camera.y,camera.zoom,width,height,dpr].every(Number.isFinite)||camera.zoom<=0||width<=0||height<=0||dpr<=0||time!==null)throw Error('Unsupported presentation view');
+export function nwComposePresentation(scene,{camera,width,height,dpr=1,mode='artistic',time=null,groundDetail=true}){
+ if(!scene||!NW_PRESENTATION_MODES.includes(mode)||!camera||![camera.x,camera.y,camera.zoom,width,height,dpr].every(Number.isFinite)||camera.zoom<=0||width<=0||height<=0||dpr<=0||time!==null||typeof groundDetail!=='boolean')throw Error('Unsupported presentation view');
  // Reserved time input stays null: this batch introduces no animation loop.
- return Object.freeze({scene,view:Object.freeze({camera:Object.freeze({...camera}),width,height,dpr,mode,time})});
+ return Object.freeze({scene,view:Object.freeze({camera:Object.freeze({...camera}),width,height,dpr,mode,time,groundDetail})});
 }
 function nwCanvasPhysicalOutlines(ctx,plan,camera,width,height,selected,hover,live){
  // Selection/hover/live already receive their original physical highlight.
@@ -47,6 +48,6 @@ export function nwRenderPresentation(ctx,{scene,view},{selected=null,live=null,h
  const preview=physical&&live?{...live,areas:live.areas.map(nwCanvasPhysicalArea)}:live;
  // Preserve the existing compositor and its exact pass order. An adapter,
  // rather than new physical geometry, owns artistic/inspection composition.
- nwDrawNative(ctx,plan,camera,width,height,selected,preview,hover,marquee,physical?null:scene.palette,scene.entities);
+ nwDrawNative(ctx,plan,camera,width,height,selected,preview,hover,marquee,physical?null:scene.palette,scene.entities,!physical&&view.groundDetail?((target,surface)=>nwDrawGroundSurface(target,surface,view,scene.worldId)):null);
  if(mode==='hybrid')nwCanvasPhysicalOutlines(ctx,scene.plan,camera,width,height,selected,hover,live);
 }

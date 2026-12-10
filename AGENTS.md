@@ -1,3 +1,7 @@
+## Royal Canvas RCV-03 — owner approved 2026-12-10
+
+The owner approved RCV-03: built-in procedural ground, deterministic world anchoring, inward transitions, and paint/region integration. Ground detail is optional/session-local; Physical view and the technical fallback retain their original appearance. New authored save fields, capacity increases, physical-world changes, GPU/animation and later batches remain excluded. Preserve all existing tests, immutable historical hashes,39 workers and900-second browser deadline. Legacy renderer parity explicitly exercises the public Ground detail-off control; new ground gets its own additive same-source browser receipts in the existing API lanes.
+
 ## Royal Canvas RCV-02 — owner approved 2026-12-10
 
 The owner approved RCV-02: extract read-only scene/presentation interfaces, preserve the existing Artistic fallback, add Hybrid/Physical inspection views, and qualify same-world/gesture/pixel parity plus measured overhead. RCV-01 exact head02a16805 passed all41 required jobs. No Engine F physical changes, new saved formats, capacity increases, GPU activation, animation, later Canvas batches, merge or publication authority. Preserve every existing test/limit and the39-worker/900-second completed-batch gate. New mode witnesses run additively in the two existing API lanes, with strict aggregate receipt checks; no worker or deadline changes.
