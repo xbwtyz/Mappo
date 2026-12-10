@@ -18,9 +18,9 @@ export function buildBridgeStationBaseline(){return buildFrozenBaseline('0957f53
 export function buildBridgeMoveRepairBaseline(){return buildFrozenBaseline('126a81d6a7aa7d302434f08b465608088ef406b4','6a252bac6699818348c627c6ab440f678972b1603aa9f42d58093e0251ba27f9');}
 export function buildWaterMovementBaseline(){return buildFrozenBaseline('2f232cdb27c35835b6ea6b7d4100bfefceccdec3','8f023ba448101f87bf415cb844bd2782174f0c094b30883c68328fd70dbd01e8');}
 async function buildFrozenBaseline(revision,expected,rendererReference=null){
- const root=resolve(fileURLToPath(new URL('../../src/native/',import.meta.url))),overlay=resolve(root,'engine'),cache=new Map(),hash=x=>createHash('sha256').update(x).digest('hex'),source=p=>{if(!cache.has(p))cache.set(p,execFileSync('git',['show',revision+':src/native/'+p],{encoding:'utf8',maxBuffer:8*1024*1024}));return cache.get(p);};
+ const root=resolve(fileURLToPath(new URL('../../src/native/',import.meta.url))),overlay=resolve(root,'engine'),repository=resolve(root,'../..'),gitArgs=['-c','safe.directory='+repository,'-C',repository],cache=new Map(),hash=x=>createHash('sha256').update(x).digest('hex'),source=p=>{if(!cache.has(p))cache.set(p,execFileSync('git',[...gitArgs,'show',revision+':src/native/'+p],{encoding:'utf8',maxBuffer:8*1024*1024}));return cache.get(p);};
  const m=JSON.parse(source('engine/manifest.json')),names=new Set(m.modules.map(x=>x.name));for(const row of m.modules)assert.equal(hash(source('engine/'+row.name)),row.sha256);
- const renderer=rendererReference?execFileSync('git',['show',rendererReference.source+':src/native/engine/preview-renderer.js'],{encoding:'utf8'}):null;if(rendererReference)assert.equal(hash(renderer),rendererReference.sha256);
+ const renderer=rendererReference?execFileSync('git',[...gitArgs,'show',rendererReference.source+':src/native/engine/preview-renderer.js'],{encoding:'utf8'}):null;if(rendererReference)assert.equal(hash(renderer),rendererReference.sha256);
  const html=await buildNativePreviewGraph(file=>dirname(file)===root&&names.has(basename(file))?resolve(overlay,basename(file)):file,file=>rendererReference&&file===resolve(overlay,'preview-renderer.js')?renderer:dirname(file)===overlay?source('engine/'+basename(file)):dirname(file)===root?source(basename(file)):readFile(file,'utf8'));assert.equal(hash(html),expected);return html;
 }
 

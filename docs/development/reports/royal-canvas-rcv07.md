@@ -43,3 +43,9 @@ This is static Canvas2D detail. Overlapping independently painted sources may in
 Seeds/cell sizes with hidden identities require a separately reviewed suppression reset before replacement. Names are freely editable. Source key changes are replacement operations. New format saves require this build or a future compatible reader; keep a portable backup when trying the draft. Style-pack scatter exchange, animation/GPU and later batches remain deferred.
 
 Next action: inspect exact-source hosted qualification, then review the visual workflow with the owner before proposing another batch.
+
+## Hosted qualification correction
+
+Run48667778264 passed all16 Node shards but both current API browser lanes stopped at the frozen RCV06 history reader: Git refused the container-owned checkout. The failure occurred before the old-reader refusal check completed. The shared frozen-build helper now explicitly scopes Git trust to the resolved repository and working directory on each read, including historical renderer substitution. It changes neither global Git configuration nor CI limits/workflows. The existing ownership regression now reconstructs both exact RCV06 sealed builds from an unrelated cwd with simulated mismatched ownership and no global configuration; it also proves unscoped Git still refuses afterwards.
+
+Standalone HTML remains byte-identical, so the previously delivered RCV07 copy does not need replacement. Both real browser journeys are rerun under the same ownership simulation. Complete qualification must run on the corrected source, retaining39 workers and all same-run/source gates; earlier successful shards cannot substitute for that exact-source gate.

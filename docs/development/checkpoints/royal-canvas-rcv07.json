@@ -15,7 +15,7 @@
     "sha256": "0c481cdf821fca73c9226e31690e44d49d612176e06aec94816bb8f0b267c409",
     "bytes": 1642315
   },
-  "status": "Implemented; local focused qualification passed. Exact published-source hosted qualification and owner visual review pending.",
+  "status": "Container history-read correction locally verified; exact replacement-source hosted qualification pending.",
   "scope": [
     "Deterministic painted distributions and weighted built-in/decorative-stamp variants",
     "Conservative physical/protected/custom exclusions, ordered erasing and stable suppression",
@@ -154,5 +154,14 @@
     "Hosted qualification and owner visual review pending"
   ],
   "report": "../reports/royal-canvas-rcv07.md",
-  "rollback": "Revert this bounded batch. Preserve new-format saves and use a compatible reader; old readers safely refuse envelope3."
+  "rollback": "Revert this bounded batch. Preserve new-format saves and use a compatible reader; old readers safely refuse envelope3.",
+  "hostedCorrection": {
+    "failedSource": "884ae0863f3d14cdadcb9622ee6aa3abd81c56c6",
+    "failedRun": 48667778264,
+    "failure": "Both API browser lanes refused git show of the frozen RCV06 baseline due to container checkout ownership; all16 Node shards passed.",
+    "fix": "Frozen history helper scopes Git safe.directory and -C to the resolved repository for each read, including renderer substitution; no global trust or workflow change.",
+    "regression": "Existing RP10 ownership regression now reconstructs exact frozen RCV06 candidate and reference from an unrelated cwd with ownership mismatch and global configuration disabled; ordinary unscoped Git still refuses afterwards.",
+    "runtime": "Standalone remains byte-identical at0c481cdf821fca73c9226e31690e44d49d612176e06aec94816bb8f0b267c409. Previously supplied HTML remains current.",
+    "status": "Local ownership regression1/1 and both real offline browser journeys passed under simulated mismatched ownership. Replacement exact-source qualification pending."
+  }
 }
