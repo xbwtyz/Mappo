@@ -348,7 +348,8 @@
         "RCV-06 derives rotated rectangular roofs and flat complex fallbacks without altering physical footprints",
         "RCV-06 display options are bounded session values and reject unsupported light profiles heights and materials",
         "RCV-06 mandatory roof receipts reject missing clipping image precedence history lighting and stale identities",
-        "RCV-07 mandatory scatter receipts reject missing gestures ceilings limits and foreign identities"
+        "RCV-07 mandatory scatter receipts reject missing gestures ceilings limits and foreign identities",
+        "RCV-07 drawn polygons accept either winding while retaining strict geometry refusal and caller coordinates"
       ],
       "deferred": []
     },

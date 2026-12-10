@@ -12,10 +12,12 @@
     "conclusion": "success"
   },
   "candidate": {
-    "sha256": "0c481cdf821fca73c9226e31690e44d49d612176e06aec94816bb8f0b267c409",
-    "bytes": 1642315
+    "sha256": "abb217840d7c9983665c3dc3587bd92f661bafb19aa570fbbc0fe18e6d026b4a",
+    "bytes": 1642876,
+    "baselineSha256": "0c481cdf821fca73c9226e31690e44d49d612176e06aec94816bb8f0b267c409",
+    "reason": "Normalize drawn scatter polygon winding in the UI; strict geometry and original RCV07 sealed build remain unchanged."
   },
-  "status": "Container history-read correction locally verified; exact replacement-source hosted qualification pending.",
+  "status": "Polygon winding correction locally verified; exact published-source qualification pending.",
   "scope": [
     "Deterministic painted distributions and weighted built-in/decorative-stamp variants",
     "Conservative physical/protected/custom exclusions, ordered erasing and stable suppression",
@@ -163,5 +165,39 @@
     "regression": "Existing RP10 ownership regression now reconstructs exact frozen RCV06 candidate and reference from an unrelated cwd with ownership mismatch and global configuration disabled; ordinary unscoped Git still refuses afterwards.",
     "runtime": "Standalone remains byte-identical at0c481cdf821fca73c9226e31690e44d49d612176e06aec94816bb8f0b267c409. Previously supplied HTML remains current.",
     "status": "Local ownership regression1/1 and both real offline browser journeys passed under simulated mismatched ownership. Replacement exact-source qualification pending."
+  },
+  "originalCandidate": {
+    "sha256": "0c481cdf821fca73c9226e31690e44d49d612176e06aec94816bb8f0b267c409",
+    "bytes": 1642315
+  },
+  "windingCorrection": {
+    "cause": "UI polygon drawing retained clockwise click order; strict mask admission requires counterclockwise outer rings. Reported five-point polygon has signed area -507.392464 square metres.",
+    "fix": "Copy and normalize the local authored outer-ring winding before adding paint/erase/custom-exclusion masks; unchanged strict Palette geometry validation still rejects malformed/crossing/degenerate/out-of-bounds/over-limit shapes.",
+    "local": "21 workbench cases passed; both real browser journeys now exercise clockwise polygon erase and assert canonical saved winding. Exact reported polygon reproduced against attached90-entity save; fixed Review/Apply/Undo/Redo/Save/Open preserve physical city. Historical seals2/2 and all32 retained pixel comparisons passed.",
+    "privacy": "User save remains local input only, not a committed test fixture. Regression stores only the five reported polygon vertices.",
+    "status": "Replacement source qualification pending.",
+    "recoveredCopy": {
+      "sources": 2,
+      "operations": [
+        4,
+        1
+      ],
+      "points": [
+        [
+          54,
+          5,
+          21,
+          60
+        ],
+        [
+          83
+        ]
+      ],
+      "derivedInstances": 92,
+      "archiveBytes": 60965,
+      "physicalExact": true,
+      "originalFileUnchanged": true,
+      "storage": "Private owner deliverable; no user save or draft committed to repository."
+    }
   }
 }

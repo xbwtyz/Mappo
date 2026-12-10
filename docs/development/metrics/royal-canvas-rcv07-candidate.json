@@ -19,5 +19,18 @@
   "physicalRulesChanged": false,
   "formatsChanged": "Owner-approved scatter1/envelope3; physical Schema12 and Palette1 unchanged",
   "existingLimitsChanged": false,
-  "rcv05": "Pending; not included"
+  "rcv05": "Pending; not included",
+  "currentUiCandidate": {
+    "sha256": "abb217840d7c9983665c3dc3587bd92f661bafb19aa570fbbc0fe18e6d026b4a",
+    "bytes": 1642876,
+    "baselineSha256": "0c481cdf821fca73c9226e31690e44d49d612176e06aec94816bb8f0b267c409",
+    "reason": "Normalize drawn scatter polygon winding in the UI; strict geometry and original RCV07 sealed build remain unchanged."
+  },
+  "currentUiReference": {
+    "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv07-winding/rp10-render-reference-winding-seal.html",
+    "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+    "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+    "htmlSha256": "382d57057d0b945b1fdc67eaceb24c7ef3359c4b907185c838441fc699119af2",
+    "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+  }
 }

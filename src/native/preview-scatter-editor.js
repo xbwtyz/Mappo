@@ -1,6 +1,16 @@
+import {nwValidatePaletteShape} from './engine/world-palette.js';
+import {nwCreateStructureMeter} from './engine/world-structure.js';
 import {nwScatterPresentation} from './preview-scatter.js';
 export function nwCreateScatterSource(key,name='New grove'){
  return {key,name,algorithm:'grid-jitter-1',seed:42,cellMetres:8,density:.65,minSpacingMetres:1,operations:[],variants:[{key:'oak',weight:3,appearance:{kind:'builtin',key:'oak'},scale:{min:.8,max:1.2},rotationDegrees:{min:0,max:360}},{key:'pine',weight:1,appearance:{kind:'builtin',key:'pine'},scale:{min:.8,max:1.2},rotationDegrees:{min:0,max:360}}],exclusions:{buildingClearanceMetres:1,roadClearanceMetres:1,pathClearanceMetres:.5,waterClearanceMetres:.5,protectedAreas:true,custom:[]},suppressed:[]};
+}
+// Drawing direction is a UI choice. Store the canonical outer-ring winding
+// before the unchanged strict geometry validator sees an authored mask.
+export function nwScatterPolygonShape(points){
+ const outer=points.map(({x,y})=>({x,y})),origin=outer[0];let twiceArea=0;
+ if(origin)for(let i=1;i+1<outer.length;i++)twiceArea+=(outer[i].x-origin.x)*(outer[i+1].y-origin.y)-(outer[i+1].x-origin.x)*(outer[i].y-origin.y);
+ if(twiceArea<0)outer.reverse();
+ const shape={kind:'polygon',polygons:[{outer,holes:[]}]};nwValidatePaletteShape(shape,nwCreateStructureMeter(2000000));return shape;
 }
 export function nwMountScatterEditor({doc,canvas,view,camera,busy,api,cancel,repaint,status,onError}){
  const make=(tag,id,text)=>{const e=doc.createElement(tag);if(id)e.id=id;if(text)e.textContent=text;return e;},button=(id,text,fn,parent=panel)=>{const b=make('button',id,text);b.type='button';b.addEventListener('click',()=>{try{fn();}catch(e){onError(e);}});parent.append(b);return b;};
@@ -20,7 +30,7 @@ export function nwMountScatterEditor({doc,canvas,view,camera,busy,api,cancel,rep
  field(tools,'nw-scatter-radius','Brush radius (m)','number',brushRadius,v=>{brushRadius=v;},.1,100,1,false);
  function arm(next){if(busy()||!current())return;mode=next;stroke=null;picked=null;message.textContent=next==='inspect'?'Click a visible instance to inspect it':shape==='polygon'?'Click polygon corners; Finish shape or Enter completes it':'Drag on the map; release to add a draft shape';canvas.focus({preventScroll:true});repaint();}
  for(const [key,title] of [['paint','Paint'],['erase','Erase'],['exclude','Exclude'],['inspect','Inspect instances']])button('nw-scatter-'+key,title,()=>arm(key),tools);
- function addShape(){const s=current();if(!s||!stroke||stroke.aborted)return;let mask;if(shape==='polygon'){if(stroke.points.length<3){message.textContent='A polygon needs at least three corners';return;}mask={kind:'polygon',polygons:[{outer:stroke.points,holes:[]}]};}else mask={kind:'stroke',points:stroke.points,radius:brushRadius};
+ function addShape(){const s=current();if(!s||!stroke||stroke.aborted)return;let mask;if(shape==='polygon'){if(stroke.points.length<3){message.textContent='A polygon needs at least three corners';return;}mask=nwScatterPolygonShape(stroke.points);}else mask={kind:'stroke',points:stroke.points,radius:brushRadius};
   if(mode==='exclude')s.exclusions.custom.push(mask);else{let n=1;while(s.operations.some(o=>o.key==='op-'+n))n++;s.operations.push({key:'op-'+n,mode,shape:mask});}stroke=null;mark();message.textContent='Shape added to draft — Review to preview the distribution';repaint();}
  button('nw-scatter-finish','Finish shape',addShape,tools);button('nw-scatter-stop','Stop drawing',()=>{mode=null;stroke=null;repaint();},tools);
  const instance=make('section','nw-scatter-instance');form.append(instance);const instanceName=make('p','nw-scatter-instance-name');instance.append(instanceName);
