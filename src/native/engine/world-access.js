@@ -53,6 +53,15 @@ function nwAccessConsumerBounds(building,m){
  for(const polygon of nwGeometryWorldPolygons(building,m))for(const p of polygon.outer){m.spend();bounds.minX=Math.min(bounds.minX,p.x);bounds.minY=Math.min(bounds.minY,p.y);bounds.maxX=Math.max(bounds.maxX,p.x);bounds.maxY=Math.max(bounds.maxY,p.y);}
  return bounds;
 }
+// Own-connector admission does not authorize changes to bridge crossings.
+// Existing direct movement retains its original deck permission checks.
+function nwRequireUnbridgedAuthoredAccess(path,entities,m){
+ for(const e of entities){
+  m.spend();if(e.kind!=='bridgeSpan')continue;
+  for(const interval of e.geometry.intervals){m.spend();if(interval.carrierId===path.id)
+   nwRepairFail('authored bridged connector requires the original crossing workflow','CANDIDATE_UNSUPPORTED',{affectedRecordIds:[path.id,e.id]});}
+ }
+}
 function nwRepairContext(base,intent,m){
  const w=base.world,es=new Map();
  for(const e of w.entities){m.spend();es.set(e.id,e);}
@@ -67,6 +76,7 @@ function nwRepairContext(base,intent,m){
  // group/network and general automatic access admission remain separate.
  const manual=path?.kind==='accessPath'&&path.origin==='authored'&&path.payload.rights==='public';
  if(!nwIsAutomaticPublicAccess(path)&&!manual)nwRepairFail('only public generated reconstructed or own authored access paths supported','CANDIDATE_UNSUPPORTED');
+ if(manual)nwRequireUnbridgedAuthoredAccess(path,w.entities,m);
  for(const r of w.relations){
   m.spend();if(r.kind==='access-binding'&&r.targetId===path.id&&r.id!==binding.id)nwRepairFail('shared path unsupported','CANDIDATE_UNSUPPORTED');
   if(r.kind==='connection'&&r.sourceId===path.id)connections.push(r);
@@ -190,6 +200,7 @@ function nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional=fal
  // ordinary automated movement/recovery retains its existing origin policy.
  const manual=path?.kind==='accessPath'&&path.origin==='authored'&&path.payload.rights==='public'&&typeof directional?.manualConsumerId==='string'&&directional.manualConsumerId===binding?.sourceId;
  if((!nwIsAutomaticPublicAccess(path)&&!manual)||binding?.kind!=='access-binding'||binding.targetId!==path.id||connection?.kind!=='connection'||connection.sourceId!==path.id)nwRepairFail('only exclusive generated or reconstructed public access paths supported','CANDIDATE_UNSUPPORTED');
+ if(manual)nwRequireUnbridgedAuthoredAccess(path,es.values(),m);
  const building=es.get(binding.sourceId),expanded=!directional&&building?.kind==='building'&&(nwAccessNeedsExpandedRoute(path,binding)||building.geometry.transform.rotation!==0);
  const options=expanded?{bounds:nwAccessConsumerBounds(building,m)}:directional;
  const entrance=nwRepairEntrance(path,binding,connection,dx,dy,options);
