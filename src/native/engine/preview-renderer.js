@@ -247,7 +247,7 @@ function nwWaterGroundBuffer(ctx){
  return canvas;
 }
 
-export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null,entities=[],ground=null,water=null){
+export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null,entities=[],ground=null,water=null,architecture=null){
  const xy=p=>nwWorldToScreen(p,camera,width,height);
  // Only discard ordinary submissions whose complete visual bounds miss the view.
  // Keep the full plan for picking/validation and keep overlays, water composition
@@ -424,6 +424,7 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
    clipped(shape.area,()=>{excludeRegions(layers.slice(index+1));waterShore(body,mask.style);});
   }
  }
+ if(architecture){ctx.save();try{architecture(ctx,plan.areas.filter(a=>a.kind==='building'),'shadows');}finally{ctx.restore();}}
  for(const r of plan.roads)paletteLine(r,'road.surface','#f8f4e9');
  for(const r of plan.paths)if(r.kind!=='bridgeSpan')paletteLine(r,'path.surface','#a89a80');
  const bridgeStations=new Map();
@@ -440,7 +441,7 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
    nwPaintRoadEdge(ctx,r,style,xy,camera.zoom);
   });
  }
- for(const a of plan.areas)if(a.kind==='building'&&!a.imagery)area(a,a.disconnected?'#e5af68':'#ad8b65',a.disconnected?'#b85a21':'#765e45');
+ for(const a of plan.areas)if(a.kind==='building'&&!a.imagery)area(a,a.disconnected?'#e5af68':'#ad8b65',a.disconnected?'#b85a21':'#765e45',architecture?((target,area)=>architecture(target,[area],'roof')):null);
  nwPaintImagery(ctx,plan,camera,width,height);
  for(const j of plan.junctions){
   const p=xy(j.position);

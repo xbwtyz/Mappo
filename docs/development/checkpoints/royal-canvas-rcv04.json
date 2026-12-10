@@ -15,7 +15,7 @@
     "sha256": "c19884a2f119330ac2d67ed45bf7629075688ccc7e3a80e299be77e7cab85184",
     "bytes": 1586750
   },
-  "status": "Implementation browser evidence passed locally; initial hosted qualification failed routing catalog coverage after three new cases were not registered. Bounded metadata correction prepared; corrected-source full qualification pending.",
+  "status": "Qualified exact corrective source5c79c95: all41 required jobs passed. RCV-06 separately approved; RCV-05 remains pending.",
   "scope": [
     "Static deterministic world-anchored lake/river/ocean detail",
     "Outside banks and inside shallow bands masked against union of wet geometry",
@@ -81,5 +81,13 @@
         "runtimeSha256": "c19884a2f119330ac2d67ed45bf7629075688ccc7e3a80e299be77e7cab85184"
       }
     }
-  ]
+  ],
+  "qualifiedCorrection": {
+    "source": "5c79c95a44f42d869473ba849dbb382a0798d796",
+    "run": 48645530769,
+    "jobs": 41,
+    "successfulJobs": 41,
+    "conclusion": "success",
+    "wallSeconds": 860
+  }
 }

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv06-prepared-candidate",
+  "status": "Prepared; hosted qualification and artistic review pending",
+  "baselineSource": "5c79c95a44f42d869473ba849dbb382a0798d796",
+  "baselineSha256": "c19884a2f119330ac2d67ed45bf7629075688ccc7e3a80e299be77e7cab85184",
+  "candidate": {
+    "sha256": "d0582057c873e3ad072adaf2470bc279a62e05fce739e6c674ec4734c23b3bc4",
+    "bytes": 1594722
+  },
+  "reference": {
+    "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv06/rp10-render-reference-rcv06-seal.html",
+    "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+    "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+    "htmlSha256": "cb705371827c4939a5b1579048c8c5c8fa8ce50e7807a1b89c13e16d3fa84ab4",
+    "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+  },
+  "technicalReference": "Ground, Water and Building detail off; immutable original renderer, all retained DPR cases",
+  "physicalRulesChanged": false,
+  "formatsChanged": false,
+  "limitsChanged": false,
+  "rcv05": "Pending; not included in this building batch"
+}

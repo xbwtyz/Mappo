@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "kind": "RCV-06 local descriptive scale observations",
+  "qualification": false,
+  "engine": "chromium",
+  "browserVersion": "141.0.7390.37",
+  "standaloneSha256": "d0582057c873e3ad072adaf2470bc279a62e05fce739e6c674ec4734c23b3bc4",
+  "probeSha256": "dc65c2edf3e3f8741970a6b740a202771df71fe9bbf9fd9ba00ca3b74023f291",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "dpr": 1,
+  "samplesPerPath": 3,
+  "environment": {
+    "node": "v24.22.3",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cpuCount": 9,
+    "memoryBytes": 10451402752,
+    "platform": "linux",
+    "release": "6.18.64"
+  },
+  "cases": [
+    {
+      "buildings": 100,
+      "inputSha256": "635be77bcddb488aa0733c55a118cc5878036e0d1abb811f72c62c01c77f5e40",
+      "rows": [
+        {
+          "name": "local",
+          "camera": {
+            "x": 48,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": {
+            "technical": [
+              3.8999999999068677,
+              2.300000000046566,
+              1.5
+            ],
+            "detail": [
+              5.800000000046566,
+              4.199999999953434,
+              2.900000000023283
+            ]
+          }
+        },
+        {
+          "name": "overview",
+          "camera": {
+            "x": 348,
+            "y": 96,
+            "zoom": 1.6983240223463687
+          },
+          "samples": {
+            "technical": [
+              10.5,
+              11.400000000023283,
+              7.699999999953434
+            ],
+            "detail": [
+              12.20000000006985,
+              7.599999999976717,
+              11.800000000046566
+            ]
+          }
+        }
+      ],
+      "physicalExact": true,
+      "errors": []
+    },
+    {
+      "buildings": 2000,
+      "inputSha256": "eaf2471b5a09bd16e06edfaea2624e58418cd1248eff5e2bda1731ee34558a51",
+      "rows": [
+        {
+          "name": "local",
+          "camera": {
+            "x": 48,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": {
+            "technical": [
+              12,
+              7.599999999976717,
+              8.5
+            ],
+            "detail": [
+              8.900000000023283,
+              9.70000000006985,
+              9
+            ]
+          }
+        },
+        {
+          "name": "overview",
+          "camera": {
+            "x": 948,
+            "y": 768,
+            "zoom": 0.4151898734177215
+          },
+          "samples": {
+            "technical": [
+              126.30000000004657,
+              93.30000000004657,
+              111.59999999997672
+            ],
+            "detail": [
+              156.89999999990687,
+              170.90000000002328,
+              238.40000000002328
+            ]
+          }
+        }
+      ],
+      "physicalExact": true,
+      "errors": []
+    }
+  ]
+}

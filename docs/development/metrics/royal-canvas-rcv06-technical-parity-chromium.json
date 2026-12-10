@@ -1,0 +1,180 @@
+{
+  "source": null,
+  "sha256": "d0582057c873e3ad072adaf2470bc279a62e05fce739e6c674ec4734c23b3bc4",
+  "bytes": 1594722,
+  "stage": "NW-09 development preview",
+  "engine": "chromium",
+  "runId": null,
+  "attempt": null,
+  "reference": {
+    "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv06/rp10-render-reference-chromium.html",
+    "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+    "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+    "htmlSha256": "cb705371827c4939a5b1579048c8c5c8fa8ce50e7807a1b89c13e16d3fa84ab4",
+    "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+  },
+  "rows": [
+    {
+      "id": "built-in",
+      "dpr": 1,
+      "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+      "pixelsExact": true,
+      "physicalExact": true,
+      "pickingExact": true,
+      "referencePngSha256": "1f924b838702b63ab6645dca54b64a6326369555ec7367587d3ec81a9889701e",
+      "candidatePngSha256": "1f924b838702b63ab6645dca54b64a6326369555ec7367587d3ec81a9889701e"
+    },
+    {
+      "id": "styled",
+      "dpr": 1,
+      "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+      "pixelsExact": true,
+      "physicalExact": true,
+      "pickingExact": true,
+      "referencePngSha256": "17f1566c81c95f75a679d92debf350717d6c561bd135d91c3b838a7c239b840d",
+      "candidatePngSha256": "17f1566c81c95f75a679d92debf350717d6c561bd135d91c3b838a7c239b840d"
+    },
+    {
+      "id": "concave-holed-rotated",
+      "dpr": 1,
+      "inputSha256": "e96506e952af1970282b87e6d1eeed5ce09868eeb84f225d0aa41794e46b50bd",
+      "pixelsExact": true,
+      "physicalExact": true,
+      "pickingExact": true,
+      "referencePngSha256": "c3af3c7b3d676c649ec65d45505044bad1fb9be28c78c32fe0994dd4cf23b51c",
+      "candidatePngSha256": "c3af3c7b3d676c649ec65d45505044bad1fb9be28c78c32fe0994dd4cf23b51c"
+    },
+    {
+      "id": "wide-city-edge",
+      "dpr": 1,
+      "inputSha256": "642b984a2b0b9fde0f5c3aa9fedb823201e3ccb853cdb72719e26d7d9ac2c2c6",
+      "pixelsExact": true,
+      "physicalExact": true,
+      "pickingExact": true,
+      "referencePngSha256": "72c851e7b48be58d0e7e624799b3d6a52b28554cbdc548778a14b68cdeb213ba",
+      "candidatePngSha256": "72c851e7b48be58d0e7e624799b3d6a52b28554cbdc548778a14b68cdeb213ba"
+    },
+    {
+      "id": "wide-region-edge",
+      "dpr": 1,
+      "inputSha256": "93bc2a79ca87d31818281d8dea2ff3b7874918055dfc02c9003e25a3ad6e5204",
+      "pixelsExact": true,
+      "physicalExact": true,
+      "pickingExact": true,
+      "referencePngSha256": "72c851e7b48be58d0e7e624799b3d6a52b28554cbdc548778a14b68cdeb213ba",
+      "candidatePngSha256": "72c851e7b48be58d0e7e624799b3d6a52b28554cbdc548778a14b68cdeb213ba"
+    },
+    {
+      "id": "wide-object-edge",
+      "dpr": 1,
+      "inputSha256": "50da77f6302bb09081718c2517119086f953824aa2c1b629297bf724e767a641",
+      "pixelsExact": true,
+      "physicalExact": true,
+      "pickingExact": true,
+      "referencePngSha256": "72c851e7b48be58d0e7e624799b3d6a52b28554cbdc548778a14b68cdeb213ba",
+      "candidatePngSha256": "72c851e7b48be58d0e7e624799b3d6a52b28554cbdc548778a14b68cdeb213ba"
+    },
+    {
+      "id": "warped-overhang",
+      "dpr": 1,
+      "inputSha256": "19bf66ca2b2609569b3ce74b97ac1b53333f388f43bc860c1a19ce4fb65935cd",
+      "pixelsExact": true,
+      "physicalExact": true,
+      "pickingExact": true,
+      "referencePngSha256": "3bc7b34bf2ff6df1ccf495f12bbed58d87edf7cf150cb8488b09cfc09081656b",
+      "candidatePngSha256": "3bc7b34bf2ff6df1ccf495f12bbed58d87edf7cf150cb8488b09cfc09081656b"
+    },
+    {
+      "id": "selected-hovered",
+      "dpr": 1,
+      "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+      "pixelsExact": true,
+      "physicalExact": true,
+      "pickingExact": true,
+      "referencePngSha256": "17f1566c81c95f75a679d92debf350717d6c561bd135d91c3b838a7c239b840d",
+      "candidatePngSha256": "17f1566c81c95f75a679d92debf350717d6c561bd135d91c3b838a7c239b840d"
+    },
+    {
+      "id": "built-in",
+      "dpr": 2,
+      "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+      "pixelsExact": true,
+      "physicalExact": true,
+      "pickingExact": true,
+      "referencePngSha256": "abf7f54c5fd35e876d55748f9b2c46173bae02a44e15afba8cb437ece9f28d0c",
+      "candidatePngSha256": "abf7f54c5fd35e876d55748f9b2c46173bae02a44e15afba8cb437ece9f28d0c"
+    },
+    {
+      "id": "styled",
+      "dpr": 2,
+      "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+      "pixelsExact": true,
+      "physicalExact": true,
+      "pickingExact": true,
+      "referencePngSha256": "dae6b9893c3b861d3e022705dbd7f006092697025a69a820e266a41a3e8062fe",
+      "candidatePngSha256": "dae6b9893c3b861d3e022705dbd7f006092697025a69a820e266a41a3e8062fe"
+    },
+    {
+      "id": "concave-holed-rotated",
+      "dpr": 2,
+      "inputSha256": "e96506e952af1970282b87e6d1eeed5ce09868eeb84f225d0aa41794e46b50bd",
+      "pixelsExact": true,
+      "physicalExact": true,
+      "pickingExact": true,
+      "referencePngSha256": "aab50030353fe3168ceb169791f1c23191fc603a11c342f72c335ffe3929dcb6",
+      "candidatePngSha256": "aab50030353fe3168ceb169791f1c23191fc603a11c342f72c335ffe3929dcb6"
+    },
+    {
+      "id": "wide-city-edge",
+      "dpr": 2,
+      "inputSha256": "642b984a2b0b9fde0f5c3aa9fedb823201e3ccb853cdb72719e26d7d9ac2c2c6",
+      "pixelsExact": true,
+      "physicalExact": true,
+      "pickingExact": true,
+      "referencePngSha256": "fbd1d225fe00e1d5a810d62ea799f38aa6ddad51167facc6c818171a111a6501",
+      "candidatePngSha256": "fbd1d225fe00e1d5a810d62ea799f38aa6ddad51167facc6c818171a111a6501"
+    },
+    {
+      "id": "wide-region-edge",
+      "dpr": 2,
+      "inputSha256": "93bc2a79ca87d31818281d8dea2ff3b7874918055dfc02c9003e25a3ad6e5204",
+      "pixelsExact": true,
+      "physicalExact": true,
+      "pickingExact": true,
+      "referencePngSha256": "fbd1d225fe00e1d5a810d62ea799f38aa6ddad51167facc6c818171a111a6501",
+      "candidatePngSha256": "fbd1d225fe00e1d5a810d62ea799f38aa6ddad51167facc6c818171a111a6501"
+    },
+    {
+      "id": "wide-object-edge",
+      "dpr": 2,
+      "inputSha256": "50da77f6302bb09081718c2517119086f953824aa2c1b629297bf724e767a641",
+      "pixelsExact": true,
+      "physicalExact": true,
+      "pickingExact": true,
+      "referencePngSha256": "fbd1d225fe00e1d5a810d62ea799f38aa6ddad51167facc6c818171a111a6501",
+      "candidatePngSha256": "fbd1d225fe00e1d5a810d62ea799f38aa6ddad51167facc6c818171a111a6501"
+    },
+    {
+      "id": "warped-overhang",
+      "dpr": 2,
+      "inputSha256": "19bf66ca2b2609569b3ce74b97ac1b53333f388f43bc860c1a19ce4fb65935cd",
+      "pixelsExact": true,
+      "physicalExact": true,
+      "pickingExact": true,
+      "referencePngSha256": "747d9285a4c5b168d924561294271e2cf366770e0ed28b48e7db074df292da71",
+      "candidatePngSha256": "747d9285a4c5b168d924561294271e2cf366770e0ed28b48e7db074df292da71"
+    },
+    {
+      "id": "selected-hovered",
+      "dpr": 2,
+      "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+      "pixelsExact": true,
+      "physicalExact": true,
+      "pickingExact": true,
+      "referencePngSha256": "dae6b9893c3b861d3e022705dbd7f006092697025a69a820e266a41a3e8062fe",
+      "candidatePngSha256": "dae6b9893c3b861d3e022705dbd7f006092697025a69a820e266a41a3e8062fe"
+    }
+  ],
+  "errors": [],
+  "network": []
+}

@@ -22,8 +22,13 @@ export function nwCreateWorkspaceControls(doc,aside,advancedPanel){
  displayLabel.append(display);get('nw-layer-settlement').closest('label').before(displayLabel);
  const groundLabel=make('label',null,'Ground detail'),ground=make('input','nw-ground-detail');ground.type='checkbox';ground.checked=true;ground.title='Procedural built-in terrain; turn off for the original technical appearance. Session only.';groundLabel.prepend(ground);displayLabel.after(groundLabel);
  const waterLabel=make('label',null,'Water detail'),water=make('input','nw-water-detail');water.type='checkbox';water.checked=true;water.title='Static built-in water and banks; imported water styles keep their original appearance. Session only.';waterLabel.prepend(water);groundLabel.after(waterLabel);
+ const roofFields=[];const roofField=(id,title,type,value,min,max,step)=>{const label=make('label',null,title),input=make('input',id);input.type=type;input.value=value;if(type==='checkbox')input.checked=true;if(min!==undefined)input.min=min;if(max!==undefined)input.max=max;if(step!==undefined)input.step=step;input.title='Display only; session settings are not stored in the city.';label.prepend(input);waterLabel.after(label);roofFields.push(id);return input;};
+ roofField('nw-roof-detail','Building detail','checkbox','on');
+ const profileLabel=make('label',null,'Roof profile'),profile=make('select','nw-roof-profile');for(const value of ['auto','flat','gabled','hipped']){const option=make('option',null,value[0].toUpperCase()+value.slice(1));option.value=value;profile.append(option);}profileLabel.append(profile);waterLabel.after(profileLabel);roofFields.push('nw-roof-profile');
+ const materialLabel=make('label',null,'Roof material'),material=make('select','nw-roof-material');for(const value of ['auto','tile','slate','thatch','stone']){const option=make('option',null,value[0].toUpperCase()+value.slice(1));option.value=value;material.append(option);}materialLabel.append(material);waterLabel.after(materialLabel);roofFields.push('nw-roof-material');
+ roofField('nw-roof-height','Visual height (m)','number','3',0,30,.5);roofField('nw-light-angle','Light direction (degrees)','number','135',0,360,1);roofField('nw-light-intensity','Light intensity','number','0.6',0,1,.1);roofField('nw-light-color','Light color','color','#fff1d0');roofField('nw-roof-shadows','Building shadows','checkbox','on');
  const rows=[
-  [workspace,['nw-display-mode','nw-ground-detail','nw-water-detail']],
+  [workspace,['nw-display-mode','nw-ground-detail','nw-water-detail',...roofFields]],
   [frontage,['nw-frontage-current','nw-frontage-pick','nw-frontage-edge','nw-frontage-preview']],
   [land,['nw-land-operation','nw-land-load','nw-land-minx','nw-land-miny','nw-land-maxx','nw-land-maxy','nw-land-axis','nw-land-cut','nw-land-preview']],
   [measure,['nw-surveyor']],

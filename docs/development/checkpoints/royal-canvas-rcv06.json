@@ -1,0 +1,61 @@
+{
+  "version": 2,
+  "kind": "royal-canvas-rcv06",
+  "date": "2026-12-10 Pacific",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner explicitly said all green for RCV-06 and required AGENTS communication adherence. RCV-05 not implemented; proceed with independently approved architecture visuals only.",
+  "baselineSource": "5c79c95a44f42d869473ba849dbb382a0798d796",
+  "baselineQualification": {
+    "run": 48645530769,
+    "jobs": 41,
+    "conclusion": "success",
+    "wallSeconds": 860
+  },
+  "candidate": {
+    "sha256": "d0582057c873e3ad072adaf2470bc279a62e05fce739e6c674ec4734c23b3bc4",
+    "bytes": 1594722
+  },
+  "status": "Implemented; local focused visual/editing/stamp/technical checks passed. Exact-source hosted qualification and owner artistic review pending.",
+  "scope": [
+    "Derived flat/gabled/hipped roofs, rotated rectangles and clipped complex fallback",
+    "Deterministic tile/slate/thatch/stone color variants and ridge shading",
+    "Session-only global roof/material/visual-height/light direction/color/intensity/shadow controls",
+    "Attached imagery wins and receives no procedural roof or new shadow",
+    "No physical world, save format, resources or application limits changed"
+  ],
+  "evidence": {
+    "workbenchNode": 19,
+    "routingAndRp10Node": 31,
+    "historicalSealCase": 1,
+    "aggregateAndArchiveCases": 3,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "newRoofBrowsers": [
+      "chromium",
+      "firefox"
+    ],
+    "highDpr": 2,
+    "legacyPixelComparisons": 32,
+    "retainedBothBrowsers": [
+      "illustrated stamp capture/copy/history",
+      "RCV02 editor gestures and styles",
+      "RCV03 ground",
+      "RCV04 water"
+    ]
+  },
+  "resources": "WeakMap constant-size descriptors tied to render areas, up to4 roof faces for rectangles; unsupported shapes use the exact clipped flat fill. No new raster cache or resource records.",
+  "ci": "Mandatory new source/build/run/attempt/input/producer receipts in existing API lanes; all39 workers and limits retained. Three new tests and new UI module explicitly registered in fast catalog.",
+  "limitations": [
+    "Controls are session-only and global; per-building authored settings require separate format approval",
+    "Complex/holed/multipart roofs use flat fallback",
+    "Materials are palette color/shading variants; detailed texture patterns and overhanging eaves remain future polish",
+    "Visual height affects shadow projection, not physical elevation",
+    "No procedural shadow added to manual art with possibly baked lighting",
+    "RCV05 pending; no roads implementation included; no RCV07 authority",
+    "Hosted qualification and manual visual approval pending"
+  ],
+  "report": "../reports/royal-canvas-rcv06.md",
+  "rollback": "Revert this bounded visual batch; retain all frozen previous candidate/reference seals and tests."
+}

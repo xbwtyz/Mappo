@@ -1,0 +1,18 @@
+// Detached local scale observations, not a new CI lane or performance gate.
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {resolve,dirname,basename} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import os from 'node:os';
+import {rcv01Fixture} from './royal-canvas-rcv01.mjs';
+import {currentEngineInventory,buildPlayable} from './native-playable.mjs';
+import {buildNativePreviewGraph} from './native-standalone.mjs';
+function rcv06ScaleProbe(document){
+ const h=nwCreateEditorHost();h.open(new TextEncoder().encode(JSON.stringify(document)));const v=h.view(),before=JSON.stringify(v.document),controller=nwCreatePresentation(),scene=controller.scene({plan:v.plan,entities:v.document.project.world.entities,revision:v.revision,worldId:v.document.project.world.id}),canvas=globalThis.document.createElement('canvas');canvas.width=1280;canvas.height=720;const ctx=canvas.getContext('2d'),rows=[];
+ for(const [name,camera]of [['local',document.workspace.view.camera],['overview',nwFitCamera(v.plan.bounds,1280,720)]]){
+  const draw=roofDetail=>nwRenderPresentation(ctx,nwComposePresentation(scene,{camera,width:1280,height:720,groundDetail:true,waterDetail:true,architecture:{roofDetail}}));draw(false);draw(true);const samples={technical:[],detail:[]};for(let i=0;i<3;i++)for(const detail of i%2?[true,false]:[false,true]){const t=performance.now();draw(detail);samples[detail?'detail':'technical'].push(performance.now()-t);}ctx.getImageData(0,0,1,1);rows.push({name,camera,samples});
+ }
+ if(JSON.stringify(v.document)!==before)throw Error('Scale observation mutated accepted city');return {rows,physicalExact:true};
+}
+const root=resolve(import.meta.dirname,'../..'),engine=process.argv[2]??'chromium',directory=resolve(root,'artifacts/royal-canvas-rcv06'),inventory=await currentEngineInventory(),names=new Set(inventory.modules.map(r=>r.name)),native=resolve(root,'src/native'),overlay=resolve(native,'engine'),html=await buildNativePreviewGraph(file=>dirname(file)===native&&names.has(basename(file))?resolve(overlay,basename(file)):file,async file=>{const text=await readFile(file,'utf8');return file===resolve(native,'preview-app.js')?text+'\nglobalThis.__rcv06Scale = '+rcv06ScaleProbe.toString()+';\n':text;});await mkdir(directory,{recursive:true});const path=resolve(directory,'rcv06-scale.html');await writeFile(path,html);const pw=await import('playwright'),browser=await pw[engine].launch({headless:true}),deadline=setTimeout(()=>{void browser.close();},900000),hash=x=>createHash('sha256').update(x).digest('hex'),result={version:1,kind:'RCV-06 local descriptive scale observations',qualification:false,engine,browserVersion:browser.version(),standaloneSha256:hash(await buildPlayable()),probeSha256:hash(html),viewport:{width:1280,height:720},dpr:1,samplesPerPath:3,environment:{node:process.version,cpu:os.cpus()[0].model,cpuCount:os.cpus().length,memoryBytes:os.totalmem(),platform:os.platform(),release:os.release()},cases:[]};
+try{for(const count of [100,2000]){const f=rcv01Fixture(count),page=await browser.newPage({viewport:{width:1280,height:720},offline:true}),errors=[];page.on('pageerror',e=>errors.push(e.message));try{await page.goto(pathToFileURL(path).href);const row=await page.evaluate(d=>globalThis.__rcv06Scale(d),f.document);if(errors.length)throw Error(errors.join(';'));result.cases.push({buildings:count,inputSha256:f.inputSha256,...row,errors});await writeFile(resolve(directory,'scale-'+engine+'.json'),JSON.stringify(result,null,2)+'\n');console.log('RCV06_SCALE '+engine+' '+count);}finally{await page.close();}}}finally{clearTimeout(deadline);await browser.close();}

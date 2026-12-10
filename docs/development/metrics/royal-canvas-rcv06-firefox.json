@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv06-roof",
+  "source": null,
+  "sha256": "d0582057c873e3ad072adaf2470bc279a62e05fce739e6c674ec4734c23b3bc4",
+  "bytes": 1594722,
+  "stage": "NW-09 development preview",
+  "producerSha256": "e87ebedc6b08057eb6241ad104165ea3bfacc017baf5780a05f6c0eb8909fef1",
+  "inputSha256": "210e4a2cc2532a19b83dc0a3e81d1348a10988ee259ef5c5cd4774671950d169",
+  "engine": "firefox",
+  "runId": null,
+  "attempt": null,
+  "probeSha256": "90032cccb5d2caa20564a0d79a9fc6f4637c99cc1e0b3025ba9faed5b9298dfc",
+  "beforeSha256": "cb9465f2f63340108b9fb3eeba294969e8d4adc0117ff20eb4484748178f0faf",
+  "afterSha256": "8b68664fc3fcadbd1c54816acabdae289c6a7eeaa657a0e52dac71c32d022fb0",
+  "toggleAtomic": true,
+  "profiles": true,
+  "rotated": true,
+  "fallback": true,
+  "holes": true,
+  "imagePrecedence": true,
+  "lighting": true,
+  "shadows": true,
+  "worldAnchors": true,
+  "highDpr": true,
+  "physicalModeExact": true,
+  "pickingExact": true,
+  "history": true,
+  "saveOpen": true,
+  "inputExact": true,
+  "timings": {
+    "warmTechnical": [
+      3,
+      3,
+      3
+    ],
+    "warmDetail": [
+      3,
+      3,
+      3
+    ]
+  },
+  "errors": [],
+  "network": []
+}

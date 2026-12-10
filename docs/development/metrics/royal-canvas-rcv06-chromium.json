@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv06-roof",
+  "source": null,
+  "sha256": "d0582057c873e3ad072adaf2470bc279a62e05fce739e6c674ec4734c23b3bc4",
+  "bytes": 1594722,
+  "stage": "NW-09 development preview",
+  "producerSha256": "e87ebedc6b08057eb6241ad104165ea3bfacc017baf5780a05f6c0eb8909fef1",
+  "inputSha256": "210e4a2cc2532a19b83dc0a3e81d1348a10988ee259ef5c5cd4774671950d169",
+  "engine": "chromium",
+  "runId": null,
+  "attempt": null,
+  "probeSha256": "90032cccb5d2caa20564a0d79a9fc6f4637c99cc1e0b3025ba9faed5b9298dfc",
+  "beforeSha256": "1950d1c55346b55aa3f8a23f6b5a017837a90e025307a9a47686dcacf50c606e",
+  "afterSha256": "97d14603d116adeaaf8e0170cbaf81273ca59270fc62d5a557e483c814b59539",
+  "toggleAtomic": true,
+  "profiles": true,
+  "rotated": true,
+  "fallback": true,
+  "holes": true,
+  "imagePrecedence": true,
+  "lighting": true,
+  "shadows": true,
+  "worldAnchors": true,
+  "highDpr": true,
+  "physicalModeExact": true,
+  "pickingExact": true,
+  "history": true,
+  "saveOpen": true,
+  "inputExact": true,
+  "timings": {
+    "warmTechnical": [
+      0.19999999995343387,
+      0.19999999995343387,
+      0.30000000004656613
+    ],
+    "warmDetail": [
+      0.30000000004656613,
+      0.2999999999301508,
+      0.39999999990686774
+    ]
+  },
+  "errors": [],
+  "network": []
+}

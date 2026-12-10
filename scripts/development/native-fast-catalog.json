@@ -4,6 +4,7 @@
     "src/native/preview-administration.js",
     "src/native/preview-api-playground.js",
     "src/native/preview-app.js",
+    "src/native/preview-architecture.js",
     "src/native/preview-assets.js",
     "src/native/preview-contextual-inspector.js",
     "src/native/preview-creator-handbook.js",
@@ -341,7 +342,10 @@
         "RCV-03 receipts fail closed on missing terrain masks opacity anchors resource caps and foreign source proofs",
         "RCV-04 static water is periodic world-seeded and distinguishes lake river and ocean without accepting data",
         "RCV-04 fixtures independently admit overlapping holed multipart and explicit regional water without changing source inputs",
-        "RCV-04 required receipts reject absent union masks crossings regional opacity cache bounds and stale run identities"
+        "RCV-04 required receipts reject absent union masks crossings regional opacity cache bounds and stale run identities",
+        "RCV-06 derives rotated rectangular roofs and flat complex fallbacks without altering physical footprints",
+        "RCV-06 display options are bounded session values and reject unsupported light profiles heights and materials",
+        "RCV-06 mandatory roof receipts reject missing clipping image precedence history lighting and stale identities"
       ],
       "deferred": []
     },
