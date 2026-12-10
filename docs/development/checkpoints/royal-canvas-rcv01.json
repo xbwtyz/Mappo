@@ -1,0 +1,265 @@
+{
+  "version": 2,
+  "kind": "royal-canvas-rcv01-audit-baseline",
+  "date": "2026-12-10 Pacific",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "entrySource": "9f0ad0b3fd475be968584cf1b8cd4cdd50569639",
+  "runtimeQualifiedSource": "df437fd612e4b5e331d45034ef4a09bf359e6f08",
+  "productionSha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
+  "productionBytes": 1571410,
+  "producerSha256": "5afbdce4a844063d7c3e4d49f08b726cc47b406c83c42268703834a446e2c0ba",
+  "probeSha256": "5d0498861fdf70f79ca54539c1c1a4ca5a7f4282b5b8fbb7ed556d43d38b6e0a",
+  "approval": {
+    "ownerMessage": "you are green to start RCV-01, keep me updated on your progress and what you are doing",
+    "scope": "RCV-01 audit, fixtures, bounded measurement tooling, presentation and budget proposals only"
+  },
+  "status": "Audit and local baseline complete; exact-head hosted regression pending. No runtime feature changes.",
+  "localEvidence": {
+    "cases": 16,
+    "fixedCameraDrawSamples": 384,
+    "panZoomSubmissionSamples": 128,
+    "openSaveCycles": 48,
+    "paletteApplyUndoRedoPerBrowser": 4,
+    "browserErrors": 0,
+    "networkRequests": 0,
+    "physicalExact": true,
+    "fixtureDeterminism": "13/100 plain/styled repeat hashes checked; both complete browser matrices share all eight input hashes",
+    "receiptNegativeChecks": 6,
+    "buildVerify": "production hash unchanged"
+  },
+  "report": "../reports/royal-canvas-rcv01.md",
+  "receipts": [
+    "../metrics/royal-canvas-rcv01-chromium.json",
+    "../metrics/royal-canvas-rcv01-firefox.json"
+  ],
+  "fixturePlan": [
+    {
+      "id": "13-builtin",
+      "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+      "counts": {
+        "buildings": 13,
+        "entities": 69,
+        "relations": 0,
+        "resources": 1
+      },
+      "archiveBytes": 21428,
+      "decodedRgbaBytes": 2048,
+      "cameras": [
+        {
+          "x": 30,
+          "y": 0,
+          "zoom": 3
+        },
+        {
+          "x": -59,
+          "y": 199,
+          "zoom": 0.8179551122194514
+        }
+      ]
+    },
+    {
+      "id": "13-palette",
+      "inputSha256": "ea3301ad65c29a42061e2990095cdcfb1181f8f14f766f8baad5c9b145038c1d",
+      "counts": {
+        "buildings": 13,
+        "entities": 69,
+        "relations": 0,
+        "resources": 3
+      },
+      "archiveBytes": 71477,
+      "decodedRgbaBytes": 34816,
+      "cameras": [
+        {
+          "x": 30,
+          "y": 0,
+          "zoom": 3
+        },
+        {
+          "x": -59,
+          "y": 199,
+          "zoom": 0.8179551122194514
+        }
+      ]
+    },
+    {
+      "id": "100-builtin",
+      "inputSha256": "635be77bcddb488aa0733c55a118cc5878036e0d1abb811f72c62c01c77f5e40",
+      "counts": {
+        "buildings": 100,
+        "entities": 407,
+        "relations": 417,
+        "resources": 0
+      },
+      "archiveBytes": 214198,
+      "decodedRgbaBytes": 0,
+      "cameras": [
+        {
+          "x": 48,
+          "y": 0,
+          "zoom": 3
+        },
+        {
+          "x": 348,
+          "y": 96,
+          "zoom": 1.6983240223463687
+        }
+      ]
+    },
+    {
+      "id": "100-palette",
+      "inputSha256": "09488902f3e7e9d6bb12f3ceb5a0c3a6ae43c9924bf295b3ff94772f0413eab2",
+      "counts": {
+        "buildings": 100,
+        "entities": 407,
+        "relations": 417,
+        "resources": 2
+      },
+      "archiveBytes": 264267,
+      "decodedRgbaBytes": 32768,
+      "cameras": [
+        {
+          "x": 48,
+          "y": 0,
+          "zoom": 3
+        },
+        {
+          "x": 348,
+          "y": 96,
+          "zoom": 1.6983240223463687
+        }
+      ]
+    },
+    {
+      "id": "1000-builtin",
+      "inputSha256": "cf738c9848b6844bc9acae783a0051c71c00a2a93d8d46589298e9308040f07f",
+      "counts": {
+        "buildings": 1000,
+        "entities": 3999,
+        "relations": 4125,
+        "resources": 0
+      },
+      "archiveBytes": 2136705,
+      "decodedRgbaBytes": 0,
+      "cameras": [
+        {
+          "x": 48,
+          "y": 0,
+          "zoom": 3
+        },
+        {
+          "x": 948,
+          "y": 384,
+          "zoom": 0.6346555323590815
+        }
+      ]
+    },
+    {
+      "id": "1000-palette",
+      "inputSha256": "770cfbcdcec3d80bcef9416f403d1e1596711dbbeba40d3a9d9926c4d4aa0e2f",
+      "counts": {
+        "buildings": 1000,
+        "entities": 3999,
+        "relations": 4125,
+        "resources": 2
+      },
+      "archiveBytes": 2186774,
+      "decodedRgbaBytes": 32768,
+      "cameras": [
+        {
+          "x": 48,
+          "y": 0,
+          "zoom": 3
+        },
+        {
+          "x": 948,
+          "y": 384,
+          "zoom": 0.6346555323590815
+        }
+      ]
+    },
+    {
+      "id": "2000-builtin",
+      "inputSha256": "eaf2471b5a09bd16e06edfaea2624e58418cd1248eff5e2bda1731ee34558a51",
+      "counts": {
+        "buildings": 2000,
+        "entities": 7999,
+        "relations": 8250,
+        "resources": 0
+      },
+      "archiveBytes": 4296094,
+      "decodedRgbaBytes": 0,
+      "cameras": [
+        {
+          "x": 48,
+          "y": 0,
+          "zoom": 3
+        },
+        {
+          "x": 948,
+          "y": 768,
+          "zoom": 0.4151898734177215
+        }
+      ]
+    },
+    {
+      "id": "2000-palette",
+      "inputSha256": "84bb6c78f84ff00347925e1687d849ac72c2a1bf7f9ed750d9a7911653ad3c42",
+      "counts": {
+        "buildings": 2000,
+        "entities": 7999,
+        "relations": 8250,
+        "resources": 2
+      },
+      "archiveBytes": 4346163,
+      "decodedRgbaBytes": 32768,
+      "cameras": [
+        {
+          "x": 48,
+          "y": 0,
+          "zoom": 3
+        },
+        {
+          "x": 948,
+          "y": 768,
+          "zoom": 0.4151898734177215
+        }
+      ]
+    }
+  ],
+  "preserved": {
+    "nodeShards": 16,
+    "browserLanes": 23,
+    "totalWorkers": 39,
+    "routineBrowserSeconds": 900,
+    "runtimeModules": 45,
+    "testsEdited": 0,
+    "limitsChanged": false,
+    "schema": 12,
+    "api": "0.62.0",
+    "backend": "Canvas2D"
+  },
+  "unavailable": [
+    "retained cache bytes",
+    "peak resident heap/GPU memory",
+    "input-to-presented-frame latency"
+  ],
+  "limitations": [
+    "descriptive single-host headless samples, not hardware FPS or qualification thresholds",
+    "DPR1 timing only; prior RP10 DPR2/layout parity reused only as functional evidence",
+    "Capital mixed-pack and exact2000 sparse/irregular final fixtures remain planned, not falsely executed",
+    "no new cache-lifecycle leak proof or GPU/storage comparison"
+  ],
+  "nextAction": "Review RCV-02 extraction scope and proposed numerical overhead guard; obtain separate authorization.",
+  "authorityExclusions": [
+    "RCV-02 onward",
+    "new saved formats",
+    "raised capacity/work/history limits",
+    "GPU activation",
+    "animation",
+    "merge",
+    "release",
+    "deployment"
+  ],
+  "rollback": "Revert bounded tooling/documentation commit; production remains byte-identical. Preserve prior Palette evidence."
+}

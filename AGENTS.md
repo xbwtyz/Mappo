@@ -1,3 +1,7 @@
+## Royal Canvas RCV-01 — owner approved 2026-12-10
+
+The owner explicitly approved RCV-01: renderer/resource/contract audit, reproducible13/100/1,000/2,000-building baseline fixtures and measurement tooling, proposed presentation interfaces and numerical budgets. No visual runtime, schema/pack format, limit, backend or workflow changes. Later Canvas batches require separate approval. This supersedes older blanket Canvas-pause statements only for this bounded audit/measurement batch. Preserve all tests, limits,39-worker completed qualification and the15-minute routine browser deadline. See `docs/development/reports/royal-canvas-rcv01.md` and its checkpoint for actual evidence and outstanding decisions.
+
 ## RP-10 qualification concurrency — owner approved 2026-12-09
 
 Completed native qualification retains all16 Node shards and the13 original browser lanes, and adds10 dedicated RP-10 browser lanes:23 browser workers,39 concurrent test workers in total. Every existing witness, limit, same-run/source/build/attempt gate and the15-minute routine browser deadline remains. Older13-lane statements below describe the preceding gate. Royal Canvas implementation remains paused.

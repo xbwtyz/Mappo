@@ -1,0 +1,1058 @@
+{
+  "producerSha256": "5afbdce4a844063d7c3e4d49f08b726cc47b406c83c42268703834a446e2c0ba",
+  "version": 1,
+  "kind": "RCV-01 detached local baseline",
+  "qualification": false,
+  "source": "9f0ad0b3fd475be968584cf1b8cd4cdd50569639",
+  "build": {
+    "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv01/rcv01-diagnostic.html",
+    "productionSha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
+    "productionBytes": 1571410,
+    "probeSha256": "5d0498861fdf70f79ca54539c1c1a4ca5a7f4282b5b8fbb7ed556d43d38b6e0a",
+    "engineManifestSha256": "2c2a30df654796a9343c78191028a1440f3783c4e1640c3c8790c71736b86eeb"
+  },
+  "environment": {
+    "engine": "firefox",
+    "browser": "142.0.1",
+    "node": "v24.22.3",
+    "platform": "linux",
+    "release": "6.18.64",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cpuCount": 9,
+    "systemMemoryBytes": 10451402752,
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "dpr": 1,
+    "headless": true,
+    "hardwareAcceleration": "not established; no hardware/GPU timing claim"
+  },
+  "cases": [
+    {
+      "id": "13-builtin",
+      "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+      "archiveBytes": 21428,
+      "counts": {
+        "buildings": 13,
+        "entities": 69,
+        "relations": 0,
+        "resources": 1
+      },
+      "decodedRgbaBytes": 2048,
+      "admission": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 14963,
+        "remaining": 5985037
+      },
+      "timings": {
+        "openColdMs": 22,
+        "firstDrawSubmissionMs": 6,
+        "readbackMs": 3,
+        "saveMs": 8
+      },
+      "rows": [
+        {
+          "name": "local",
+          "camera": {
+            "x": 30,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": [
+            2,
+            0,
+            2,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            3,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "overview",
+          "camera": {
+            "x": -59,
+            "y": 199,
+            "zoom": 0.8179551122194514
+          },
+          "samples": [
+            1,
+            1,
+            3,
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            3,
+            1
+          ]
+        }
+      ],
+      "panZoom": [
+        2,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "submittedCalls": {
+        "fill": 15,
+        "stroke": 30,
+        "drawImage": 1
+      },
+      "cycles": [
+        {
+          "openMs": 15,
+          "saveMs": 5,
+          "bytes": 21428
+        },
+        {
+          "openMs": 10,
+          "saveMs": 6,
+          "bytes": 21428
+        },
+        {
+          "openMs": 9,
+          "saveMs": 4,
+          "bytes": 21428
+        }
+      ],
+      "physicalExact": true,
+      "history": {
+        "undo": 0,
+        "redo": 0,
+        "limit": 32,
+        "bytes": 0,
+        "byteLimit": 16777216
+      },
+      "canvas": {
+        "width": 1280,
+        "height": 720,
+        "dpr": 1
+      },
+      "cacheBytes": null,
+      "retainedHeapBytes": null,
+      "gpuMs": null,
+      "limits": "unchanged",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:142.0) Gecko/20100101 Firefox/142.0",
+      "screenshot": "firefox-13-builtin.png",
+      "screenshotSha256": "c31225753664a714a96dc4ea7eca3c2259d61904a1e290929d8ba6c401b250a1",
+      "overviewScreenshot": "firefox-13-builtin-overview.png",
+      "overviewScreenshotSha256": "a12f42c17e3cf4cc312c21075cad55a6ce7fe93ce990a8d4fc369cbc1fe6dc51",
+      "errors": [],
+      "network": []
+    },
+    {
+      "id": "13-palette",
+      "inputSha256": "ea3301ad65c29a42061e2990095cdcfb1181f8f14f766f8baad5c9b145038c1d",
+      "archiveBytes": 71477,
+      "counts": {
+        "buildings": 13,
+        "entities": 69,
+        "relations": 0,
+        "resources": 3
+      },
+      "decodedRgbaBytes": 34816,
+      "admission": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 18101,
+        "remaining": 5981899
+      },
+      "timings": {
+        "openColdMs": 25,
+        "firstDrawSubmissionMs": 20,
+        "readbackMs": 7,
+        "paletteReviewMs": 6,
+        "paletteApplyMs": 10,
+        "undoMs": 8,
+        "redoMs": 7,
+        "saveMs": 5
+      },
+      "rows": [
+        {
+          "name": "local",
+          "camera": {
+            "x": 30,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": [
+            11,
+            11,
+            9,
+            9,
+            9,
+            9,
+            14,
+            12,
+            8,
+            10,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "overview",
+          "camera": {
+            "x": -59,
+            "y": 199,
+            "zoom": 0.8179551122194514
+          },
+          "samples": [
+            16,
+            12,
+            14,
+            10,
+            11,
+            10,
+            12,
+            12,
+            9,
+            14,
+            11,
+            9
+          ]
+        }
+      ],
+      "panZoom": [
+        10,
+        9,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "submittedCalls": {
+        "createPattern": 33,
+        "fill": 24,
+        "stroke": 41,
+        "drawImage": 22
+      },
+      "cycles": [
+        {
+          "openMs": 14,
+          "saveMs": 7,
+          "bytes": 71480
+        },
+        {
+          "openMs": 12,
+          "saveMs": 7,
+          "bytes": 71480
+        },
+        {
+          "openMs": 9,
+          "saveMs": 6,
+          "bytes": 71480
+        }
+      ],
+      "physicalExact": true,
+      "history": {
+        "undo": 0,
+        "redo": 0,
+        "limit": 32,
+        "bytes": 0,
+        "byteLimit": 16777216
+      },
+      "canvas": {
+        "width": 1280,
+        "height": 720,
+        "dpr": 1
+      },
+      "cacheBytes": null,
+      "retainedHeapBytes": null,
+      "gpuMs": null,
+      "limits": "unchanged",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:142.0) Gecko/20100101 Firefox/142.0",
+      "screenshot": "firefox-13-palette.png",
+      "screenshotSha256": "7fd36a1d3a7740c32bf7571e107b3bb8efec263c490437399891e90ab0e9aa4f",
+      "overviewScreenshot": "firefox-13-palette-overview.png",
+      "overviewScreenshotSha256": "5493aeee23d99f76333ee4a4a60718f1c82ee76eb27700efad2e7431ad697023",
+      "errors": [],
+      "network": []
+    },
+    {
+      "id": "100-builtin",
+      "inputSha256": "635be77bcddb488aa0733c55a118cc5878036e0d1abb811f72c62c01c77f5e40",
+      "archiveBytes": 214198,
+      "counts": {
+        "buildings": 100,
+        "entities": 407,
+        "relations": 417,
+        "resources": 0
+      },
+      "decodedRgbaBytes": 0,
+      "admission": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 114354,
+        "remaining": 5885646
+      },
+      "timings": {
+        "openColdMs": 76,
+        "firstDrawSubmissionMs": 5,
+        "readbackMs": 4,
+        "saveMs": 37
+      },
+      "rows": [
+        {
+          "name": "local",
+          "camera": {
+            "x": 48,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": [
+            3,
+            4,
+            1,
+            4,
+            2,
+            2,
+            2,
+            6,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "overview",
+          "camera": {
+            "x": 348,
+            "y": 96,
+            "zoom": 1.6983240223463687
+          },
+          "samples": [
+            3,
+            4,
+            6,
+            7,
+            3,
+            3,
+            4,
+            3,
+            3,
+            3,
+            4,
+            4
+          ]
+        }
+      ],
+      "panZoom": [
+        3,
+        1,
+        3,
+        1,
+        2,
+        1,
+        3,
+        2
+      ],
+      "submittedCalls": {
+        "fill": 92,
+        "stroke": 139
+      },
+      "cycles": [
+        {
+          "openMs": 65,
+          "saveMs": 28,
+          "bytes": 214198
+        },
+        {
+          "openMs": 70,
+          "saveMs": 35,
+          "bytes": 214198
+        },
+        {
+          "openMs": 55,
+          "saveMs": 22,
+          "bytes": 214198
+        }
+      ],
+      "physicalExact": true,
+      "history": {
+        "undo": 0,
+        "redo": 0,
+        "limit": 32,
+        "bytes": 0,
+        "byteLimit": 16777216
+      },
+      "canvas": {
+        "width": 1280,
+        "height": 720,
+        "dpr": 1
+      },
+      "cacheBytes": null,
+      "retainedHeapBytes": null,
+      "gpuMs": null,
+      "limits": "unchanged",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:142.0) Gecko/20100101 Firefox/142.0",
+      "screenshot": "firefox-100-builtin.png",
+      "screenshotSha256": "507a734bddecdeb4d5c35361baa42aab3e472a52db422289f90628abe44712a1",
+      "overviewScreenshot": "firefox-100-builtin-overview.png",
+      "overviewScreenshotSha256": "e7b3f3f3ec5d5381d06c8ac0beaa16ccd1f028477ebf885fb4c9848820299f04",
+      "errors": [],
+      "network": []
+    },
+    {
+      "id": "100-palette",
+      "inputSha256": "09488902f3e7e9d6bb12f3ceb5a0c3a6ae43c9924bf295b3ff94772f0413eab2",
+      "archiveBytes": 264267,
+      "counts": {
+        "buildings": 100,
+        "entities": 407,
+        "relations": 417,
+        "resources": 2
+      },
+      "decodedRgbaBytes": 32768,
+      "admission": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 117423,
+        "remaining": 5882577
+      },
+      "timings": {
+        "openColdMs": 93,
+        "firstDrawSubmissionMs": 33,
+        "readbackMs": 2,
+        "paletteReviewMs": 7,
+        "paletteApplyMs": 34,
+        "undoMs": 30,
+        "redoMs": 30,
+        "saveMs": 24
+      },
+      "rows": [
+        {
+          "name": "local",
+          "camera": {
+            "x": 48,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": [
+            16,
+            13,
+            11,
+            9,
+            8,
+            9,
+            10,
+            11,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "overview",
+          "camera": {
+            "x": 348,
+            "y": 96,
+            "zoom": 1.6983240223463687
+          },
+          "samples": [
+            18,
+            19,
+            19,
+            19,
+            17,
+            17,
+            19,
+            20,
+            18,
+            22,
+            18,
+            14
+          ]
+        }
+      ],
+      "panZoom": [
+        15,
+        12,
+        15,
+        9,
+        13,
+        11,
+        14,
+        11
+      ],
+      "submittedCalls": {
+        "createPattern": 58,
+        "fill": 102,
+        "stroke": 186,
+        "drawImage": 47
+      },
+      "cycles": [
+        {
+          "openMs": 60,
+          "saveMs": 27,
+          "bytes": 264270
+        },
+        {
+          "openMs": 61,
+          "saveMs": 29,
+          "bytes": 264270
+        },
+        {
+          "openMs": 47,
+          "saveMs": 24,
+          "bytes": 264270
+        }
+      ],
+      "physicalExact": true,
+      "history": {
+        "undo": 0,
+        "redo": 0,
+        "limit": 32,
+        "bytes": 0,
+        "byteLimit": 16777216
+      },
+      "canvas": {
+        "width": 1280,
+        "height": 720,
+        "dpr": 1
+      },
+      "cacheBytes": null,
+      "retainedHeapBytes": null,
+      "gpuMs": null,
+      "limits": "unchanged",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:142.0) Gecko/20100101 Firefox/142.0",
+      "screenshot": "firefox-100-palette.png",
+      "screenshotSha256": "90bd925a2d814f3931c945a901ca323196b9dacc2a5e4fae4fba67cdddd25deb",
+      "overviewScreenshot": "firefox-100-palette-overview.png",
+      "overviewScreenshotSha256": "a6e2ab3d7d6ada91082062131678468c63a55d0d8ab3d2fad8175049ea478759",
+      "errors": [],
+      "network": []
+    },
+    {
+      "id": "1000-builtin",
+      "inputSha256": "cf738c9848b6844bc9acae783a0051c71c00a2a93d8d46589298e9308040f07f",
+      "archiveBytes": 2136705,
+      "counts": {
+        "buildings": 1000,
+        "entities": 3999,
+        "relations": 4125,
+        "resources": 0
+      },
+      "decodedRgbaBytes": 0,
+      "admission": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 1131898,
+        "remaining": 4868102
+      },
+      "timings": {
+        "openColdMs": 729,
+        "firstDrawSubmissionMs": 24,
+        "readbackMs": 13,
+        "saveMs": 287
+      },
+      "rows": [
+        {
+          "name": "local",
+          "camera": {
+            "x": 48,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": [
+            11,
+            7,
+            10,
+            5,
+            5,
+            5,
+            6,
+            5,
+            5,
+            4,
+            3,
+            6
+          ]
+        },
+        {
+          "name": "overview",
+          "camera": {
+            "x": 948,
+            "y": 384,
+            "zoom": 0.6346555323590815
+          },
+          "samples": [
+            23,
+            21,
+            25,
+            32,
+            29,
+            23,
+            15,
+            18,
+            19,
+            16,
+            18,
+            16
+          ]
+        }
+      ],
+      "panZoom": [
+        5,
+        4,
+        7,
+        3,
+        5,
+        4,
+        4,
+        3
+      ],
+      "submittedCalls": {
+        "fill": 92,
+        "stroke": 139
+      },
+      "cycles": [
+        {
+          "openMs": 485,
+          "saveMs": 238,
+          "bytes": 2136705
+        },
+        {
+          "openMs": 453,
+          "saveMs": 264,
+          "bytes": 2136705
+        },
+        {
+          "openMs": 479,
+          "saveMs": 334,
+          "bytes": 2136705
+        }
+      ],
+      "physicalExact": true,
+      "history": {
+        "undo": 0,
+        "redo": 0,
+        "limit": 32,
+        "bytes": 0,
+        "byteLimit": 16777216
+      },
+      "canvas": {
+        "width": 1280,
+        "height": 720,
+        "dpr": 1
+      },
+      "cacheBytes": null,
+      "retainedHeapBytes": null,
+      "gpuMs": null,
+      "limits": "unchanged",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:142.0) Gecko/20100101 Firefox/142.0",
+      "screenshot": "firefox-1000-builtin.png",
+      "screenshotSha256": "507a734bddecdeb4d5c35361baa42aab3e472a52db422289f90628abe44712a1",
+      "overviewScreenshot": "firefox-1000-builtin-overview.png",
+      "overviewScreenshotSha256": "572fa03fe2df0e6be9345533278d58e961269889c7cd0cd5fb3b3475ca1360a3",
+      "errors": [],
+      "network": []
+    },
+    {
+      "id": "1000-palette",
+      "inputSha256": "770cfbcdcec3d80bcef9416f403d1e1596711dbbeba40d3a9d9926c4d4aa0e2f",
+      "archiveBytes": 2186774,
+      "counts": {
+        "buildings": 1000,
+        "entities": 3999,
+        "relations": 4125,
+        "resources": 2
+      },
+      "decodedRgbaBytes": 32768,
+      "admission": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 1134962,
+        "remaining": 4865038
+      },
+      "timings": {
+        "openColdMs": 816,
+        "firstDrawSubmissionMs": 60,
+        "readbackMs": 3,
+        "paletteReviewMs": 14,
+        "paletteApplyMs": 328,
+        "undoMs": 258,
+        "redoMs": 292,
+        "saveMs": 281
+      },
+      "rows": [
+        {
+          "name": "local",
+          "camera": {
+            "x": 48,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": [
+            29,
+            20,
+            21,
+            16,
+            13,
+            16,
+            15,
+            17,
+            29,
+            25,
+            14,
+            16
+          ]
+        },
+        {
+          "name": "overview",
+          "camera": {
+            "x": 948,
+            "y": 384,
+            "zoom": 0.6346555323590815
+          },
+          "samples": [
+            208,
+            127,
+            111,
+            104,
+            106,
+            140,
+            133,
+            94,
+            118,
+            111,
+            108,
+            111
+          ]
+        }
+      ],
+      "panZoom": [
+        16,
+        14,
+        14,
+        12,
+        17,
+        14,
+        19,
+        17
+      ],
+      "submittedCalls": {
+        "createPattern": 58,
+        "fill": 102,
+        "stroke": 186,
+        "drawImage": 47
+      },
+      "cycles": [
+        {
+          "openMs": 592,
+          "saveMs": 298,
+          "bytes": 2186777
+        },
+        {
+          "openMs": 550,
+          "saveMs": 337,
+          "bytes": 2186777
+        },
+        {
+          "openMs": 540,
+          "saveMs": 255,
+          "bytes": 2186777
+        }
+      ],
+      "physicalExact": true,
+      "history": {
+        "undo": 0,
+        "redo": 0,
+        "limit": 32,
+        "bytes": 0,
+        "byteLimit": 16777216
+      },
+      "canvas": {
+        "width": 1280,
+        "height": 720,
+        "dpr": 1
+      },
+      "cacheBytes": null,
+      "retainedHeapBytes": null,
+      "gpuMs": null,
+      "limits": "unchanged",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:142.0) Gecko/20100101 Firefox/142.0",
+      "screenshot": "firefox-1000-palette.png",
+      "screenshotSha256": "3951611d6b0a26db8e5cf608bf3bab2b9071f9f523832a28bbbfd3dc342b58b4",
+      "overviewScreenshot": "firefox-1000-palette-overview.png",
+      "overviewScreenshotSha256": "7891110c92e2c0b6db854611108098aed8d4142ef72bb302cd453b3e6b6967e3",
+      "errors": [],
+      "network": []
+    },
+    {
+      "id": "2000-builtin",
+      "inputSha256": "eaf2471b5a09bd16e06edfaea2624e58418cd1248eff5e2bda1731ee34558a51",
+      "archiveBytes": 4296094,
+      "counts": {
+        "buildings": 2000,
+        "entities": 7999,
+        "relations": 8250,
+        "resources": 0
+      },
+      "decodedRgbaBytes": 0,
+      "admission": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 2264327,
+        "remaining": 3735673
+      },
+      "timings": {
+        "openColdMs": 11595,
+        "firstDrawSubmissionMs": 176,
+        "readbackMs": 8,
+        "saveMs": 5135
+      },
+      "rows": [
+        {
+          "name": "local",
+          "camera": {
+            "x": 48,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": [
+            160,
+            154,
+            145,
+            122,
+            110,
+            168,
+            120,
+            118,
+            129,
+            124,
+            141,
+            118
+          ]
+        },
+        {
+          "name": "overview",
+          "camera": {
+            "x": 948,
+            "y": 768,
+            "zoom": 0.4151898734177215
+          },
+          "samples": [
+            239,
+            237,
+            248,
+            231,
+            210,
+            273,
+            233,
+            231,
+            235,
+            216,
+            210,
+            243
+          ]
+        }
+      ],
+      "panZoom": [
+        126,
+        116,
+        141,
+        179,
+        136,
+        111,
+        114,
+        133
+      ],
+      "submittedCalls": {
+        "fill": 92,
+        "stroke": 139
+      },
+      "cycles": [
+        {
+          "openMs": 9969,
+          "saveMs": 5337,
+          "bytes": 4296094
+        },
+        {
+          "openMs": 9194,
+          "saveMs": 5100,
+          "bytes": 4296094
+        },
+        {
+          "openMs": 10067,
+          "saveMs": 5425,
+          "bytes": 4296094
+        }
+      ],
+      "physicalExact": true,
+      "history": {
+        "undo": 0,
+        "redo": 0,
+        "limit": 32,
+        "bytes": 0,
+        "byteLimit": 16777216
+      },
+      "canvas": {
+        "width": 1280,
+        "height": 720,
+        "dpr": 1
+      },
+      "cacheBytes": null,
+      "retainedHeapBytes": null,
+      "gpuMs": null,
+      "limits": "unchanged",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:142.0) Gecko/20100101 Firefox/142.0",
+      "screenshot": "firefox-2000-builtin.png",
+      "screenshotSha256": "507a734bddecdeb4d5c35361baa42aab3e472a52db422289f90628abe44712a1",
+      "overviewScreenshot": "firefox-2000-builtin-overview.png",
+      "overviewScreenshotSha256": "fef82dbeb5c3f27b29ce1872da97a1219a8c8f2f8a37b9c3ab0d970e31c0696c",
+      "errors": [],
+      "network": []
+    },
+    {
+      "id": "2000-palette",
+      "inputSha256": "84bb6c78f84ff00347925e1687d849ac72c2a1bf7f9ed750d9a7911653ad3c42",
+      "archiveBytes": 4346163,
+      "counts": {
+        "buildings": 2000,
+        "entities": 7999,
+        "relations": 8250,
+        "resources": 2
+      },
+      "decodedRgbaBytes": 32768,
+      "admission": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 2267375,
+        "remaining": 3732625
+      },
+      "timings": {
+        "openColdMs": 10821,
+        "firstDrawSubmissionMs": 242,
+        "readbackMs": 3,
+        "paletteReviewMs": 47,
+        "paletteApplyMs": 5549,
+        "undoMs": 5346,
+        "redoMs": 5586,
+        "saveMs": 5793
+      },
+      "rows": [
+        {
+          "name": "local",
+          "camera": {
+            "x": 48,
+            "y": 0,
+            "zoom": 3
+          },
+          "samples": [
+            177,
+            146,
+            183,
+            425,
+            166,
+            131,
+            158,
+            134,
+            141,
+            134,
+            145,
+            149
+          ]
+        },
+        {
+          "name": "overview",
+          "camera": {
+            "x": 948,
+            "y": 768,
+            "zoom": 0.4151898734177215
+          },
+          "samples": [
+            664,
+            740,
+            602,
+            595,
+            698,
+            585,
+            600,
+            735,
+            629,
+            568,
+            544,
+            656
+          ]
+        }
+      ],
+      "panZoom": [
+        159,
+        137,
+        158,
+        142,
+        143,
+        151,
+        169,
+        166
+      ],
+      "submittedCalls": {
+        "createPattern": 58,
+        "fill": 102,
+        "stroke": 186,
+        "drawImage": 47
+      },
+      "cycles": [
+        {
+          "openMs": 10011,
+          "saveMs": 5900,
+          "bytes": 4346166
+        },
+        {
+          "openMs": 10705,
+          "saveMs": 5038,
+          "bytes": 4346166
+        },
+        {
+          "openMs": 9524,
+          "saveMs": 5701,
+          "bytes": 4346166
+        }
+      ],
+      "physicalExact": true,
+      "history": {
+        "undo": 0,
+        "redo": 0,
+        "limit": 32,
+        "bytes": 0,
+        "byteLimit": 16777216
+      },
+      "canvas": {
+        "width": 1280,
+        "height": 720,
+        "dpr": 1
+      },
+      "cacheBytes": null,
+      "retainedHeapBytes": null,
+      "gpuMs": null,
+      "limits": "unchanged",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:142.0) Gecko/20100101 Firefox/142.0",
+      "screenshot": "firefox-2000-palette.png",
+      "screenshotSha256": "8c95c6841a2f075eb1493753c1cd86cd5b72e84cc0ada6583e2eb2c405685f5f",
+      "overviewScreenshot": "firefox-2000-palette-overview.png",
+      "overviewScreenshotSha256": "b31e2874b22d446ddfecd508a056f7883b64fb12ea14d339decb1170f5970de3",
+      "errors": [],
+      "network": []
+    }
+  ]
+}
