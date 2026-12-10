@@ -48,3 +48,12 @@ The bank pass has a measurable software-rendering cost, particularly overview dr
 ## Remaining review
 
 Exact-source hosted qualification and manual artistic review remain pending. Static illustrative depth/bank bands are not bathymetry or physical wetness. Explicit imported water uses the original complete compositor; there is no animation, new pack grammar, quality preset, GPU backend or water-specific authored control. RCV-05 requires separate approval. Roll back this bounded presentation batch while preserving frozen baseline/history if required.
+
+
+## First hosted qualification: routing catalog correction
+
+[Run48643406493](https://github.com/xbwtyz/Mappo/actions/runs/48643406493), source `b10985fe3297c30e20a14b265757058600139548`, failed Node shard4: the ordinary-push routing test expected fast but received complete. RCV-04 added three retained workbench tests without registering their titles in the fast catalog. The router correctly refused an incomplete catalog; the explicit completed-batch planner had returned its complete route before examining catalog registrations, so that preflight alone did not catch this omission. Other jobs were still running at diagnosis; no full qualification is claimed.
+
+Correction registers the three RCV-04 workbench cases in the existing fast suite and the new preview-water module in reviewed UI modules. The existing ordinary-routing test additionally requires water-only updates to select browser smoke and all three water cases without qualification credit. No router algorithm, thresholds, test removal, required gate, runtime or app build changes. Run the complete browser-tier/routing test file, then both checked-in planners against the actual before/after source and marker. Launch fresh same-source full qualification; earlier partial jobs are not substituted. RCV-05 approval was immediately followed by owner-reported fire, and no RCV-05 implementation started.
+
+All17 browser-tier/routing cases passed locally in60.351s,0 failed/skipped/TODO. App verification retains SHA256 `c19884a2f119330ac2d67ed45bf7629075688ccc7e3a80e299be77e7cab85184`. Corrected-source hosted qualification remains pending.

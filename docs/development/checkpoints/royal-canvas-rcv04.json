@@ -15,7 +15,7 @@
     "sha256": "c19884a2f119330ac2d67ed45bf7629075688ccc7e3a80e299be77e7cab85184",
     "bytes": 1586750
   },
-  "status": "Implemented; local focused and retained browser evidence passed. Exact-source hosted qualification and owner visual review pending.",
+  "status": "Implementation browser evidence passed locally; initial hosted qualification failed routing catalog coverage after three new cases were not registered. Bounded metadata correction prepared; corrected-source full qualification pending.",
   "scope": [
     "Static deterministic world-anchored lake/river/ocean detail",
     "Outside banks and inside shallow bands masked against union of wet geometry",
@@ -61,5 +61,25 @@
     "Headless draw timings are descriptive only; render cost is tracked for RCV-10",
     "Manual artistic acceptance and hosted qualification pending"
   ],
-  "rollback": "Revert this bounded presentation batch; retain frozen RCV-03 and all prior hashes/tests."
+  "rollback": "Revert this bounded presentation batch; retain frozen RCV-03 and all prior hashes/tests.",
+  "qualificationAttempts": [
+    {
+      "source": "b10985fe3297c30e20a14b265757058600139548",
+      "run": 48643406493,
+      "observedFailure": "Node shard4, Ordinary push routing selects reviewed relevant cohorts and reserves browsers for runtime changes",
+      "cause": "RCV-04 appended three workbench tests but did not register them in native-fast-catalog.json; routing correctly fell back to complete for unknown registrations.",
+      "correction": "Register all three retained new cases and the new preview-water UI module. Add an explicit ordinary-water-change fast/browser/cohort assertion, preserving all fallback and complete-batch checks.",
+      "runtimeChanged": false,
+      "limitsChanged": false,
+      "rcv05": "Owner approval followed by fire; implementation not started.",
+      "localChecks": {
+        "browserTierRoutingTests": 17,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 60351,
+        "runtimeSha256": "c19884a2f119330ac2d67ed45bf7629075688ccc7e3a80e299be77e7cab85184"
+      }
+    }
+  ]
 }

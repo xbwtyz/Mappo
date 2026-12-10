@@ -31,6 +31,7 @@
     "src/native/preview-tools.js",
     "src/native/preview-transform-controls.js",
     "src/native/preview-vertices.js",
+    "src/native/preview-water.js",
     "src/native/preview-workbench.js",
     "src/native/preview-workspace-controls.js"
   ],
@@ -337,7 +338,10 @@
         "RCV-03 ground noise is deterministic periodic bounded and has no camera-dependent seed",
         "RCV-03 derived ground textures have an eight-entry bounded cache and preserve world-aligned pattern transforms",
         "RCV-03 terrain pass is clipped even-odd before paint and water and cannot mutate accepted world or material data",
-        "RCV-03 receipts fail closed on missing terrain masks opacity anchors resource caps and foreign source proofs"
+        "RCV-03 receipts fail closed on missing terrain masks opacity anchors resource caps and foreign source proofs",
+        "RCV-04 static water is periodic world-seeded and distinguishes lake river and ocean without accepting data",
+        "RCV-04 fixtures independently admit overlapping holed multipart and explicit regional water without changing source inputs",
+        "RCV-04 required receipts reject absent union masks crossings regional opacity cache bounds and stale run identities"
       ],
       "deferred": []
     },
