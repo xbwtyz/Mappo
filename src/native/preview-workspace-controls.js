@@ -27,8 +27,9 @@ export function nwCreateWorkspaceControls(doc,aside,advancedPanel){
  const profileLabel=make('label',null,'Roof profile'),profile=make('select','nw-roof-profile');for(const value of ['auto','flat','gabled','hipped']){const option=make('option',null,value[0].toUpperCase()+value.slice(1));option.value=value;profile.append(option);}profileLabel.append(profile);waterLabel.after(profileLabel);roofFields.push('nw-roof-profile');
  const materialLabel=make('label',null,'Roof material'),material=make('select','nw-roof-material');for(const value of ['auto','tile','slate','thatch','stone']){const option=make('option',null,value[0].toUpperCase()+value.slice(1));option.value=value;material.append(option);}materialLabel.append(material);waterLabel.after(materialLabel);roofFields.push('nw-roof-material');
  roofField('nw-roof-height','Visual height (m)','number','3',0,30,.5);roofField('nw-light-angle','Light direction (degrees)','number','135',0,360,1);roofField('nw-light-intensity','Light intensity','number','0.6',0,1,.1);roofField('nw-light-color','Light color','color','#fff1d0');roofField('nw-roof-shadows','Building shadows','checkbox','on');
+ const scatterLabel=make('label',null,'Vegetation and props'),scatter=make('input','nw-scatter-detail');scatter.type='checkbox';scatter.checked=true;scatter.title='Display visual distributions; hiding them does not remove saved sources.';scatterLabel.prepend(scatter);waterLabel.after(scatterLabel);
  const rows=[
-  [workspace,['nw-display-mode','nw-ground-detail','nw-water-detail',...roofFields]],
+  [workspace,['nw-display-mode','nw-ground-detail','nw-water-detail','nw-scatter-detail',...roofFields]],
   [frontage,['nw-frontage-current','nw-frontage-pick','nw-frontage-edge','nw-frontage-preview']],
   [land,['nw-land-operation','nw-land-load','nw-land-minx','nw-land-miny','nw-land-maxx','nw-land-maxy','nw-land-axis','nw-land-cut','nw-land-preview']],
   [measure,['nw-surveyor']],

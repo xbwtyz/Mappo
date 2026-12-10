@@ -32,7 +32,7 @@ export const NW_CREATOR_GUIDE=Object.freeze([
 ].map(row=>Object.freeze(row)));
 
 export function nwCreatorHandbookText(){
- return '# MappoStudio — The Creator’s Handbook\n\nPalette format 1 · Schema 12 · API 0.62.0\n\n'+NW_CREATOR_GUIDE.map(([title,body])=>'## '+title+'\n\n'+body).join('\n\n')+'\n\n## Starter surface settings\n\n| Slot | Repeat (m) | Anchor | Edge side |\n| --- | --- | --- | --- |\n'+NW_CREATOR_SURFACES.map(([slot,,x,y,anchor,side])=>'| '+slot+' | '+x+' × '+y+' | '+anchor+' | '+(side??'none')+' |').join('\n')+'\n\nStarter artwork and templates: original MappoStudio CC0-1.0 diagnostic patterns. Create a separate identity for your own published pack; preserve its lineage for updates. These aids do not grant edit or publication authority.\n';
+ return '# MappoStudio — The Creator’s Handbook\n\nPalette format 1 · Schema 12 · API 0.63.0\n\n'+NW_CREATOR_GUIDE.map(([title,body])=>'## '+title+'\n\n'+body).join('\n\n')+'\n\n## Starter surface settings\n\n| Slot | Repeat (m) | Anchor | Edge side |\n| --- | --- | --- | --- |\n'+NW_CREATOR_SURFACES.map(([slot,,x,y,anchor,side])=>'| '+slot+' | '+x+' × '+y+' | '+anchor+' | '+(side??'none')+' |').join('\n')+'\n\nStarter artwork and templates: original MappoStudio CC0-1.0 diagnostic patterns. Create a separate identity for your own published pack; preserve its lineage for updates. These aids do not grant edit or publication authority.\n';
 }
 
 export function nwCreatorStarterPack(){

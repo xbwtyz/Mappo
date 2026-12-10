@@ -1,3 +1,4 @@
+import {NW_SCATTER_DOMAIN,nwEvaluateScatter,nwValidateScatterState,nwScatterValidateRequest} from './world-scatter.js';
 import {nwValidateCityPalette,nwHasPaletteScopes,nwHasPalettePaint,nwHasPaletteBrush,nwHasPaletteUpdates} from './world-palette.js';
 import {nwBeginOwnedStructure,nwBeginInfrastructureStructure,nwOwnedRetainAllocation,nwOwnedStructureKnown} from './world-structure.js';
 import {nwTwoKBeginFrozen,accelerationClock} from './acceleration-clock.js';
@@ -46,7 +47,7 @@ function nwHostFreeze(v,known=null){
 function nwHostWaterDocument(document,project,m){
  const {requiredDomains,...base}=document;
  let water=false,bridge=false,appearance=false,assets=false,functionalAssets=false,scaledAssets=false,frontageAssets=false,imagery=false,imagePlacement=false,sharedImagery=false,imageWarp=false;for(const e of project.world.entities){m.spend();if(e.kind==='assetDefinition'||Object.hasOwn(e.payload,'assetDefinitionId'))assets=true;if(e.kind==='assetDefinition'&&e.payload.assetKind==='functional-building')functionalAssets=true;if(Object.hasOwn(e.payload,'assetScale'))scaledAssets=true;if(Object.hasOwn(e.payload,'assetFrontage'))frontageAssets=true;if(e.payload.imagery)imagery=true;if(e.payload.imagePlacement)imagePlacement=true;if(e.payload.imagePlacement?.warp)imageWarp=true;if(e.kind==='imageResource'||e.payload.imageResourceId)sharedImagery=true;if(e.kind==='waterBody')water=true;if(e.kind==='bridgeSpan'){bridge=true;if(Object.hasOwn(e.payload,'appearance'))appearance=true;}}
- return {...base,project,...(water||bridge||assets||imagery||base.palette?{formatVersion:2,requiredDomains:[...(water||bridge?['mappo.waters/1']:[]),...(bridge?['mappo.bridges/1']:[]),...(appearance?['mappo.bridge-appearance/1']:[]),...(assets?['mappo.assets/1']:[]),...(functionalAssets?['mappo.functional-assets/1']:[]),...(scaledAssets?['mappo.asset-scale/1']:[]),...(frontageAssets?['mappo.asset-frontage/1']:[]),...(imagery?['mappo.imagery/1']:[]),...(imagePlacement?['mappo.image-placement/1']:[]),...(sharedImagery?['mappo.shared-imagery/1']:[]),...(base.palette?['mappo.palette-city/1']:[]),...(nwHasPaletteScopes(base.palette)?['mappo.palette-scopes/1']:[]),...(nwHasPalettePaint(base.palette)?['mappo.palette-paint/1']:[]),...(nwHasPaletteBrush(base.palette,m)?['mappo.palette-brush/1']:[]),...(nwHasPaletteUpdates(base.palette,m)?['mappo.palette-updates/1']:[]),...(imageWarp?['mappo.image-warp/1']:[])]}:{formatVersion:1})};
+ return {...base,project,...(water||bridge||assets||imagery||base.palette?{formatVersion:2,requiredDomains:[...(water||bridge?['mappo.waters/1']:[]),...(bridge?['mappo.bridges/1']:[]),...(appearance?['mappo.bridge-appearance/1']:[]),...(assets?['mappo.assets/1']:[]),...(functionalAssets?['mappo.functional-assets/1']:[]),...(scaledAssets?['mappo.asset-scale/1']:[]),...(frontageAssets?['mappo.asset-frontage/1']:[]),...(imagery?['mappo.imagery/1']:[]),...(imagePlacement?['mappo.image-placement/1']:[]),...(sharedImagery?['mappo.shared-imagery/1']:[]),...(base.palette?['mappo.palette-city/1']:[]),...(nwHasPaletteScopes(base.palette)?['mappo.palette-scopes/1']:[]),...(nwHasPalettePaint(base.palette)?['mappo.palette-paint/1']:[]),...(nwHasPaletteBrush(base.palette,m)?['mappo.palette-brush/1']:[]),...(nwHasPaletteUpdates(base.palette,m)?['mappo.palette-updates/1']:[]),...(imageWarp?['mappo.image-warp/1']:[]),...(base.scatter?[NW_SCATTER_DOMAIN]:[])]}:{formatVersion:1}),...(base.scatter?{formatVersion:3,requiredDomains:[...(water||bridge?['mappo.waters/1']:[]),...(bridge?['mappo.bridges/1']:[]),...(appearance?['mappo.bridge-appearance/1']:[]),...(assets?['mappo.assets/1']:[]),...(functionalAssets?['mappo.functional-assets/1']:[]),...(scaledAssets?['mappo.asset-scale/1']:[]),...(frontageAssets?['mappo.asset-frontage/1']:[]),...(imagery?['mappo.imagery/1']:[]),...(imagePlacement?['mappo.image-placement/1']:[]),...(sharedImagery?['mappo.shared-imagery/1']:[]),...(base.palette?['mappo.palette-city/1']:[]),...(nwHasPaletteScopes(base.palette)?['mappo.palette-scopes/1']:[]),...(nwHasPalettePaint(base.palette)?['mappo.palette-paint/1']:[]),...(nwHasPaletteBrush(base.palette,m)?['mappo.palette-brush/1']:[]),...(nwHasPaletteUpdates(base.palette,m)?['mappo.palette-updates/1']:[]),...(imageWarp?['mappo.image-warp/1']:[]),NW_SCATTER_DOMAIN]}:{})};
 }
 export function nwSecureNamespace(){
  const crypto=globalThis.crypto;
@@ -215,6 +216,16 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  function paletteCandidate(base,text,m){
   return paletteDocument(base.document,text===null?undefined:nwPaletteParseText(text,m),m);
  }
+ function scatterDocument(base,state,project,m){
+  const {scatter:prior,...rest}=base,candidate=nwHostWaterDocument(state?.sources.length?{...rest,scatter:state}:rest,project,m);admissionProof(m,()=>nwEncodeNativeDocument(candidate,m));return nwHostFreeze(candidate,project);
+ }
+ function scatterHistoryEntry(before,after,m){
+  const beforeBytes=nwEncodeCityPaletteValue(before.scatter??null,m),afterBytes=nwEncodeCityPaletteValue(after.scatter??null,m),physical=before.project!==after.project?nwCanonicalWorldBytes(before.project,m).length+nwCanonicalWorldBytes(after.project,m).length:0;
+  return Object.freeze({scatterEdit:true,beforeScatter:before.scatter,afterScatter:after.scatter,beforeProject:before.project,afterProject:after.project,session:accepted.session,bytes:beforeBytes.length+afterBytes.length+physical});
+ }
+ function applyScatterReview(review,approvedIds){
+   const p=pending;pending=null;if(!p?.scatterEdit||p.review!==review||p.base!==accepted)throw new NwDiagnosticError('STALE_REVIEW','Scatter review changed');if(!Array.isArray(approvedIds)||approvedIds.length)throw new NwDiagnosticError('INVALID_INPUT','Unexpected scatter effect consent');const m=editMeter(APPLY_WORK);let success=false;try{const state=nwPaletteParseText(p.text,m),document=scatterDocument(p.base.document,state,p.base.document.project,m);if(!sameBytes(nwEncodeCityPaletteValue(state.sources.length?state:null,m),p.bytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Scatter changed after review');const entry=scatterHistoryEntry(p.base.document,document,m),{history,total}=appendHistory(entry,m),next=Object.freeze({...p.base,document,revision:revision+1});undoStack=history;redoStack=[];revision++;accepted=next;compactHistoryBytes=total;jurisdiction=null;lastPreparationBase=null;preparationBudget=null;success=true;return next;}finally{lastApplyWork=Object.freeze({success,limit:APPLY_WORK,...m.snapshot()});}
+  }
  function appendHistory(entry,m){
   const history=[...undoStack,entry];
   const storage=()=>editorQualifiedProfile?nwHistoryStorage(history,m).bytes:history.reduce((n,e)=>n+e.bytes,0);
@@ -228,6 +239,14 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const from=direction==='undo'?undoStack:redoStack,to=direction==='undo'?redoStack:undoStack;
   if(!accepted||!from.length)throw new NwDiagnosticError('INVALID_INPUT','No '+direction+' history');
   const base=accepted,entry=from.at(-1),m=editMeter(APPLY_WORK);
+  if(entry.scatterEdit){
+   let success=false;try{
+   const expected=direction==='undo'?entry.afterProject:entry.beforeProject,target=direction==='undo'?entry.beforeProject:entry.afterProject,state=direction==='undo'?entry.beforeScatter:entry.afterScatter,expectedScatter=direction==='undo'?entry.afterScatter:entry.beforeScatter;
+   if(entry.session!==base.session||!historyExact(base.document.project,retainAllocation(expected,base.document.project.world.allocation,m),m)||base.document.scatter!==expectedScatter)throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Scatter history base differs');
+   const targetLive=retainAllocation(target,base.document.project.world.allocation,m),document=scatterDocument(base.document,state,targetLive,m),plan=nwHostFreeze(nwRenderPlan(document.project,m));const next=Object.freeze({document,plan,session:base.session,revision:revision+1}),remaining=from.slice(0,-1),destination=[...to,entry];
+   if(facts)facts.registerWorld(document.project,m);if(direction==='undo'){undoStack=remaining;redoStack=destination;}else{redoStack=remaining;undoStack=destination;}revision++;accepted=next;jurisdiction=null;lastPreparationBase=null;preparationBudget=null;success=true;resetIndex();return accepted;
+   }finally{lastHistoryWork=nwHostFreeze({direction,success,limit:APPLY_WORK,...m.snapshot(),scopes:[]});}
+  }
   if(entry.paletteEdit){
    const expected=direction==='undo'?entry.after:entry.before,target=direction==='undo'?entry.before:entry.after;
    if(entry.session!==base.session||base.document.palette!==expected)throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Palette history base differs');
@@ -326,6 +345,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   historyLaw('target-law',targetLive);
   const document=nwHostWaterDocument(base.document,targetLive,m);
   if(document.palette)nwCheckCombinedPaletteArchive(document,targetCanonical,m);
+  if(document.scatter)nwEncodeNativeDocument(document,m);
   return {document:nwHostFreeze(document,nwOwnedStructureKnown(targetLive,m)?targetLive:null),plan:nwHostFreeze(nwRenderPlan(targetLive,m))};
   });
   const staged=Object.freeze({document,plan,session:base.session,revision:revision+1});
@@ -361,7 +381,7 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
     success=true;return Object.freeze({...jurisdiction.setup});
   }finally{closeFrozen();closePreparationStructure();lastPreparationBase=base;const elapsed=performance.now()-start;if(editorQualifiedProfile)preparationBudget.ms+=elapsed;lastPreparationWork=Object.freeze({success,revision:base.revision,...m.snapshot(),ms:editorQualifiedProfile?preparationBudget.ms:elapsed,...(editorQualifiedProfile?{kind:light?'scribe':'district',preparationFacts:preparationBudget.facts.stats()}:{})});}
  }
- function prepare(request,kind,allowGroupClearance=false,directOnly=false){
+ function prepare(request,kind,allowGroupClearance=false,directOnly=false,scatterConversion=null){
   pending=null;if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');
   const base=accepted,m=nwAttachFacts(editMeter(REVIEW_WORK),facts),project=base.document.project;
   lastReviewWork=null;lastApplyWork=null;lastIndexReview=null;lastIndexApply=null;lastSealReview=null;lastSealApply=null;const moveTarget=["move","coordinated"].includes(kind)?Object.getOwnPropertyDescriptor(request??{},"targetId")?.value:null;const infrastructureMove=["move","coordinated"].includes(kind)&&project.world.entities.some(e=>{m.spend();return e.id===moveTarget&&["region","settlement","parcel","road","junction"].includes(e.kind);});const retirementScopedReview=kind==="clearance"&&["retire","group-retire"].includes(Object.getOwnPropertyDescriptor(request??{},"operation")?.value);const transformScopedReview=retirementScopedReview||infrastructureMove||["group","rotation","scale","vertex","road","land"].includes(kind);const closeReviewOwned=kind==="coordinated"?nwBeginInfrastructureStructure(m):retirementScopedReview||infrastructureMove||["road","land","scale","rotation"].includes(kind)?nwBeginInfrastructureStructure(m):transformScopedReview?nwBeginOwnedStructure(m):["coordinated","replication"].includes(kind)||kind==="road"&&Object.getOwnPropertyDescriptor(request??{},"operation")?.value==="road-split"?nwBeginOwnedStructure(m):()=>{};let success=false;
@@ -370,6 +390,7 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
   const openIndexReview=()=>nwOpenGeometryReview(m,indexContext,{proofEnabled:geometryMode==='adaptive-proof'||optimizedApply,localBase:localityBase});
   let indexReview=indexContext&&!qualifiedOnly?openIndexReview():null;
   try{
+  if(scatterConversion)m.spend(scatterConversion.debt);
   const service=kind==='service',vertex=kind==='vertex',frontage=kind==='frontage',scale=kind==='scale',rotation=kind==='rotation',land=kind==='land',clearance=kind==='clearance',access=kind==='access',policy=kind==='policy',coordinated=kind==='coordinated',road=kind==='road',group=kind==='group',formation=kind==='formation',replication=kind==='replication';
   if(group&&(typeof allowGroupClearance!=='boolean'||typeof directOnly!=='boolean'||directOnly&&allowGroupClearance))throw new NwDiagnosticError('INVALID_INPUT','Invalid group recovery permission');
   const intent=service?nwNormalizeAccessService(request):frontage?nwNormalizeFrontage(request,m):scale?nwNormalizeScaleIntent(request,m):rotation?nwNormalizeRotationIntent(request,m):formation?nwNormalizeFormation(request,m):replication?nwNormalizeReplication(request,m):group?nwNormalizeGroupIntent(request,m):road?nwNormalizeRoadEdit(request):land?nwNormalizeLandIntent(request,m):clearance?nwNormalizeClearance(request):access?nwNormalizeAccess(request):policy?nwNormalizePolicy(request):coordinated?nwNormalizeCoordinated(request):null;
@@ -435,8 +456,9 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
   const sealed=sealEligible?nwWithCanonicalSeal(nwHostFreeze(proposal.project,nwOwnedStructureKnown(proposal.project,m)?proposal.project:null),m,verifyReview,encodeReview,{researchGrid:gridSeal}):{proof:verifyReview(),encoded:encodeReview(),used:false};
   if(researchThousand)lastSealReview=sealed.used;
   const connectivity=sealed.proof,{plan,bytes}=sealed.encoded;
-  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,connectivity,...(proposal.policyTransfers?{policyTransfers:proposal.policyTransfers}:{}),...(proposal.authorityImpact?{authorityImpact:proposal.authorityImpact}:{}),plan,baseRevision:base.revision,work:m.snapshot().spent,...(rotation?{strategy:reservation.strategy,allowClearance:allowGroupClearance}:{}),...(scale?{strategy:reservation.strategy,scaleReassignments:reservation.reassignments||[]}:{}),...(frontage?{frontageStation:reservation}:{}),...(formation||replication?{strategy:reservation.strategy}:{}),...(vertex?{vertexPlan:reservation}:{}),...(roadLifecycle?{strategy:reservation.strategy||'road-reshape-preservation'}:{}),...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})},plan);
-  pending={base,review,bytes,infrastructureMove:infrastructureMove,construction,movementProof,copyProof,gridSeal,localityEligible:!!localityBase,indexEligible:!!indexReview,service,vertex,frontage,scale,rotation,formation,replication,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:construction||service||vertex||frontage||scale||rotation||formation||replication||access||coordinated||group||roadLifecycle?nwHostFreeze(reservation):reservation};success=true;return review;
+  if(base.document.scatter){m.spend(proposal.project.world.entities.length);nwEvaluateScatter(scatterConversion?.after??base.document.scatter,proposal.project,m,base.document.palette??null);}
+  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,connectivity,...(base.document.scatter?{scatterProject:proposal.project}:{}),...(scatterConversion?{scatterState:scatterConversion.after,scatter:{operation:'convert',sourceKey:scatterConversion.request.sourceKey,instanceId:scatterConversion.request.instanceId}}:{}),...(proposal.policyTransfers?{policyTransfers:proposal.policyTransfers}:{}),...(proposal.authorityImpact?{authorityImpact:proposal.authorityImpact}:{}),plan,baseRevision:base.revision,work:m.snapshot().spent,...(rotation?{strategy:reservation.strategy,allowClearance:allowGroupClearance}:{}),...(scale?{strategy:reservation.strategy,scaleReassignments:reservation.reassignments||[]}:{}),...(frontage?{frontageStation:reservation}:{}),...(formation||replication?{strategy:reservation.strategy}:{}),...(vertex?{vertexPlan:reservation}:{}),...(roadLifecycle?{strategy:reservation.strategy||'road-reshape-preservation'}:{}),...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})},plan);
+  pending={base,review,bytes,...(scatterConversion?{scatterConversion}:{}),infrastructureMove:infrastructureMove,construction,movementProof,copyProof,gridSeal,localityEligible:!!localityBase,indexEligible:!!indexReview,service,vertex,frontage,scale,rotation,formation,replication,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:construction||service||vertex||frontage||scale||rotation||formation||replication||access||coordinated||group||roadLifecycle?nwHostFreeze(reservation):reservation};success=true;return review;
   };
   return reuseReviewLaw?nwWithResearchTransactionLaw(m,construct,completeReview,reviewLawStats):completeReview(construct());
   }finally{closeReviewOwned();indexReview?.close();lastIndexReview=indexReview?.stats()??null;if(!success)resetIndex();lastReviewWork=Object.freeze({success,limit:REVIEW_WORK,...m.snapshot(),...(reviewLawStats.captured?{proofReuse:Object.freeze({...reviewLawStats})}:{})});}
@@ -463,6 +485,19 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
    return stage(document,ex);
   },
   open(bytes){const m=nwCreateStructureMeter(),r=admissionProof(m,()=>nwDecodeNativeDocument(bytes,m));return stage(r.document,[],true);},
+  previewScatterConversion(request){
+   pending=null;const m=editMeter(REVIEW_WORK);let success=false;try{nwScatterValidateRequest(request,true,m);if(!accepted||accepted.revision!==request.expectedRevision||!accepted.document.scatter)throw new NwDiagnosticError('STALE_REVIEW','Scatter revision changed');const base=accepted,definition=base.document.project.world.entities.find(e=>{m.spend();return e.id===request.definitionId;});if(definition?.kind!=='assetDefinition'||definition.payload.assetKind!=='decorative-building')throw new NwDiagnosticError('INVALID_INPUT','Choose an existing decorative stamp');const derived=nwEvaluateScatter(base.document.scatter,base.document.project,m,base.document.palette??null),instance=derived.instances.find(i=>i.id===request.instanceId&&i.sourceKey===request.sourceKey);if(!instance)throw new NwDiagnosticError('INVALID_INPUT','Scatter instance absent or suppressed');const after=nwPaletteParseText(JSON.stringify(base.document.scatter),m),source=after.sources.find(s=>s.key===request.sourceKey);source.suppressed.push(instance.id);nwValidateScatterState(after,base.document.project,m,base.document.palette??null);const intent={operation:'asset-instantiate',definitionId:request.definitionId,x:instance.x,y:instance.y,angleDegrees:instance.rotationDegrees,scale:instance.scale},conversion=nwHostFreeze({request:{...request},after,instance,debt:m.snapshot().spent});success=true;return prepare(intent,'land',false,false,conversion);
+   }finally{if(!success)lastReviewWork=Object.freeze({success:false,limit:REVIEW_WORK,...m.snapshot()});}
+  },
+  previewScatter(request){
+   pending=null;const m=editMeter(REVIEW_WORK);nwScatterValidateRequest(request,false,m);const {text,expectedRevision}=request;if(!accepted||accepted.revision!==expectedRevision)throw new NwDiagnosticError('STALE_REVIEW','Scatter revision changed');const base=accepted;let success=false;try{
+    const state=nwPaletteParseText(text,m),derived=nwEvaluateScatter(state,base.document.project,m,base.document.palette??null),beforeBytes=nwEncodeCityPaletteValue(base.document.scatter??null,m),bytes=nwEncodeCityPaletteValue(state.sources.length?state:null,m);if(sameBytes(beforeBytes,bytes,m))throw new NwDiagnosticError('INVALID_INPUT','No visual detail change');
+    for(const old of base.document.scatter?.sources??[]){const next=state.sources.find(s=>s.key===old.key);if(next&&(old.seed!==next.seed||old.cellMetres!==next.cellMetres)&&old.suppressed.length)throw new NwDiagnosticError('CONSENT_REQUIRED','Remove or reset suppression in a separate reviewed edit before reseeding');}
+    const portable=nwHostWaterDocument(state.sources.length?{...base.document,scatter:state}:Object.fromEntries(Object.entries(base.document).filter(([k])=>k!=='scatter')),base.document.project,m),shell=d=>({formatVersion:d.formatVersion,requiredDomains:d.requiredDomains??[],...(d.scatter?{scatter:d.scatter}:{})}),archiveDeltaBytes=nwEncodeCityPaletteValue(shell(portable),m).length-nwEncodeCityPaletteValue(shell(base.document),m).length;
+    const review=nwHostFreeze({intent:{operation:'scatter-edit'},effects:[],scatterState:state,scatter:{operation:'edit',...derived.summary,sourceBytes:bytes.length,historyBytes:beforeBytes.length+bytes.length,archiveDeltaBytes},plan:base.plan,baseRevision:base.revision,work:m.snapshot().spent});pending={base,review,scatterEdit:true,text,bytes};success=true;return review;
+   }finally{lastReviewWork=Object.freeze({success,limit:REVIEW_WORK,...m.snapshot()});lastApplyWork=null;}
+  },
+  applyScatter(review,approvedIds){return applyScatterReview(review,approvedIds);},
   previewPalette(text,base){
    if(!accepted||base!==accepted||pending)throw new NwDiagnosticError('STALE_REVIEW','City or review changed');
    const m=editMeter(REVIEW_WORK),palette=text===null?undefined:nwPaletteParseText(text,m);
@@ -512,6 +547,7 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
   isReviewCurrent(review){return !!pending&&pending.review===review&&pending.base===accepted;},
   cancelMove(){pending=null;resetIndex();},
   applyMove(review,approvedIds){
+   if(pending?.scatterEdit)return applyScatterReview(review,approvedIds);
    const p=pending;pending=null;lastApplyWork=null;lastIndexApply=null;lastSealApply=null;
    if(!p||p.paletteEdit||p.review!==review||p.base!==accepted)throw new NwDiagnosticError('STALE_REVIEW','Stale or absent move review');
    const expected=review.effects.map(e=>e.id);
@@ -590,13 +626,15 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
    // The raw representation keeps its original full-buffer retention charge.
    m.spend(packedHistory?1:Math.ceil((bytes.length+beforeBytes.length)/64));
    if(!packedHistory&&beforeBytes.length+bytes.length+historyCacheBytes>HISTORY_BYTES)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','History capacity exceeded');
-   const document=nwHostFreeze(nwHostWaterDocument(p.base.document,next.project,m),nwOwnedStructureKnown(next.project,m)||sealEligible?next.project:null),plan=nwRequireIndependentVerification(()=>nwHostFreeze(nwRenderPlan(document.project,m)));
+   let scatterBase=p.base.document;if(p.scatterConversion){const q=p.scatterConversion.request,derived=nwEvaluateScatter(p.base.document.scatter,p.base.document.project,m,p.base.document.palette??null),instance=derived.instances.find(i=>i.id===q.instanceId&&i.sourceKey===q.sourceKey);if(!instance||JSON.stringify(instance)!==JSON.stringify(p.scatterConversion.instance))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Converted instance changed');const after=nwPaletteParseText(JSON.stringify(p.base.document.scatter),m);after.sources.find(s=>s.key===q.sourceKey).suppressed.push(q.instanceId);if(!sameBytes(nwEncodeCityPaletteValue(after,m),nwEncodeCityPaletteValue(p.scatterConversion.after,m),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Converted suppression changed');scatterBase={...p.base.document,scatter:nwHostFreeze(after)};}
+   const document=nwHostFreeze(nwHostWaterDocument(scatterBase,next.project,m),nwOwnedStructureKnown(next.project,m)||sealEligible?next.project:null),plan=nwRequireIndependentVerification(()=>nwHostFreeze(nwRenderPlan(document.project,m)));
    if(document.palette)nwCheckCombinedPaletteArchive(document,bytes,m);
+   if(document.scatter)nwEncodeNativeDocument(document,m);
    const staged=Object.freeze({document,plan,session:p.base.session,revision:revision+1});
    // Private immutable snapshots and exact bytes; discard redo only after
    // successful new commit. Evict oldest undo entries at explicit limits.
-   const packed=packedHistory?accelerationClock('history-packing',m,()=>nwPackFluentHistoryBytes(beforeBytes,bytes,[...undoStack,...redoStack].filter(e=>e.packed).map(e=>e.packed),m)):null;
-   const entry=Object.freeze({before:p.base.document.project,after:document.project,...(packed?{packed}:{beforeBytes,afterBytes:bytes,bytes:beforeBytes.length+bytes.length+historyCacheBytes}),session:p.base.session,effects:review.effects,...(historyScribe?{scribe:historyScribe}:{})});
+   const packed=packedHistory&&!p.scatterConversion?accelerationClock('history-packing',m,()=>nwPackFluentHistoryBytes(beforeBytes,bytes,[...undoStack,...redoStack].filter(e=>e.packed).map(e=>e.packed),m)):null;
+   const entry=p.scatterConversion?scatterHistoryEntry(p.base.document,document,m):Object.freeze({before:p.base.document.project,after:document.project,...(packed?{packed}:{beforeBytes,afterBytes:bytes,bytes:beforeBytes.length+bytes.length+historyCacheBytes}),session:p.base.session,effects:review.effects,...(historyScribe?{scribe:historyScribe}:{})});
    const {history,total}=appendHistory(entry,m);
    if(accepted!==p.base)throw new NwDiagnosticError('STALE_REVIEW','Stale accepted world');
    if(facts){const before=m.snapshot().spent;facts.registerWorld(document.project,m);maintenanceWork+=m.snapshot().spent-before;}

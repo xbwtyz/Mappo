@@ -1,0 +1,45 @@
+# Royal Canvas RCV-07 — The Living Forest
+
+Implemented on the native development branch under the owner's exact persistent-format approval. Local evidence is recorded below; exact published-source hosted qualification and owner visual review remain separate. PR165 stays draft. No merge, release, deployment, RCV05 roads, RCV08 or RCV09 work is included.
+
+## User-visible result
+
+Before this batch, ground, water and buildings had procedural presentation, but there was no saved vegetation/prop distribution. The **Visual detail** tool now paints brush or polygon distributions of oak, pine, shrubs, rocks and existing decorative stamps. Sources have seed, density, cell spacing, weighted variants, scale/rotation ranges, physical clearances, protected-area exclusion and custom exclusion masks. Ordered erasing removes coverage. Inspection can hide a stable visual instance or restore hidden instances. Every edit uses Review, Apply or Cancel and ordinary Undo/Redo.
+
+Vegetation and props are visual detail. Ordinary building/road picking, snapping, collision and access remain physical. Physical display hides scatter; the Vegetation and props checkbox hides its appearance without deleting sources. **Convert using stamp** explicitly places an existing decorative stamp using the normal physical placement pipeline, with its original visual instance suppressed in the same atomic history entry. Placement refusal changes neither layer.
+
+## Persistence and architecture
+
+There is still one portable `.mappo.json` city file. Nonempty scatter sources use owner-approved envelope3, scatter1 and `mappo.canvas-scatter/1`. Physical Schema12 and Palette1 are unchanged. Current-schema envelopes1/2 remain supported; no schema11 migration was introduced. The independently frozen RCV06 build refuses the new envelope atomically (its closed-root parser reports INVALID_INPUT). Save/Open preserves exact sources, suppressions and derived identities. Removing the final source can return to envelope1/2 where the remaining document permits it.
+
+Engine F now contains46 sealed modules. The new validator/evaluator implements the pinned `grid-jitter-1` stream, deterministic within-source spacing and conservative full-canopy/imagery bounds. Stamp imagery uses the existing resource and warp renderer, not per-instance copied resources. Source edits share the accepted document and physical project; instances are derived and never accepted entities. Normal physical edits reevaluate exclusions and retain source references. Stamp retirement cannot orphan a scatter reference.
+
+Source Review reports source/operation/variant/suppression counts, instances, source bytes, incremental archive bytes, estimated history bytes and charged work. Apply independently validates the complete portable document. Conversion independently rechecks the source instance, physical placement and source suppression. Replay retains monotone physical allocation.
+
+## Local verification
+
+- Palette and scatter suite:57 passed,0 failed/skipped/TODO, including12 new RCV07 cases.
+- Retained API, editor, imagery, water and preview suites:335 passed,0 failed/skipped/TODO.
+- Archive, history/capacity, workbench and routing suites:61 passed,0 failed/skipped/TODO, including an adversarial same-run receipt case.
+- Both offline browsers: actual brush paint, polygon erase, custom exclusion, hide/restore, explicit physical conversion, cancellation/refusal, normal picking, Undo/Redo, single-file Save/Open and frozen old-reader refusal.
+- Additive rendering probe: exact Node/browser derived rows, stable camera/DPR2 redraws, Physical view parity, built-in and shared illustrated stamp rendering, and the full8192-instance ceiling in both engines.
+- The ceiling fixture stores 20664 archive bytes and 19969 history bytes for 97 accepted source records; its derived rows serialize to 1799742 bytes (a representation-size observation, not a JS heap estimate). It adds0 raster bytes. Undo/Redo each stay below4M work. Both browser ceiling Reviews use under767000/2M and Applies under776000/4M.
+- Historical engine and RP10 suites:19 distinct cases passed across focused runs. The final frozen-tree rerun passed4/4 checks with0 failures/skips/TODO. A prior long run correctly detected concurrent runtime editing through its exact HTML comparison; that intermediate failure was resolved by freezing the runtime and rerunning, with no guard change. Total distinct targeted Node cases:472.
+- Historical candidate/reference seals are preserved through frozen RCV06 builders. New current candidate/reference digests live in the RCV07 candidate file.
+- Retained illustrated stamp and RCV02/03/04/06 browser witnesses plus32 RP10 pixel comparisons are retained. See the final checkpoint for completion state and actual observations.
+
+These are local development checks, not a claim that the unpushed tree has earned exact-source hosted qualification. Browser timings are observations under local contention; no timing target or optimization acceptance is asserted.
+
+## Preserved limits and bounds
+
+No existing application or CI limit was increased. Review2M, Apply/history4M, independent6M, shared9216 physical+appearance records,10240 physical relationships,20MiB archive,4194304 decoded pixels and32-entry/16MiB history remain. The proposed new bounds are qualified ceilings, not guaranteed usable capacity for every combination of city complexity and masks:64 sources,512 operations,8 variants/source,128 custom masks,4096 suppressions,131072 evaluated cells,4096 instances/source and8192 total. Work/count excess refuses atomically; there is no silent truncation.
+
+The existing16 Node shards and23 browser lanes remain. RCV07 is additive in both current API lanes and mandatory in the aggregate with exact source/build/run/attempt/input/producer matching. Native qualification wall caps remain30minutes; planner/aggregate5minutes and RP10 journey900seconds remain. No workflow YAML or lane count changed.
+
+## Limits and follow-up
+
+This is static Canvas2D detail. Overlapping independently painted sources may intentionally overlap; spacing is within one source. Conservative circle bounds and full containment in one paint operation can omit valid candidates near joins, irregular masks or large imagery overhangs. Local-priority thinning does not promise maximal packing. Physical edits currently reevaluate the bounded full distribution, so dense cities or complex sources can hit unchanged work limits before count ceilings. Source caches hold bounded derived rows tied to immutable source/project identity; no new raster cache or physical resource ownership is added.
+
+Seeds/cell sizes with hidden identities require a separately reviewed suppression reset before replacement. Names are freely editable. Source key changes are replacement operations. New format saves require this build or a future compatible reader; keep a portable backup when trying the draft. Style-pack scatter exchange, animation/GPU and later batches remain deferred.
+
+Next action: inspect exact-source hosted qualification, then review the visual workflow with the owner before proposing another batch.

@@ -25,6 +25,8 @@
     "src/native/preview-preferences.js",
     "src/native/preview-renderer.js",
     "src/native/preview-road-controls.js",
+    "src/native/preview-scatter-editor.js",
+    "src/native/preview-scatter.js",
     "src/native/preview-scene.js",
     "src/native/preview-snap.js",
     "src/native/preview-style-exchange.js",
@@ -345,7 +347,8 @@
         "RCV-04 required receipts reject absent union masks crossings regional opacity cache bounds and stale run identities",
         "RCV-06 derives rotated rectangular roofs and flat complex fallbacks without altering physical footprints",
         "RCV-06 display options are bounded session values and reject unsupported light profiles heights and materials",
-        "RCV-06 mandatory roof receipts reject missing clipping image precedence history lighting and stale identities"
+        "RCV-06 mandatory roof receipts reject missing clipping image precedence history lighting and stale identities",
+        "RCV-07 mandatory scatter receipts reject missing gestures ceilings limits and foreign identities"
       ],
       "deferred": []
     },
@@ -990,7 +993,19 @@
         "RP-09 creator receipts reject missing surfaces flags wrong builds and foreign attempts",
         "Whole-pack defaults bind every chosen slot once and preserve scoped styles paint and library pixels",
         "Whole-pack defaults preserve missing surfaces and explicit keep choices and reuse effective local recipes",
-        "Whole-pack defaults reject missing ambiguous duplicate foreign and wrong-slot choices without mutation"
+        "Whole-pack defaults reject missing ambiguous duplicate foreign and wrong-slot choices without mutation",
+        "RCV-07 pinned unsigned streams preserve normative golden vectors and negative cell coordinates",
+        "RCV-07 closed scatter grammar refuses unknown accessor malformed ranges and combined source allowances",
+        "RCV-07 source edits persist in one envelope3 save with Schema12 Palette1 and exact current-schema compatibility",
+        "RCV-07 placement preserves holes clearances protected areas spacing and unrelated source edits",
+        "RCV-07 ordered erase suppression replay and clearing retain stable unrelated instance identities",
+        "RCV-07 atomic stamp conversion preserves normal physical refusal consent and one-entry history",
+        "RCV-07 rejected stale malformed over-work and missing stamp edits preserve accepted state and history",
+        "RCV-07 proposed derived ceilings admit8192 instances inside Review work and refuse8193 atomically",
+        "RCV-07 valid64 sources4096 suppressions and8 variants respect exact new boundaries",
+        "RCV-07 scatter metadata shares the unchanged9216 record budget and preserves accepted state on refusal",
+        "RCV-07 stamp variants retain reference closure across ordinary edits and palette history",
+        "RCV-07 source inspection and edit requests are read-only or use existing public review consent"
       ],
       "deferred": [
         "RP-02 a styled actual 2048-building city still supports physical Apply and history"

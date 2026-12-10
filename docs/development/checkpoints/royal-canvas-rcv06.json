@@ -16,7 +16,7 @@
     "sha256": "d0582057c873e3ad072adaf2470bc279a62e05fce739e6c674ec4734c23b3bc4",
     "bytes": 1594722
   },
-  "status": "Implemented; local focused visual/editing/stamp/technical checks passed. Exact-source hosted qualification and owner artistic review pending.",
+  "status": "Exact published RCV06 head e29a436bbc17f7e9bb907a805da6d4eb69136a1a passed hosted qualification; owner subsequently approved RCV07.",
   "scope": [
     "Derived flat/gabled/hipped roofs, rotated rectangles and clipped complex fallback",
     "Deterministic tile/slate/thatch/stone color variants and ridge shading",
@@ -57,5 +57,12 @@
     "Hosted qualification and manual visual approval pending"
   ],
   "report": "../reports/royal-canvas-rcv06.md",
-  "rollback": "Revert this bounded visual batch; retain all frozen previous candidate/reference seals and tests."
+  "rollback": "Revert this bounded visual batch; retain all frozen previous candidate/reference seals and tests.",
+  "qualification": {
+    "source": "e29a436bbc17f7e9bb907a805da6d4eb69136a1a",
+    "run": 48654367535,
+    "jobs": 41,
+    "conclusion": "success",
+    "url": "https://github.com/xbwtyz/Mappo/actions/runs/48654367535"
+  }
 }

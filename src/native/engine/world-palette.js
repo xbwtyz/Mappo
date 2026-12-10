@@ -312,3 +312,9 @@ export function nwPaletteRemoveLibrary(state,key,project,m=nwCreateStructureMete
  if(!libraries.length)return null;
  return nwValidatePaletteState({...state,libraries,requiredDomains:nwPaletteStateDomains(libraries,state.paintLayers)},project,m).state;
 }
+// Reuse the exact existing closed mask grammar for independently versioned scatter.
+export function nwValidatePaletteShape(shape,m){nwPaletteMeter(m);nwPaletteShape(shape,m);return shape;}
+
+// Appearance-only census: caller owns physical validation and the shared meter.
+// This grants no project admission or edit authority.
+export function nwPaletteAppearanceRecordCount(state,project,m){nwPaletteMeter(m);return nwPaletteValidateState(state,project,m,true).records;}

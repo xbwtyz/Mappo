@@ -56,13 +56,13 @@
     },
     {
       "name": "preview-host.js",
-      "sha256": "dd75689d3b7d86100a06c1365768bd8be8f5b33787b6bac3905459b75129241a",
-      "bytes": 64211
+      "sha256": "81b9aa6f2bc5d9138d06f9410c69d1c67dc24a2bf69f96d21997edeba647b6ef",
+      "bytes": 78991
     },
     {
       "name": "preview-renderer.js",
-      "sha256": "8604138bccf868213cab47d2e59730651d16e993ad7445941028b6a2fa891bff",
-      "bytes": 38321
+      "sha256": "8ffc33cf2983e69617edcab1727781150f5ffbe1126afd9d0f25e03047ed98a7",
+      "bytes": 39357
     },
     {
       "name": "town-generator.js",
@@ -97,12 +97,12 @@
     {
       "name": "world-access.js",
       "sha256": "0ec677e1e4b3dfc1cf91b797871990d273d4d4e6cb0a863d43671f2d5792c94a",
-      "bytes": 68402
+      "bytes": 70145
     },
     {
       "name": "world-archive.js",
-      "sha256": "d5113559b28177f0a0fa50ff3311562eccaa38f6a9f0dfbc7de5887b797a5e22",
-      "bytes": 17825
+      "sha256": "f519c65809d9cfe9c85662e8f5c78ede8b8de958b4db632d08fb6ff0134cf5eb",
+      "bytes": 32679
     },
     {
       "name": "world-authority.js",
@@ -122,7 +122,7 @@
     {
       "name": "world-coordinator.js",
       "sha256": "3f7a51aa3561112038f0968781098ea44c82dd20d042b66717e0e537f7872462",
-      "bytes": 42427
+      "bytes": 42557
     },
     {
       "name": "world-crossroads.js",
@@ -147,12 +147,12 @@
     {
       "name": "world-frontage.js",
       "sha256": "30ce516796090fd3544167203a6d9f5ce82765a034a68397bdc17dddbab79ea9",
-      "bytes": 23797
+      "bytes": 24713
     },
     {
       "name": "world-geometry.js",
       "sha256": "afb46e19daa87611646a7c45a52794aebc4dd8630925963e2059a28a68c2eda9",
-      "bytes": 57656
+      "bytes": 58133
     },
     {
       "name": "world-group-delta.js",
@@ -171,13 +171,13 @@
     },
     {
       "name": "world-history-bytes.js",
-      "sha256": "d7718b92b9d8d88d526a99cef73a60943c7990c1474ef32d7125acddb23d4f34",
-      "bytes": 8156
+      "sha256": "fd4880c51e9826e22c76fbab4b6a11f51642fd559008f4e4384256588bfbddf7",
+      "bytes": 8385
     },
     {
       "name": "world-land.js",
       "sha256": "587441a064a18b7c50d5e8a3ee3aae3e63f7c81f4d85fd69c9f2b6bcdcdd432a",
-      "bytes": 43528
+      "bytes": 66601
     },
     {
       "name": "world-ledger.js",
@@ -186,7 +186,8 @@
     },
     {
       "name": "world-palette.js",
-      "sha256": "04aefaa490714815c00c5fce6b5995855feb7a9b81a13f3381cd585ddb664e07"
+      "sha256": "67db528b6765059b3f7dec8989039c06db5cfe716c5f74e4f7a914f91c2be1b7",
+      "bytes": 30332
     },
     {
       "name": "world-path-vertices.js",
@@ -211,12 +212,12 @@
     {
       "name": "world-relationships.js",
       "sha256": "c2b04fc75b489ec0eab3a34bee45c5c5701969698928e414bc558e28060103e9",
-      "bytes": 47926
+      "bytes": 48724
     },
     {
       "name": "world-replication.js",
       "sha256": "6753c456a67f5887969841de4d0a18c4ef1fd30bb5c7dc8f74a2e49bb76ca03c",
-      "bytes": 17388
+      "bytes": 17690
     },
     {
       "name": "world-road-edit.js",
@@ -226,7 +227,7 @@
     {
       "name": "world-rotation-edit.js",
       "sha256": "30feb2c4b94a6dc3714fad2c5d0292eed9aa69ddb0e236c6628c28f8bd11853c",
-      "bytes": 22287
+      "bytes": 22952
     },
     {
       "name": "world-rotation.js",
@@ -241,22 +242,27 @@
     {
       "name": "world-scale.js",
       "sha256": "284b1e76e12df1d8953d8ea7dde68eed94254b74c24bb0fb4ddc15cd0597fdf0",
-      "bytes": 9491
+      "bytes": 9783
+    },
+    {
+      "name": "world-scatter.js",
+      "sha256": "840eecd8c73f7c40b4f81dfe09d6e4bf7236a6553dec4754510f155518e9b743",
+      "bytes": 15336
     },
     {
       "name": "world-structure.js",
       "sha256": "8e5e3da70b63c92fddbd52f499aaca5a68a8dfa793a189ae2c1eef0a315354ca",
-      "bytes": 21946
+      "bytes": 34502
     },
     {
       "name": "world-transaction-delta.js",
       "sha256": "21152a701aac15624a31cc0a15cd26179d4e6d4e28b2b472b589af46a9a2059c",
-      "bytes": 16420
+      "bytes": 16686
     },
     {
       "name": "world-transformation.js",
       "sha256": "55bdd8f1ce35568ddd18b0cdb179703750c6ea11616e647e003bc9f78f97a7da",
-      "bytes": 20874
+      "bytes": 21082
     },
     {
       "name": "world-vertex-edit.js",
@@ -266,12 +272,12 @@
     {
       "name": "world-vertices.js",
       "sha256": "5a6a03f2988c181bae3b380ec2c83e4375353acae1b6be2ec8b4d6ce6998580b",
-      "bytes": 42863
+      "bytes": 43310
     },
     {
       "name": "world-water.js",
       "sha256": "d42be0cd629a8cc1000f1dae17c76b2b303104003ab502fa3042a08555c08d4d",
-      "bytes": 59114
+      "bytes": 64080
     }
   ],
   "fluency": {

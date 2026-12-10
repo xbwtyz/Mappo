@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.63.0 — Persistent visual distributions (candidate)
+
+Adds world.getScatterContract, world.inspectScatter, edit.previewScatter and edit.previewScatterConversion. Portable envelope3 adds scatter1/mappo.canvas-scatter/1 in the same save, preserving physical Schema12 and Palette1. Distributions store seeds, ordered masks, bounded variants/exclusions and stable suppression identities. Explicit conversion uses existing decorative stamps and normal physical validation, atomically coupled to suppression and history. Existing resource/work/history limits unchanged. Earlier builds refuse3 without replacing their city. Exact-source qualification pending.
+
 ## 0.58.0 — Painted footprints (candidate)
 
 Adds building-image-attach, building-image-remove and building-image-create, advertised by edit.buildingImagery/world.portableImagery. Static PNG/JPEG/WebP imports normalize to bounded RGBA8 chunks. Image-bearing Schema12 city saves require mappo.imagery/1 and remain self-contained offline. Pixels never change geometry, collision, selection or access. All existing limits and prior API directories remain unchanged.

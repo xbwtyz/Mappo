@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv07-prepared-candidate",
+  "status": "Prepared; exact-source hosted qualification and owner visual review pending",
+  "baselineSource": "e29a436bbc17f7e9bb907a805da6d4eb69136a1a",
+  "baselineSha256": "d0582057c873e3ad072adaf2470bc279a62e05fce739e6c674ec4734c23b3bc4",
+  "candidate": {
+    "sha256": "0c481cdf821fca73c9226e31690e44d49d612176e06aec94816bb8f0b267c409",
+    "bytes": 1642315
+  },
+  "reference": {
+    "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv07/rp10-render-reference-rcv07-seal.html",
+    "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+    "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+    "htmlSha256": "36045ae6e7239c42c443771b1b7400433bce285e729a6ff1b2ea7129150e1162",
+    "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+  },
+  "technicalReference": "Ground, Water, Building and Vegetation detail off; immutable original renderer and retained DPR cases",
+  "physicalRulesChanged": false,
+  "formatsChanged": "Owner-approved scatter1/envelope3; physical Schema12 and Palette1 unchanged",
+  "existingLimitsChanged": false,
+  "rcv05": "Pending; not included"
+}

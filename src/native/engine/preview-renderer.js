@@ -247,7 +247,7 @@ function nwWaterGroundBuffer(ctx){
  return canvas;
 }
 
-export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null,entities=[],ground=null,water=null,architecture=null){
+export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null,entities=[],ground=null,water=null,architecture=null,scatter=null){
  const xy=p=>nwWorldToScreen(p,camera,width,height);
  // Only discard ordinary submissions whose complete visual bounds miss the view.
  // Keep the full plan for picking/validation and keep overlays, water composition
@@ -469,6 +469,7 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
   }
   circle();ctx.strokeStyle='#46574a';ctx.lineWidth=1;ctx.stroke();
  }
+ if(scatter){ctx.save();try{scatter(ctx);}finally{ctx.restore();}}
  // Preserve the existing selected, hovered and live overlay paths verbatim.
  cullOrdinary=false;
  function outline(ids,color,inner,weight){

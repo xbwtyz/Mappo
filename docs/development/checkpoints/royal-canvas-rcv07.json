@@ -1,0 +1,158 @@
+{
+  "version": 2,
+  "kind": "royal-canvas-rcv07",
+  "date": "2026-12-10 Pacific",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner approved RCV07 and then explicitly ratified the persistent scatter format proposal after compatibility and single-file-save discussion.",
+  "baselineSource": "e29a436bbc17f7e9bb907a805da6d4eb69136a1a",
+  "baselineQualification": {
+    "run": 48654367535,
+    "jobs": 41,
+    "conclusion": "success"
+  },
+  "candidate": {
+    "sha256": "0c481cdf821fca73c9226e31690e44d49d612176e06aec94816bb8f0b267c409",
+    "bytes": 1642315
+  },
+  "status": "Implemented; local focused qualification passed. Exact published-source hosted qualification and owner visual review pending.",
+  "scope": [
+    "Deterministic painted distributions and weighted built-in/decorative-stamp variants",
+    "Conservative physical/protected/custom exclusions, ordered erasing and stable suppression",
+    "Atomic source Review/Apply/history and explicit normal-pipeline physical conversion",
+    "One-file scatter1/envelope3 persistence, API0.63.0, Schema12/Palette1 unchanged"
+  ],
+  "evidence": {
+    "paletteNode": 57,
+    "retainedNode": 335,
+    "historyRoutingNode": 61,
+    "browsers": {
+      "chromium": {
+        "elapsedMs": 7555.701537999999,
+        "counts": {
+          "paintedInstances": 11,
+          "savedInstances": 7,
+          "sourceRecords": 1
+        },
+        "render": {
+          "worldAnchors": true,
+          "highDpr": true,
+          "physicalModeExact": true,
+          "stampAppearance": true,
+          "illustratedStamp": true,
+          "ceilingInstances": 8192,
+          "ceilingReview": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 766498,
+            "remaining": 1233502
+          },
+          "ceilingApply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 774933,
+            "remaining": 3225067
+          },
+          "ceilingDrawMs": 73.20000000018626,
+          "timings": {
+            "technicalMs": 125.30000000074506,
+            "detailMs": 31.700000000186265
+          }
+        },
+        "history": {
+          "limit": 32,
+          "byteLimit": 16777216
+        }
+      },
+      "firefox": {
+        "elapsedMs": 7955.588018,
+        "counts": {
+          "paintedInstances": 11,
+          "savedInstances": 7,
+          "sourceRecords": 1
+        },
+        "render": {
+          "worldAnchors": true,
+          "highDpr": true,
+          "physicalModeExact": true,
+          "stampAppearance": true,
+          "illustratedStamp": true,
+          "ceilingInstances": 8192,
+          "ceilingReview": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 766816,
+            "remaining": 1233184
+          },
+          "ceilingApply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 775413,
+            "remaining": 3224587
+          },
+          "ceilingDrawMs": 79,
+          "timings": {
+            "technicalMs": 40,
+            "detailMs": 29
+          }
+        },
+        "history": {
+          "limit": 32,
+          "byteLimit": 16777216
+        }
+      }
+    },
+    "ceilingSize": {
+      "archiveBytes": 20664,
+      "sourceBytes": 19965,
+      "historyBytes": 19969,
+      "records": 97,
+      "derivedRows": 8192,
+      "derivedJsonBytes": 1799742,
+      "derivedRasterBytes": 0,
+      "candidates": 12800,
+      "undo": {
+        "direction": "undo",
+        "success": true,
+        "limit": 4000000,
+        "spent": 256,
+        "remaining": 3999744,
+        "scopes": []
+      },
+      "redo": {
+        "direction": "redo",
+        "success": true,
+        "limit": 4000000,
+        "spent": 754610,
+        "remaining": 3245390,
+        "scopes": []
+      }
+    },
+    "retainedBrowserPixelComparisons": 32,
+    "retainedIllustratedBrowsers": [
+      "chromium",
+      "firefox"
+    ],
+    "historicalEngineAndRp10Node": 19,
+    "finalFrozenChecks": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "scope": "Final candidate/reference seals, unchanged 2K former-blocker producer, RP10 immutable reference, mandatory scatter receipt"
+    },
+    "distinctTargetedNode": 472,
+    "resolvedIntermediateIssue": "A long producer test overlapped runtime edits and detected different start/end compiled HTML. Final immutable-tree rerun passed; no test or guard altered."
+  },
+  "ci": "Existing39 workers; new mandatory same-source RCV07 evidence in both current API lanes and aggregate; no lane/deadline change.",
+  "limitations": [
+    "Conservative single-operation full-canopy coverage can omit candidates at joins",
+    "Within-source spacing; independent sources can overlap",
+    "Full bounded reevaluation can refuse work before count ceilings in complex cities",
+    "Static Canvas2D; scatter exchange and later Canvas batches deferred",
+    "RCV05 roads remains pending",
+    "Hosted qualification and owner visual review pending"
+  ],
+  "report": "../reports/royal-canvas-rcv07.md",
+  "rollback": "Revert this bounded batch. Preserve new-format saves and use a compatible reader; old readers safely refuse envelope3."
+}

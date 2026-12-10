@@ -1,3 +1,4 @@
+import {NW_SCATTER_DOMAIN,nwEvaluateScatter} from './world-scatter.js';
 import {nwValidatePalettePack,nwValidatePaletteState,nwValidateCityPalette,nwHasPaletteScopes,nwHasPalettePaint,nwHasPaletteBrush,nwHasPaletteUpdates,nwValidateStyleCollection} from './world-palette.js';
 import {nwValidateGeometry} from './world-geometry.js';
 import {nwPreparationFrozenSeen} from './acceleration-clock.js';
@@ -52,10 +53,10 @@ function nwArchiveWorkspace(w,m){
  if(Math.abs(c.x)>NW_LIMITS.coordinate||Math.abs(c.y)>NW_LIMITS.coordinate||c.zoom<NW_ARCHIVE_LIMITS.zoomMin||c.zoom>NW_ARCHIVE_LIMITS.zoomMax)nwArchiveFail('camera range');
 }
 function nwArchiveEnvelope(document,m){
- const d=nwArchiveRecord(document,NW_ARCHIVE_KEYS,['workspace','requiredDomains','palette'],m,'envelope');
- if(d.format!=='mappo-project'||![1,2].includes(d.formatVersion))nwArchiveFail('unsupported portable format','UNSUPPORTED_CAPABILITY');
- const domains=d.requiredDomains,known=['mappo.waters/1','mappo.bridges/1','mappo.bridge-appearance/1','mappo.assets/1','mappo.functional-assets/1','mappo.asset-scale/1','mappo.asset-frontage/1','mappo.imagery/1','mappo.image-placement/1','mappo.shared-imagery/1','mappo.palette-city/1','mappo.palette-scopes/1','mappo.palette-paint/1','mappo.palette-brush/1','mappo.palette-updates/1','mappo.image-warp/1'];
- if(d.formatVersion===1&&Object.hasOwn(d,'requiredDomains')||d.formatVersion===2&&(!Array.isArray(domains)||!domains.length||domains.length>known.length||domains.some((v,k)=>!known.includes(v)||k>0&&known.indexOf(v)<=known.indexOf(domains[k-1]))||domains.includes(known[1])&&!domains.includes(known[0])||domains.includes(known[2])&&!domains.includes(known[1])))nwArchiveFail('unsupported portable format: required domain missing or unsupported','UNSUPPORTED_CAPABILITY');
+ const d=nwArchiveRecord(document,NW_ARCHIVE_KEYS,['workspace','requiredDomains','palette','scatter'],m,'envelope');
+ if(d.format!=='mappo-project'||![1,2,3].includes(d.formatVersion))nwArchiveFail('unsupported portable format','UNSUPPORTED_CAPABILITY');
+ const domains=d.requiredDomains,known=['mappo.waters/1','mappo.bridges/1','mappo.bridge-appearance/1','mappo.assets/1','mappo.functional-assets/1','mappo.asset-scale/1','mappo.asset-frontage/1','mappo.imagery/1','mappo.image-placement/1','mappo.shared-imagery/1','mappo.palette-city/1','mappo.palette-scopes/1','mappo.palette-paint/1','mappo.palette-brush/1','mappo.palette-updates/1','mappo.image-warp/1',NW_SCATTER_DOMAIN];
+ if(d.formatVersion===1&&Object.hasOwn(d,'requiredDomains')||d.formatVersion>=2&&(!Array.isArray(domains)||!domains.length||domains.length>known.length||domains.some((v,k)=>!known.includes(v)||k>0&&known.indexOf(v)<=known.indexOf(domains[k-1]))||domains.includes(known[1])&&!domains.includes(known[0])||domains.includes(known[2])&&!domains.includes(known[1])))nwArchiveFail('unsupported portable format: required domain missing or unsupported','UNSUPPORTED_CAPABILITY');
  nwArchiveText(d.documentId,200,'document identity');
  if(!/^d:[a-f0-9]{32}$/.test(d.documentId))nwArchiveFail('native document identity');
  nwArchiveText(d.appVersion,100,'saving app version');
@@ -80,18 +81,19 @@ function nwArchiveEnvelope(document,m){
  let hasAppearance=false,hasBridge=false;for(const e of d.project.world.entities){m.spend();if(e.kind==='bridgeSpan'){hasBridge=true;if(Object.hasOwn(e.payload,'appearance'))hasAppearance=true;}}if(hasAppearance&&d.requiredDomains?.[2]!=='mappo.bridge-appearance/1')nwArchiveFail('bridge appearance requires supported format2 appearance domain','UNSUPPORTED_CAPABILITY');
 
  if(d.formatVersion===1&&d.project.world.entities.some(e=>{m.spend();return e.kind==='waterBody'||e.kind==='bridgeSpan';}))nwArchiveFail('water or bridge requires portable format2','UNSUPPORTED_CAPABILITY');
- if(hasBridge&&(d.formatVersion!==2||d.requiredDomains?.[1]!=='mappo.bridges/1'))nwArchiveFail('bridge requires supported portable format2 bridge domain','UNSUPPORTED_CAPABILITY');
- if(d.project.world.entities.some(e=>{m.spend();return e.kind==='assetDefinition'||Object.hasOwn(e.payload,'assetDefinitionId');})&&(d.formatVersion!==2||!domains.includes('mappo.assets/1')))nwArchiveFail('assets require supported portable format2 assets domain','UNSUPPORTED_CAPABILITY');
- if(d.project.world.entities.some(e=>{m.spend();return e.kind==='assetDefinition'&&e.payload.assetKind==='functional-building';})&&(d.formatVersion!==2||!domains.includes('mappo.functional-assets/1')))nwArchiveFail('functional stamps require supported functional asset domain','UNSUPPORTED_CAPABILITY');
- if(d.project.world.entities.some(e=>{m.spend();return Object.hasOwn(e.payload,'assetScale');})&&(d.formatVersion!==2||!domains.includes('mappo.asset-scale/1')))nwArchiveFail('scaled stamps require supported asset scale domain','UNSUPPORTED_CAPABILITY');
- if(d.project.world.entities.some(e=>{m.spend();return Object.hasOwn(e.payload,'assetFrontage');})&&(d.formatVersion!==2||!domains.includes('mappo.asset-frontage/1')))nwArchiveFail('stamp frontage requires supported asset frontage domain','UNSUPPORTED_CAPABILITY');
+ if(hasBridge&&(d.formatVersion<2||d.requiredDomains?.[1]!=='mappo.bridges/1'))nwArchiveFail('bridge requires supported portable format2 bridge domain','UNSUPPORTED_CAPABILITY');
+ if(d.project.world.entities.some(e=>{m.spend();return e.kind==='assetDefinition'||Object.hasOwn(e.payload,'assetDefinitionId');})&&(d.formatVersion<2||!domains.includes('mappo.assets/1')))nwArchiveFail('assets require supported portable format2 assets domain','UNSUPPORTED_CAPABILITY');
+ if(d.project.world.entities.some(e=>{m.spend();return e.kind==='assetDefinition'&&e.payload.assetKind==='functional-building';})&&(d.formatVersion<2||!domains.includes('mappo.functional-assets/1')))nwArchiveFail('functional stamps require supported functional asset domain','UNSUPPORTED_CAPABILITY');
+ if(d.project.world.entities.some(e=>{m.spend();return Object.hasOwn(e.payload,'assetScale');})&&(d.formatVersion<2||!domains.includes('mappo.asset-scale/1')))nwArchiveFail('scaled stamps require supported asset scale domain','UNSUPPORTED_CAPABILITY');
+ if(d.project.world.entities.some(e=>{m.spend();return Object.hasOwn(e.payload,'assetFrontage');})&&(d.formatVersion<2||!domains.includes('mappo.asset-frontage/1')))nwArchiveFail('stamp frontage requires supported asset frontage domain','UNSUPPORTED_CAPABILITY');
  // One existing imagery census also checks alignment, preserving the full
  // no-image city work allowance instead of adding a second inventory scan.
  let pixels=false,placement=false,shared=false,warp=false;for(const e of d.project.world.entities){m.spend();if(Object.hasOwn(e.payload,'imagery'))pixels=true;if(Object.hasOwn(e.payload,'imagePlacement'))placement=true;if(e.payload.imagePlacement?.warp)warp=true;if(e.kind==='imageResource'||Object.hasOwn(e.payload,'imageResourceId'))shared=true;}
- if(shared&&(d.formatVersion!==2||!domains.includes('mappo.shared-imagery/1')))nwArchiveFail('shared artwork requires supported shared imagery domain','UNSUPPORTED_CAPABILITY');
+ if(shared&&(d.formatVersion<2||!domains.includes('mappo.shared-imagery/1')))nwArchiveFail('shared artwork requires supported shared imagery domain','UNSUPPORTED_CAPABILITY');
  if(warp!==(domains?.includes('mappo.image-warp/1')===true))nwArchiveFail('deformed artwork requires its matching portable domain','UNSUPPORTED_CAPABILITY');
- if(placement&&(d.formatVersion!==2||!domains.includes('mappo.image-placement/1')))nwArchiveFail('artwork alignment requires image placement domain','UNSUPPORTED_CAPABILITY');
- if(pixels&&(d.formatVersion!==2||!domains.includes('mappo.imagery/1')))nwArchiveFail('imagery requires supported imagery domain','UNSUPPORTED_CAPABILITY');
+ if(placement&&(d.formatVersion<2||!domains.includes('mappo.image-placement/1')))nwArchiveFail('artwork alignment requires image placement domain','UNSUPPORTED_CAPABILITY');
+ if(pixels&&(d.formatVersion<2||!domains.includes('mappo.imagery/1')))nwArchiveFail('imagery requires supported imagery domain','UNSUPPORTED_CAPABILITY');
+ const scatter=Object.hasOwn(d,'scatter');if(scatter!==(domains?.includes(NW_SCATTER_DOMAIN)===true)||scatter!==(d.formatVersion===3))nwArchiveFail('scatter requires portable format3 and exact capability','UNSUPPORTED_CAPABILITY');if(scatter){if(!d.scatter?.sources?.length)nwArchiveFail('empty scatter envelope');nwEvaluateScatter(d.scatter,d.project,m,d.palette??null);}
  const suffix=d.documentId.slice(2);
  if(d.project.world.id==='w:'+suffix||d.project.world.allocation.namespaces.some(n=>n.namespace===suffix))nwArchiveFail('document and world/allocator identity must be distinct');
  if(Object.hasOwn(d,'workspace'))nwArchiveWorkspace(d.workspace,m);
