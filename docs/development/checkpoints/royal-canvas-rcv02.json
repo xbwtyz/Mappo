@@ -15,7 +15,7 @@
     "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884"
   },
   "approval": "Owner explicitly requested start RCV-02; no later batch authority.",
-  "status": "Implementation and local functional/pixel evidence complete. Hosted qualification, proposed performance acceptance and owner visual review pending.",
+  "status": "Implementation/local functional evidence complete. First hosted attempt failed one stale historical HTML hash assertion; corrected test passed14/14 locally. Exact corrected-source hosted qualification, proposed performance acceptance and owner visual review pending.",
   "candidate": {
     "sha256": "399a3762a331d6999190b1c6c3c0826e157f090bb6d0ad373d262867d0616365",
     "bytes": 1576429
@@ -143,5 +143,25 @@
   "ciEvidenceChange": "Additive mounted UI witness in existing current-api Chromium/Firefox lanes; aggregate requires exact source/build/run/attempt/engine/producer/input-bound receipts.",
   "formatChanges": null,
   "nextAction": "Verify exact-head hosted qualification; review proposed performance guard misses and view captures. Obtain separate RCV-03 scope/format approval before further Canvas features.",
-  "rollback": "Revert this bounded scene/UI/tooling batch; preserve all prior sealed builds, tests and contracts."
+  "rollback": "Revert this bounded scene/UI/tooling batch; preserve all prior sealed builds, tests and contracts.",
+  "qualificationAttempts": [
+    {
+      "source": "b5077d4d81896aaac0b4b619dce07bfdd0ee2e2d",
+      "run": 48621035262,
+      "attempt": 1,
+      "conclusion": "failure",
+      "totalJobs": 41,
+      "successfulNodeShards": 15,
+      "failedNodeShards": [
+        14
+      ],
+      "successfulBrowserLanes": 23,
+      "aggregate": "failure; correctly refused incomplete evidence",
+      "cause": "RP-10 ownership/reference test still compared current-UI/pre-repair-renderer HTML to the frozen pre-Canvas whole-build digest.",
+      "correction": "Retain the frozen pre-Canvas whole-build hash assertion and immutable renderer/ownership/DPR guards; compare current-UI reference HTML to its existing Canvas candidate seal.",
+      "localCheck": "All14 tests/native-palette-rp10.test.js cases passed;0 skipped/TODO;30198ms",
+      "runtimeChanged": false,
+      "limitsChanged": false
+    }
+  ]
 }
