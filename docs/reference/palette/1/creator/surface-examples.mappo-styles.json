@@ -1,0 +1,875 @@
+{
+  "format": "mappo-style-collection",
+  "formatVersion": 1,
+  "requiredDomains": [
+    "mappo.style-collection/1"
+  ],
+  "packs": [
+    {
+      "format": "mappo-style-pack",
+      "formatVersion": 1,
+      "requiredDomains": [
+        "mappo.palette/1",
+        "mappo.imagery/1",
+        "mappo.shared-imagery/1"
+      ],
+      "lineage": "000000000000000000000000000c0900",
+      "revision": 1,
+      "name": "Creator example \u2014 Ground",
+      "metadata": {
+        "author": "MappoStudio",
+        "description": "Original CC0 periodic 2 \u00d7 2 diagnostic artwork; independent public authoring example.",
+        "license": "CC0-1.0"
+      },
+      "recipes": [
+        {
+          "key": "example",
+          "name": "Ground",
+          "slot": "ground.fill",
+          "material": {
+            "kind": "image",
+            "resourceKey": "tile",
+            "size": {
+              "x": 4,
+              "y": 4
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotationDegrees": 0,
+            "anchor": "world"
+          },
+          "opacity": 1,
+          "edge": null
+        }
+      ],
+      "resources": [
+        {
+          "key": "tile",
+          "imagery": {
+            "format": "rgba8",
+            "width": 2,
+            "height": 2,
+            "rgba": [
+              "MlpG/2SCbv9kgm7/MlpG/w=="
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "format": "mappo-style-pack",
+      "formatVersion": 1,
+      "requiredDomains": [
+        "mappo.palette/1",
+        "mappo.imagery/1",
+        "mappo.shared-imagery/1"
+      ],
+      "lineage": "000000000000000000000000000c0901",
+      "revision": 1,
+      "name": "Creator example \u2014 Road",
+      "metadata": {
+        "author": "MappoStudio",
+        "description": "Original CC0 periodic 2 \u00d7 2 diagnostic artwork; independent public authoring example.",
+        "license": "CC0-1.0"
+      },
+      "recipes": [
+        {
+          "key": "example",
+          "name": "Road",
+          "slot": "road.surface",
+          "material": {
+            "kind": "image",
+            "resourceKey": "tile",
+            "size": {
+              "x": 4,
+              "y": 4
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotationDegrees": 0,
+            "anchor": "surface"
+          },
+          "opacity": 1,
+          "edge": null
+        }
+      ],
+      "resources": [
+        {
+          "key": "tile",
+          "imagery": {
+            "format": "rgba8",
+            "width": 2,
+            "height": 2,
+            "rgba": [
+              "Ol5L/2uFcv9rhXL/Ol5L/w=="
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "format": "mappo-style-pack",
+      "formatVersion": 1,
+      "requiredDomains": [
+        "mappo.palette/1",
+        "mappo.imagery/1",
+        "mappo.shared-imagery/1"
+      ],
+      "lineage": "000000000000000000000000000c0902",
+      "revision": 1,
+      "name": "Creator example \u2014 Road edge",
+      "metadata": {
+        "author": "MappoStudio",
+        "description": "Original CC0 periodic 2 \u00d7 2 diagnostic artwork; independent public authoring example.",
+        "license": "CC0-1.0"
+      },
+      "recipes": [
+        {
+          "key": "example",
+          "name": "Road edge",
+          "slot": "road.edge",
+          "material": {
+            "kind": "image",
+            "resourceKey": "tile",
+            "size": {
+              "x": 4,
+              "y": 0.5
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotationDegrees": 0,
+            "anchor": "surface"
+          },
+          "opacity": 1,
+          "edge": {
+            "width": 0.5,
+            "side": "outside"
+          }
+        }
+      ],
+      "resources": [
+        {
+          "key": "tile",
+          "imagery": {
+            "format": "rgba8",
+            "width": 2,
+            "height": 2,
+            "rgba": [
+              "QmJQ/3KIdv9yiHb/QmJQ/w=="
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "format": "mappo-style-pack",
+      "formatVersion": 1,
+      "requiredDomains": [
+        "mappo.palette/1",
+        "mappo.imagery/1",
+        "mappo.shared-imagery/1"
+      ],
+      "lineage": "000000000000000000000000000c0903",
+      "revision": 1,
+      "name": "Creator example \u2014 Path",
+      "metadata": {
+        "author": "MappoStudio",
+        "description": "Original CC0 periodic 2 \u00d7 2 diagnostic artwork; independent public authoring example.",
+        "license": "CC0-1.0"
+      },
+      "recipes": [
+        {
+          "key": "example",
+          "name": "Path",
+          "slot": "path.surface",
+          "material": {
+            "kind": "image",
+            "resourceKey": "tile",
+            "size": {
+              "x": 4,
+              "y": 4
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotationDegrees": 0,
+            "anchor": "surface"
+          },
+          "opacity": 1,
+          "edge": null
+        }
+      ],
+      "resources": [
+        {
+          "key": "tile",
+          "imagery": {
+            "format": "rgba8",
+            "width": 2,
+            "height": 2,
+            "rgba": [
+              "SmZV/3mLev95i3r/SmZV/w=="
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "format": "mappo-style-pack",
+      "formatVersion": 1,
+      "requiredDomains": [
+        "mappo.palette/1",
+        "mappo.imagery/1",
+        "mappo.shared-imagery/1"
+      ],
+      "lineage": "000000000000000000000000000c0904",
+      "revision": 1,
+      "name": "Creator example \u2014 Path edge",
+      "metadata": {
+        "author": "MappoStudio",
+        "description": "Original CC0 periodic 2 \u00d7 2 diagnostic artwork; independent public authoring example.",
+        "license": "CC0-1.0"
+      },
+      "recipes": [
+        {
+          "key": "example",
+          "name": "Path edge",
+          "slot": "path.edge",
+          "material": {
+            "kind": "image",
+            "resourceKey": "tile",
+            "size": {
+              "x": 4,
+              "y": 0.5
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotationDegrees": 0,
+            "anchor": "surface"
+          },
+          "opacity": 1,
+          "edge": {
+            "width": 0.5,
+            "side": "outside"
+          }
+        }
+      ],
+      "resources": [
+        {
+          "key": "tile",
+          "imagery": {
+            "format": "rgba8",
+            "width": 2,
+            "height": 2,
+            "rgba": [
+              "Umpa/4COfv+Ajn7/Umpa/w=="
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "format": "mappo-style-pack",
+      "formatVersion": 1,
+      "requiredDomains": [
+        "mappo.palette/1",
+        "mappo.imagery/1",
+        "mappo.shared-imagery/1"
+      ],
+      "lineage": "000000000000000000000000000c0905",
+      "revision": 1,
+      "name": "Creator example \u2014 Junction",
+      "metadata": {
+        "author": "MappoStudio",
+        "description": "Original CC0 periodic 2 \u00d7 2 diagnostic artwork; independent public authoring example.",
+        "license": "CC0-1.0"
+      },
+      "recipes": [
+        {
+          "key": "example",
+          "name": "Junction",
+          "slot": "junction.surface",
+          "material": {
+            "kind": "image",
+            "resourceKey": "tile",
+            "size": {
+              "x": 4,
+              "y": 4
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotationDegrees": 0,
+            "anchor": "world"
+          },
+          "opacity": 1,
+          "edge": null
+        }
+      ],
+      "resources": [
+        {
+          "key": "tile",
+          "imagery": {
+            "format": "rgba8",
+            "width": 2,
+            "height": 2,
+            "rgba": [
+              "Wm5f/4eRgv+HkYL/Wm5f/w=="
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "format": "mappo-style-pack",
+      "formatVersion": 1,
+      "requiredDomains": [
+        "mappo.palette/1",
+        "mappo.imagery/1",
+        "mappo.shared-imagery/1"
+      ],
+      "lineage": "000000000000000000000000000c0906",
+      "revision": 1,
+      "name": "Creator example \u2014 River",
+      "metadata": {
+        "author": "MappoStudio",
+        "description": "Original CC0 periodic 2 \u00d7 2 diagnostic artwork; independent public authoring example.",
+        "license": "CC0-1.0"
+      },
+      "recipes": [
+        {
+          "key": "example",
+          "name": "River",
+          "slot": "water.river.fill",
+          "material": {
+            "kind": "image",
+            "resourceKey": "tile",
+            "size": {
+              "x": 4,
+              "y": 4
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotationDegrees": 0,
+            "anchor": "world"
+          },
+          "opacity": 1,
+          "edge": null
+        }
+      ],
+      "resources": [
+        {
+          "key": "tile",
+          "imagery": {
+            "format": "rgba8",
+            "width": 2,
+            "height": 2,
+            "rgba": [
+              "YnJk/46Uhv+OlIb/YnJk/w=="
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "format": "mappo-style-pack",
+      "formatVersion": 1,
+      "requiredDomains": [
+        "mappo.palette/1",
+        "mappo.imagery/1",
+        "mappo.shared-imagery/1"
+      ],
+      "lineage": "000000000000000000000000000c0907",
+      "revision": 1,
+      "name": "Creator example \u2014 Lake",
+      "metadata": {
+        "author": "MappoStudio",
+        "description": "Original CC0 periodic 2 \u00d7 2 diagnostic artwork; independent public authoring example.",
+        "license": "CC0-1.0"
+      },
+      "recipes": [
+        {
+          "key": "example",
+          "name": "Lake",
+          "slot": "water.lake.fill",
+          "material": {
+            "kind": "image",
+            "resourceKey": "tile",
+            "size": {
+              "x": 4,
+              "y": 4
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotationDegrees": 0,
+            "anchor": "world"
+          },
+          "opacity": 1,
+          "edge": null
+        }
+      ],
+      "resources": [
+        {
+          "key": "tile",
+          "imagery": {
+            "format": "rgba8",
+            "width": 2,
+            "height": 2,
+            "rgba": [
+              "anZp/5WXiv+Vl4r/anZp/w=="
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "format": "mappo-style-pack",
+      "formatVersion": 1,
+      "requiredDomains": [
+        "mappo.palette/1",
+        "mappo.imagery/1",
+        "mappo.shared-imagery/1"
+      ],
+      "lineage": "000000000000000000000000000c0908",
+      "revision": 1,
+      "name": "Creator example \u2014 Ocean",
+      "metadata": {
+        "author": "MappoStudio",
+        "description": "Original CC0 periodic 2 \u00d7 2 diagnostic artwork; independent public authoring example.",
+        "license": "CC0-1.0"
+      },
+      "recipes": [
+        {
+          "key": "example",
+          "name": "Ocean",
+          "slot": "water.ocean.fill",
+          "material": {
+            "kind": "image",
+            "resourceKey": "tile",
+            "size": {
+              "x": 4,
+              "y": 4
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotationDegrees": 0,
+            "anchor": "world"
+          },
+          "opacity": 1,
+          "edge": null
+        }
+      ],
+      "resources": [
+        {
+          "key": "tile",
+          "imagery": {
+            "format": "rgba8",
+            "width": 2,
+            "height": 2,
+            "rgba": [
+              "cnpu/5yajv+cmo7/cnpu/w=="
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "format": "mappo-style-pack",
+      "formatVersion": 1,
+      "requiredDomains": [
+        "mappo.palette/1",
+        "mappo.imagery/1",
+        "mappo.shared-imagery/1"
+      ],
+      "lineage": "000000000000000000000000000c0909",
+      "revision": 1,
+      "name": "Creator example \u2014 Shore",
+      "metadata": {
+        "author": "MappoStudio",
+        "description": "Original CC0 periodic 2 \u00d7 2 diagnostic artwork; independent public authoring example.",
+        "license": "CC0-1.0"
+      },
+      "recipes": [
+        {
+          "key": "example",
+          "name": "Shore",
+          "slot": "water.shore",
+          "material": {
+            "kind": "image",
+            "resourceKey": "tile",
+            "size": {
+              "x": 4,
+              "y": 0.5
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotationDegrees": 0,
+            "anchor": "surface"
+          },
+          "opacity": 1,
+          "edge": {
+            "width": 0.5,
+            "side": "land"
+          }
+        }
+      ],
+      "resources": [
+        {
+          "key": "tile",
+          "imagery": {
+            "format": "rgba8",
+            "width": 2,
+            "height": 2,
+            "rgba": [
+              "en5z/6Odkv+jnZL/en5z/w=="
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "format": "mappo-style-pack",
+      "formatVersion": 1,
+      "requiredDomains": [
+        "mappo.palette/1",
+        "mappo.imagery/1",
+        "mappo.shared-imagery/1"
+      ],
+      "lineage": "000000000000000000000000000c090a",
+      "revision": 1,
+      "name": "Creator example \u2014 Wood deck",
+      "metadata": {
+        "author": "MappoStudio",
+        "description": "Original CC0 periodic 2 \u00d7 2 diagnostic artwork; independent public authoring example.",
+        "license": "CC0-1.0"
+      },
+      "recipes": [
+        {
+          "key": "example",
+          "name": "Wood deck",
+          "slot": "bridge.wood.deck",
+          "material": {
+            "kind": "image",
+            "resourceKey": "tile",
+            "size": {
+              "x": 4,
+              "y": 4
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotationDegrees": 0,
+            "anchor": "surface"
+          },
+          "opacity": 1,
+          "edge": null
+        }
+      ],
+      "resources": [
+        {
+          "key": "tile",
+          "imagery": {
+            "format": "rgba8",
+            "width": 2,
+            "height": 2,
+            "rgba": [
+              "goJ4/6qglv+qoJb/goJ4/w=="
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "format": "mappo-style-pack",
+      "formatVersion": 1,
+      "requiredDomains": [
+        "mappo.palette/1",
+        "mappo.imagery/1",
+        "mappo.shared-imagery/1"
+      ],
+      "lineage": "000000000000000000000000000c090b",
+      "revision": 1,
+      "name": "Creator example \u2014 Wood edge",
+      "metadata": {
+        "author": "MappoStudio",
+        "description": "Original CC0 periodic 2 \u00d7 2 diagnostic artwork; independent public authoring example.",
+        "license": "CC0-1.0"
+      },
+      "recipes": [
+        {
+          "key": "example",
+          "name": "Wood edge",
+          "slot": "bridge.wood.edge",
+          "material": {
+            "kind": "image",
+            "resourceKey": "tile",
+            "size": {
+              "x": 4,
+              "y": 0.5
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotationDegrees": 0,
+            "anchor": "surface"
+          },
+          "opacity": 1,
+          "edge": {
+            "width": 0.5,
+            "side": "outside"
+          }
+        }
+      ],
+      "resources": [
+        {
+          "key": "tile",
+          "imagery": {
+            "format": "rgba8",
+            "width": 2,
+            "height": 2,
+            "rgba": [
+              "ioZ9/7Gjmv+xo5r/ioZ9/w=="
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "format": "mappo-style-pack",
+      "formatVersion": 1,
+      "requiredDomains": [
+        "mappo.palette/1",
+        "mappo.imagery/1",
+        "mappo.shared-imagery/1"
+      ],
+      "lineage": "000000000000000000000000000c090c",
+      "revision": 1,
+      "name": "Creator example \u2014 Stone deck",
+      "metadata": {
+        "author": "MappoStudio",
+        "description": "Original CC0 periodic 2 \u00d7 2 diagnostic artwork; independent public authoring example.",
+        "license": "CC0-1.0"
+      },
+      "recipes": [
+        {
+          "key": "example",
+          "name": "Stone deck",
+          "slot": "bridge.stone.deck",
+          "material": {
+            "kind": "image",
+            "resourceKey": "tile",
+            "size": {
+              "x": 4,
+              "y": 4
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotationDegrees": 0,
+            "anchor": "surface"
+          },
+          "opacity": 1,
+          "edge": null
+        }
+      ],
+      "resources": [
+        {
+          "key": "tile",
+          "imagery": {
+            "format": "rgba8",
+            "width": 2,
+            "height": 2,
+            "rgba": [
+              "koqC/7imnv+4pp7/koqC/w=="
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "format": "mappo-style-pack",
+      "formatVersion": 1,
+      "requiredDomains": [
+        "mappo.palette/1",
+        "mappo.imagery/1",
+        "mappo.shared-imagery/1"
+      ],
+      "lineage": "000000000000000000000000000c090d",
+      "revision": 1,
+      "name": "Creator example \u2014 Stone edge",
+      "metadata": {
+        "author": "MappoStudio",
+        "description": "Original CC0 periodic 2 \u00d7 2 diagnostic artwork; independent public authoring example.",
+        "license": "CC0-1.0"
+      },
+      "recipes": [
+        {
+          "key": "example",
+          "name": "Stone edge",
+          "slot": "bridge.stone.edge",
+          "material": {
+            "kind": "image",
+            "resourceKey": "tile",
+            "size": {
+              "x": 4,
+              "y": 0.5
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotationDegrees": 0,
+            "anchor": "surface"
+          },
+          "opacity": 1,
+          "edge": {
+            "width": 0.5,
+            "side": "outside"
+          }
+        }
+      ],
+      "resources": [
+        {
+          "key": "tile",
+          "imagery": {
+            "format": "rgba8",
+            "width": 2,
+            "height": 2,
+            "rgba": [
+              "mo6H/7+pov+/qaL/mo6H/w=="
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "format": "mappo-style-pack",
+      "formatVersion": 1,
+      "requiredDomains": [
+        "mappo.palette/1",
+        "mappo.imagery/1",
+        "mappo.shared-imagery/1"
+      ],
+      "lineage": "000000000000000000000000000c090e",
+      "revision": 1,
+      "name": "Creator example \u2014 Iron deck",
+      "metadata": {
+        "author": "MappoStudio",
+        "description": "Original CC0 periodic 2 \u00d7 2 diagnostic artwork; independent public authoring example.",
+        "license": "CC0-1.0"
+      },
+      "recipes": [
+        {
+          "key": "example",
+          "name": "Iron deck",
+          "slot": "bridge.iron.deck",
+          "material": {
+            "kind": "image",
+            "resourceKey": "tile",
+            "size": {
+              "x": 4,
+              "y": 4
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotationDegrees": 0,
+            "anchor": "surface"
+          },
+          "opacity": 1,
+          "edge": null
+        }
+      ],
+      "resources": [
+        {
+          "key": "tile",
+          "imagery": {
+            "format": "rgba8",
+            "width": 2,
+            "height": 2,
+            "rgba": [
+              "opKM/8aspv/GrKb/opKM/w=="
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "format": "mappo-style-pack",
+      "formatVersion": 1,
+      "requiredDomains": [
+        "mappo.palette/1",
+        "mappo.imagery/1",
+        "mappo.shared-imagery/1"
+      ],
+      "lineage": "000000000000000000000000000c090f",
+      "revision": 1,
+      "name": "Creator example \u2014 Iron edge",
+      "metadata": {
+        "author": "MappoStudio",
+        "description": "Original CC0 periodic 2 \u00d7 2 diagnostic artwork; independent public authoring example.",
+        "license": "CC0-1.0"
+      },
+      "recipes": [
+        {
+          "key": "example",
+          "name": "Iron edge",
+          "slot": "bridge.iron.edge",
+          "material": {
+            "kind": "image",
+            "resourceKey": "tile",
+            "size": {
+              "x": 4,
+              "y": 0.5
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotationDegrees": 0,
+            "anchor": "surface"
+          },
+          "opacity": 1,
+          "edge": {
+            "width": 0.5,
+            "side": "outside"
+          }
+        }
+      ],
+      "resources": [
+        {
+          "key": "tile",
+          "imagery": {
+            "format": "rgba8",
+            "width": 2,
+            "height": 2,
+            "rgba": [
+              "qpaR/82vqv/Nr6r/qpaR/w=="
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

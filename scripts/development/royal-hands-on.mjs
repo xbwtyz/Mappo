@@ -104,3 +104,6 @@ export function buildDressedHighwaysBaseline(){return buildFrozenBaseline('8eaf0
 export function buildPaintedWatersBaseline(){return buildFrozenBaseline('84e17090b9525d3e64cb5d117f504ffdfedc0ad6','59780fcebbb80449a977b7540defae14b51bb8068b282cdf4210cf4f811ef731');}
 
 export function buildStyledKingdomsBaseline(){return buildFrozenBaseline('aab222f028eac8666efe259abaca72ee5224e953','c1d211fa121b2c8f251737281924c3d16baf68c2939e4aa433b867dbb2922537');}
+
+// RP-08 artifact retained exactly; its first full run had a routing-test failure.
+export function buildCreatorsHandbookBaseline(){return buildFrozenBaseline('72a924b821508db7c39fde9ad480f96177defecb','7ae437ee0abf2089f169d11fca7637dd476e0f69ea01a17031d299f5a5670f75');}

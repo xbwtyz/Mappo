@@ -1,8 +1,8 @@
-# Palette format1 — RP-01 reference
+# Palette format 1 — public specification
 
 Implemented foundation at API0.62.0, Schema12. [Product contract](../plans/0.4x/royal-palette-contract.md), [structural JSON Schema](palette/1/schema.json), [minimal valid style pack](palette/1/example.mappo-style.json).
 
-**Inspection only.** These detached formats are not city envelopes, install instructions, saved accepted Palette entities or permission receipts. No Palette editor, city application, paint renderer, pack updater or final qualification is implemented by RP-01. Existing city and illustrated-asset formats are unchanged; city imports declaring unsupported Palette features refuse. The reference validator is `src/native/engine/world-palette.js`, using the existing archive scanner/writer through `world-archive.js`. The structural JSON Schema is an authoring precheck, not a substitute for full metered validation.
+**Historical RP-01 foundation.** The following foundation sections describe detached inspection contracts; accepted city editing, rendering and exchange are implemented in the RP-02–08 sections below. See the [Creator’s Handbook](palette/1/creator/README.md) for the complete authoring workflow, templates and public examples. These detached formats are not city envelopes, install instructions, saved accepted Palette entities or permission receipts. No Palette editor, city application, paint renderer, pack updater or final qualification is implemented by RP-01. Existing city and illustrated-asset formats are unchanged; city imports declaring unsupported Palette features refuse. The reference validator is `src/native/engine/world-palette.js`, using the existing archive scanner/writer through `world-archive.js`. The structural JSON Schema is an authoring precheck, not a substitute for full metered validation.
 
 ## Style pack
 

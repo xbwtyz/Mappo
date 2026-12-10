@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "campaign": "RP-09 The Creator's Handbook",
+  "date": "2026-12-09 Pacific",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "baselineSource": "72a924b821508db7c39fde9ad480f96177defecb",
+  "baselineQualification": {
+    "run": 48444083081,
+    "conclusion": "failure",
+    "failedJob": 148803125970,
+    "cause": "Dependency inventory regex interpreted a semicolon followed by import inside an RP-08 diagnostic string as another static import. Ordinary push routing fell back to complete, violating the retained routing assertion. All 13 browser lanes passed.",
+    "correction": "Reword the diagnostic; retain scanner, qualification coverage and all limits."
+  },
+  "lastFullyQualifiedSource": "aab222f028eac8666efe259abaca72ee5224e953",
+  "approval": "Owner approved RP-09 with all green after the exact scope briefing. Full qualification on completion; do not wait.",
+  "status": "implemented; local evidence passed; exact-head hosted qualification requested with batch push",
+  "candidate": {
+    "source": null,
+    "sha256": "53f2939393d4124dc2ed4dddf9b6a2c900423e2582693d1965be544696afed00",
+    "bytes": 1548321,
+    "stage": "NW-09 development preview"
+  },
+  "scope": [
+    "Offline in-app and public Creator Handbook with exact scale, seams, carrier/shore conventions, constraints and AI handoff",
+    "Original downloadable clean tile and edge templates, labeled SVG guide and sixteen-surface starter pack",
+    "Independent public sixteen-pack collection and actual no-code author/upload/export/import witnesses",
+    "Selected export authorship and fresh-family identity without JSON editing",
+    "Actionable file diagnostics; RP-08 diagnostic wording correction restores ordinary routing"
+  ],
+  "invariants": [
+    "Schema12, API0.62.0, 45 engine modules unchanged",
+    "No physical geometry, permission, allowance or archive grammar changes",
+    "Existing 16 Node shards and 13 browser lanes; new creator receipt required by same-run aggregate"
+  ],
+  "remaining": [
+    "Exact-head hosted full qualification pending",
+    "RP-10 requires a reviewed exact scene/action matrix and separate owner approval"
+  ],
+  "rollback": "Revert this bounded batch. Existing RP-08 supported save/pack grammar is unchanged; retain frozen artifacts and failure evidence.",
+  "verification": [
+    "42 Palette tests passed",
+    "17 routing/browser-tier tests passed including the previously failing ordinary route assertion",
+    "Frozen artifact/baseline identity test passed",
+    "Offline Firefox and Chromium passed RP-08 exchange regression and RP-09 creator walkthrough: all sixteen independent examples, actual template downloads, PNG upload, authored metadata/new lineage export, another-city import, refusal, history and Save/Open",
+    "Existing same-run aggregate now requires both creator receipts"
+  ],
+  "localFailures": [
+    "First starter download had a 33-character demonstration lineage; corrected to exactly 32 and revalidated",
+    "Browser test initially treated the pack decoder result as a pack rather than its validated .pack field; corrected the test consumer"
+  ]
+}

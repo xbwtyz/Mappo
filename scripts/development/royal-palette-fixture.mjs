@@ -66,3 +66,11 @@ export function paintedWatersInput(){
 export function paintedWatersIdentity(){
  return {inputSha256:createHash('sha256').update(JSON.stringify(paintedWatersInput())).digest('hex')};
 }
+
+// Public examples are authored independently of the runtime starter catalogue.
+export async function creatorBrowserInput(){
+ const {readFile}=await import('node:fs/promises');
+ const collection=JSON.parse(await readFile(new URL('../../docs/reference/palette/1/creator/surface-examples.mappo-styles.json',import.meta.url),'utf8'));
+ return {document:(await paletteBrowserInput()).document,collection};
+}
+export async function creatorBrowserIdentity(){return {inputSha256:createHash('sha256').update(JSON.stringify(await creatorBrowserInput())).digest('hex')};}

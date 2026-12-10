@@ -245,3 +245,10 @@ packs, local overrides, retained removed entries and local image
 resources are separately recorded. Referenced deletion refuses, and
 resource closure is retained through history and offline exchange.
 See the [RP-08 checkpoint](../../development/checkpoints/royal-palette-rp08.json).
+
+
+## RP-09 implementation checkpoint — December 9, 2026 Pacific
+
+The Creator’s Handbook provides public and offline bundled authoring instructions, clean diagnostic tile/edge PNG templates, a separate labeled SVG guide, a sixteen-surface starter pack, independently authored public collection examples, AI handoff text and actionable validator diagnostics. Selected pack exports can set name/authorship/license and explicitly create a fresh family identity without changing the accepted city. Existing Review/Apply, resource, physical, save and history contracts remain unchanged.
+
+RP-08's first full run [48444083081](https://github.com/xbwtyz/Mappo/actions/runs/48444083081) failed one retained routing assertion in Node shard13; all thirteen browser lanes passed. The dependency scanner counted a semicolon followed by the word import in an RP-08 diagnostic literal as a static import. RP-09 rewords that diagnostic rather than relaxing the scanner or assertion. This failed first submission remains recorded. See the [RP-09 checkpoint](../../development/checkpoints/royal-palette-rp09.json) and [public handbook](../../reference/palette/1/creator/README.md). Local/implementation qualification does not earn RP-10 final campaign credit; its exact matrix and approval remain separate.

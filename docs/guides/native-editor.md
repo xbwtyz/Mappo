@@ -67,3 +67,8 @@ Land tools expose explicit administrative links, eligible parcel consolidation a
 On refusal, inspect the exact diagnostic code, plain-language guidance, listed involved records and per-strategy causes. Focus involved records highlights accepted positions, not a fabricated failed destination. Some checks cannot identify a specific record. Expand Exact failed request (copy for bug report) and copy the JSON. Save the native archive, record the build commit, tool, selection and gesture, and include a screenshot. A failed candidate is not proof that all possible edits are impossible.
 
 See the [inspection checklist](native-inspection.md) for manual verification. Automated qualification covers representative behavior, not every possible city or edit.
+
+
+## Create and share styles
+
+Open **Style Packs → The Creator’s Handbook** for offline authoring instructions, clean surface/edge PNG templates, a labeled guide and starter recipes for all sixteen supported surfaces. Selected export name and authorship lets you set metadata and create a new pack family. See the [public Creator’s Handbook](../reference/palette/1/creator/README.md) for the complete no-code authoring/export/import path, independent examples and AI handoff.

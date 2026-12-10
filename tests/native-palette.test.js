@@ -342,3 +342,46 @@ test('RP-08 portable collections validate closure and reject foreign lineage rev
   assert.equal(host.view(),base);
  }
 });
+
+test('RP-09 independent public examples cover every surface at documented metre scale and survive city recovery',async()=>{
+ const {creatorBrowserInput}=await import('../scripts/development/royal-palette-fixture.mjs');
+ const {nwDecodeStyleCollection,nwEncodeStyleCollection}=await import('../src/native/engine/world-archive.js');
+ const {nwPaletteInstall}=await import('../src/native/engine/world-palette.js');
+ const {document,collection}=await creatorBrowserInput(),checked=nwDecodeStyleCollection(nwEncodeStyleCollection(collection));
+ assert.deepEqual(checked,collection);assert.deepEqual(checked.packs.map(pack=>pack.recipes[0].slot),NW_PALETTE_SLOTS);
+ const host=source();const before=host.view();let state=structuredClone(nwPaletteInstall(null,checked.packs,checked.packs.map((_,i)=>'example-'+i),before.document.project));
+ for(const [i,pack] of checked.packs.entries()){
+  const recipe=pack.recipes[0],edge=recipe.slot.endsWith('.edge')||recipe.slot==='water.shore';
+  assert.deepEqual(recipe.material.size,{x:4,y:edge?.5:4});assert.equal(recipe.material.anchor,recipe.slot==='ground.fill'||recipe.slot==='junction.surface'||recipe.slot.endsWith('.fill')?'world':'surface');
+  assert.deepEqual(recipe.edge,edge?{width:.5,side:recipe.slot==='water.shore'?'land':'outside'}:null);
+  state.city.push({slot:recipe.slot,libraryKey:'example-'+i,recipeKey:'example'});
+ }
+ host.applyPalette(host.previewPalette(JSON.stringify(state),before));const saved=host.save();assert.deepEqual(host.open(saved).document.palette,state);assert.deepEqual(host.view().document.project,before.document.project);
+ assert.equal(document.palette,undefined);
+});
+
+test('RP-09 offline starter and handbook agree with public samples without granting world authority',async()=>{
+ const {nwCreatorStarterPack,nwCreatorHandbookText,NW_CREATOR_SURFACES,nwCreatorTileGuide}=await import('../src/native/preview-creator-handbook.js');
+ const pack=nwCreatorStarterPack();assert.equal(nwValidatePalettePack(pack).summary.recipes,16);
+ assert.deepEqual(pack.recipes.map(recipe=>recipe.slot),NW_PALETTE_SLOTS);
+ assert.deepEqual(NW_CREATOR_SURFACES.map(row=>row[0]),NW_PALETTE_SLOTS);
+ const text=nwCreatorHandbookText();for(const token of ['2 MiB','2048','1,048,576','4,194,304','9,216','20 MiB','tight bends','AI artist'])assert(text.includes(token),token);
+ assert(nwCreatorTileGuide().includes('512 × 64 px'));assert(!Object.hasOwn(pack,'project'));
+ const host=source(),before=host.view();nwValidatePalettePack(pack);assert.equal(host.view(),before);
+});
+
+test('RP-09 invalid pack diagnostics preserve refusal and give actionable authoring guidance',async()=>{
+ const {nwCreatorDiagnostic,nwCreatorStarterPack}=await import('../src/native/preview-creator-handbook.js');
+ const cases=[['Keep every referenced image',p=>p.recipes[0].material.resourceKey='absent'],['domain',p=>p.requiredDomains=['mappo.palette/1']],['positive repeat metres',p=>p.recipes[0].material.size.x=0],['Reduce image dimensions',p=>p.resources[0].imagery.width=3000],['logical keys',p=>p.lineage='bad'],['closed',p=>p.script='run']];
+ for(const [expected,mutate] of cases){const pack=nwCreatorStarterPack();mutate(pack);let failure;try{nwValidatePalettePack(pack);}catch(error){failure=error;}assert(failure);const text=nwCreatorDiagnostic(failure);assert(text.toLowerCase().includes(expected.toLowerCase())||expected==='closed'&&text.includes('required fields'),text);}
+ const {nwPaletteParseText}=await import('../src/native/engine/world-archive.js');
+ assert.throws(()=>nwPaletteParseText('{"format":1,"format":2}'));
+});
+
+test('RP-09 creator receipts reject missing surfaces flags wrong builds and foreign attempts',async()=>{
+ const {verifyCreatorReceipt}=await import('../scripts/development/royal-palette-browser.mjs');
+ const expected={source:'a'.repeat(40),sha256:'b'.repeat(64),engine:'firefox',runId:'42',attempt:'1',inputSha256:'c'.repeat(64)},receipt={version:1,kind:'royal-palette-rp09',...expected,slots:[...NW_PALETTE_SLOTS],errors:[],network:[]};
+ for(const key of ['handbook','templates','starter','documentedScale','noCode','authorship','exportImport','invalidAtomic','history','reopened','physicalExact'])receipt[key]=true;
+ assert.equal(verifyCreatorReceipt(receipt,expected),true);
+ for(const mutate of [r=>r.slots.pop(),r=>r.slots.reverse(),r=>r.authorship=false,r=>delete r.templates,r=>r.sha256='0'.repeat(64),r=>r.attempt='2',r=>r.network.push('https://invalid.example'),r=>r.errors.push('failure')]){const bad=structuredClone(receipt);mutate(bad);assert.throws(()=>verifyCreatorReceipt(bad,expected));}
+});

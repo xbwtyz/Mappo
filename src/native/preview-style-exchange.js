@@ -1,3 +1,4 @@
+import {NW_CREATOR_GUIDE,NW_CREATOR_SURFACES,nwCreatorStarterPack,nwCreatorHandbookText,nwCreatorTileGuide,nwCreatorDiagnostic} from './preview-creator-handbook.js';
 import {nwPaletteParseText,nwEncodePalettePack,nwEncodeStyleCollection,NW_ARCHIVE_LIMITS} from './engine/world-archive.js';
 import {nwValidatePalettePack,nwValidateStyleCollection,nwPaletteInstall,nwPaletteUpdate,nwPaletteRemoveLibrary,nwPaletteReferenceCount,nwPaletteExportLibrary,nwPaletteLibraryRecipes,nwPaletteResource} from './engine/world-palette.js';
 import {nwDrawPaletteMaterial} from './engine/preview-renderer.js';
@@ -27,6 +28,11 @@ export function nwMountStyleExchange({doc,view,busy,identity,review,onError}){
  }
  const installed=field('Installed collection','installed'),recipe=field('Recipe for selected export or reset','recipe');
  const revision=field('Export revision for selected collection','revision','number');revision.min='1';revision.step='1';
+ const exportInfo=make('details',null,'export-info');exportInfo.append(make('summary','Selected export name and authorship'));
+ const exportName=field('Pack name','export-name','text'),author=field('Author','author','text'),description=field('Description','description','text'),license=field('License','license','text'),newFamily=field('Export as a new pack family','new-family','checkbox');
+ exportName.maxLength=256;for(const node of [author,description,license])node.maxLength=1024;
+ for(const node of [exportName,author,description,license,newFamily])exportInfo.append(node.parentElement);
+ dialog.append(exportInfo);
  const exportPack=button('Export collection','export',()=>downloadPack(false));
  const exportRecipe=button('Export selected recipe','export-recipe',()=>downloadPack(true));
  const exportAll=button('Export all collections','export-all',()=>{
@@ -64,28 +70,29 @@ export function nwMountStyleExchange({doc,view,busy,identity,review,onError}){
  let base=null,pending=null,keys=[],serial=0,choices=[];
  const libraries=()=>base?.document.palette?.libraries??[];
  const current=()=>libraries().find(row=>row.key===installed.value);
- function guarded(action){try{action();}catch(error){message.textContent=error.message;onError(error);}}
+ function guarded(action){try{action();}catch(error){message.textContent=nwCreatorDiagnostic(error);onError(error);}}
  function validateBase(){
   if(!dialog.open||base!==view()||busy())throw new NwDiagnosticError('STALE_REVIEW','City or review changed. Reopen Style Packs.');
  }
  function submit(state,description){
   review(state===null?null:JSON.stringify(state),base,description);dialog.close();
  }
- function download(text,name){
-  const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),anchor=make('a');
+ function download(text,name,type='application/json'){
+  const url=URL.createObjectURL(new Blob([text],{type})),anchor=make('a');
   anchor.href=url;anchor.download=name;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
  function downloadPack(selected){
   validateBase();
   if(!revision.checkValidity()||!Number.isSafeInteger(revision.valueAsNumber))throw new NwDiagnosticError('INVALID_INPUT','Enter a positive integer export revision');
   const pack=nwPaletteExportLibrary(current(),selected?recipe.value:null);
-  download(nwEncodePalettePack({...pack,revision:revision.valueAsNumber}),'MappoStudio-Style.mappo-style.json');
+  download(nwEncodePalettePack({...pack,name:exportName.value,metadata:{author:author.value,description:description.value,license:license.value},lineage:newFamily.checked?identity():pack.lineage,revision:revision.valueAsNumber}),'MappoStudio-Style.mappo-style.json');
  }
  function refreshCollection(){
   const library=current(),recipes=library?nwPaletteLibraryRecipes(library):[];
   options(recipe,recipes.map(row=>[row.key,row.name]));
   revision.value=String(library?.pack.revision??1);
-  for(const node of [exportPack,exportRecipe,remove,reset,recipe,revision])node.disabled=!library;
+  exportName.value=library?.pack.name??'';author.value=library?.pack.metadata.author??'';description.value=library?.pack.metadata.description??'';license.value=library?.pack.metadata.license??'';newFamily.checked=false;
+  for(const node of [exportPack,exportRecipe,remove,reset,recipe,revision,exportName,author,description,license,newFamily])node.disabled=!library;
   exportAll.disabled=!libraries().length;
   const references=library?nwPaletteReferenceCount(base.document.palette,library.key):0;
   usage.textContent=library?library.pack.name+' · installed revision '+library.pack.revision+' · '+references+' bindings · '+(library.resources?.length??0)+' retained local images':'No installed style collections';
@@ -174,11 +181,31 @@ export function nwMountStyleExchange({doc,view,busy,identity,review,onError}){
    validateBase();
    pending=packs;keys=packs.map(()=> 'pack-'+identity());choices=[];
    incomingInfo.textContent=packs.map(pack=>pack.name+' · revision '+pack.revision+' · '+pack.recipes.length+' recipes').join(' / ');
-   preview.disabled=false;message.textContent='Choose an import action, then preview.';
+   preview.disabled=false;message.textContent='Valid style file: '+packs.reduce((n,pack)=>n+pack.recipes.length,0)+' recipes, '+packs.reduce((n,pack)=>n+pack.resources.length,0)+' images. Preview checks this city’s remaining capacity before Review / Apply.';
   }catch(error){
-   if(request===serial&&dialog.open){message.textContent=error.message;onError(error);}
+   if(request===serial&&dialog.open){message.textContent=nwCreatorDiagnostic(error);onError(error);}
   }
  });
+ const handbook=make('details',null,'handbook'),summary=make('summary','The Creator’s Handbook');
+ handbook.append(summary);
+ for(const [title,body] of NW_CREATOR_GUIDE){const section=make('section');section.append(make('h3',title),make('p',body));handbook.append(section);}
+ const table=make('table',null,'surfaces'),caption=make('caption','Starter settings — all sixteen surfaces');table.append(caption);
+ const head=make('tr');for(const text of ['Surface','Repeat (m)','Anchor','Edge side']){const th=make('th',text);th.scope='col';head.append(th);}table.append(head);
+ for(const [slot,,x,y,anchor,side] of NW_CREATOR_SURFACES){const row=make('tr');for(const value of [slot,x+' × '+y,anchor,side??'none'])row.append(make('td',value));table.append(row);}
+ handbook.append(table);
+ function handbookButton(label,id,action){const node=button(label,id,action);handbook.append(node);}
+ handbookButton('Download starter styles','starter',()=>download(nwEncodePalettePack(nwCreatorStarterPack()),'MappoStudio-Creator-Starters.mappo-style.json'));
+ handbookButton('Download handbook','download-handbook',()=>download(nwCreatorHandbookText(),'MappoStudio-Creator-Handbook.md','text/markdown'));
+ handbookButton('Download labeled guide','download-guide',()=>download(nwCreatorTileGuide(),'MappoStudio-Surface-Guide.svg','image/svg+xml'));
+ function template(strip){
+  const canvas=make('canvas');canvas.width=512;canvas.height=strip?64:512;
+  const ctx=canvas.getContext('2d');
+  for(let y=0;y<canvas.height;y+=32)for(let x=0;x<512;x+=32){ctx.fillStyle=(x/32+y/32)%2?'#cccccc':'#999999';ctx.fillRect(x,y,32,32);}
+  const link=make('a');link.download=strip?'MappoStudio-Edge-Template.png':'MappoStudio-Surface-Template.png';link.href=canvas.toDataURL('image/png');link.click();
+ }
+ handbookButton('Download surface template','surface-template',()=>template(false));
+ handbookButton('Download edge template','edge-template',()=>template(true));
+ dialog.append(handbook);
  dialog.addEventListener('close',()=>{serial++;pending=null;keys=[];choices=[];base=null;});
  return {get open(){return dialog.open;}};
 }

@@ -835,3 +835,94 @@ export async function qualifyStyleExchange(browser,engine,directory='artifacts/n
   console.log('ROYAL_STYLE_EXCHANGE '+JSON.stringify({engine,reopened:true}));
  }finally{await page.close();}
 }
+
+export {creatorBrowserIdentity} from './royal-palette-fixture.mjs';
+export function verifyCreatorReceipt(receipt,expected){
+ assert.equal(receipt.version,1);assert.equal(receipt.kind,'royal-palette-rp09');
+ for(const key of ['source','sha256','engine','runId','attempt','inputSha256'])assert.equal(receipt[key],expected[key],key);
+ assert(['chromium','firefox'].includes(receipt.engine));
+ assert.deepEqual(receipt.slots,['ground.fill','road.surface','road.edge','path.surface','path.edge','junction.surface','water.river.fill','water.lake.fill','water.ocean.fill','water.shore','bridge.wood.deck','bridge.wood.edge','bridge.stone.deck','bridge.stone.edge','bridge.iron.deck','bridge.iron.edge']);
+ for(const key of ['handbook','templates','starter','documentedScale','noCode','authorship','exportImport','invalidAtomic','history','reopened','physicalExact'])assert.equal(receipt[key],true,key);
+ assert.deepEqual(receipt.errors,[]);assert.deepEqual(receipt.network,[]);
+ return true;
+}
+export async function qualifyCreatorHandbook(browser,engine,directory='artifacts/native-preview'){
+ const {creatorBrowserInput,creatorBrowserIdentity}=await import('./royal-palette-fixture.mjs');
+ const {readFile}=await import('node:fs/promises');
+ const {nwDecodePalettePackText}=await import('../../src/native/engine/world-archive.js');
+ const input=await creatorBrowserInput(),manifest=await verifyNativePreview(directory);
+ const expected={...manifest,...await creatorBrowserIdentity(),engine,runId:process.env.GITHUB_RUN_ID??null,attempt:process.env.GITHUB_RUN_ATTEMPT??null};
+ const receipt={version:1,kind:'royal-palette-rp09',...expected,slots:[],errors:[],network:[]};
+ const page=await browser.newPage({viewport:{width:1600,height:1000},offline:true,acceptDownloads:true});
+ page.on('pageerror',error=>receipt.errors.push(error.message));page.on('request',r=>{if(/^https?:/.test(r.url()))receipt.network.push(r.url());});
+ const get=id=>page.locator('#nw-'+id),style=id=>get('style-'+id),desk=id=>get('palette-'+id);
+ const status=text=>page.waitForFunction(value=>document.getElementById('nw-status').textContent===value,text);
+ const archive=()=>page.evaluate(()=>JSON.parse(Mappo.world.exportArchive()));
+ const payload=value=>({name:'creator.json',mimeType:'application/json',buffer:Buffer.from(typeof value==='string'?value:JSON.stringify(value))});
+ const load=async()=>{await get('open').setInputFiles(payload(input.document));await status('Native archive opened');};
+ const apply=async()=>{await get('apply').click();await status('City style applied');};
+ const upload=async value=>{await style('file').setInputFiles(payload(value));await page.waitForFunction(()=>!document.getElementById('nw-style-preview').disabled);};
+ const download=async control=>{const event=page.waitForEvent('download');await control.click();return await (await event).path();};
+ try{
+  await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);await status('Native city generated');await load();
+  const before=await archive();
+  await style('open').click();await style('handbook').locator('summary').click();
+  assert(await style('handbook').getAttribute('open')!==null);
+  assert((await style('handbook').innerText()).includes('tight bends'));
+  assert((await style('surfaces').locator('tr').count())===17);
+  const guide=await readFile(await download(style('download-guide')),'utf8');assert(guide.includes('U — along road')&&guide.includes('512 × 64 px'));
+  const handbook=await readFile(await download(style('download-handbook')),'utf8');assert(handbook.includes('AI artist')&&handbook.includes('4,194,304'));receipt.handbook=true;
+  const tile=await download(style('surface-template')),edge=await download(style('edge-template'));
+  const tileBytes=await readFile(tile),edgeBytes=await readFile(edge);
+  assert.equal(tileBytes.readUInt32BE(16),512);assert.equal(tileBytes.readUInt32BE(20),512);
+  assert.equal(edgeBytes.readUInt32BE(16),512);assert.equal(edgeBytes.readUInt32BE(20),64);receipt.templates=true;
+  const starter=nwDecodePalettePackText(await readFile(await download(style('starter')),'utf8')).pack;
+  assert.equal(starter.recipes.length,16);assert.equal(starter.resources.length,1);receipt.starter=true;
+  // Validate public examples before any installation. They are not generated from runtime slots.
+  await upload(input.collection);assert((await style('status').innerText()).includes('Valid style file: 16 recipes, 16 images'));
+  await style('preview').click();await style('review').click();await apply();
+  const installed=(await archive()).palette;assert.equal(installed.libraries.length,16);assert.deepEqual(installed.city,[]);
+  for(const pack of input.collection.packs){
+   const example=pack.recipes[0],library=installed.libraries.find(row=>row.pack.lineage===pack.lineage);
+   await desk('open').click();await desk('slot').selectOption(example.slot);await desk('collection').selectOption(library.key+'/example');
+   assert.equal(await desk('width').inputValue(),String(example.material.size.x));assert.equal(await desk('height').inputValue(),String(example.material.size.y));
+   assert.equal(await desk('anchor').inputValue(),example.material.anchor);
+   if(example.edge){assert.equal(await desk('edge-width').inputValue(),String(example.edge.width));assert.equal(await desk('edge-side').inputValue(),example.edge.side);}
+   await desk('review').click();await apply();receipt.slots.push(example.slot);
+  }
+  const styled=await archive();
+  assert.equal(styled.palette.city.length,16);assert.deepEqual(styled.project,before.project);receipt.documentedScale=true;
+  await get('undo').click();assert.equal((await archive()).palette.city.length,15);
+  await get('redo').click();assert.deepEqual((await archive()).palette,styled.palette);receipt.history=true;
+  // The documented no-code path starts from a downloaded clean PNG, not injected rgba records.
+  await desk('open').click();await desk('slot').selectOption('ground.fill');await desk('collection').selectOption('');
+  await desk('name').fill('My checker ground');await desk('material').selectOption('image');
+  await desk('file').setInputFiles({name:'surface-template.png',mimeType:'image/png',buffer:tileBytes});
+  await page.waitForFunction(()=>document.getElementById('nw-palette-status').textContent==='surface-template.png');
+  await desk('width').fill('4');await desk('height').fill('4');await desk('review').click();await apply();
+  const authored=(await archive()).palette,l=authored.libraries.at(-1);
+  assert.equal(l.pack.resources[0].imagery.width,512);assert.equal(l.pack.resources[0].imagery.height,512);receipt.noCode=true;
+  await style('open').click();await style('installed').selectOption(l.key);await style('export-info').locator('summary').click();
+  await style('export-name').fill('My creator family');await style('author').fill('Creator Example');await style('description').fill('Original diagnostic pattern');await style('license').fill('CC0-1.0');await style('new-family').check();
+  const exported=nwDecodePalettePackText(await readFile(await download(style('export')),'utf8')).pack;
+  assert.equal(exported.name,'My creator family');assert.deepEqual(exported.metadata,{author:'Creator Example',description:'Original diagnostic pattern',license:'CC0-1.0'});
+  assert.notEqual(exported.lineage,l.pack.lineage);assert.deepEqual(exported.recipes,l.pack.recipes);assert.deepEqual(exported.resources,l.pack.resources);
+  assert.deepEqual((await archive()).palette,authored);receipt.authorship=true;
+  await style('cancel').click();await load();
+  await style('open').click();await upload(exported);await style('preview').click();await style('review').click();await apply();
+  const imported=(await archive()).palette.libraries[0];assert.deepEqual(imported.pack,exported);
+  await desk('open').click();await desk('slot').selectOption('ground.fill');await desk('collection').selectOption(imported.key+'/'+exported.recipes[0].key);
+  await desk('review').click();await apply();receipt.exportImport=true;
+  const accepted=await archive();await style('open').click();
+  const bad=structuredClone(exported);bad.recipes[0].material.resourceKey='absent';
+  await style('file').setInputFiles(payload(bad));
+  await page.waitForFunction(()=>document.getElementById('nw-style-status').textContent.includes('Keep every referenced image'));
+  assert(await style('preview').isDisabled());assert(await style('review').isDisabled());
+  assert.deepEqual((await archive()).palette,accepted.palette);assert.deepEqual((await archive()).project,accepted.project);receipt.invalidAtomic=true;await style('cancel').click();
+  const saved=await download(get('save'));await get('open').setInputFiles(saved);await status('Native archive opened');
+  assert.deepEqual((await archive()).palette,accepted.palette);assert.deepEqual((await archive()).project,before.project);
+  receipt.reopened=true;receipt.physicalExact=true;
+  verifyCreatorReceipt(receipt,expected);await writeFile(resolve(directory,'royal-creator-handbook-'+engine+'.json'),JSON.stringify(receipt,null,2)+'\n');
+  console.log('ROYAL_CREATOR_HANDBOOK '+JSON.stringify({engine,surfaces:receipt.slots.length,noCode:true,reopened:true}));return receipt;
+ }finally{await page.close();}
+}

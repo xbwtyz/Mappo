@@ -6,6 +6,7 @@
     "src/native/preview-app.js",
     "src/native/preview-assets.js",
     "src/native/preview-contextual-inspector.js",
+    "src/native/preview-creator-handbook.js",
     "src/native/preview-diagnostics.js",
     "src/native/preview-editor-commands.js",
     "src/native/preview-failure.js",
@@ -951,9 +952,15 @@
         "RP-08 repeated style installs use fresh identities and removal preserves referenced collections",
         "RP-08 update previews retain local choices and referenced removals with exact history",
         "RP-08 image updates retain the installed base and local pixels through export and re-admission",
-        "RP-08 portable collections validate closure and reject foreign lineage revisions and executable fields"
+        "RP-08 portable collections validate closure and reject foreign lineage revisions and executable fields",
+        "RP-09 independent public examples cover every surface at documented metre scale and survive city recovery",
+        "RP-09 offline starter and handbook agree with public samples without granting world authority",
+        "RP-09 invalid pack diagnostics preserve refusal and give actionable authoring guidance",
+        "RP-09 creator receipts reject missing surfaces flags wrong builds and foreign attempts"
       ],
-      "deferred": ["RP-02 a styled actual 2048-building city still supports physical Apply and history"]
+      "deferred": [
+        "RP-02 a styled actual 2048-building city still supports physical Apply and history"
+      ]
     }
   ]
 }

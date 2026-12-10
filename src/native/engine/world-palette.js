@@ -275,7 +275,7 @@ export function nwPaletteUpdate(state,libraryKey,incoming,choices,project,m=nwCr
  for(const key of new Set([...local.keys(),...nextBase.keys()])){
   m.spend();
   const old=base.get(key),mine=local.get(key),next=nextBase.get(key),references=nwPaletteReferenceCount(state,libraryKey,key,m);
-  if(mine&&next&&mine.slot!==next.slot)nwPaletteFail('entry slot changed; import as a separate collection');
+  if(mine&&next&&mine.slot!==next.slot)nwPaletteFail('entry slot changed. Use a separate collection import');
   const customized=!!mine&&(library.installed!==true||!old||!nwPaletteEqual(nwPaletteRecipeValue(library,old),nwPaletteRecipeValue(library,mine),m));
   const changed=!nwPaletteEqual(nwPaletteRecipeValue(library,old),nwPaletteRecipeValue({pack:incoming},next),m);
   const decision=decisions.get(key)??'keep';

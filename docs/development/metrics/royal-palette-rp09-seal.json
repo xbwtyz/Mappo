@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "campaign": "RP-09 The Creator's Handbook",
+  "baselineSource": "72a924b821508db7c39fde9ad480f96177defecb",
+  "baselineSha256": "7ae437ee0abf2089f169d11fca7637dd476e0f69ea01a17031d299f5a5670f75",
+  "candidate": {
+    "source": null,
+    "sha256": "53f2939393d4124dc2ed4dddf9b6a2c900423e2582693d1965be544696afed00",
+    "bytes": 1548321,
+    "stage": "NW-09 development preview"
+  },
+  "apiVersion": "0.62.0",
+  "schemaVersion": 12,
+  "engineModules": 45,
+  "status": "implemented; local evidence passed; exact-head hosted qualification requested with batch push"
+}
