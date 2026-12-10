@@ -17,7 +17,7 @@
     "sha256": "af41c9b6fbd056223937d791887ade7357212f418361cac1c1810773d4589deb",
     "bytes": 1581847
   },
-  "status": "Ground implementation and local focused/retained browser evidence complete; exact-source hosted qualification and owner review pending.",
+  "status": "Ground implementation and focused evidence complete. Initial hosted source has stale flat-ground imagery assertions; corrected-source hosted qualification pending.",
   "report": "../reports/royal-canvas-rcv03.md",
   "evidence": {
     "groundBrowsers": [
@@ -69,5 +69,48 @@
     "Owner visual acceptance not recorded"
   ],
   "nextAction": "Verify exact-head full qualification and review ground appearance; obtain separate RCV-04 approval.",
-  "rollback": "Revert this bounded ground batch; retain all immutable historical graphs, references and tests."
+  "rollback": "Revert this bounded ground batch; retain all immutable historical graphs, references and tests.",
+  "qualificationCorrection": {
+    "failedSource": "f36edd560c46ee877df0593bbb0d5097809ad2f7",
+    "run": 48631182802,
+    "observedFailures": [
+      "current-law-chromium",
+      "current-law-firefox"
+    ],
+    "cause": "Transparency expected the old flat-ground pixel despite default procedural terrain; failed around4m20s, not timeout. A second identical courtyard assumption was found by source audit.",
+    "precedent": "d60665a1b9a0b71433945249f47208152e52063a preserves frozen historical expectations separately from current presentation references; it did not change timeouts.",
+    "correction": "Compare transparent facade to the same coordinate with the triangle undone, then redo and verify logical project identity. Compare clipped courtyard to its pre-artwork ground sample. Preserve both exact historical flat-color assertions through public Ground detail-off.",
+    "runtimeChanged": false,
+    "jobWallMinutes": {
+      "plan": 5,
+      "node": 30,
+      "browser": 30,
+      "complete": 5
+    },
+    "preserved": [
+      "39 workers:16 Node+23 browser",
+      "all existing tests and required receipts",
+      "900-second RP-10 per-scenario guards",
+      "15-second individual browser actions",
+      "application capacity and Review/Apply/history limits",
+      "Grand30-minute wall cap"
+    ],
+    "focusedChecks": {
+      "workflowTests": 4,
+      "imageryNodeTests": 60,
+      "skipped": 0,
+      "todo": 0,
+      "browsers": {
+        "chromium": {
+          "imageryMs": 6721,
+          "courtyardMs": 6492
+        },
+        "firefox": {
+          "imageryMs": 7922,
+          "courtyardMs": 9382
+        }
+      },
+      "browserErrors": 0
+    }
+  }
 }

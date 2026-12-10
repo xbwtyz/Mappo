@@ -1,3 +1,7 @@
+## Qualification wall-time amendment — owner requested 2026-12-10
+
+The owner requested lifting the CI time window. Native qualification Node/browser jobs now have30-minute wall-time caps (Grand remains30); planner/aggregate remain5. Preserve all39 test workers, every existing test and strict same-source/run/attempt receipts. RP-10 per-scenario900-second guards, individual browser action timeouts, application capacities and Review/Apply/history work limits remain unchanged. This supersedes older15-minute job-cap preservation statements only for these qualification jobs; it does not approve later Canvas batches.
+
 ## Royal Canvas RCV-03 — owner approved 2026-12-10
 
 The owner approved RCV-03: built-in procedural ground, deterministic world anchoring, inward transitions, and paint/region integration. Ground detail is optional/session-local; Physical view and the technical fallback retain their original appearance. New authored save fields, capacity increases, physical-world changes, GPU/animation and later batches remain excluded. Preserve all existing tests, immutable historical hashes,39 workers and900-second browser deadline. Legacy renderer parity explicitly exercises the public Ground detail-off control; new ground gets its own additive same-source browser receipts in the existing API lanes.

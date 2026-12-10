@@ -65,3 +65,14 @@ Three samples per path; not a threshold pass or a controlled cross-browser speed
 Raw receipts and timings are retained under `docs/development/metrics/royal-canvas-rcv03-*.json`. Exact candidate identity is in [royal-canvas-rcv03-candidate.json](../metrics/royal-canvas-rcv03-candidate.json). The diagnostic artifact contains test probes and is separate from the unchanged dependency-free production build process.
 
 Full hosted qualification and owner visual acceptance remain pending until independently verified. No RCV-04 work is authorized by this record; the recommended next review is Royal Waters after assessing this ground appearance and current CI.
+
+
+## Qualification correction and owner-requested CI window
+
+Initial source `f36edd560c46ee877df0593bbb0d5097809ad2f7`, [run48631182802](https://github.com/xbwtyz/Mappo/actions/runs/48631182802), passed all16 Node shards. Both current-law browser lanes failed around4m20s: transparent artwork correctly revealed procedural ground, while the old test demanded flat `[230,229,216,255]`. These were assertion failures, not timeouts. Source audit found the same old-color assumption in courtyard clipping. Other hosted work was still running at inspection; this is not a full qualification pass.
+
+As in owner-cited `d60665a`, preserve the historical reference while giving the current presentation an independent oracle. Transparent facade now compares to the identical world coordinate with the triangle undone; redo must restore the logical project. Courtyard clipping compares to ground sampled before attaching artwork. Both exact old flat-color assertions remain and exercise the public Ground detail-off control. Picking, geometry, all transactions, history, Save/Open and work-budget assertions remain. No runtime/build seal changes.
+
+The owner requested lifting the CI time window. Native Node/browser qualification job wall caps change15 to30 minutes; Grand stays30, planning/aggregation stay5. This bound prevents indefinitely hung jobs and caps runner use; it is not an application capacity. Extra job time covers setup and several retained campaigns. All39 workers and strict same-source/run/build/attempt acceptance remain. RP-10 scenario acceptance remains900 seconds and individual browser actions remain15 seconds. This workflow change cannot extend already-running jobs; the next exact-source gate gets the new window.
+
+Focused validation: four selected workflow/concurrency tests passed; all60 imagery Node tests passed with0 skipped/TODO. Both imagery and courtyard browser witnesses passed directly in Chromium (6.721s/6.492s) and Firefox (7.922s/9.382s), with0 page errors. Full corrected-source hosted qualification remains mandatory and pending.
