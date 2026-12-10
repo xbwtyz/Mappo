@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "campaign": "RP-10",
+  "qualification": false,
+  "status": "candidate-local-checks-hosted-qualification-pending",
+  "baselineSha256": "a5c6fbd89204f581c2b24b4f04b45a673b0731b632bdd10b8f2a3a6032124bf2",
+  "candidate": {
+    "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
+    "bytes": 1571410
+  },
+  "scope": "Owner-approved conservative viewport rejection in existing renderer only; all budgets unchanged; Canvas paused"
+}

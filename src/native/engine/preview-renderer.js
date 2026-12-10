@@ -249,9 +249,26 @@ function nwWaterGroundBuffer(ctx){
 
 export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null,entities=[]){
  const xy=p=>nwWorldToScreen(p,camera,width,height);
+ // Only discard ordinary submissions whose complete visual bounds miss the view.
+ // Keep the full plan for picking/validation and keep overlays, water composition
+ // and artwork on their existing paths. Uncertain bounds always draw.
+ let cullOrdinary=true;
+ const viewport={x0:camera.x-width/(2*camera.zoom),x1:camera.x+width/(2*camera.zoom),
+  y0:camera.y-height/(2*camera.zoom),y1:camera.y+height/(2*camera.zoom)};
+ function offscreen(points,radius){
+  if(!cullOrdinary||!points.length||!Number.isFinite(radius)||radius<0||
+     ![viewport.x0,viewport.x1,viewport.y0,viewport.y1].every(Number.isFinite))return false;
+  const b=nwPaletteRenderBounds(points);
+  return [b.x0,b.x1,b.y0,b.y1].every(Number.isFinite)&&
+   (b.x1+radius<viewport.x0||b.x0-radius>viewport.x1||b.y1+radius<viewport.y0||b.y0-radius>viewport.y1);
+ }
+ function offscreenArea(a){
+  // A miter may reach farther than half a pixel. Overestimate its extent.
+  return a.kind!=='waterBody'&&offscreen(a.polygons.flatMap(p=>[...p.outer,...p.holes.flat()]),(Math.max(1,ctx.miterLimit||10)+2)/camera.zoom);
+ }
  function ring(points){const p=xy(points[0]);ctx.moveTo(p.x,p.y);for(let i=1;i<points.length;i++){const q=xy(points[i]);ctx.lineTo(q.x,q.y);}ctx.closePath();}
- function area(a,fill,stroke){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.fillStyle=fill;ctx.fill('evenodd');if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}}
- function line(a,stroke){ctx.beginPath();const p=xy(a.points[0]);ctx.moveTo(p.x,p.y);for(const v of a.points.slice(1)){const q=xy(v);ctx.lineTo(q.x,q.y);}ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(.5,a.width*camera.zoom);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
+ function area(a,fill,stroke){if(offscreenArea(a)){ctx.beginPath();ctx.fillStyle=fill;if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;}return;}ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.fillStyle=fill;ctx.fill('evenodd');if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}}
+ function line(a,stroke){if(offscreen(a.points,Math.max(.25/camera.zoom,a.width/2)+2/camera.zoom)){ctx.beginPath();ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(.5,a.width*camera.zoom);ctx.lineCap='round';ctx.lineJoin='round';return;}ctx.beginPath();const p=xy(a.points[0]);ctx.moveTo(p.x,p.y);for(const v of a.points.slice(1)){const q=xy(v);ctx.lineTo(q.x,q.y);}ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(.5,a.width*camera.zoom);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
  function bridgeDeck(a){const colors={wood:['#705444','#d8bc86'],stone:['#666965','#c3c6bf'],iron:['#344751','#8da4ae']}[a.appearance??'wood'];line(a,colors[0]);line({...a,width:Math.max(.01,a.width-Math.min(1,a.width*.3))},colors[1]);}
  const styles=nwPaletteRenderIndex(palette),worldOrigin=xy({x:0,y:0}),paletteMeter=styles?.regions.size?nwCreateStructureMeter():null;
  const regionShapes=new Map(),waterKinds=new Map(),incident=new Map();
@@ -304,12 +321,16 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
   return styles?.objects.get(id)?.get(slot)??style;
  }
  function paletteLine(record,slot,neutral){
+  const edgeSlot=slot.replace('.surface','.edge'),explicit=styles?.objects.get(record.id)?.get(edgeSlot);
+  const edges=explicit?[explicit]:[styles?.city.get(edgeSlot),...(styles?.regions.get(edgeSlot)??[]).map(mask=>mask.style)];
+  let radius=Math.max(.25/camera.zoom,record.width/2);
+  for(const style of edges){const edge=style?.recipe.edge;if(edge)radius=Math.max(radius,record.width/2+(edge.side==='outside'?edge.width:edge.side==='center'?edge.width/2:0));}
+  if(offscreen(record.points,radius+2/camera.zoom)){line(record,neutral);return;}
   line(record,neutral);
   styleSurface(slot,record.id,record.points,record.width/2,(style,replace)=>{
    if(replace)line(record,neutral);
    nwPaintRoadMaterial(ctx,record,style,xy,camera.zoom,line);
   });
-  const edgeSlot=slot.replace('.surface','.edge');
   styleSurface(edgeSlot,record.id,record.points,record.width/2,(style)=>{
    nwPaintRoadEdge(ctx,record,style,xy,camera.zoom);
   });
@@ -323,6 +344,7 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
  for(const mask of styles?.regions.get('ground.fill')??[]){
   const shape=regionShapes.get(mask.id);
   if(!shape)continue;
+  if(offscreenArea(shape.area))continue;
   area(shape.area,'#c4ccb2','#a2ad92');
   clipped(shape.area,()=>nwDrawPaletteMaterial(ctx,mask.style,0,0,width,height,worldOrigin,camera.zoom));
  }
@@ -420,6 +442,7 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
  for(const j of plan.junctions){
   const p=xy(j.position);
   const radius=styles?Math.max(4.5,...(incident.get(j.id)??[]).map(road=>road.width*camera.zoom/2)):Math.max(4.5,Math.min(6,camera.zoom*.4));
+  if(offscreen([j.position],(radius+2)/camera.zoom)){ctx.beginPath();ctx.fillStyle='#818e79';ctx.strokeStyle='#46574a';ctx.lineWidth=1;continue;}
   const circle=()=>{ctx.beginPath();ctx.arc(p.x,p.y,radius,0,2*Math.PI);};
   const fill=color=>{circle();ctx.fillStyle=color;ctx.fill();};
   fill('#818e79');
@@ -442,6 +465,8 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
   }
   circle();ctx.strokeStyle='#46574a';ctx.lineWidth=1;ctx.stroke();
  }
+ // Preserve the existing selected, hovered and live overlay paths verbatim.
+ cullOrdinary=false;
  function outline(ids,color,inner,weight){
   for(const a of plan.areas)if(ids.has(a.id)){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();}
   for(const records of [plan.roads,plan.paths])for(const l of records)if(ids.has(l.id)){line({...l,width:l.width+2*(weight-1)/camera.zoom},color);if(l.kind==='bridgeSpan')bridgeDeck(l);else if(styles)paletteLine(l,records===plan.roads?'road.surface':'path.surface',inner);else line(l,inner);}

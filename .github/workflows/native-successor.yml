@@ -110,7 +110,7 @@ jobs:
       MAPPO_BROWSER_LANE: ${{ matrix.lane }}
     strategy:
       fail-fast: false
-      max-parallel: 13
+      max-parallel: 23
       matrix:
         lane: ${{ fromJSON(needs.plan.outputs.browser_matrix) }}
     runs-on: ubuntu-24.04
@@ -153,7 +153,7 @@ jobs:
           case "$MAPPO_BROWSER_LANE" in
             scout) MAPPO_INACTIVE_TWO_K_OFFLOAD=1 node scripts/development/native-browser-scout.mjs ;;
             inactive-chromium|inactive-firefox) node scripts/development/native-inactive-browser-worker.mjs "$MAPPO_BROWSER_LANE" ;;
-            current-*) node scripts/development/native-current-worker.mjs "$MAPPO_BROWSER_LANE" ;;
+            current-*|palette-rp10-*) node scripts/development/native-current-worker.mjs "$MAPPO_BROWSER_LANE" ;;
             native-f-*) node scripts/development/native-inactive-browser-worker.mjs "$MAPPO_BROWSER_LANE" ;;
             coronation-chromium-*|coronation-firefox-*) node scripts/development/native-inactive-browser-worker.mjs "$MAPPO_BROWSER_LANE" ;;
             *) exit 1 ;;

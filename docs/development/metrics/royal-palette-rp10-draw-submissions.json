@@ -1,0 +1,14 @@
+{
+  "kind": "RP10 draw submission audit",
+  "qualification": false,
+  "inputSha256": "070dc60da3ec7fb365b0dc90e4c039f1b10ea0bcaed4ba9cefaa056ac4e2641e",
+  "counts": {
+    "stroke": 11143,
+    "fill": 6193,
+    "patterns": 3675,
+    "offscreenStroke": 11066,
+    "offscreenFill": 6169
+  },
+  "offscreenShare": 0.994173973234887,
+  "limitations": "Unclipped path-bounds submission counts in a non-raster fake context, including auxiliary buffers. Not proof of GPU time, rendered pixel equivalence, compositor performance or a safe culling implementation."
+}

@@ -1,0 +1,288 @@
+{
+  "version": 1,
+  "campaign": "RP-10",
+  "status": "renderer-repair-implemented-current-browser-preflight-pending",
+  "qualification": false,
+  "baselineSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+  "runtimeBaselineSource": "e3005d0ae1e0ebcded5008e1795f6f572e99ca9b",
+  "candidateBuild": {
+    "source": null,
+    "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
+    "bytes": 1571410,
+    "stage": "NW-09 development preview"
+  },
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "architecture": "x64"
+  },
+  "invariants": {
+    "runtimeChanged": true,
+    "testsRemoved": 0,
+    "limitsChanged": false,
+    "canvasPaused": true
+  },
+  "admission": [
+    {
+      "scene": "village",
+      "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+      "counts": {
+        "buildings": 13,
+        "entities": 69,
+        "relations": 0
+      },
+      "work": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 14963,
+        "remaining": 5985037
+      },
+      "bytes": 21428
+    },
+    {
+      "scene": "connected",
+      "inputSha256": "070dc60da3ec7fb365b0dc90e4c039f1b10ea0bcaed4ba9cefaa056ac4e2641e",
+      "counts": {
+        "buildings": 2048,
+        "entities": 8248,
+        "relations": 8448
+      },
+      "work": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 2758178,
+        "remaining": 3241822
+      },
+      "bytes": 4413527
+    },
+    {
+      "scene": "sparse",
+      "inputSha256": "614a0526f4d9c9f81fffd05201b15d07ff5044f403bc4af07fecae0b5d9de994",
+      "counts": {
+        "buildings": 2048,
+        "entities": 8248,
+        "relations": 8448
+      },
+      "work": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 2825950,
+        "remaining": 3174050
+      },
+      "bytes": 4426875
+    },
+    {
+      "scene": "irregular",
+      "inputSha256": "e7f6167137b43b1e0db142c7dd84a29044bf3511dbeabec9f98a94f7836d83dc",
+      "counts": {
+        "buildings": 2048,
+        "entities": 8248,
+        "relations": 8448
+      },
+      "work": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 2758669,
+        "remaining": 3241331
+      },
+      "bytes": 4413598
+    },
+    {
+      "profile": "P1",
+      "status": "admitted",
+      "inputSha256": "6bbefb3e8d908d3eef26b8315101d09e2d8848a03b936899aa471bd539af1267",
+      "bytes": 18211875,
+      "work": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 601788,
+        "remaining": 5398212
+      },
+      "openMs": 783.1393539999999
+    },
+    {
+      "profile": "P2",
+      "status": "admitted",
+      "inputSha256": "99f53dfd062721e837f977cead96e9c542da88d737aea18f92fb8c86dd5ceb50",
+      "bytes": 19504443,
+      "work": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 643531,
+        "remaining": 5356469
+      },
+      "openMs": 865.674779
+    },
+    {
+      "profile": "P3",
+      "status": "admitted",
+      "inputSha256": "245100482872ebd81a450685e9d593e0375340140153d00131a985e05712e037",
+      "bytes": 1137249,
+      "work": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 309871,
+        "remaining": 5690129
+      },
+      "openMs": 276.47013399999923
+    }
+  ],
+  "firstTransactions": [
+    {
+      "scene": "village",
+      "buildings": 13,
+      "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+      "packInstall": true,
+      "physicalExact": true,
+      "undoRedo": true,
+      "saveAdmission": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 17842,
+        "remaining": 5982158
+      }
+    },
+    {
+      "scene": "connected",
+      "buildings": 2048,
+      "inputSha256": "070dc60da3ec7fb365b0dc90e4c039f1b10ea0bcaed4ba9cefaa056ac4e2641e",
+      "packInstall": true,
+      "physicalExact": true,
+      "undoRedo": true,
+      "saveAdmission": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 2764777,
+        "remaining": 3235223
+      }
+    },
+    {
+      "scene": "sparse",
+      "buildings": 2048,
+      "inputSha256": "614a0526f4d9c9f81fffd05201b15d07ff5044f403bc4af07fecae0b5d9de994",
+      "packInstall": true,
+      "physicalExact": true,
+      "undoRedo": true,
+      "saveAdmission": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 2835438,
+        "remaining": 3164562
+      }
+    },
+    {
+      "scene": "irregular",
+      "buildings": 2048,
+      "inputSha256": "e7f6167137b43b1e0db142c7dd84a29044bf3511dbeabec9f98a94f7836d83dc",
+      "packInstall": true,
+      "physicalExact": true,
+      "undoRedo": true,
+      "saveAdmission": {
+        "success": true,
+        "limit": 6000000,
+        "spent": 2765268,
+        "remaining": 3234732
+      }
+    }
+  ],
+  "pressureEdits": [
+    {
+      "palettePixels": 1000000,
+      "physicalResourcePixels": 512,
+      "totalDecodedPixels": 1000512,
+      "inputSha256": "bbe53756b41ca9c8a8aa3ba8cf29c71cd9852786e3234af46e16544b6663d7ab",
+      "archiveBytes": 5359910,
+      "beforePaletteBytes": 5338448,
+      "afterPaletteBytes": 5338450,
+      "historyRequiredBytes": 10676898,
+      "historyByteLimit": 16777216,
+      "reviewLimit": 2000000,
+      "applyLimit": 4000000,
+      "independentAdmissionLimit": 6000000,
+      "outcome": "applied",
+      "historyReplay": true,
+      "saveAdmission": true
+    },
+    {
+      "palettePixels": 1500000,
+      "physicalResourcePixels": 512,
+      "totalDecodedPixels": 1500512,
+      "inputSha256": "a67aa7876fd31a0c80d05ac06ea390d9559a2f5546143c7e6186796d3a5bcb03",
+      "archiveBytes": 8028813,
+      "beforePaletteBytes": 8007351,
+      "afterPaletteBytes": 8007353,
+      "historyRequiredBytes": 16014704,
+      "historyByteLimit": 16777216,
+      "reviewLimit": 2000000,
+      "applyLimit": 4000000,
+      "independentAdmissionLimit": 6000000,
+      "outcome": "applied",
+      "historyReplay": true,
+      "saveAdmission": true
+    },
+    {
+      "palettePixels": 1600000,
+      "physicalResourcePixels": 512,
+      "totalDecodedPixels": 1600512,
+      "inputSha256": "01f5ba2c99d446b878ad7d4f3c2d7a4890e0c4e07f9aad9e979a0f48f4d724b3",
+      "archiveBytes": 8562539,
+      "beforePaletteBytes": 8541077,
+      "afterPaletteBytes": 8541079,
+      "historyRequiredBytes": 17082156,
+      "historyByteLimit": 16777216,
+      "reviewLimit": 2000000,
+      "applyLimit": 4000000,
+      "independentAdmissionLimit": 6000000,
+      "outcome": "refused",
+      "stage": "apply",
+      "diagnostic": {
+        "version": 1,
+        "code": "RESOURCE_EXHAUSTED",
+        "category": "resource",
+        "message": "History capacity exceeded",
+        "affectedRecordIds": [],
+        "recoverability": "none"
+      },
+      "acceptedStateExact": true,
+      "historyExact": true
+    },
+    {
+      "palettePixels": 3407360,
+      "physicalResourcePixels": 512,
+      "totalDecodedPixels": 3407872,
+      "inputSha256": "ad9475aa9db0d260fc31ceb1f8c350c9848e038c6681d384a8fa9655219f43a2",
+      "archiveBytes": 18209415,
+      "beforePaletteBytes": 18187953,
+      "afterPaletteBytes": 18187955,
+      "historyRequiredBytes": 36375908,
+      "historyByteLimit": 16777216,
+      "reviewLimit": 2000000,
+      "applyLimit": 4000000,
+      "independentAdmissionLimit": 6000000,
+      "outcome": "refused",
+      "stage": "review",
+      "diagnostic": {
+        "version": 1,
+        "code": "RESOURCE_EXHAUSTED",
+        "category": "resource",
+        "message": "Native world structure: work exhausted",
+        "affectedRecordIds": [],
+        "recoverability": "none",
+        "work": {
+          "spent": 1458734,
+          "budget": 2000000
+        }
+      },
+      "acceptedStateExact": true,
+      "historyExact": true
+    }
+  ],
+  "openIssues": [
+    "Isolated revised Chromium connected journey completed in1353390.863ms, beyond900000ms. It is timing evidence only; later intent-oracle changes require new producer-bound evidence. Owner subsequently approved bounded renderer repair. This preceding result has no repaired-candidate qualification credit.",
+    "P1 expected-positive opacity edit is not feasible at the proposed near-pixel load: Review exhausts unchanged work; lower load also reveals the independent16MiB history-entry ceiling.",
+    "Owner approved: retain all limits; qualify editable pressure at1.5M Palette pixels, and high-load admission/recovery plus atomic edit refusal. Ordinary expected-positive actions remain mandatory.",
+    "P1 initial draft conflated shared budget with cross-domain resource identity: building/stamp resources are shared physically; Palette resources are collection-local and counted separately. Explicit accounting must replace a claim of automatic cross-domain deduplication.",
+    "Updated admitted galleries are connected to the main road graph; the RP-10 fixture test independently traverses every road junction. Sparse describes geographical layout, not an invented connectivity guarantee.",
+    "Browser journeys, supplemental/pressure browser coverage, mandatory receipt integration, timing/scheduling preflight and full exact-candidate CI remain unqualified."
+  ]
+}

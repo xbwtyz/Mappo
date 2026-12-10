@@ -22,6 +22,7 @@ export const SUCCESSOR_NATIVE=Object.freeze([
   'tests/native-hands-on.test.js',
   'tests/native-imagery.test.js',
   'tests/native-law-ii.test.js',
+  'tests/native-palette-rp10.test.js',
   'tests/native-palette.test.js',
   'tests/native-preview-diagnostics.test.js',
   'tests/native-preview-handles.test.js',

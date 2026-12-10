@@ -10,7 +10,7 @@ Native Schema 12 city generation and editing, version 0.4.0-dev. This is a devel
 - [Creator’s Handbook](docs/reference/palette/1/creator/README.md) · [Palette specification](docs/reference/PALETTE_FORMAT.md)
 - [Native source](src/native/) · [Native editor handbook](docs/guides/native-editor.md) · [Manual QA](docs/guides/native-inspection.md) · [Public API 0.58.0](docs/api/0.58.0/reference.md) · [Renaissance](docs/plans/0.4x/royal-renaissance.md) · [Housekeeping](docs/plans/0.4x/operation-housekeeping.md)
 
-Routine pushes use change-relevant Fast Change Checks and Security Sentinel, with automatic full escalation for sensitive or unaccounted changes. Completed authorized campaigns use `[native-batch]` for all16 Node shards, all13 existing browser lanes and the exact same-run aggregate. Browser parallelism and timeouts remain unchanged. Grand remains separately opt-in.
+Routine pushes use change-relevant Fast Change Checks and Security Sentinel, with automatic full escalation for sensitive or unaccounted changes. Completed authorized campaigns use `[native-batch]` for all16 Node shards, all23 browser lanes (the13 retained lanes plus10 dedicated RP-10 lanes) and the exact same-run aggregate. Browser max-parallel is23 under the approved39-worker schedule; per-job timeouts remain unchanged. Grand remains separately opt-in.
 
 ## Archive and release boundaries
 

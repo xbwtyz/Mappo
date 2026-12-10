@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "kind": "royal-palette-rp10-local-progress",
+  "qualification": false,
+  "status": "local-preflight-passed-exact-head-hosted-qualification-pending",
+  "sourceBaseline": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+  "runtimeChanged": true,
+  "canvasPaused": true,
+  "candidate": {
+    "source": null,
+    "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
+    "bytes": 1571410,
+    "stage": "NW-09 development preview"
+  },
+  "workers": {
+    "node": 16,
+    "retainedBrowser": 13,
+    "dedicatedRp10Browser": 10,
+    "total": 39
+  },
+  "localPrimary": [
+    {
+      "engine": "chromium",
+      "scene": "village",
+      "elapsedMs": 53121.108219,
+      "producerSha256": "ee40f11533dfcab24ea9839e59c9155a4b8d7bd1e121737f50182a67cbe80407",
+      "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+      "sourceActions": 30,
+      "destinationActions": 4,
+      "fullHistory": true,
+      "saveOpen": true,
+      "panRoutes": 4
+    },
+    {
+      "engine": "firefox",
+      "scene": "village",
+      "elapsedMs": 50323.648796999994,
+      "producerSha256": "ee40f11533dfcab24ea9839e59c9155a4b8d7bd1e121737f50182a67cbe80407",
+      "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+      "sourceActions": 30,
+      "destinationActions": 4,
+      "fullHistory": true,
+      "saveOpen": true,
+      "panRoutes": 4
+    },
+    {
+      "engine": "chromium",
+      "scene": "connected",
+      "elapsedMs": 308062.99352899997,
+      "producerSha256": "ee40f11533dfcab24ea9839e59c9155a4b8d7bd1e121737f50182a67cbe80407",
+      "inputSha256": "070dc60da3ec7fb365b0dc90e4c039f1b10ea0bcaed4ba9cefaa056ac4e2641e",
+      "sourceActions": 30,
+      "destinationActions": 4,
+      "fullHistory": true,
+      "saveOpen": true,
+      "panRoutes": 4
+    }
+  ],
+  "localSupplements": [
+    {
+      "engine": "chromium",
+      "elapsedMs": 247246.709811,
+      "pressure": 4,
+      "negatives": 13,
+      "visualDprZoomRows": 6,
+      "physicalEdits": 2,
+      "originalRendererComparisons": 16
+    },
+    {
+      "engine": "firefox",
+      "elapsedMs": 313601.696832,
+      "pressure": 4,
+      "negatives": 13,
+      "visualDprZoomRows": 6,
+      "physicalEdits": 2,
+      "originalRendererComparisons": 16
+    }
+  ],
+  "checks": [
+    {
+      "scope": "final RP-10 fixture, receipt, schedule, report and renderer checks",
+      "passed": 14,
+      "failed": 0
+    },
+    {
+      "scope": "retained Palette, imagery and expanded RP-10 cohort before final harness-only corrections",
+      "passed": 119,
+      "failed": 0
+    },
+    {
+      "scope": "existing build identity and substitution rejection with retained original reference",
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "pending": [
+    "Exact committed push-range planner verification before push",
+    "Full same-run39-worker qualification including remaining five large primary journeys",
+    "Owner hands-on visual review and campaign acceptance"
+  ],
+  "measurementScope": "Absolute local timings including harness overhead; concurrent diagnostic processes occurred. Earlier overview/canceled prototypes are not equivalent workload speedup controls and receive no qualification credit."
+}

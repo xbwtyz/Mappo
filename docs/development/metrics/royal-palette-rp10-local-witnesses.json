@@ -1,0 +1,5948 @@
+{
+  "version": 1,
+  "qualification": false,
+  "scope": "Local headless witnesses on the repaired standalone, source=null; no hosted same-run qualification credit. Remaining five large primary journeys are required in CI.",
+  "candidate": {
+    "source": null,
+    "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
+    "bytes": 1571410,
+    "stage": "NW-09 development preview"
+  },
+  "primary": [
+    {
+      "version": 1,
+      "kind": "royal-palette-rp10-primary",
+      "source": null,
+      "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
+      "bytes": 1571410,
+      "stage": "NW-09 development preview",
+      "producerSha256": "ee40f11533dfcab24ea9839e59c9155a4b8d7bd1e121737f50182a67cbe80407",
+      "engine": "chromium",
+      "scene": "village",
+      "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+      "runId": null,
+      "attempt": null,
+      "offline": true,
+      "errors": [],
+      "network": [],
+      "environment": {
+        "browserVersion": "141.0.7390.37",
+        "headless": true,
+        "node": "v24.22.3",
+        "platform": "linux",
+        "release": "6.18.64",
+        "architecture": "x64",
+        "cpuModel": "AMD EPYC 7763 64-Core Processor",
+        "logicalCpus": 9,
+        "totalMemoryBytes": 10451402752,
+        "dpr": 1,
+        "viewport": [
+          1800,
+          1100
+        ]
+      },
+      "proofs": [
+        {
+          "action": "A01",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 6641,
+            "remaining": 1993359
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 27364,
+            "remaining": 3972636
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 17842,
+            "remaining": 5982158
+          },
+          "nodeReviewMs": 10.439884000000347,
+          "nodeApplyMs": 17.443766999999752,
+          "independentMs": 9.976852999999664,
+          "hostMs": 664.1739029999999,
+          "contentSha256": "ca3de43e18d25d804c32e904cb49bc731b6257885d2d862c09ec6ce12bc1fd1c",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 1,
+            "regionalLayers": 0,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 21,
+            "totalDecodedPixels": 9216,
+            "physicalPixels": 512,
+            "combinedRecords": 90,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 18
+          },
+          "historyBytes": 48757,
+          "archiveBytes": 70241
+        },
+        {
+          "action": "A02",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 11390,
+            "remaining": 1988610
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 29916,
+            "remaining": 3970084
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18597,
+            "remaining": 5981403
+          },
+          "nodeReviewMs": 19.672891999999592,
+          "nodeApplyMs": 46.059910999999374,
+          "independentMs": 28.538735999999517,
+          "hostMs": 648.8438879999999,
+          "contentSha256": "209d9ccfe7560eda4dad94362d458ef74587afef3efa9b9b7b7f766ba47a9b2b",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 0,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 28,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 97,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 158690,
+          "archiveBytes": 82668
+        },
+        {
+          "action": "A03",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 12768,
+            "remaining": 1987232
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 30777,
+            "remaining": 3969223
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18864,
+            "remaining": 5981136
+          },
+          "nodeReviewMs": 6.5324970000001485,
+          "nodeApplyMs": 19.174098999999842,
+          "independentMs": 26.229795000000195,
+          "hostMs": 559.8616380000003,
+          "contentSha256": "9f108552dc8963ebc5c3c3912e8a0e40266544c001a04b0335e1be89accd347e",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 0,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 29,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 98,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 282779,
+          "archiveBytes": 84397
+        },
+        {
+          "action": "A04",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13202,
+            "remaining": 1986798
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31010,
+            "remaining": 3968990
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18930,
+            "remaining": 5981070
+          },
+          "nodeReviewMs": 18.647954000000027,
+          "nodeApplyMs": 38.75998000000072,
+          "independentMs": 16.341200000000754,
+          "hostMs": 613.5559309999999,
+          "contentSha256": "6fd35b0dd123d6af1ba80c65b97d57da5ee8644daf73a68ccf2021989a08b07e",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 0,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 30,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 99,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 408830,
+          "archiveBytes": 84630
+        },
+        {
+          "action": "A05",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13348,
+            "remaining": 1986652
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31112,
+            "remaining": 3968888
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18962,
+            "remaining": 5981038
+          },
+          "nodeReviewMs": 6.766575999999986,
+          "nodeApplyMs": 19.580338000000665,
+          "independentMs": 9.128075999999965,
+          "hostMs": 548.9121210000003,
+          "contentSha256": "e903e169430ae0cb75bc88b57525b9a715184e2a782a2170ada60f8fe68d5ffa",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 1,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 31,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 100,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 535285,
+          "archiveBytes": 84826
+        },
+        {
+          "action": "A06",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13445,
+            "remaining": 1986555
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31209,
+            "remaining": 3968791
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18992,
+            "remaining": 5981008
+          },
+          "nodeReviewMs": 3.8872959999998784,
+          "nodeApplyMs": 9.93757100000039,
+          "independentMs": 10.722670000000107,
+          "hostMs": 680.778166,
+          "contentSha256": "49565d066c61dfc3322c46a0d3e89eef0e63d9c8e7fc6d4857f468ffe55c8bdd",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 32,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 101,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 662079,
+          "archiveBytes": 84994
+        },
+        {
+          "action": "A07",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13477,
+            "remaining": 1986523
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31210,
+            "remaining": 3968790
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18992,
+            "remaining": 5981008
+          },
+          "nodeReviewMs": 8.340331000000333,
+          "nodeApplyMs": 13.015972000000147,
+          "independentMs": 8.833263000000443,
+          "hostMs": 689.6759079999993,
+          "contentSha256": "42b4237f5a69ee30f889ad1280e48c1e9d49e2cc32aa9807ff07fe60a6946541",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 32,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 101,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 789041,
+          "archiveBytes": 84994
+        },
+        {
+          "action": "A08",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13514,
+            "remaining": 1986486
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31266,
+            "remaining": 3968734
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19008,
+            "remaining": 5980992
+          },
+          "nodeReviewMs": 8.560342999999193,
+          "nodeApplyMs": 11.242091000000073,
+          "independentMs": 5.555979999999181,
+          "hostMs": 679.1751839999997,
+          "contentSha256": "81125d4ad4174045f656e27332045d30fd503bcd29dc855d3d438f26cb77fd4c",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 32,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 101,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 916109,
+          "archiveBytes": 85100
+        },
+        {
+          "action": "A09",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13568,
+            "remaining": 1986432
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31321,
+            "remaining": 3968679
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19025,
+            "remaining": 5980975
+          },
+          "nodeReviewMs": 5.257359999999608,
+          "nodeApplyMs": 12.035566999998991,
+          "independentMs": 7.25672300000042,
+          "hostMs": 479.40680299999985,
+          "contentSha256": "003cf5e8817676df387e053468ab692994ca1b7a5fb8305e1271e2a1a84322eb",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 32,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 101,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1043393,
+          "archiveBytes": 85210
+        },
+        {
+          "action": "A10",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13650,
+            "remaining": 1986350
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31418,
+            "remaining": 3968582
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19055,
+            "remaining": 5980945
+          },
+          "nodeReviewMs": 4.8680420000000595,
+          "nodeApplyMs": 10.402511000000231,
+          "independentMs": 7.167826000000787,
+          "hostMs": 939.0847450000001,
+          "contentSha256": "bc4559a00362cd9ac98802f731fa2a1497bd9a18a5c2894cd129f55f31325f57",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 0,
+            "plannedRecords": 33,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 102,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1170955,
+          "archiveBytes": 85378
+        },
+        {
+          "action": "A11",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13619,
+            "remaining": 1986381
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31323,
+            "remaining": 3968677
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19025,
+            "remaining": 5980975
+          },
+          "nodeReviewMs": 4.203819000000294,
+          "nodeApplyMs": 15.231401999999434,
+          "independentMs": 7.600965999999971,
+          "hostMs": 410.66862799999944,
+          "contentSha256": "003cf5e8817676df387e053468ab692994ca1b7a5fb8305e1271e2a1a84322eb",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 32,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 101,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1298517,
+          "archiveBytes": 85210
+        },
+        {
+          "action": "A12",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13650,
+            "remaining": 1986350
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31420,
+            "remaining": 3968580
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19055,
+            "remaining": 5980945
+          },
+          "nodeReviewMs": 4.602163999999902,
+          "nodeApplyMs": 7.660256999999547,
+          "independentMs": 5.0841959999997925,
+          "hostMs": 906.3402940000014,
+          "contentSha256": "bc4559a00362cd9ac98802f731fa2a1497bd9a18a5c2894cd129f55f31325f57",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 0,
+            "plannedRecords": 33,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 102,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1426079,
+          "archiveBytes": 85378
+        },
+        {
+          "action": "A13",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 14104,
+            "remaining": 1985896
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 32010,
+            "remaining": 3967990
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19314,
+            "remaining": 5980686
+          },
+          "nodeReviewMs": 6.63482600000134,
+          "nodeApplyMs": 17.781354999999166,
+          "independentMs": 19.201297000001432,
+          "hostMs": 1305.6573740000003,
+          "contentSha256": "efd2338a8a5ca03cf66a44901ae1d4f71cb45153eb682107387758b41b9fef0c",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 1,
+            "plannedRecords": 35,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 104,
+            "relationships": 0,
+            "paintOperations": 1,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1554260,
+          "archiveBytes": 85853
+        },
+        {
+          "action": "A14",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 14483,
+            "remaining": 1985517
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 32284,
+            "remaining": 3967716
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19475,
+            "remaining": 5980525
+          },
+          "nodeReviewMs": 5.494424000000436,
+          "nodeApplyMs": 13.064661000000342,
+          "independentMs": 4.985101000000213,
+          "hostMs": 952.2329709999995,
+          "contentSha256": "1d62c4ed863d5c6463f94c63f8c406de07bba47f90be7dd352ee7b13d23ece38",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 1,
+            "plannedRecords": 35,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 104,
+            "relationships": 0,
+            "paintOperations": 1,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1682965,
+          "archiveBytes": 85926
+        },
+        {
+          "action": "A15",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 14810,
+            "remaining": 1985190
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 32623,
+            "remaining": 3967377
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19683,
+            "remaining": 5980317
+          },
+          "nodeReviewMs": 4.665071999999782,
+          "nodeApplyMs": 15.756761999999071,
+          "independentMs": 8.786085000001549,
+          "hostMs": 1105.3416500000003,
+          "contentSha256": "ee4563b6e365d9b236a34ef3901803c2b60fe2d2fb1d6190414de28bad24fd89",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 1,
+            "plannedRecords": 35,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 104,
+            "relationships": 0,
+            "paintOperations": 1,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1811834,
+          "archiveBytes": 86017
+        },
+        {
+          "action": "A16",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 14875,
+            "remaining": 1985125
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 32624,
+            "remaining": 3967376
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19682,
+            "remaining": 5980318
+          },
+          "nodeReviewMs": 5.404856000001018,
+          "nodeApplyMs": 8.19308600000295,
+          "independentMs": 8.535836999999447,
+          "hostMs": 420.429161,
+          "contentSha256": "c893543d7fc305d88da1ddb551837543a98717e6b753cc53b0bf841b60d67ce1",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 1,
+            "plannedRecords": 35,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 104,
+            "relationships": 0,
+            "paintOperations": 1,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1940792,
+          "archiveBytes": 86015
+        },
+        {
+          "action": "A17",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 14875,
+            "remaining": 1985125
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 32625,
+            "remaining": 3967375
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19682,
+            "remaining": 5980318
+          },
+          "nodeReviewMs": 7.5329190000011295,
+          "nodeApplyMs": 8.298893999999564,
+          "independentMs": 6.575467000002391,
+          "hostMs": 432.0458839999992,
+          "contentSha256": "c21b5df7fff0aeb98d1ed68afa6f2783038cc82ade3aee434c710c7600eb9ba4",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 1,
+            "plannedRecords": 35,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 104,
+            "relationships": 0,
+            "paintOperations": 1,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2069748,
+          "archiveBytes": 86015
+        },
+        {
+          "action": "A18",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 15063,
+            "remaining": 1984937
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 32916,
+            "remaining": 3967084
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19774,
+            "remaining": 5980226
+          },
+          "nodeReviewMs": 6.69134600000325,
+          "nodeApplyMs": 12.261772999998357,
+          "independentMs": 5.9180990000022575,
+          "hostMs": 1740.8145999999979,
+          "contentSha256": "a7ca57062b1d038e3ab4666477b19a4f31f0e98e5182882b8958649bb4eb7b8d",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 37,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 106,
+            "relationships": 0,
+            "paintOperations": 2,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2199052,
+          "archiveBytes": 86387
+        },
+        {
+          "action": "A19",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 15307,
+            "remaining": 1984693
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 33142,
+            "remaining": 3966858
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19843,
+            "remaining": 5980157
+          },
+          "nodeReviewMs": 7.297754999999597,
+          "nodeApplyMs": 11.639155999997456,
+          "independentMs": 87.89685499999905,
+          "hostMs": 1391.5672090000007,
+          "contentSha256": "ae4311e9c649efb8a122338004dd714ee7b54846814a1ca36f8ecf6c1331934d",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 38,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 107,
+            "relationships": 0,
+            "paintOperations": 3,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2328966,
+          "archiveBytes": 86649
+        },
+        {
+          "action": "A20",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 15500,
+            "remaining": 1984500
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 33322,
+            "remaining": 3966678
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19895,
+            "remaining": 5980105
+          },
+          "nodeReviewMs": 4.191445000000385,
+          "nodeApplyMs": 8.501646000000619,
+          "independentMs": 7.148621000000276,
+          "hostMs": 1142.6980030000013,
+          "contentSha256": "d39b3faa6b453d7e9e95c5f58150d58f96497b7e4c9125419955ff20709b30da",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 39,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 108,
+            "relationships": 0,
+            "paintOperations": 4,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2459308,
+          "archiveBytes": 86815
+        },
+        {
+          "action": "A21",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 15690,
+            "remaining": 1984310
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 33514,
+            "remaining": 3966486
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19955,
+            "remaining": 5980045
+          },
+          "nodeReviewMs": 9.615168000000267,
+          "nodeApplyMs": 9.542120000001887,
+          "independentMs": 6.783347000000504,
+          "hostMs": 662.7116350000033,
+          "contentSha256": "3543070e5139ca4c71fa505f2255c285831599480acb636c41ea05577fcbf2e2",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 40,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 109,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2590061,
+          "archiveBytes": 87060
+        },
+        {
+          "action": "A22",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 15753,
+            "remaining": 1984247
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 33511,
+            "remaining": 3966489
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19953,
+            "remaining": 5980047
+          },
+          "nodeReviewMs": 11.52851500000179,
+          "nodeApplyMs": 12.057628999998997,
+          "independentMs": 7.963465000000724,
+          "hostMs": 527.2638210000005,
+          "contentSha256": "fc1dafa7d47563cd08be0473637a86a4214d5b8b58bab0e2a0a1d96744cfdf68",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 40,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 109,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2721059,
+          "archiveBytes": 87060
+        },
+        {
+          "action": "A23",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 15904,
+            "remaining": 1984096
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 33744,
+            "remaining": 3966256
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 20019,
+            "remaining": 5979981
+          },
+          "nodeReviewMs": 6.397843999999168,
+          "nodeApplyMs": 12.75563499999771,
+          "independentMs": 7.2949139999982435,
+          "hostMs": 1006.9744580000006,
+          "contentSha256": "51b1b68ff190bfe7673b567e68bf706b15589da60f302a59723c5c0b5cab3b36",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 41,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 110,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2852294,
+          "archiveBytes": 87297
+        },
+        {
+          "action": "A24",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 17799,
+            "remaining": 1982201
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 36293,
+            "remaining": 3963707
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 20756,
+            "remaining": 5979244
+          },
+          "nodeReviewMs": 7.257154000002629,
+          "nodeApplyMs": 17.83345299999928,
+          "independentMs": 6.971987999997509,
+          "hostMs": 674.9968599999993,
+          "contentSha256": "7f89fd0b121e3367fe70876c37532fbbd2c64ca324e6ccd6725841db4fbc7390",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 42,
+            "totalDecodedPixels": 15360,
+            "physicalPixels": 512,
+            "combinedRecords": 111,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 3005742,
+          "archiveBytes": 109273
+        },
+        {
+          "action": "A25",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 18383,
+            "remaining": 1981617
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 36063,
+            "remaining": 3963937
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 20690,
+            "remaining": 5979310
+          },
+          "nodeReviewMs": 3.756541999999172,
+          "nodeApplyMs": 8.691157999997813,
+          "independentMs": 5.880015999999159,
+          "hostMs": 582.9815789999993,
+          "contentSha256": "e302df1a3a65a5de0f1cb32a57a75942d2559b2fe48770fbafc10cccb016b335",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 41,
+            "totalDecodedPixels": 15360,
+            "physicalPixels": 512,
+            "combinedRecords": 110,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 3180922,
+          "archiveBytes": 109029
+        },
+        {
+          "action": "A26",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 20118,
+            "remaining": 1979882
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 38615,
+            "remaining": 3961385
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 21427,
+            "remaining": 5978573
+          },
+          "nodeReviewMs": 5.696443000000727,
+          "nodeApplyMs": 10.976142999999865,
+          "independentMs": 10.691891999998916,
+          "hostMs": 885.2365539999992,
+          "contentSha256": "eddf56b5fdd3f76d55fafd3aadf9827fe933580a786bf9bc48e1ba17643840f2",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 42,
+            "totalDecodedPixels": 19456,
+            "physicalPixels": 512,
+            "combinedRecords": 111,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 3377833,
+          "archiveBytes": 131004
+        },
+        {
+          "action": "A27",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 20916,
+            "remaining": 1979084
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 38712,
+            "remaining": 3961288
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 21457,
+            "remaining": 5978543
+          },
+          "nodeReviewMs": 7.439524000001256,
+          "nodeApplyMs": 7.865482000001066,
+          "independentMs": 7.1955080000007,
+          "hostMs": 1201.670309000001,
+          "contentSha256": "d4bd9afe46c1bf04ff5787516e81848b20bacb61d6db3204f827140c47b12dea",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 2,
+            "paintLayers": 2,
+            "plannedRecords": 43,
+            "totalDecodedPixels": 19456,
+            "physicalPixels": 512,
+            "combinedRecords": 112,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 3596899,
+          "archiveBytes": 131184
+        },
+        {
+          "action": "A28",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 23135,
+            "remaining": 1976865
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 41816,
+            "remaining": 3958184
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 22370,
+            "remaining": 5977630
+          },
+          "nodeReviewMs": 24.771456000002217,
+          "nodeApplyMs": 22.70855400000073,
+          "independentMs": 18.215242999998736,
+          "hostMs": 1376.3440300000002,
+          "contentSha256": "3692cd41e468d5274a75217e6c55544fdf5b1daaff7b4140c9e68f99b0915fea",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 3,
+            "regionalLayers": 2,
+            "objectOverrides": 3,
+            "paintLayers": 2,
+            "plannedRecords": 47,
+            "totalDecodedPixels": 23552,
+            "physicalPixels": 512,
+            "combinedRecords": 116,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 23
+          },
+          "historyBytes": 3838840,
+          "archiveBytes": 153879
+        },
+        {
+          "action": "A29",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 23472,
+            "remaining": 1976528
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 41095,
+            "remaining": 3958905
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 21933,
+            "remaining": 5978067
+          },
+          "nodeReviewMs": 7.417532999999821,
+          "nodeApplyMs": 20.075816000004124,
+          "independentMs": 8.395194000004267,
+          "hostMs": 1281.5647199999985,
+          "contentSha256": "02342d7f03f9e13ff84436aa521a11bda9eebf57436d3fdb659eae957ca5ba5e",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 3,
+            "regionalLayers": 2,
+            "objectOverrides": 3,
+            "paintLayers": 2,
+            "plannedRecords": 47,
+            "totalDecodedPixels": 23552,
+            "physicalPixels": 512,
+            "combinedRecords": 116,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 23
+          },
+          "historyBytes": 4103402,
+          "archiveBytes": 153805
+        },
+        {
+          "action": "A30",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 23005,
+            "remaining": 1976995
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 40637,
+            "remaining": 3959363
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 21750,
+            "remaining": 5978250
+          },
+          "nodeReviewMs": 5.429130999997142,
+          "nodeApplyMs": 9.175365000002785,
+          "independentMs": 6.3110020000021905,
+          "hostMs": 510.59720599999855,
+          "contentSha256": "98fdd3979a3a0a4bef612681a94a7d0b03da7650d767412d5b3ff8e6ccb8ed5c",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 3,
+            "regionalLayers": 2,
+            "objectOverrides": 3,
+            "paintLayers": 1,
+            "plannedRecords": 45,
+            "totalDecodedPixels": 23552,
+            "physicalPixels": 512,
+            "combinedRecords": 114,
+            "relationships": 0,
+            "paintOperations": 4,
+            "effectiveRecipes": 23
+          },
+          "historyBytes": 4367374,
+          "archiveBytes": 153289
+        }
+      ],
+      "destinationActions": [
+        "D01",
+        "D02",
+        "D03",
+        "D04"
+      ],
+      "brushSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 66,
+          "eventToFrameOpportunityMs": 82.29999999981374
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 65.19999999995343,
+          "eventToFrameOpportunityMs": 83
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 53.300000000046566,
+          "eventToFrameOpportunityMs": 66.30000000004657
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 64.69999999995343,
+          "eventToFrameOpportunityMs": 84.5
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 52.199999999953434,
+          "eventToFrameOpportunityMs": 69.30000000004657
+        }
+      ],
+      "cameraSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 90.39999999990687,
+          "eventToFrameOpportunityMs": 97.30000000004657
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 103.60000000009313,
+          "eventToFrameOpportunityMs": 109.69999999995343
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 103.9000000001397,
+          "eventToFrameOpportunityMs": 109.20000000018626
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 112.10000000009313,
+          "eventToFrameOpportunityMs": 119.4000000001397
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 98.60000000009313,
+          "eventToFrameOpportunityMs": 108.69999999995343
+        }
+      ],
+      "interruptions": [
+        "Escape",
+        "lostpointercapture",
+        "pointercancel",
+        "blur"
+      ],
+      "mirrorInventorySha256": "15f79aa707830f961b0b1ba84ccce9c09b554c455cead1ac0317a6f768862142",
+      "meterObserver": "one private editMeter return-site observation; no changed work implementation, allowance or engine behavior",
+      "initialCamera": {
+        "x": 30,
+        "y": 0,
+        "zoom": 3
+      },
+      "startBuildings": 13,
+      "cancel": true,
+      "midpointAdmission": true,
+      "referencedRemovalRefusal": true,
+      "panRoutes": [
+        {
+          "cold": true,
+          "elapsedMs": 1355.7644020000007,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1651.157837000006,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1502.421193000002,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1867.7815960000007,
+          "registrationExact": true
+        }
+      ],
+      "undoActions": 30,
+      "redoActions": 30,
+      "fullHistory": true,
+      "saveOpen": true,
+      "liveLibraryRefusal": true,
+      "exportedCollections": 3,
+      "exportClosure": true,
+      "destinationProofs": [
+        {
+          "action": "D01",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 14931,
+            "remaining": 1985069
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 38015,
+            "remaining": 3961985
+          },
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 20972,
+            "remaining": 5979028
+          },
+          "workScope": "independent-node-mirror",
+          "nodeReviewMs": 11.278615999995964,
+          "nodeApplyMs": 28.049791000004916,
+          "independentMs": 15.779511000000639,
+          "hostMs": 418.06268600000476,
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "historyBytes": 130679,
+          "archiveBytes": 139568,
+          "contentSha256": "3480647c1750f04e6d7c68b9d7691360b69d8c8cf227c8c3148bea579121c3e8"
+        },
+        {
+          "action": "D02",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 20871,
+            "remaining": 1979129
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 38879,
+            "remaining": 3961121
+          },
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 21239,
+            "remaining": 5978761
+          },
+          "workScope": "independent-node-mirror",
+          "nodeReviewMs": 10.34084299999813,
+          "nodeApplyMs": 10.786716999995406,
+          "independentMs": 9.829377000001841,
+          "hostMs": 820.4008640000029,
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "historyBytes": 368568,
+          "archiveBytes": 141297,
+          "contentSha256": "b1ef97d1bb4ce48208a669a3419d2b77141b07cf77a3e59dc62f1bab1b481f94"
+        },
+        {
+          "action": "D03",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 33289,
+            "remaining": 1966711
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 56375,
+            "remaining": 3943625
+          },
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 26366,
+            "remaining": 5973634
+          },
+          "workScope": "independent-node-mirror",
+          "nodeReviewMs": 28.60795700000017,
+          "nodeApplyMs": 41.624259999996866,
+          "independentMs": 39.22992299999896,
+          "hostMs": 580.8970669999981,
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "historyBytes": 713667,
+          "archiveBytes": 246778,
+          "contentSha256": "567b2b0ff2d7d8ef0db68ab57478797eea951973fc2e4e3e78e66ab50cfdf2a4"
+        },
+        {
+          "action": "D04",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 38798,
+            "remaining": 1961202
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 56605,
+            "remaining": 3943395
+          },
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 26432,
+            "remaining": 5973568
+          },
+          "workScope": "independent-node-mirror",
+          "nodeReviewMs": 20.128311000000394,
+          "nodeApplyMs": 18.71796400000312,
+          "independentMs": 15.022685999996611,
+          "hostMs": 579.0004410000038,
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "historyBytes": 1164491,
+          "archiveBytes": 247022,
+          "contentSha256": "a7a22828d4326a834f14691c010095394c8a92c418832c160cfc44ae433c2854"
+        }
+      ],
+      "destinationUndo": 4,
+      "destinationRedo": 4,
+      "destinationHistory": true,
+      "destinationSaveOpen": true,
+      "finalBuildings": 13,
+      "elapsedMs": 53121.108219
+    },
+    {
+      "version": 1,
+      "kind": "royal-palette-rp10-primary",
+      "source": null,
+      "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
+      "bytes": 1571410,
+      "stage": "NW-09 development preview",
+      "producerSha256": "ee40f11533dfcab24ea9839e59c9155a4b8d7bd1e121737f50182a67cbe80407",
+      "engine": "firefox",
+      "scene": "village",
+      "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+      "runId": null,
+      "attempt": null,
+      "offline": true,
+      "errors": [],
+      "network": [],
+      "environment": {
+        "browserVersion": "142.0.1",
+        "headless": true,
+        "node": "v24.22.3",
+        "platform": "linux",
+        "release": "6.18.64",
+        "architecture": "x64",
+        "cpuModel": "AMD EPYC 7763 64-Core Processor",
+        "logicalCpus": 9,
+        "totalMemoryBytes": 10451402752,
+        "dpr": 1,
+        "viewport": [
+          1800,
+          1100
+        ]
+      },
+      "proofs": [
+        {
+          "action": "A01",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 6641,
+            "remaining": 1993359
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 27364,
+            "remaining": 3972636
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 17842,
+            "remaining": 5982158
+          },
+          "nodeReviewMs": 17.85990000000038,
+          "nodeApplyMs": 21.382432999999764,
+          "independentMs": 8.494539000000259,
+          "hostMs": 788.2361339999998,
+          "contentSha256": "650ec5924627eacd69e669f24dfea7411c14fb34b705b410d7b6c12dff44ce2c",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 1,
+            "regionalLayers": 0,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 21,
+            "totalDecodedPixels": 9216,
+            "physicalPixels": 512,
+            "combinedRecords": 90,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 18
+          },
+          "historyBytes": 48757,
+          "archiveBytes": 70241
+        },
+        {
+          "action": "A02",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 11390,
+            "remaining": 1988610
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 29916,
+            "remaining": 3970084
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18597,
+            "remaining": 5981403
+          },
+          "nodeReviewMs": 13.045430000000124,
+          "nodeApplyMs": 26.913751000000047,
+          "independentMs": 19.245472000000518,
+          "hostMs": 744.3685189999997,
+          "contentSha256": "50d3f65d4f02b80ed30e3796aa5b520a336f9f9ef65c75eccf0d6fdb8159fac8",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 0,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 28,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 97,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 158690,
+          "archiveBytes": 82668
+        },
+        {
+          "action": "A03",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 12768,
+            "remaining": 1987232
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 30777,
+            "remaining": 3969223
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18864,
+            "remaining": 5981136
+          },
+          "nodeReviewMs": 3.4409300000006624,
+          "nodeApplyMs": 12.467767000000094,
+          "independentMs": 26.985324999999648,
+          "hostMs": 597.2123809999994,
+          "contentSha256": "cc5a75c2721ddf760df19ac886ca4e374a6b0c3e972e9ca63ac6ec72503a588a",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 0,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 29,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 98,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 282779,
+          "archiveBytes": 84397
+        },
+        {
+          "action": "A04",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13202,
+            "remaining": 1986798
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31010,
+            "remaining": 3968990
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18930,
+            "remaining": 5981070
+          },
+          "nodeReviewMs": 28.60008199999902,
+          "nodeApplyMs": 35.675404999999955,
+          "independentMs": 13.09160299999894,
+          "hostMs": 584.0585480000009,
+          "contentSha256": "1ecfebac2e19ca117510bb50e8150c37ebc700c67fe395f8d7dcd4a79bb9ad6b",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 0,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 30,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 99,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 408830,
+          "archiveBytes": 84630
+        },
+        {
+          "action": "A05",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13348,
+            "remaining": 1986652
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31112,
+            "remaining": 3968888
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18962,
+            "remaining": 5981038
+          },
+          "nodeReviewMs": 3.998102999999901,
+          "nodeApplyMs": 13.916228000000046,
+          "independentMs": 6.298237999999401,
+          "hostMs": 472.0111020000004,
+          "contentSha256": "14d239ba388aad418af32f42079c8f7cdfc59f57e4b3ee32f21d40baf97e9063",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 1,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 31,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 100,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 535285,
+          "archiveBytes": 84826
+        },
+        {
+          "action": "A06",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13445,
+            "remaining": 1986555
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31209,
+            "remaining": 3968791
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18992,
+            "remaining": 5981008
+          },
+          "nodeReviewMs": 5.362827000000834,
+          "nodeApplyMs": 12.71146299999964,
+          "independentMs": 15.372402999999395,
+          "hostMs": 502.3831960000007,
+          "contentSha256": "de32034cc0eb26361c09d48177297a66c0bd1d57084d79a119e8f4854d33bd52",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 32,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 101,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 662079,
+          "archiveBytes": 84994
+        },
+        {
+          "action": "A07",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13477,
+            "remaining": 1986523
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31210,
+            "remaining": 3968790
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18992,
+            "remaining": 5981008
+          },
+          "nodeReviewMs": 8.301845999998477,
+          "nodeApplyMs": 7.335339999999633,
+          "independentMs": 7.572223999999551,
+          "hostMs": 534.2925849999992,
+          "contentSha256": "7c689d9e5dee00e6ab79e5e150ca346518428f3dbeb66412cf25013a2b9b7335",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 32,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 101,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 789041,
+          "archiveBytes": 84994
+        },
+        {
+          "action": "A08",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13514,
+            "remaining": 1986486
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31266,
+            "remaining": 3968734
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19008,
+            "remaining": 5980992
+          },
+          "nodeReviewMs": 5.810416000000259,
+          "nodeApplyMs": 11.369059999999081,
+          "independentMs": 7.256212000000232,
+          "hostMs": 546.427651,
+          "contentSha256": "c5f525efdfba022c73d0b4bc208af19583bab848a4f848a5ea9c359d7aac2a84",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 32,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 101,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 916109,
+          "archiveBytes": 85100
+        },
+        {
+          "action": "A09",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13568,
+            "remaining": 1986432
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31321,
+            "remaining": 3968679
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19025,
+            "remaining": 5980975
+          },
+          "nodeReviewMs": 5.603257999999187,
+          "nodeApplyMs": 11.58947199999966,
+          "independentMs": 8.912602000000334,
+          "hostMs": 503.6052810000001,
+          "contentSha256": "bc8364cdb9a80e5c331bd2ba592dd6d592ad6ba64074f161238681edce58c673",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 32,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 101,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1043393,
+          "archiveBytes": 85210
+        },
+        {
+          "action": "A10",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13650,
+            "remaining": 1986350
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31418,
+            "remaining": 3968582
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19055,
+            "remaining": 5980945
+          },
+          "nodeReviewMs": 6.204983999999968,
+          "nodeApplyMs": 9.452472999999372,
+          "independentMs": 8.743637999999919,
+          "hostMs": 936.9993830000003,
+          "contentSha256": "242dd200967d6d85d83df935cf1c0bae9b728a73a76ba48ed44ef6564d65d558",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 0,
+            "plannedRecords": 33,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 102,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1170955,
+          "archiveBytes": 85378
+        },
+        {
+          "action": "A11",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13619,
+            "remaining": 1986381
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31323,
+            "remaining": 3968677
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19025,
+            "remaining": 5980975
+          },
+          "nodeReviewMs": 5.592586999999185,
+          "nodeApplyMs": 11.102240000000165,
+          "independentMs": 7.27870299999995,
+          "hostMs": 466.9174660000008,
+          "contentSha256": "bc8364cdb9a80e5c331bd2ba592dd6d592ad6ba64074f161238681edce58c673",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 32,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 101,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1298517,
+          "archiveBytes": 85210
+        },
+        {
+          "action": "A12",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 13650,
+            "remaining": 1986350
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 31420,
+            "remaining": 3968580
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19055,
+            "remaining": 5980945
+          },
+          "nodeReviewMs": 4.170215000000098,
+          "nodeApplyMs": 15.880024000000049,
+          "independentMs": 6.641279999999824,
+          "hostMs": 900.1809809999995,
+          "contentSha256": "242dd200967d6d85d83df935cf1c0bae9b728a73a76ba48ed44ef6564d65d558",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 0,
+            "plannedRecords": 33,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 102,
+            "relationships": 0,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1426079,
+          "archiveBytes": 85378
+        },
+        {
+          "action": "A13",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 14104,
+            "remaining": 1985896
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 32010,
+            "remaining": 3967990
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19314,
+            "remaining": 5980686
+          },
+          "nodeReviewMs": 6.039885000001959,
+          "nodeApplyMs": 9.515489999997953,
+          "independentMs": 10.761732999999367,
+          "hostMs": 1212.1647439999979,
+          "contentSha256": "cf6fdd88e2904d4679499917d20ba7f23941019d9bba2a3533764fe6b5db5843",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 1,
+            "plannedRecords": 35,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 104,
+            "relationships": 0,
+            "paintOperations": 1,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1554260,
+          "archiveBytes": 85853
+        },
+        {
+          "action": "A14",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 14483,
+            "remaining": 1985517
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 32284,
+            "remaining": 3967716
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19475,
+            "remaining": 5980525
+          },
+          "nodeReviewMs": 3.1541440000000875,
+          "nodeApplyMs": 6.3170149999969,
+          "independentMs": 5.908089999997173,
+          "hostMs": 1179.1446309999992,
+          "contentSha256": "cdbbfd4cc0a21d2583f24dbf1ffca9d8f89839a316a5f3a795c71cffdc25cf9d",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 1,
+            "plannedRecords": 35,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 104,
+            "relationships": 0,
+            "paintOperations": 1,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1682965,
+          "archiveBytes": 85926
+        },
+        {
+          "action": "A15",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 14810,
+            "remaining": 1985190
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 32623,
+            "remaining": 3967377
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19683,
+            "remaining": 5980317
+          },
+          "nodeReviewMs": 4.961798000000272,
+          "nodeApplyMs": 15.291171000000759,
+          "independentMs": 7.849512999997387,
+          "hostMs": 1008.6489929999989,
+          "contentSha256": "7288d1ee32b5ef922402d9937a276b6885a31dd745581ce4dcfab61b787d0e4a",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 1,
+            "plannedRecords": 35,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 104,
+            "relationships": 0,
+            "paintOperations": 1,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1811834,
+          "archiveBytes": 86017
+        },
+        {
+          "action": "A16",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 14875,
+            "remaining": 1985125
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 32624,
+            "remaining": 3967376
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19682,
+            "remaining": 5980318
+          },
+          "nodeReviewMs": 3.8634619999975257,
+          "nodeApplyMs": 7.71364000000176,
+          "independentMs": 6.579577000000427,
+          "hostMs": 487.5773939999999,
+          "contentSha256": "13418ca8782f661f977f654a000f8afc0d4461259a8e4606d015125b9e3453ee",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 1,
+            "plannedRecords": 35,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 104,
+            "relationships": 0,
+            "paintOperations": 1,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1940792,
+          "archiveBytes": 86015
+        },
+        {
+          "action": "A17",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 14875,
+            "remaining": 1985125
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 32625,
+            "remaining": 3967375
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19682,
+            "remaining": 5980318
+          },
+          "nodeReviewMs": 5.832158000001073,
+          "nodeApplyMs": 10.17728200000056,
+          "independentMs": 7.688952999997127,
+          "hostMs": 524.245600000002,
+          "contentSha256": "a594d400a09729e8526107722b51d3a88cf23752f57f024d3333bd1157ebcf6b",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 1,
+            "plannedRecords": 35,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 104,
+            "relationships": 0,
+            "paintOperations": 1,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2069748,
+          "archiveBytes": 86015
+        },
+        {
+          "action": "A18",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 15063,
+            "remaining": 1984937
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 32916,
+            "remaining": 3967084
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19774,
+            "remaining": 5980226
+          },
+          "nodeReviewMs": 3.148342999997112,
+          "nodeApplyMs": 7.402708000001439,
+          "independentMs": 7.463650999998208,
+          "hostMs": 1106.2589530000005,
+          "contentSha256": "a457275a5e69492b9a0f11564828eaee0ef5709fe2f6db409ebad28fcff3bbfc",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 37,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 106,
+            "relationships": 0,
+            "paintOperations": 2,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2199052,
+          "archiveBytes": 86387
+        },
+        {
+          "action": "A19",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 15307,
+            "remaining": 1984693
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 33142,
+            "remaining": 3966858
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19843,
+            "remaining": 5980157
+          },
+          "nodeReviewMs": 3.84682999999859,
+          "nodeApplyMs": 7.892762999999832,
+          "independentMs": 4.646746999998868,
+          "hostMs": 892.8343279999972,
+          "contentSha256": "720b43b0c4237087424cb2cdc8244fc2f0b562b5098ce0f9c08bd16ced568212",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 38,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 107,
+            "relationships": 0,
+            "paintOperations": 3,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2328966,
+          "archiveBytes": 86649
+        },
+        {
+          "action": "A20",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 15500,
+            "remaining": 1984500
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 33322,
+            "remaining": 3966678
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19895,
+            "remaining": 5980105
+          },
+          "nodeReviewMs": 3.5519189999977243,
+          "nodeApplyMs": 12.496871999999712,
+          "independentMs": 6.256738000000041,
+          "hostMs": 801.3258590000005,
+          "contentSha256": "9ed74625355c2674d44e013ff35309f641b6dbe46fdee6fb2470eec5af767b12",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 39,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 108,
+            "relationships": 0,
+            "paintOperations": 4,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2459308,
+          "archiveBytes": 86815
+        },
+        {
+          "action": "A21",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 15690,
+            "remaining": 1984310
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 33514,
+            "remaining": 3966486
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19955,
+            "remaining": 5980045
+          },
+          "nodeReviewMs": 8.154264000000694,
+          "nodeApplyMs": 11.83241800000178,
+          "independentMs": 8.244492000001628,
+          "hostMs": 678.358271000001,
+          "contentSha256": "ee04da877bd0443f67f864156b3888ce08a6661df4b7d4bc4f734fb2ab88c42c",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 40,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 109,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2590061,
+          "archiveBytes": 87060
+        },
+        {
+          "action": "A22",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 15753,
+            "remaining": 1984247
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 33511,
+            "remaining": 3966489
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 19953,
+            "remaining": 5980047
+          },
+          "nodeReviewMs": 3.7903650000007474,
+          "nodeApplyMs": 8.841919999998936,
+          "independentMs": 5.079086000001553,
+          "hostMs": 529.8834349999997,
+          "contentSha256": "b614976736c65691462b363126fed14a197f2dc98a6d40f1c15cdb30ecef3064",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 40,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 109,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2721059,
+          "archiveBytes": 87060
+        },
+        {
+          "action": "A23",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 15904,
+            "remaining": 1984096
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 33744,
+            "remaining": 3966256
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 20019,
+            "remaining": 5979981
+          },
+          "nodeReviewMs": 4.187117000001308,
+          "nodeApplyMs": 11.589312000000064,
+          "independentMs": 6.68610500000068,
+          "hostMs": 1033.1180999999997,
+          "contentSha256": "26ed0824c54a385c4a1c0c61bebc279d3036fd3f8c110ee429c3edd2a6d17395",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 41,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 110,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2852294,
+          "archiveBytes": 87297
+        },
+        {
+          "action": "A24",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 17799,
+            "remaining": 1982201
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 36293,
+            "remaining": 3963707
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 20756,
+            "remaining": 5979244
+          },
+          "nodeReviewMs": 10.003815000000031,
+          "nodeApplyMs": 10.057684999999765,
+          "independentMs": 5.799987000002147,
+          "hostMs": 755.5204320000012,
+          "contentSha256": "fb940f845f36c65f9a3429ab385cbfec54daa5d013f59ea7b414ed0006a03556",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 42,
+            "totalDecodedPixels": 15360,
+            "physicalPixels": 512,
+            "combinedRecords": 111,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 3005742,
+          "archiveBytes": 109273
+        },
+        {
+          "action": "A25",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 18383,
+            "remaining": 1981617
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 36063,
+            "remaining": 3963937
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 20690,
+            "remaining": 5979310
+          },
+          "nodeReviewMs": 9.643189999998867,
+          "nodeApplyMs": 18.27345200000127,
+          "independentMs": 5.316080000000511,
+          "hostMs": 764.2296180000012,
+          "contentSha256": "fe0f1ed0a7fd26c4a7aab767ff697beae8901e3bcebee22f90c7bc79956ab9c2",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 41,
+            "totalDecodedPixels": 15360,
+            "physicalPixels": 512,
+            "combinedRecords": 110,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 3180922,
+          "archiveBytes": 109029
+        },
+        {
+          "action": "A26",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 20118,
+            "remaining": 1979882
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 38615,
+            "remaining": 3961385
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 21427,
+            "remaining": 5978573
+          },
+          "nodeReviewMs": 4.608226000000286,
+          "nodeApplyMs": 9.16567600000053,
+          "independentMs": 6.795949999999721,
+          "hostMs": 805.983365,
+          "contentSha256": "17bc59ce7138dffd0b6b152a3f0c5ae9426df684ec8aa8ebccbecfea967fe96e",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 42,
+            "totalDecodedPixels": 19456,
+            "physicalPixels": 512,
+            "combinedRecords": 111,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 3377833,
+          "archiveBytes": 131004
+        },
+        {
+          "action": "A27",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 20916,
+            "remaining": 1979084
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 38712,
+            "remaining": 3961288
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 21457,
+            "remaining": 5978543
+          },
+          "nodeReviewMs": 9.517674999999144,
+          "nodeApplyMs": 21.631268000001,
+          "independentMs": 14.547850999999355,
+          "hostMs": 1257.3556339999996,
+          "contentSha256": "a0a0f2c2d0566fa2b5db8193c26b894d6c78877ba018e4a7f1322c1896e499b4",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 2,
+            "paintLayers": 2,
+            "plannedRecords": 43,
+            "totalDecodedPixels": 19456,
+            "physicalPixels": 512,
+            "combinedRecords": 112,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 3596899,
+          "archiveBytes": 131184
+        },
+        {
+          "action": "A28",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 23135,
+            "remaining": 1976865
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 41816,
+            "remaining": 3958184
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 22370,
+            "remaining": 5977630
+          },
+          "nodeReviewMs": 7.151004999999714,
+          "nodeApplyMs": 10.059228000005533,
+          "independentMs": 8.687400999995589,
+          "hostMs": 1045.6455189999979,
+          "contentSha256": "7722b16d92d7e9a6b8b55fd4a48df151d907ee18887a91b1d2f7a458e6ae82ad",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 3,
+            "regionalLayers": 2,
+            "objectOverrides": 3,
+            "paintLayers": 2,
+            "plannedRecords": 47,
+            "totalDecodedPixels": 23552,
+            "physicalPixels": 512,
+            "combinedRecords": 116,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 23
+          },
+          "historyBytes": 3838840,
+          "archiveBytes": 153879
+        },
+        {
+          "action": "A29",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 23472,
+            "remaining": 1976528
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 41095,
+            "remaining": 3958905
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 21933,
+            "remaining": 5978067
+          },
+          "nodeReviewMs": 12.780369000000064,
+          "nodeApplyMs": 14.854370000000927,
+          "independentMs": 12.373678999996628,
+          "hostMs": 928.9118129999988,
+          "contentSha256": "4433a3927cfa564c74a2f51d42eae4c5496f83d4df11d241809dbde6fa5ad153",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 3,
+            "regionalLayers": 2,
+            "objectOverrides": 3,
+            "paintLayers": 2,
+            "plannedRecords": 47,
+            "totalDecodedPixels": 23552,
+            "physicalPixels": 512,
+            "combinedRecords": 116,
+            "relationships": 0,
+            "paintOperations": 5,
+            "effectiveRecipes": 23
+          },
+          "historyBytes": 4103406,
+          "archiveBytes": 153809
+        },
+        {
+          "action": "A30",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 23005,
+            "remaining": 1976995
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 40637,
+            "remaining": 3959363
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 21750,
+            "remaining": 5978250
+          },
+          "nodeReviewMs": 8.7095810000028,
+          "nodeApplyMs": 19.34276300000056,
+          "independentMs": 25.326389000001654,
+          "hostMs": 585.6010869999955,
+          "contentSha256": "267dd6b68b346f25cf1ba541cb274065e2c0a651128d3f82a36b2dbb6f356b5d",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 3,
+            "regionalLayers": 2,
+            "objectOverrides": 3,
+            "paintLayers": 1,
+            "plannedRecords": 45,
+            "totalDecodedPixels": 23552,
+            "physicalPixels": 512,
+            "combinedRecords": 114,
+            "relationships": 0,
+            "paintOperations": 4,
+            "effectiveRecipes": 23
+          },
+          "historyBytes": 4367382,
+          "archiveBytes": 153289
+        }
+      ],
+      "destinationActions": [
+        "D01",
+        "D02",
+        "D03",
+        "D04"
+      ],
+      "brushSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 20,
+          "eventToFrameOpportunityMs": 31
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 39,
+          "eventToFrameOpportunityMs": 49
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 24,
+          "eventToFrameOpportunityMs": 32
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 24,
+          "eventToFrameOpportunityMs": 32
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 24,
+          "eventToFrameOpportunityMs": 33
+        }
+      ],
+      "cameraSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 30,
+          "eventToFrameOpportunityMs": 36
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 35,
+          "eventToFrameOpportunityMs": 42
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 29,
+          "eventToFrameOpportunityMs": 43
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 25,
+          "eventToFrameOpportunityMs": 39
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 23,
+          "eventToFrameOpportunityMs": 30
+        }
+      ],
+      "interruptions": [
+        "Escape",
+        "lostpointercapture",
+        "pointercancel",
+        "blur"
+      ],
+      "mirrorInventorySha256": "15f79aa707830f961b0b1ba84ccce9c09b554c455cead1ac0317a6f768862142",
+      "meterObserver": "one private editMeter return-site observation; no changed work implementation, allowance or engine behavior",
+      "initialCamera": {
+        "x": 30,
+        "y": 0,
+        "zoom": 3
+      },
+      "startBuildings": 13,
+      "cancel": true,
+      "midpointAdmission": true,
+      "referencedRemovalRefusal": true,
+      "panRoutes": [
+        {
+          "cold": true,
+          "elapsedMs": 1413.1020050000006,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1580.5177380000023,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1324.411592999997,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1600.466462000004,
+          "registrationExact": true
+        }
+      ],
+      "undoActions": 30,
+      "redoActions": 30,
+      "fullHistory": true,
+      "saveOpen": true,
+      "liveLibraryRefusal": true,
+      "exportedCollections": 3,
+      "exportClosure": true,
+      "destinationProofs": [
+        {
+          "action": "D01",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 14931,
+            "remaining": 1985069
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 38015,
+            "remaining": 3961985
+          },
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 20972,
+            "remaining": 5979028
+          },
+          "workScope": "independent-node-mirror",
+          "nodeReviewMs": 8.683732999998028,
+          "nodeApplyMs": 16.14411700000346,
+          "independentMs": 14.565482000005431,
+          "hostMs": 733.0790280000001,
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "historyBytes": 130679,
+          "archiveBytes": 139568,
+          "contentSha256": "8a7025edb0c300e73011c4059cf51e1a3952cbc2638b794b775a530a1455d624"
+        },
+        {
+          "action": "D02",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 20871,
+            "remaining": 1979129
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 38879,
+            "remaining": 3961121
+          },
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 21239,
+            "remaining": 5978761
+          },
+          "workScope": "independent-node-mirror",
+          "nodeReviewMs": 8.4300099999964,
+          "nodeApplyMs": 11.165695999996387,
+          "independentMs": 10.206410999999207,
+          "hostMs": 796.5300449999995,
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "historyBytes": 368568,
+          "archiveBytes": 141297,
+          "contentSha256": "735ea328e8cec8db531ddcdcf8e96c762717f5b4f0a3aba0da2622f6e27eb083"
+        },
+        {
+          "action": "D03",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 33289,
+            "remaining": 1966711
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 56375,
+            "remaining": 3943625
+          },
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 26366,
+            "remaining": 5973634
+          },
+          "workScope": "independent-node-mirror",
+          "nodeReviewMs": 11.859722000001057,
+          "nodeApplyMs": 21.240881000005174,
+          "independentMs": 12.917489999999816,
+          "hostMs": 624.7422729999962,
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "historyBytes": 713667,
+          "archiveBytes": 246778,
+          "contentSha256": "9bbb9137116de55d0623119ed41f634e8b23d84d445c2d5d0865308d85f9b4ab"
+        },
+        {
+          "action": "D04",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 38798,
+            "remaining": 1961202
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 56605,
+            "remaining": 3943395
+          },
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 26432,
+            "remaining": 5973568
+          },
+          "workScope": "independent-node-mirror",
+          "nodeReviewMs": 21.731689000000188,
+          "nodeApplyMs": 22.666316000002553,
+          "independentMs": 19.922325999999885,
+          "hostMs": 614.2047520000051,
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "historyBytes": 1164491,
+          "archiveBytes": 247022,
+          "contentSha256": "96806fa0114b8203465406875bf1d87927d5f81a4494abc833382fb2de5253a2"
+        }
+      ],
+      "destinationUndo": 4,
+      "destinationRedo": 4,
+      "destinationHistory": true,
+      "destinationSaveOpen": true,
+      "finalBuildings": 13,
+      "elapsedMs": 50323.648796999994
+    },
+    {
+      "version": 1,
+      "kind": "royal-palette-rp10-primary",
+      "source": null,
+      "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
+      "bytes": 1571410,
+      "stage": "NW-09 development preview",
+      "producerSha256": "ee40f11533dfcab24ea9839e59c9155a4b8d7bd1e121737f50182a67cbe80407",
+      "engine": "chromium",
+      "scene": "connected",
+      "inputSha256": "070dc60da3ec7fb365b0dc90e4c039f1b10ea0bcaed4ba9cefaa056ac4e2641e",
+      "runId": null,
+      "attempt": null,
+      "offline": true,
+      "errors": [],
+      "network": [],
+      "environment": {
+        "browserVersion": "141.0.7390.37",
+        "headless": true,
+        "node": "v24.22.3",
+        "platform": "linux",
+        "release": "6.18.64",
+        "architecture": "x64",
+        "cpuModel": "AMD EPYC 7763 64-Core Processor",
+        "logicalCpus": 9,
+        "totalMemoryBytes": 10451402752,
+        "dpr": 1,
+        "viewport": [
+          1800,
+          1100
+        ]
+      },
+      "proofs": [
+        {
+          "action": "A01",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 14820,
+            "remaining": 1985180
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3326463,
+            "remaining": 673537
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2764778,
+            "remaining": 3235222
+          },
+          "nodeReviewMs": 8.4892800000016,
+          "nodeApplyMs": 976.7377530000012,
+          "independentMs": 850.6887900000002,
+          "hostMs": 7241.494565000001,
+          "contentSha256": "d06dc5d83352fa1d30b4f90de72691e07b126abcf719a5a826fbde7e8eebdb12",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 1,
+            "regionalLayers": 0,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 21,
+            "totalDecodedPixels": 9216,
+            "physicalPixels": 512,
+            "combinedRecords": 8269,
+            "relationships": 8448,
+            "paintOperations": 0,
+            "effectiveRecipes": 18
+          },
+          "historyBytes": 48757,
+          "archiveBytes": 4462340
+        },
+        {
+          "action": "A02",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 19569,
+            "remaining": 1980431
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3329015,
+            "remaining": 670985
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2765533,
+            "remaining": 3234467
+          },
+          "nodeReviewMs": 10.873559999999998,
+          "nodeApplyMs": 796.3436770000008,
+          "independentMs": 849.458752999999,
+          "hostMs": 7106.900278000001,
+          "contentSha256": "cace73b09183ac533adb33259a78db26c94b98f5045243ee20d064dea9f314a0",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 0,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 28,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8276,
+            "relationships": 8448,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 158690,
+          "archiveBytes": 4474767
+        },
+        {
+          "action": "A03",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 20947,
+            "remaining": 1979053
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3329876,
+            "remaining": 670124
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2765800,
+            "remaining": 3234200
+          },
+          "nodeReviewMs": 9.454130999998597,
+          "nodeApplyMs": 922.4543329999942,
+          "independentMs": 899.1001890000043,
+          "hostMs": 5955.729818,
+          "contentSha256": "646701560ece0bbce82cc3e5a8f9e81964384a2d1e30dc47e8830254296c5bba",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 0,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 29,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8277,
+            "relationships": 8448,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 282779,
+          "archiveBytes": 4476496
+        },
+        {
+          "action": "A04",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 21381,
+            "remaining": 1978619
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3330109,
+            "remaining": 669891
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2765865,
+            "remaining": 3234135
+          },
+          "nodeReviewMs": 20.251561000004585,
+          "nodeApplyMs": 908.7330479999946,
+          "independentMs": 926.2004339999985,
+          "hostMs": 5884.398453000002,
+          "contentSha256": "3a3dab88f1f199debd512858e1c30c92ee40db626b8f84be135bade99d296775",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 0,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 30,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8278,
+            "relationships": 8448,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 408830,
+          "archiveBytes": 4476729
+        },
+        {
+          "action": "A05",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 21527,
+            "remaining": 1978473
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3330211,
+            "remaining": 669789
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2765897,
+            "remaining": 3234103
+          },
+          "nodeReviewMs": 10.831333000001905,
+          "nodeApplyMs": 675.747073999999,
+          "independentMs": 748.9504070000039,
+          "hostMs": 5100.887706000001,
+          "contentSha256": "15b4007e68bd0f3bd9706c686c4840e582182aa684dec4849f9b1b6f0aa50c09",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 1,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 31,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8279,
+            "relationships": 8448,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 535288,
+          "archiveBytes": 4476928
+        },
+        {
+          "action": "A06",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 21624,
+            "remaining": 1978376
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3330308,
+            "remaining": 669692
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2765927,
+            "remaining": 3234073
+          },
+          "nodeReviewMs": 5.1931320000003325,
+          "nodeApplyMs": 844.713963999995,
+          "independentMs": 562.9694600000003,
+          "hostMs": 4564.059329000003,
+          "contentSha256": "b0cab860370e603c32aa96452afe256d1c75df5c5762cc657a7cdbc0c2b4d05d",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 32,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8280,
+            "relationships": 8448,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 662091,
+          "archiveBytes": 4477099
+        },
+        {
+          "action": "A07",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 21656,
+            "remaining": 1978344
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3330309,
+            "remaining": 669691
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2765927,
+            "remaining": 3234073
+          },
+          "nodeReviewMs": 12.609524999999849,
+          "nodeApplyMs": 881.0232150000011,
+          "independentMs": 906.7272260000027,
+          "hostMs": 5729.169882999995,
+          "contentSha256": "8cc1a2c8b4ca3ec1aa30ce6a513776298cdff20bb873213a0b512bd9dbda7723",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 32,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8280,
+            "relationships": 8448,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 789065,
+          "archiveBytes": 4477099
+        },
+        {
+          "action": "A08",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 21693,
+            "remaining": 1978307
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3330365,
+            "remaining": 669635
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2765944,
+            "remaining": 3234056
+          },
+          "nodeReviewMs": 10.622579000002588,
+          "nodeApplyMs": 925.2723019999976,
+          "independentMs": 595.1223470000114,
+          "hostMs": 4706.094885999992,
+          "contentSha256": "e32760f70cd1f4b2d66e30cc1f8efbc0064eea5a875ce8d00e0c3f14b58ea75e",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 32,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8280,
+            "relationships": 8448,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 916145,
+          "archiveBytes": 4477205
+        },
+        {
+          "action": "A09",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 21747,
+            "remaining": 1978253
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3330420,
+            "remaining": 669580
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2765961,
+            "remaining": 3234039
+          },
+          "nodeReviewMs": 16.988540999998804,
+          "nodeApplyMs": 620.8485870000004,
+          "independentMs": 1156.8581530000083,
+          "hostMs": 5499.018299999996,
+          "contentSha256": "c0450c3266bf5d2abf8b765885af59ce050204cb213b8b4a41b1e03083c65caf",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 32,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8280,
+            "relationships": 8448,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1043441,
+          "archiveBytes": 4477315
+        },
+        {
+          "action": "A10",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 21831,
+            "remaining": 1978169
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3330520,
+            "remaining": 669480
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2765990,
+            "remaining": 3234010
+          },
+          "nodeReviewMs": 9.129407999993418,
+          "nodeApplyMs": 870.098331000001,
+          "independentMs": 609.9638120000018,
+          "hostMs": 6982.555496000001,
+          "contentSha256": "5137ddedeba7e4148a3b346c0bf17841a0f7eeb4e0594bf54f7573dc4b4b379e",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 0,
+            "plannedRecords": 33,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8281,
+            "relationships": 8448,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1171019,
+          "archiveBytes": 4477487
+        },
+        {
+          "action": "A11",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 21798,
+            "remaining": 1978202
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3330422,
+            "remaining": 669578
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2765961,
+            "remaining": 3234039
+          },
+          "nodeReviewMs": 13.09588999999687,
+          "nodeApplyMs": 636.7405250000011,
+          "independentMs": 518.1297539999941,
+          "hostMs": 4556.395315000002,
+          "contentSha256": "c0450c3266bf5d2abf8b765885af59ce050204cb213b8b4a41b1e03083c65caf",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 0,
+            "paintLayers": 0,
+            "plannedRecords": 32,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8280,
+            "relationships": 8448,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1298597,
+          "archiveBytes": 4477315
+        },
+        {
+          "action": "A12",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 21831,
+            "remaining": 1978169
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3330522,
+            "remaining": 669478
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2765990,
+            "remaining": 3234010
+          },
+          "nodeReviewMs": 10.540055999998003,
+          "nodeApplyMs": 664.7520030000014,
+          "independentMs": 837.3676340000093,
+          "hostMs": 6275.271943,
+          "contentSha256": "5137ddedeba7e4148a3b346c0bf17841a0f7eeb4e0594bf54f7573dc4b4b379e",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 0,
+            "plannedRecords": 33,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8281,
+            "relationships": 8448,
+            "paintOperations": 0,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1426175,
+          "archiveBytes": 4477487
+        },
+        {
+          "action": "A13",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 22286,
+            "remaining": 1977714
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3331112,
+            "remaining": 668888
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2766250,
+            "remaining": 3233750
+          },
+          "nodeReviewMs": 9.082728999987012,
+          "nodeApplyMs": 588.6969910000043,
+          "independentMs": 741.5411040000035,
+          "hostMs": 5959.884189000004,
+          "contentSha256": "350309787f15d361f1ccb6a218f77068f7ef856b731e2bf99c7e86b28684c74f",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 1,
+            "plannedRecords": 35,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8283,
+            "relationships": 8448,
+            "paintOperations": 1,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1554388,
+          "archiveBytes": 4477974
+        },
+        {
+          "action": "A14",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 22662,
+            "remaining": 1977338
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3331384,
+            "remaining": 668616
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2766411,
+            "remaining": 3233589
+          },
+          "nodeReviewMs": 14.357719999999972,
+          "nodeApplyMs": 730.2578649999923,
+          "independentMs": 816.4648080000043,
+          "hostMs": 6114.439379999996,
+          "contentSha256": "3df82291623cfd99d198d89cf32a580b5d59a220de2cf7b663e0065544c562dc",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 1,
+            "plannedRecords": 35,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8283,
+            "relationships": 8448,
+            "paintOperations": 1,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1683145,
+          "archiveBytes": 4478055
+        },
+        {
+          "action": "A15",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 22992,
+            "remaining": 1977008
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3331726,
+            "remaining": 668274
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2766619,
+            "remaining": 3233381
+          },
+          "nodeReviewMs": 18.54871399998956,
+          "nodeApplyMs": 863.8356210000056,
+          "independentMs": 842.8060239999904,
+          "hostMs": 7277.555358000012,
+          "contentSha256": "ad8bb7166c6cf85e8f0bc5b6ecadb97beba9c7be924fc2d5b719e98110d3bc2f",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 1,
+            "plannedRecords": 35,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8283,
+            "relationships": 8448,
+            "paintOperations": 1,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1812082,
+          "archiveBytes": 4478154
+        },
+        {
+          "action": "A16",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 23058,
+            "remaining": 1976942
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3331727,
+            "remaining": 668273
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2766619,
+            "remaining": 3233381
+          },
+          "nodeReviewMs": 9.447308999995585,
+          "nodeApplyMs": 862.947656999997,
+          "independentMs": 664.2179679999972,
+          "hostMs": 5138.5929259999975,
+          "contentSha256": "2fb7c629405d64ec22d564f561d30b945c8396463e5cc7a922e06530b3f182b9",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 1,
+            "plannedRecords": 35,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8283,
+            "relationships": 8448,
+            "paintOperations": 1,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 1941118,
+          "archiveBytes": 4478154
+        },
+        {
+          "action": "A17",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 23058,
+            "remaining": 1976942
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3331728,
+            "remaining": 668272
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2766619,
+            "remaining": 3233381
+          },
+          "nodeReviewMs": 14.635218999988865,
+          "nodeApplyMs": 630.4998529999866,
+          "independentMs": 845.8530979999923,
+          "hostMs": 4573.025567999997,
+          "contentSha256": "b4c9b2e603ac1272ae8a4f18a44a714ada0eeee766587e6dc2bac6bf69782bd5",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 1,
+            "plannedRecords": 35,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8283,
+            "relationships": 8448,
+            "paintOperations": 1,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2070154,
+          "archiveBytes": 4478154
+        },
+        {
+          "action": "A18",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 23245,
+            "remaining": 1976755
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3332019,
+            "remaining": 667981
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2766711,
+            "remaining": 3233289
+          },
+          "nodeReviewMs": 10.876961000001756,
+          "nodeApplyMs": 578.951750999986,
+          "independentMs": 542.0096220000123,
+          "hostMs": 7049.332699999999,
+          "contentSha256": "7ef66e116155986b5f1f91c0c562cc2363a2d79d0bcdc754d7297d1aa3e700da",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 37,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8285,
+            "relationships": 8448,
+            "paintOperations": 2,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2199543,
+          "archiveBytes": 4478531
+        },
+        {
+          "action": "A19",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 23490,
+            "remaining": 1976510
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3332245,
+            "remaining": 667755
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2766780,
+            "remaining": 3233220
+          },
+          "nodeReviewMs": 6.9404820000054315,
+          "nodeApplyMs": 581.6378620000032,
+          "independentMs": 562.682942000014,
+          "hostMs": 5744.710805999988,
+          "contentSha256": "81c93c948b46124aefea7a2703fbca1cfba3c7549d13ca3fdf30ae7446e58ecf",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 38,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8286,
+            "relationships": 8448,
+            "paintOperations": 3,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2329553,
+          "archiveBytes": 4478799
+        },
+        {
+          "action": "A20",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 23683,
+            "remaining": 1976317
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3332424,
+            "remaining": 667576
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2766831,
+            "remaining": 3233169
+          },
+          "nodeReviewMs": 18.625132999994094,
+          "nodeApplyMs": 596.0461780000187,
+          "independentMs": 629.9525990000111,
+          "hostMs": 5780.0203029999975,
+          "contentSha256": "9c16222e41792fc21cb8ae4fbc9b13afd7112ea96a5f4e1b0c115c010603f26c",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 39,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8287,
+            "relationships": 8448,
+            "paintOperations": 4,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2460001,
+          "archiveBytes": 4478969
+        },
+        {
+          "action": "A21",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 23872,
+            "remaining": 1976128
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3332617,
+            "remaining": 667383
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2766891,
+            "remaining": 3233109
+          },
+          "nodeReviewMs": 14.277888999989955,
+          "nodeApplyMs": 861.0374670000165,
+          "independentMs": 712.0374709999887,
+          "hostMs": 5643.269534999999,
+          "contentSha256": "546544450aaece38dc3ea8cd779c0bf7154fd95acb71f1cb3355681f8772a190",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 40,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8288,
+            "relationships": 8448,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2590866,
+          "archiveBytes": 4479216
+        },
+        {
+          "action": "A22",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 23936,
+            "remaining": 1976064
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3332614,
+            "remaining": 667386
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2766889,
+            "remaining": 3233111
+          },
+          "nodeReviewMs": 4.8767059999809135,
+          "nodeApplyMs": 557.2215110000107,
+          "independentMs": 545.4086729999981,
+          "hostMs": 4108.195685000013,
+          "contentSha256": "0a89e4a1d66fc81cfa510382d11b634db5afb4d7893518c5d758d05fd404bb80",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 40,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8288,
+            "relationships": 8448,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2721978,
+          "archiveBytes": 4479216
+        },
+        {
+          "action": "A23",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 24087,
+            "remaining": 1975913
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3332847,
+            "remaining": 667153
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2766955,
+            "remaining": 3233045
+          },
+          "nodeReviewMs": 9.054013999993913,
+          "nodeApplyMs": 592.1724500000128,
+          "independentMs": 755.8645419999957,
+          "hostMs": 6240.279378000007,
+          "contentSha256": "ad8ee97da7d368579b6d577e8e33dcd412c933bd39196f7752cee0732e8239cd",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 41,
+            "totalDecodedPixels": 11264,
+            "physicalPixels": 512,
+            "combinedRecords": 8289,
+            "relationships": 8448,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 2853327,
+          "archiveBytes": 4479453
+        },
+        {
+          "action": "A24",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 25982,
+            "remaining": 1974018
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3335396,
+            "remaining": 664604
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2767692,
+            "remaining": 3232308
+          },
+          "nodeReviewMs": 10.71523200001684,
+          "nodeApplyMs": 560.1153890000132,
+          "independentMs": 663.4553650000016,
+          "hostMs": 6583.472157000011,
+          "contentSha256": "a884fa30eaeacfd6c81e44adb87d492ac473d41f668fbcae9abacf328818d50e",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 42,
+            "totalDecodedPixels": 15360,
+            "physicalPixels": 512,
+            "combinedRecords": 8290,
+            "relationships": 8448,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 3006889,
+          "archiveBytes": 4501429
+        },
+        {
+          "action": "A25",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 26565,
+            "remaining": 1973435
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3335166,
+            "remaining": 664834
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2767627,
+            "remaining": 3232373
+          },
+          "nodeReviewMs": 5.956254999997327,
+          "nodeApplyMs": 619.805486999976,
+          "independentMs": 563.3824469999818,
+          "hostMs": 6859.215598999988,
+          "contentSha256": "6c4fe37fbb4c388a1ee811a458eb9c239125e0fae6d5d52f8b87ba28eaa409f2",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 41,
+            "totalDecodedPixels": 15360,
+            "physicalPixels": 512,
+            "combinedRecords": 8289,
+            "relationships": 8448,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 3182183,
+          "archiveBytes": 4501185
+        },
+        {
+          "action": "A26",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 28299,
+            "remaining": 1971701
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3337715,
+            "remaining": 662285
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2768364,
+            "remaining": 3231636
+          },
+          "nodeReviewMs": 11.943970000022091,
+          "nodeApplyMs": 734.0496399999829,
+          "independentMs": 617.3196989999851,
+          "hostMs": 7368.866103999986,
+          "contentSha256": "c1d9f5ffd189bb6a85ae5f2074fd12e5774b0e142104e87afe0e26a592eed175",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 1,
+            "paintLayers": 2,
+            "plannedRecords": 42,
+            "totalDecodedPixels": 19456,
+            "physicalPixels": 512,
+            "combinedRecords": 8290,
+            "relationships": 8448,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 3379208,
+          "archiveBytes": 4523160
+        },
+        {
+          "action": "A27",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 29099,
+            "remaining": 1970901
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3337815,
+            "remaining": 662185
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2768394,
+            "remaining": 3231606
+          },
+          "nodeReviewMs": 11.696175000019139,
+          "nodeApplyMs": 727.7810880000179,
+          "independentMs": 585.9638419999974,
+          "hostMs": 7849.541290999972,
+          "contentSha256": "11764ade24bd78ad5c613710f12f0f9510e6bb8660e83a8a26e8ea8a9daad829",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 2,
+            "regionalLayers": 2,
+            "objectOverrides": 2,
+            "paintLayers": 2,
+            "plannedRecords": 43,
+            "totalDecodedPixels": 19456,
+            "physicalPixels": 512,
+            "combinedRecords": 8291,
+            "relationships": 8448,
+            "paintOperations": 5,
+            "effectiveRecipes": 22
+          },
+          "historyBytes": 3598391,
+          "archiveBytes": 4523343
+        },
+        {
+          "action": "A28",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 31318,
+            "remaining": 1968682
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3340919,
+            "remaining": 659081
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2769306,
+            "remaining": 3230694
+          },
+          "nodeReviewMs": 11.394192999985535,
+          "nodeApplyMs": 552.6925190000038,
+          "independentMs": 832.8563950000098,
+          "hostMs": 7558.333882000006,
+          "contentSha256": "4899c84b7112b4342a553662816b20db716679cb586b6f72f8dab51ea2cf04c8",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 3,
+            "regionalLayers": 2,
+            "objectOverrides": 3,
+            "paintLayers": 2,
+            "plannedRecords": 47,
+            "totalDecodedPixels": 23552,
+            "physicalPixels": 512,
+            "combinedRecords": 8295,
+            "relationships": 8448,
+            "paintOperations": 5,
+            "effectiveRecipes": 23
+          },
+          "historyBytes": 3840456,
+          "archiveBytes": 4546042
+        },
+        {
+          "action": "A29",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 31653,
+            "remaining": 1968347
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3340195,
+            "remaining": 659805
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2768869,
+            "remaining": 3231131
+          },
+          "nodeReviewMs": 16.25922500001616,
+          "nodeApplyMs": 578.8469230000046,
+          "independentMs": 671.9836350000114,
+          "hostMs": 5476.447431999986,
+          "contentSha256": "c066dfc00b64db936802d940c4734d77ca3c18563930aa6e667309191b45f511",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 3,
+            "regionalLayers": 2,
+            "objectOverrides": 3,
+            "paintLayers": 2,
+            "plannedRecords": 47,
+            "totalDecodedPixels": 23552,
+            "physicalPixels": 512,
+            "combinedRecords": 8295,
+            "relationships": 8448,
+            "paintOperations": 5,
+            "effectiveRecipes": 23
+          },
+          "historyBytes": 4105116,
+          "archiveBytes": 4545938
+        },
+        {
+          "action": "A30",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 31185,
+            "remaining": 1968815
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 3339737,
+            "remaining": 660263
+          },
+          "workScope": "independent-node-mirror",
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 2768686,
+            "remaining": 3231314
+          },
+          "nodeReviewMs": 14.748368000000482,
+          "nodeApplyMs": 819.6841359999962,
+          "independentMs": 751.1960620000027,
+          "hostMs": 4883.1948409999895,
+          "contentSha256": "9bc08316d4d41147127ab44b24d1fdaadc262f25011c7e6af1d88ef3f1b4f8b4",
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "resources": {
+            "libraries": 3,
+            "regionalLayers": 2,
+            "objectOverrides": 3,
+            "paintLayers": 1,
+            "plannedRecords": 45,
+            "totalDecodedPixels": 23552,
+            "physicalPixels": 512,
+            "combinedRecords": 8293,
+            "relationships": 8448,
+            "paintOperations": 4,
+            "effectiveRecipes": 23
+          },
+          "historyBytes": 4369156,
+          "archiveBytes": 4545422
+        }
+      ],
+      "destinationActions": [
+        "D01",
+        "D02",
+        "D03",
+        "D04"
+      ],
+      "brushSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 73.69999999995343,
+          "eventToFrameOpportunityMs": 87.10000000009313
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 99.60000000009313,
+          "eventToFrameOpportunityMs": 118.20000000018626
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 94.4000000001397,
+          "eventToFrameOpportunityMs": 116.20000000018626
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 95,
+          "eventToFrameOpportunityMs": 116.5999999998603
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 89.69999999995343,
+          "eventToFrameOpportunityMs": 109.5
+        }
+      ],
+      "cameraSamples": [
+        {
+          "trusted": true,
+          "eventToCanvasMs": 78.79999999981374,
+          "eventToFrameOpportunityMs": 86.1999999997206
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 83.1999999997206,
+          "eventToFrameOpportunityMs": 90
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 80.59999999962747,
+          "eventToFrameOpportunityMs": 88.09999999962747
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 88.29999999981374,
+          "eventToFrameOpportunityMs": 95.39999999990687
+        },
+        {
+          "trusted": true,
+          "eventToCanvasMs": 74.40000000037253,
+          "eventToFrameOpportunityMs": 81.3000000002794
+        }
+      ],
+      "interruptions": [
+        "Escape",
+        "lostpointercapture",
+        "pointercancel",
+        "blur"
+      ],
+      "mirrorInventorySha256": "15f79aa707830f961b0b1ba84ccce9c09b554c455cead1ac0317a6f768862142",
+      "meterObserver": "one private editMeter return-site observation; no changed work implementation, allowance or engine behavior",
+      "initialCamera": {
+        "x": -1170,
+        "y": 0,
+        "zoom": 3
+      },
+      "startBuildings": 2048,
+      "cancel": true,
+      "midpointAdmission": true,
+      "referencedRemovalRefusal": true,
+      "panRoutes": [
+        {
+          "cold": true,
+          "elapsedMs": 2280.7662149999815,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 2575.7596090000006,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 2012.216849999997,
+          "registrationExact": true
+        },
+        {
+          "cold": false,
+          "elapsedMs": 1991.2192670000077,
+          "registrationExact": true
+        }
+      ],
+      "undoActions": 30,
+      "redoActions": 30,
+      "fullHistory": true,
+      "saveOpen": true,
+      "liveLibraryRefusal": true,
+      "exportedCollections": 3,
+      "exportClosure": true,
+      "destinationProofs": [
+        {
+          "action": "D01",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 14931,
+            "remaining": 1985069
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 38015,
+            "remaining": 3961985
+          },
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 20972,
+            "remaining": 5979028
+          },
+          "workScope": "independent-node-mirror",
+          "nodeReviewMs": 8.211404000001494,
+          "nodeApplyMs": 11.541811000031885,
+          "independentMs": 16.870146000001114,
+          "hostMs": 542.2656469999929,
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "historyBytes": 130679,
+          "archiveBytes": 139568,
+          "contentSha256": "8db1d4601ba28d8f8bbabfa3f244940d86791cb88c5582922fdb0f4d8d160bb6"
+        },
+        {
+          "action": "D02",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 20871,
+            "remaining": 1979129
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 38879,
+            "remaining": 3961121
+          },
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 21239,
+            "remaining": 5978761
+          },
+          "workScope": "independent-node-mirror",
+          "nodeReviewMs": 5.935175999999046,
+          "nodeApplyMs": 10.628066000004765,
+          "independentMs": 9.99077600002056,
+          "hostMs": 564.5084260000149,
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "historyBytes": 368568,
+          "archiveBytes": 141297,
+          "contentSha256": "0b055432dc7bda0018492b1514821cc4a6ac8b0c4a92c95857329d6769b747be"
+        },
+        {
+          "action": "D03",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 33289,
+            "remaining": 1966711
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 56375,
+            "remaining": 3943625
+          },
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 26366,
+            "remaining": 5973634
+          },
+          "workScope": "independent-node-mirror",
+          "nodeReviewMs": 14.19694699998945,
+          "nodeApplyMs": 14.702430000004824,
+          "independentMs": 15.105725000030361,
+          "hostMs": 452.16115200001514,
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "historyBytes": 713667,
+          "archiveBytes": 246778,
+          "contentSha256": "2421bf4069ed72aef0419e312289d31316f381dbf7593725bfb67de10a742043"
+        },
+        {
+          "action": "D04",
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 38798,
+            "remaining": 1961202
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 56605,
+            "remaining": 3943395
+          },
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 26432,
+            "remaining": 5973568
+          },
+          "workScope": "independent-node-mirror",
+          "nodeReviewMs": 13.30834099999629,
+          "nodeApplyMs": 18.787863999954425,
+          "independentMs": 31.14288200001465,
+          "hostMs": 546.1356459999806,
+          "physicalExact": true,
+          "nodeMirrorExact": true,
+          "intentExact": true,
+          "historyBytes": 1164491,
+          "archiveBytes": 247022,
+          "contentSha256": "e8ac9156196086b4fa04f2d4ed6b2d4e3ef3567045b4b53bf615e57d97ee020f"
+        }
+      ],
+      "destinationUndo": 4,
+      "destinationRedo": 4,
+      "destinationHistory": true,
+      "destinationSaveOpen": true,
+      "finalBuildings": 2048,
+      "elapsedMs": 308062.99352899997
+    }
+  ],
+  "supplements": [
+    {
+      "version": 1,
+      "kind": "royal-palette-rp10-supplement",
+      "source": null,
+      "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
+      "bytes": 1571410,
+      "stage": "NW-09 development preview",
+      "engine": "chromium",
+      "runId": null,
+      "attempt": null,
+      "offline": true,
+      "errors": [],
+      "network": [],
+      "pressure": [
+        {
+          "id": "editable-1.5m",
+          "inputSha256": "a67aa7876fd31a0c80d05ac06ea390d9559a2f5546143c7e6186796d3a5bcb03",
+          "archiveBytes": 8028813,
+          "decodedPixels": 1500512,
+          "records": 77,
+          "admission": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 273504,
+            "remaining": 5726496
+          },
+          "open": true,
+          "sharedOwnership": true,
+          "edit": "applied",
+          "atomic": true,
+          "saveOpen": true
+        },
+        {
+          "id": "high-pixel-refusal",
+          "inputSha256": "ad9475aa9db0d260fc31ceb1f8c350c9848e038c6681d384a8fa9655219f43a2",
+          "archiveBytes": 18209415,
+          "decodedPixels": 3407872,
+          "records": 81,
+          "admission": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 601794,
+            "remaining": 5398206
+          },
+          "open": true,
+          "sharedOwnership": true,
+          "edit": "refused",
+          "atomic": true,
+          "refusal": "Native download prepared",
+          "saveOpen": true
+        },
+        {
+          "id": "archive-93-percent",
+          "inputSha256": "99f53dfd062721e837f977cead96e9c542da88d737aea18f92fb8c86dd5ceb50",
+          "archiveBytes": 19504443,
+          "decodedPixels": 3650512,
+          "records": 81,
+          "admission": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 643531,
+            "remaining": 5356469
+          },
+          "open": true,
+          "sharedOwnership": true,
+          "edit": "refused",
+          "atomic": true,
+          "refusal": "Native download prepared",
+          "saveOpen": true
+        },
+        {
+          "id": "records-92-percent",
+          "inputSha256": "245100482872ebd81a450685e9d593e0375340140153d00131a985e05712e037",
+          "archiveBytes": 1137249,
+          "decodedPixels": 513,
+          "records": 8472,
+          "admission": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 309871,
+            "remaining": 5690129
+          },
+          "open": true,
+          "sharedOwnership": true,
+          "edit": "applied",
+          "atomic": true,
+          "saveOpen": true
+        }
+      ],
+      "negatives": [
+        {
+          "id": "future-domain",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "missing-resource",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "wrong-slot",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "bad-number",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "duplicate-key",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "unsafe-key",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "script",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "external-url",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "executable-svg",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "archive-overflow",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "stale-file",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "stale-desk",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "locked-physical",
+          "expectedRefusal": true,
+          "atomic": true
+        }
+      ],
+      "visual": [
+        {
+          "dpr": 1,
+          "zoom": 1,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 1,
+          "zoom": 4,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 1,
+          "zoom": 8,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 2,
+          "zoom": 1,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 2,
+          "zoom": 4,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 2,
+          "zoom": 8,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        }
+      ],
+      "viewports": [
+        [
+          2560,
+          1080
+        ],
+        [
+          1280,
+          800
+        ]
+      ],
+      "physical": [
+        {
+          "id": "styled-road-translate",
+          "paletteExact": true,
+          "nodeMirrorExact": true,
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18085,
+            "remaining": 5981915
+          }
+        },
+        {
+          "id": "styled-lake-bank",
+          "paletteExact": true,
+          "nodeMirrorExact": true,
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18085,
+            "remaining": 5981915
+          }
+        }
+      ],
+      "physicalHistory": true,
+      "physicalSaveOpen": true,
+      "renderParity": {
+        "source": null,
+        "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
+        "bytes": 1571410,
+        "stage": "NW-09 development preview",
+        "engine": "chromium",
+        "runId": null,
+        "attempt": null,
+        "reference": {
+          "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/native-preview/rp10-render-reference-chromium.html",
+          "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+          "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+          "htmlSha256": "a5c6fbd89204f581c2b24b4f04b45a673b0731b632bdd10b8f2a3a6032124bf2",
+          "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+        },
+        "rows": [
+          {
+            "id": "built-in",
+            "dpr": 1,
+            "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "7de8cc24aedecb0bd8cf6cb8fc306fee665bec8a0b277980e338025bb84ca9f9",
+            "candidatePngSha256": "7de8cc24aedecb0bd8cf6cb8fc306fee665bec8a0b277980e338025bb84ca9f9"
+          },
+          {
+            "id": "styled",
+            "dpr": 1,
+            "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "17f1566c81c95f75a679d92debf350717d6c561bd135d91c3b838a7c239b840d",
+            "candidatePngSha256": "17f1566c81c95f75a679d92debf350717d6c561bd135d91c3b838a7c239b840d"
+          },
+          {
+            "id": "concave-holed-rotated",
+            "dpr": 1,
+            "inputSha256": "e96506e952af1970282b87e6d1eeed5ce09868eeb84f225d0aa41794e46b50bd",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "c3af3c7b3d676c649ec65d45505044bad1fb9be28c78c32fe0994dd4cf23b51c",
+            "candidatePngSha256": "c3af3c7b3d676c649ec65d45505044bad1fb9be28c78c32fe0994dd4cf23b51c"
+          },
+          {
+            "id": "wide-city-edge",
+            "dpr": 1,
+            "inputSha256": "642b984a2b0b9fde0f5c3aa9fedb823201e3ccb853cdb72719e26d7d9ac2c2c6",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "72c851e7b48be58d0e7e624799b3d6a52b28554cbdc548778a14b68cdeb213ba",
+            "candidatePngSha256": "72c851e7b48be58d0e7e624799b3d6a52b28554cbdc548778a14b68cdeb213ba"
+          },
+          {
+            "id": "wide-region-edge",
+            "dpr": 1,
+            "inputSha256": "93bc2a79ca87d31818281d8dea2ff3b7874918055dfc02c9003e25a3ad6e5204",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "72c851e7b48be58d0e7e624799b3d6a52b28554cbdc548778a14b68cdeb213ba",
+            "candidatePngSha256": "72c851e7b48be58d0e7e624799b3d6a52b28554cbdc548778a14b68cdeb213ba"
+          },
+          {
+            "id": "wide-object-edge",
+            "dpr": 1,
+            "inputSha256": "50da77f6302bb09081718c2517119086f953824aa2c1b629297bf724e767a641",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "72c851e7b48be58d0e7e624799b3d6a52b28554cbdc548778a14b68cdeb213ba",
+            "candidatePngSha256": "72c851e7b48be58d0e7e624799b3d6a52b28554cbdc548778a14b68cdeb213ba"
+          },
+          {
+            "id": "warped-overhang",
+            "dpr": 1,
+            "inputSha256": "19bf66ca2b2609569b3ce74b97ac1b53333f388f43bc860c1a19ce4fb65935cd",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "3bc7b34bf2ff6df1ccf495f12bbed58d87edf7cf150cb8488b09cfc09081656b",
+            "candidatePngSha256": "3bc7b34bf2ff6df1ccf495f12bbed58d87edf7cf150cb8488b09cfc09081656b"
+          },
+          {
+            "id": "selected-hovered",
+            "dpr": 1,
+            "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "17f1566c81c95f75a679d92debf350717d6c561bd135d91c3b838a7c239b840d",
+            "candidatePngSha256": "17f1566c81c95f75a679d92debf350717d6c561bd135d91c3b838a7c239b840d"
+          },
+          {
+            "id": "built-in",
+            "dpr": 2,
+            "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "a4d27c70c6beeb94f8774ddce0f246a5e079921cf9fb754d3e2a7c1da6f2496c",
+            "candidatePngSha256": "a4d27c70c6beeb94f8774ddce0f246a5e079921cf9fb754d3e2a7c1da6f2496c"
+          },
+          {
+            "id": "styled",
+            "dpr": 2,
+            "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "dae6b9893c3b861d3e022705dbd7f006092697025a69a820e266a41a3e8062fe",
+            "candidatePngSha256": "dae6b9893c3b861d3e022705dbd7f006092697025a69a820e266a41a3e8062fe"
+          },
+          {
+            "id": "concave-holed-rotated",
+            "dpr": 2,
+            "inputSha256": "e96506e952af1970282b87e6d1eeed5ce09868eeb84f225d0aa41794e46b50bd",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "aab50030353fe3168ceb169791f1c23191fc603a11c342f72c335ffe3929dcb6",
+            "candidatePngSha256": "aab50030353fe3168ceb169791f1c23191fc603a11c342f72c335ffe3929dcb6"
+          },
+          {
+            "id": "wide-city-edge",
+            "dpr": 2,
+            "inputSha256": "642b984a2b0b9fde0f5c3aa9fedb823201e3ccb853cdb72719e26d7d9ac2c2c6",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "fbd1d225fe00e1d5a810d62ea799f38aa6ddad51167facc6c818171a111a6501",
+            "candidatePngSha256": "fbd1d225fe00e1d5a810d62ea799f38aa6ddad51167facc6c818171a111a6501"
+          },
+          {
+            "id": "wide-region-edge",
+            "dpr": 2,
+            "inputSha256": "93bc2a79ca87d31818281d8dea2ff3b7874918055dfc02c9003e25a3ad6e5204",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "fbd1d225fe00e1d5a810d62ea799f38aa6ddad51167facc6c818171a111a6501",
+            "candidatePngSha256": "fbd1d225fe00e1d5a810d62ea799f38aa6ddad51167facc6c818171a111a6501"
+          },
+          {
+            "id": "wide-object-edge",
+            "dpr": 2,
+            "inputSha256": "50da77f6302bb09081718c2517119086f953824aa2c1b629297bf724e767a641",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "fbd1d225fe00e1d5a810d62ea799f38aa6ddad51167facc6c818171a111a6501",
+            "candidatePngSha256": "fbd1d225fe00e1d5a810d62ea799f38aa6ddad51167facc6c818171a111a6501"
+          },
+          {
+            "id": "warped-overhang",
+            "dpr": 2,
+            "inputSha256": "19bf66ca2b2609569b3ce74b97ac1b53333f388f43bc860c1a19ce4fb65935cd",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "747d9285a4c5b168d924561294271e2cf366770e0ed28b48e7db074df292da71",
+            "candidatePngSha256": "747d9285a4c5b168d924561294271e2cf366770e0ed28b48e7db074df292da71"
+          },
+          {
+            "id": "selected-hovered",
+            "dpr": 2,
+            "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "dae6b9893c3b861d3e022705dbd7f006092697025a69a820e266a41a3e8062fe",
+            "candidatePngSha256": "dae6b9893c3b861d3e022705dbd7f006092697025a69a820e266a41a3e8062fe"
+          }
+        ],
+        "errors": [],
+        "network": []
+      },
+      "elapsedMs": 247246.709811
+    },
+    {
+      "version": 1,
+      "kind": "royal-palette-rp10-supplement",
+      "source": null,
+      "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
+      "bytes": 1571410,
+      "stage": "NW-09 development preview",
+      "engine": "firefox",
+      "runId": null,
+      "attempt": null,
+      "offline": true,
+      "errors": [],
+      "network": [],
+      "pressure": [
+        {
+          "id": "editable-1.5m",
+          "inputSha256": "a67aa7876fd31a0c80d05ac06ea390d9559a2f5546143c7e6186796d3a5bcb03",
+          "archiveBytes": 8028813,
+          "decodedPixels": 1500512,
+          "records": 77,
+          "admission": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 273504,
+            "remaining": 5726496
+          },
+          "open": true,
+          "sharedOwnership": true,
+          "edit": "applied",
+          "atomic": true,
+          "saveOpen": true
+        },
+        {
+          "id": "high-pixel-refusal",
+          "inputSha256": "ad9475aa9db0d260fc31ceb1f8c350c9848e038c6681d384a8fa9655219f43a2",
+          "archiveBytes": 18209415,
+          "decodedPixels": 3407872,
+          "records": 81,
+          "admission": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 601794,
+            "remaining": 5398206
+          },
+          "open": true,
+          "sharedOwnership": true,
+          "edit": "refused",
+          "atomic": true,
+          "refusal": "Native download prepared",
+          "saveOpen": true
+        },
+        {
+          "id": "archive-93-percent",
+          "inputSha256": "99f53dfd062721e837f977cead96e9c542da88d737aea18f92fb8c86dd5ceb50",
+          "archiveBytes": 19504443,
+          "decodedPixels": 3650512,
+          "records": 81,
+          "admission": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 643531,
+            "remaining": 5356469
+          },
+          "open": true,
+          "sharedOwnership": true,
+          "edit": "refused",
+          "atomic": true,
+          "refusal": "Native download prepared",
+          "saveOpen": true
+        },
+        {
+          "id": "records-92-percent",
+          "inputSha256": "245100482872ebd81a450685e9d593e0375340140153d00131a985e05712e037",
+          "archiveBytes": 1137249,
+          "decodedPixels": 513,
+          "records": 8472,
+          "admission": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 309871,
+            "remaining": 5690129
+          },
+          "open": true,
+          "sharedOwnership": true,
+          "edit": "applied",
+          "atomic": true,
+          "saveOpen": true
+        }
+      ],
+      "negatives": [
+        {
+          "id": "future-domain",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "missing-resource",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "wrong-slot",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "bad-number",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "duplicate-key",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "unsafe-key",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "script",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "external-url",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "executable-svg",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "archive-overflow",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "stale-file",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "stale-desk",
+          "expectedRefusal": true,
+          "atomic": true
+        },
+        {
+          "id": "locked-physical",
+          "expectedRefusal": true,
+          "atomic": true
+        }
+      ],
+      "visual": [
+        {
+          "dpr": 1,
+          "zoom": 1,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 1,
+          "zoom": 4,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 1,
+          "zoom": 8,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 2,
+          "zoom": 1,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 2,
+          "zoom": 4,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        },
+        {
+          "dpr": 2,
+          "zoom": 8,
+          "slots": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ],
+          "physicalExact": true,
+          "repeatExact": true,
+          "changedProbes": 16
+        }
+      ],
+      "viewports": [
+        [
+          2560,
+          1080
+        ],
+        [
+          1280,
+          800
+        ]
+      ],
+      "physical": [
+        {
+          "id": "styled-road-translate",
+          "paletteExact": true,
+          "nodeMirrorExact": true,
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18085,
+            "remaining": 5981915
+          }
+        },
+        {
+          "id": "styled-lake-bank",
+          "paletteExact": true,
+          "nodeMirrorExact": true,
+          "independent": {
+            "success": true,
+            "limit": 6000000,
+            "spent": 18085,
+            "remaining": 5981915
+          }
+        }
+      ],
+      "physicalHistory": true,
+      "physicalSaveOpen": true,
+      "renderParity": {
+        "source": null,
+        "sha256": "19fefc4aee8c4effa492d006c0e68fe6223476f628c2182675482fb6dad7c884",
+        "bytes": 1571410,
+        "stage": "NW-09 development preview",
+        "engine": "firefox",
+        "runId": null,
+        "attempt": null,
+        "reference": {
+          "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/native-preview/rp10-render-reference-firefox.html",
+          "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+          "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+          "htmlSha256": "a5c6fbd89204f581c2b24b4f04b45a673b0731b632bdd10b8f2a3a6032124bf2",
+          "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+        },
+        "rows": [
+          {
+            "id": "built-in",
+            "dpr": 1,
+            "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "ec70b68d7f99eb5005b2792fff3cc0e92168b2329e88f58ac49c041db7ff7fc5",
+            "candidatePngSha256": "ec70b68d7f99eb5005b2792fff3cc0e92168b2329e88f58ac49c041db7ff7fc5"
+          },
+          {
+            "id": "styled",
+            "dpr": 1,
+            "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "7c65492c9e15ce5935286ef383fec93d9166038da56988f40105c3e11dff17f1",
+            "candidatePngSha256": "7c65492c9e15ce5935286ef383fec93d9166038da56988f40105c3e11dff17f1"
+          },
+          {
+            "id": "concave-holed-rotated",
+            "dpr": 1,
+            "inputSha256": "e96506e952af1970282b87e6d1eeed5ce09868eeb84f225d0aa41794e46b50bd",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "cfb878ae3c36b6fd3a8b1cca8f77412b07ec131364dfbff923501d145a7f5e50",
+            "candidatePngSha256": "cfb878ae3c36b6fd3a8b1cca8f77412b07ec131364dfbff923501d145a7f5e50"
+          },
+          {
+            "id": "wide-city-edge",
+            "dpr": 1,
+            "inputSha256": "642b984a2b0b9fde0f5c3aa9fedb823201e3ccb853cdb72719e26d7d9ac2c2c6",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "c950f3147b1cae098538f505107a633625a98af63c8e6da3f486dd33cecf3625",
+            "candidatePngSha256": "c950f3147b1cae098538f505107a633625a98af63c8e6da3f486dd33cecf3625"
+          },
+          {
+            "id": "wide-region-edge",
+            "dpr": 1,
+            "inputSha256": "93bc2a79ca87d31818281d8dea2ff3b7874918055dfc02c9003e25a3ad6e5204",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "c950f3147b1cae098538f505107a633625a98af63c8e6da3f486dd33cecf3625",
+            "candidatePngSha256": "c950f3147b1cae098538f505107a633625a98af63c8e6da3f486dd33cecf3625"
+          },
+          {
+            "id": "wide-object-edge",
+            "dpr": 1,
+            "inputSha256": "50da77f6302bb09081718c2517119086f953824aa2c1b629297bf724e767a641",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "c950f3147b1cae098538f505107a633625a98af63c8e6da3f486dd33cecf3625",
+            "candidatePngSha256": "c950f3147b1cae098538f505107a633625a98af63c8e6da3f486dd33cecf3625"
+          },
+          {
+            "id": "warped-overhang",
+            "dpr": 1,
+            "inputSha256": "19bf66ca2b2609569b3ce74b97ac1b53333f388f43bc860c1a19ce4fb65935cd",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "070597a783254ea5183dddad2a6b710c328d562719b19b64fb840bb6a09e07e0",
+            "candidatePngSha256": "070597a783254ea5183dddad2a6b710c328d562719b19b64fb840bb6a09e07e0"
+          },
+          {
+            "id": "selected-hovered",
+            "dpr": 1,
+            "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "7c65492c9e15ce5935286ef383fec93d9166038da56988f40105c3e11dff17f1",
+            "candidatePngSha256": "7c65492c9e15ce5935286ef383fec93d9166038da56988f40105c3e11dff17f1"
+          },
+          {
+            "id": "built-in",
+            "dpr": 2,
+            "inputSha256": "396e1f953b280ec97afc2b7510d129c16fc4befe437e74ddc6d4790b722aec42",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "e5d030cae317e492a08cc5c38fd3aaa88ae6fb207e9071452f4565dab99ee814",
+            "candidatePngSha256": "e5d030cae317e492a08cc5c38fd3aaa88ae6fb207e9071452f4565dab99ee814"
+          },
+          {
+            "id": "styled",
+            "dpr": 2,
+            "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "d434be8e7e16613a1d4fd5538df45b05e8a2561479c0c16d4958ecdb8f4c7855",
+            "candidatePngSha256": "d434be8e7e16613a1d4fd5538df45b05e8a2561479c0c16d4958ecdb8f4c7855"
+          },
+          {
+            "id": "concave-holed-rotated",
+            "dpr": 2,
+            "inputSha256": "e96506e952af1970282b87e6d1eeed5ce09868eeb84f225d0aa41794e46b50bd",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "f9cce29235af067e02bcb3a41858f9de515f145ae77e5fa98cdcfb8bfc61da85",
+            "candidatePngSha256": "f9cce29235af067e02bcb3a41858f9de515f145ae77e5fa98cdcfb8bfc61da85"
+          },
+          {
+            "id": "wide-city-edge",
+            "dpr": 2,
+            "inputSha256": "642b984a2b0b9fde0f5c3aa9fedb823201e3ccb853cdb72719e26d7d9ac2c2c6",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "4955994b4811effd992ff2a59c0564d348712a2a559f5ba9f4de8f4d2f1846f1",
+            "candidatePngSha256": "4955994b4811effd992ff2a59c0564d348712a2a559f5ba9f4de8f4d2f1846f1"
+          },
+          {
+            "id": "wide-region-edge",
+            "dpr": 2,
+            "inputSha256": "93bc2a79ca87d31818281d8dea2ff3b7874918055dfc02c9003e25a3ad6e5204",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "4955994b4811effd992ff2a59c0564d348712a2a559f5ba9f4de8f4d2f1846f1",
+            "candidatePngSha256": "4955994b4811effd992ff2a59c0564d348712a2a559f5ba9f4de8f4d2f1846f1"
+          },
+          {
+            "id": "wide-object-edge",
+            "dpr": 2,
+            "inputSha256": "50da77f6302bb09081718c2517119086f953824aa2c1b629297bf724e767a641",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "4955994b4811effd992ff2a59c0564d348712a2a559f5ba9f4de8f4d2f1846f1",
+            "candidatePngSha256": "4955994b4811effd992ff2a59c0564d348712a2a559f5ba9f4de8f4d2f1846f1"
+          },
+          {
+            "id": "warped-overhang",
+            "dpr": 2,
+            "inputSha256": "19bf66ca2b2609569b3ce74b97ac1b53333f388f43bc860c1a19ce4fb65935cd",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "8a0b70ce5884d64b6ef9dbc969c1092845e512ccf5bd3c4c63e9b12fd46bc766",
+            "candidatePngSha256": "8a0b70ce5884d64b6ef9dbc969c1092845e512ccf5bd3c4c63e9b12fd46bc766"
+          },
+          {
+            "id": "selected-hovered",
+            "dpr": 2,
+            "inputSha256": "0181c06d7b54ef27e44fb48175907a558e349ac46183923e4b0b13441f35b822",
+            "pixelsExact": true,
+            "physicalExact": true,
+            "pickingExact": true,
+            "referencePngSha256": "d434be8e7e16613a1d4fd5538df45b05e8a2561479c0c16d4958ecdb8f4c7855",
+            "candidatePngSha256": "d434be8e7e16613a1d4fd5538df45b05e8a2561479c0c16d4958ecdb8f4c7855"
+          }
+        ],
+        "errors": [],
+        "network": []
+      },
+      "elapsedMs": 313601.696832
+    }
+  ]
+}

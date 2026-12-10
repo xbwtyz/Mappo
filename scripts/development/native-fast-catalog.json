@@ -976,6 +976,26 @@
       "deferred": [
         "RP-02 a styled actual 2048-building city still supports physical Apply and history"
       ]
+    },
+    {
+      "file": "tests/native-palette-rp10.test.js",
+      "fast": [
+        "RP-10 fixtures independently admit exact13 and2048 counts with shared illustrated ownership",
+        "RP-10 diagnostic packs preserve16 slots exact source pixels and distinct same-name lineages",
+        "RP-10 exact-scene first installed pack preserves physical state history and save admission",
+        "RP-10 approved pressure distinction retains editable success and unchanged higher-load refusals",
+        "RP-10 archive and combined record near-limit fixtures admit while independent overflows refuse",
+        "RP-10 decoded pixel boundary is tested before archive limits can mask its result",
+        "RP-10 observed Node stage meters preserve original host result and original fixed caps",
+        "RP-10 history boundary evicts only according to retained32-entry policy without inventing infinite Undo",
+        "RP-10 receipts fail closed on missing reordered duplicated foreign stale and falsely successful evidence",
+        "RP-10 supplement receipts cannot turn an omitted visual pressure or refusal case into acceptance",
+        "RP-10 owner-approved39-worker schedule preserves all13 retained lanes and requires10 dedicated lanes",
+        "RP-10 report counts272 actual transactions separately from pressure physics and refusals",
+        "RP-10 renderer omits only offscreen ordinary work while wide edges junctions and overlays remain drawable",
+        "RP-10 renderer parity requires immutable reference and every DPR case before accepting pixel evidence"
+      ],
+      "deferred": []
     }
   ]
 }

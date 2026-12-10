@@ -1,3 +1,7 @@
+## RP-10 qualification concurrency — owner approved 2026-12-09
+
+Completed native qualification retains all16 Node shards and the13 original browser lanes, and adds10 dedicated RP-10 browser lanes:23 browser workers,39 concurrent test workers in total. Every existing witness, limit, same-run/source/build/attempt gate and the15-minute routine browser deadline remains. Older13-lane statements below describe the preceding gate. Royal Canvas implementation remains paused.
+
 ## Current engine ownership — owner approved 2026-12-07
 
 **Engine F** is the name used in current documentation and user-facing updates; `F` remains its internal shorthand. Engine F is the single maintained development engine under `src/native/engine/`. `npm run build` and the standalone CLI select F; `native-playable.mjs` verifies its entire graph and the active build sidecar. See [F activation and retirement ledger](docs/development/checkpoints/royal-f-activation.md). Keep the frozen pre-F rollback and historical regression controls as test evidence, not competing live engines. The former E graph is resolved from immutable Git history only for historical tests. Completed activation batches require the full native gate with the five current-F browser workers, unchanged limits and all retained tests. This is not merge, release or publication authority.
