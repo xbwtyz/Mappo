@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "campaign": "RP-08 Across Styled Kingdoms",
+  "date": "2026-12-09 Pacific",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "baselineSource": "aab222f028eac8666efe259abaca72ee5224e953",
+  "baselineQualificationRun": 48440574562,
+  "approval": "Owner explicitly approved RP-08 after RP-07. Launch full qualification on completion without waiting.",
+  "status": "implemented; exact-head hosted qualification requested with batch push",
+  "candidate": {
+    "source": null,
+    "sha256": "7ae437ee0abf2089f169d11fca7637dd476e0f69ea01a17031d299f5a5670f75",
+    "bytes": 1535710,
+    "stage": "NW-09 development preview"
+  },
+  "scope": [
+    "Style pack and multi-pack collection exchange with dependency closure",
+    "Fresh local import identities with separate installed base and local overrides",
+    "Previewed lineage/revision updates, explicit conflict choices, reference-safe removals and retained local resources"
+  ],
+  "archiveDomain": "mappo.palette-updates/1",
+  "verification": [
+    "Standalone build and verification",
+    "55 focused Node tests",
+    "Offline Chromium and Firefox exercise duplicate installs, customization, default and explicit update choices, retained referenced removal, actual exports, another-city import, invalid and delayed files, history and save recovery",
+    "Existing aggregate verifies both same-run style-exchange receipts"
+  ],
+  "remaining": [
+    "Creator templates and packaging follow in RP-09",
+    "RP-10 remains separately approved"
+  ],
+  "rollback": "Revert the batch and retain the candidate standalone for installed-pack save recovery. Earlier readers refuse the updates domain."
+}

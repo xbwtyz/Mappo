@@ -1,3 +1,4 @@
+import {nwPaletteLibraryRecipes,nwPaletteStateDomains} from './engine/world-palette.js';
 import {NW_LIMITS} from './engine/world-structure.js';
 import {NwDiagnosticError} from './world-diagnostic.js';
 
@@ -105,15 +106,15 @@ export function nwMountGroundPaint({doc,view,busy,identity,begin,beginBrush,revi
   options(fill,[['','No fill selected'],...operations.map((operation,i)=>{
    if(operation.mode==='erase')return [operation.key,'Eraser stroke '+(i+1)];
    const {libraryKey,recipeKey}=operation.binding;
-   const pack=libraries().find(row=>row.key===libraryKey)?.pack;
-   return [operation.key,(operation.shape.kind==='stroke'?'Brush stroke ':'Fill ')+(i+1)+' · '+(pack?.recipes.find(recipe=>recipe.key===recipeKey)?.name??'Ground')];
+   const library=libraries().find(row=>row.key===libraryKey);
+   return [operation.key,(operation.shape.kind==='stroke'?'Brush stroke ':'Fill ')+(i+1)+' · '+((library?nwPaletteLibraryRecipes(library).find(recipe=>recipe.key===recipeKey)?.name:null)??'Ground')];
   })],selectedFill);
   name.parentElement.hidden=!!currentLayer();
   refreshFill();
  }
  function refreshFill(){
   const chosen=currentFill();
-  const rows=libraries().flatMap(row=>row.pack.recipes.filter(recipe=>recipe.slot==='ground.fill').map(recipe=>[row.key+'/'+recipe.key,recipe.name]));
+  const rows=libraries().flatMap(row=>nwPaletteLibraryRecipes(row).filter(recipe=>recipe.slot==='ground.fill').map(recipe=>[row.key+'/'+recipe.key,recipe.name]));
   options(material,[['','New solid color'],...rows],chosen?.binding?chosen.binding.libraryKey+'/'+chosen.binding.recipeKey:'');
   options(part,(chosen?.shape.polygons??[]).map((_,i)=>[String(i),'Part '+(i+1)]));
   const polygon=chosen?.shape.kind==='polygon';
@@ -163,9 +164,7 @@ export function nwMountGroundPaint({doc,view,busy,identity,begin,beginBrush,revi
  }
  function textFor(accepted,nextLibraries,paintLayers){
   const {city=[],regions=[],objects=[]}=accepted.document.palette??{};
-  const requiredDomains=['mappo.palette/1'];
-  if(nextLibraries.some(row=>row.pack.resources.length))requiredDomains.push('mappo.imagery/1','mappo.shared-imagery/1');
-  if(paintLayers.length)requiredDomains.push('mappo.palette-paint/1');
+  const requiredDomains=nwPaletteStateDomains(nextLibraries,paintLayers);
   return JSON.stringify({format:'mappo-palette-state',formatVersion:1,requiredDomains,libraries:nextLibraries,city,regions,objects,paintLayers});
  }
  function replace(rows,target,operation,oldKey){

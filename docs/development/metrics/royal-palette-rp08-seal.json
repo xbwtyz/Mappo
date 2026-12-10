@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "campaign": "RP-08 Across Styled Kingdoms",
+  "baselineSource": "aab222f028eac8666efe259abaca72ee5224e953",
+  "baselineSha256": "c1d211fa121b2c8f251737281924c3d16baf68c2939e4aa433b867dbb2922537",
+  "candidate": {
+    "source": null,
+    "sha256": "7ae437ee0abf2089f169d11fca7637dd476e0f69ea01a17031d299f5a5670f75",
+    "bytes": 1535710,
+    "stage": "NW-09 development preview"
+  },
+  "apiVersion": "0.62.0",
+  "schemaVersion": 12,
+  "engineModules": 45,
+  "status": "local evidence; exact-head hosted qualification requested with batch push"
+}

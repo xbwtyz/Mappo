@@ -1,3 +1,4 @@
+import {nwPaletteLibraryRecipes,nwPaletteResource} from './world-palette.js';
 import {nwGeometryPointLocation} from './world-geometry.js';
 import {nwBridgeDecks} from './world-water.js';
 import {nwLedgerMeasure} from './world-ledger.js';
@@ -61,9 +62,9 @@ function nwPaletteCanvasImage(image,doc){
 
 function nwBoundPaletteMaterial(state,binding){
  const library=binding&&state.libraries.find(row=>row.key===binding.libraryKey);
- const recipe=library&&(library.overrides?.find(row=>row.key===binding.recipeKey)??library.pack.recipes.find(row=>row.key===binding.recipeKey));
+ const recipe=library&&nwPaletteLibraryRecipes(library).find(row=>row.key===binding.recipeKey);
  if(!recipe)return null;
- return {recipe,image:library.pack.resources.find(row=>row.key===recipe.material.resourceKey)?.imagery};
+ return {recipe,image:nwPaletteResource(library,recipe.material.resourceKey)?.imagery};
 }
 
 function nwPaintPaletteMaterial(ctx,style,origin,zoom,paint){

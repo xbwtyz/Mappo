@@ -257,3 +257,88 @@ test('RP-07 shoreline paths preserve ordered outer rings, island rings and indep
  assert.deepEqual(host.open(host.save()).document.palette,styled.document.palette);
  assert.deepEqual(body.geometry.polygons,before);
 });
+
+test('RP-08 repeated style installs use fresh identities and removal preserves referenced collections',async()=>{
+ const {nwPaletteInstall,nwPaletteRemoveLibrary}=await import('../src/native/engine/world-palette.js');
+ const host=source(),base=host.view(),one=nwPaletteInstall(null,[pack()],['first'],base.document.project);
+ const installed=host.applyPalette(host.previewPalette(JSON.stringify(one),base));
+ const second=nwPaletteInstall(installed.document.palette,[pack()],['second'],base.document.project);
+ assert.deepEqual(second.libraries[0],one.libraries[0]);
+ assert.equal(second.libraries.length,2);
+ assert.throws(()=>nwPaletteInstall(second,[pack()],['first'],base.document.project));
+ const bound={...second,city:[{slot:'ground.fill',libraryKey:'first',recipeKey:'grass'}]};
+ assert.throws(()=>nwPaletteRemoveLibrary(bound,'first',base.document.project));
+ const removed=nwPaletteRemoveLibrary(bound,'second',base.document.project);
+ assert.equal(removed.libraries.length,1);assert.deepEqual(removed.city,bound.city);
+ assert.equal(host.view(),installed);
+});
+
+test('RP-08 update previews retain local choices and referenced removals with exact history',async()=>{
+ const {nwPaletteInstall,nwPaletteUpdate}=await import('../src/native/engine/world-palette.js');
+ const host=source(),base=host.view(),initial=nwPaletteInstall(null,[pack()],['main'],base.document.project);
+ const customized=structuredClone(initial);
+ customized.city=[ref()];
+ customized.libraries[0].overrides=[{...color(),opacity:.4}];
+ const styled=host.applyPalette(host.previewPalette(JSON.stringify(customized),base));
+ const incoming=pack();incoming.revision=2;incoming.recipes[0].material.color='#cc8822ff';
+ let proposal=nwPaletteUpdate(customized,'main',incoming,[],base.document.project);
+ assert.equal(proposal.rows[0].conflict,true);
+ assert.equal(proposal.state.libraries[0].pack.recipes[0].material.color,'#cc8822ff');
+ assert.equal(proposal.state.libraries[0].overrides[0].opacity,.4);
+ assert.equal(proposal.state.libraries[0].overrides[0].material.color,'#227733ff');
+ const review=host.previewPalette(JSON.stringify(proposal.state),styled);host.cancelMove();
+ assert.throws(()=>host.applyPalette(review),code('STALE_REVIEW'));assert.equal(host.view(),styled);
+ host.applyPalette(host.previewPalette(JSON.stringify(proposal.state),styled));
+ assert.equal(host.undo().document.palette,styled.document.palette);host.redo();
+ const removal={...incoming,revision:3,recipes:[color('new','road.surface')]};
+ proposal=nwPaletteUpdate(host.view().document.palette,'main',removal,[],base.document.project);
+ assert.equal(proposal.state.libraries[0].retained[0].key,'grass');
+ assert.equal(proposal.state.libraries[0].pack.recipes[0].key,'new');
+ assert.throws(()=>nwPaletteUpdate(host.view().document.palette,'main',removal,[{key:'grass',decision:'incoming'}],base.document.project));
+ const before=host.view();
+ host.applyPalette(host.previewPalette(JSON.stringify(proposal.state),before));
+ const saved=host.save();assert.deepEqual(host.open(saved).document.palette,proposal.state);
+ const accepted=nwPaletteUpdate(customized,'main',incoming,[{key:'grass',decision:'incoming'}],base.document.project);
+ assert.equal(accepted.state.libraries[0].overrides,undefined);
+ assert.deepEqual(accepted.state.libraries[0].pack,incoming);
+});
+
+test('RP-08 image updates retain the installed base and local pixels through export and re-admission',async()=>{
+ const {paletteBrowserInput}=await import('../scripts/development/royal-palette-fixture.mjs');
+ const {nwPaletteInstall,nwPaletteUpdate,nwPaletteExportLibrary}=await import('../src/native/engine/world-palette.js');
+ const {pack:incomingPack}=await paletteBrowserInput(),host=source(),base=host.view();
+ let installed=structuredClone(nwPaletteInstall(null,[incomingPack],['main'],base.document.project));
+ installed.city=[{slot:'ground.fill',libraryKey:'main',recipeKey:'ground'}];
+ installed.libraries[0].overrides=[{...installed.libraries[0].pack.recipes[0],opacity:.4}];
+ const incoming=structuredClone(incomingPack);incoming.revision=2;incoming.resources[0].imagery.rgba=['AAD//w=='];
+ const merged=nwPaletteUpdate(installed,'main',incoming,[],base.document.project).state;
+ const library=merged.libraries[0],exported=nwPaletteExportLibrary(library,'ground');
+ assert.equal(library.pack.resources[0].imagery.rgba[0],'AAD//w==');
+ assert.equal(library.resources[0].imagery.rgba[0],'/wAA/w==');
+ assert.equal(exported.resources.length,1);
+ assert.equal(exported.resources[0].imagery.rgba[0],'/wAA/w==');
+ assert.equal(exported.recipes.length,1);assert.equal(exported.recipes[0].opacity,.4);
+ assert(!JSON.stringify(exported).includes(base.document.project.world.id));
+ const accepted=host.applyPalette(host.previewPalette(JSON.stringify(merged),base));
+ assert(accepted.document.requiredDomains.includes('mappo.palette-updates/1'));
+ const tooOld={...accepted.document,requiredDomains:accepted.document.requiredDomains.filter(domain=>domain!=='mappo.palette-updates/1')};
+ assert.throws(()=>host.open(new TextEncoder().encode(JSON.stringify(tooOld))),code('UNSUPPORTED_CAPABILITY'));
+ assert.equal(host.view(),accepted);
+ const again={...incoming,revision:3};
+ const second=nwPaletteUpdate(merged,'main',again,[],base.document.project).state;
+ assert.equal(nwPaletteExportLibrary(second.libraries[0],'ground').resources[0].imagery.rgba[0],'/wAA/w==');
+});
+
+test('RP-08 portable collections validate closure and reject foreign lineage revisions and executable fields',async()=>{
+ const {nwPaletteInstall,nwPaletteUpdate}=await import('../src/native/engine/world-palette.js');
+ const {nwEncodeStyleCollection,nwDecodeStyleCollection}=await import('../src/native/engine/world-archive.js');
+ const collection={format:'mappo-style-collection',formatVersion:1,requiredDomains:['mappo.style-collection/1'],packs:[pack(),pack()]};
+ const text=nwEncodeStyleCollection(collection);
+ assert.deepEqual(nwDecodeStyleCollection(text),collection);
+ for(const bad of [text.replace('"formatVersion":1','"formatVersion":2'),text.replace('"packs":','"script":"run","packs":'),text.replace('mappo.style-collection/1','mappo.style-collection/2')])assert.throws(()=>nwDecodeStyleCollection(bad));
+ const host=source(),base=host.view(),installed=nwPaletteInstall(null,[pack()],['main'],base.document.project);
+ for(const incoming of [{...pack(),lineage:'2'.repeat(32),revision:2},pack(),{...pack(),revision:2,recipes:[color('grass','road.surface')]}]){
+  assert.throws(()=>nwPaletteUpdate(installed,'main',incoming,[],base.document.project));
+  assert.equal(host.view(),base);
+ }
+});

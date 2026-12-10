@@ -235,3 +235,13 @@ ring-distance textures, regional priority and union clipping for
 overlapping water. Bank edits refresh the derived shore geometry.
 See the [RP-07 checkpoint](../../development/checkpoints/royal-palette-rp07.json)
 for source identity, test evidence and qualification status.
+
+## RP-08 implementation checkpoint — December 9, 2026 Pacific
+
+Across Styled Kingdoms adds a Style Packs dialog for selected and
+collection exports, fresh-identity imports, previewed lineage/revision
+updates and explicit local/incoming conflict choices. Installed base
+packs, local overrides, retained removed entries and local image
+resources are separately recorded. Referenced deletion refuses, and
+resource closure is retained through history and offline exchange.
+See the [RP-08 checkpoint](../../development/checkpoints/royal-palette-rp08.json).

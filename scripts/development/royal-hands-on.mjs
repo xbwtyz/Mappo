@@ -102,3 +102,5 @@ export function buildLivingBrushBaseline(){return buildFrozenBaseline('6fd4cb8c8
 export function buildDressedHighwaysBaseline(){return buildFrozenBaseline('8eaf0ee789ff03bf89c91c18ce499dc89115d871','784b7cd51af0e3fd1c158185fdafbbff35d6fbeec8113325abfa2b18976e61c9');}
 
 export function buildPaintedWatersBaseline(){return buildFrozenBaseline('84e17090b9525d3e64cb5d117f504ffdfedc0ad6','59780fcebbb80449a977b7540defae14b51bb8068b282cdf4210cf4f811ef731');}
+
+export function buildStyledKingdomsBaseline(){return buildFrozenBaseline('aab222f028eac8666efe259abaca72ee5224e953','c1d211fa121b2c8f251737281924c3d16baf68c2939e4aa433b867dbb2922537');}

@@ -240,3 +240,58 @@ documented sharp-corner overlap convention for road materials.
 Opacity, regional shore masks, pixels, exact recipes and geometry remain
 portable through the existing Palette save grammar. No new format or
 feature domain is introduced by this renderer batch.
+
+## RP-08 exchange, local customization and updates
+
+Open **Style Packs** in the document toolbar. Import a portable
+`mappo-style-pack` file or a collection of packs, preview the action,
+then Review and Apply. Separate imports always receive fresh local
+collection keys. Imported names and lineage never replace existing
+collections automatically. An imported collection has `installed:true`
+in the accepted library record.
+
+Export the selected collection, one selected recipe, or all collections.
+The selected export revision can be set explicitly to prepare a newer
+pack revision. Export includes effective local recipes and the complete
+image dependency closure. City geography, target bindings, paint masks,
+physical identities and unrelated images are omitted.
+
+A portable collection has exactly `format:"mappo-style-collection"`,
+`formatVersion:1`, `requiredDomains:["mappo.style-collection/1"]` and
+`packs:[pack,...]`. Each pack follows the existing closed format.
+The collection shares the existing total record, decoded-pixel and
+20 MiB archive allowances. Individual pack/collection imports have no
+authority to apply city bindings.
+
+Choose **Update selected installed collection** for a matching lineage
+and a strictly newer revision. The preview shows the previous base,
+local version, incoming version and affected binding count for each key.
+Local customization is retained by default. The user can explicitly
+accept the incoming value. Accepting deletion of a referenced entry
+refuses until its bindings are cleared or replaced. Entry slot changes
+require importing separately. A referenced removed entry is kept as a
+local recipe under the same logical key.
+
+Imported libraries keep the exact incoming `pack` as the installed
+base. `overrides` contains recipes customized from existing base entries.
+Optional `retained` contains local recipes whose keys are absent from
+the current base. Optional `resources` contains local image resources,
+using keys distinct from all base resources. Local overrides can use
+the base or local resources. Updates remap retained local image keys
+when incoming resources change. Base recipes and resources retain their
+original key space. Local resources remain owned and counted until
+explicit collection removal, including unused local resources.
+
+These installed/extended library records require the native city
+domain `mappo.palette-updates/1`, appended after the existing Palette
+domains. Earlier readers refuse that domain. The detached Palette state
+keeps the existing required-domain list and admits the closed optional
+library fields. The structural authoring schema includes these fields.
+
+**Review reset local customization** returns the chosen recipe to its
+installed base. Collection removal is available only after every
+city, regional, object and paint binding has been cleared or replaced.
+Both actions use normal Review/Apply, bounded history and offline
+Save/Open. Local author-created collections from earlier versions
+remain supported. Updating such a collection treats its current recipes
+as local choices by default.

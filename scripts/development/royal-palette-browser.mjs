@@ -692,3 +692,146 @@ export async function qualifyPaintedWaters(browser,engine,directory='artifacts/n
   console.log('ROYAL_PAINTED_WATERS '+JSON.stringify({engine,reopened:true}));
  }finally{await page.close();}
 }
+
+export function verifyStyleExchangeReceipt(receipt,expected){
+ assert.equal(receipt.version,1);assert.equal(receipt.kind,'royal-palette-rp08');
+ for(const key of ['source','sha256','engine','runId','attempt','inputSha256'])assert.equal(receipt[key],expected[key],key);
+ for(const key of ['separate','cancel','localCustomization','update','reset','explicitIncoming','retainedRemoval','exportClosure','crossCity','invalidAtomic','staleFile','reopened','physicalExact'])assert.equal(receipt[key],true,key);
+ assert.deepEqual(receipt.errors,[]);assert.deepEqual(receipt.network,[]);
+}
+export async function qualifyStyleExchange(browser,engine,directory='artifacts/native-preview'){
+ const input=await paletteBrowserInput(),identity=await paletteBrowserIdentity(),manifest=await verifyNativePreview(directory);
+ const expected={...manifest,...identity,engine,runId:process.env.GITHUB_RUN_ID??null,attempt:process.env.GITHUB_RUN_ATTEMPT??null};
+ const receipt={version:1,kind:'royal-palette-rp08',...expected,errors:[],network:[]};
+ const page=await browser.newPage({viewport:{width:1600,height:1000},offline:true,acceptDownloads:true});
+ page.on('pageerror',error=>receipt.errors.push(error.message));
+ page.on('request',request=>{if(/^https?:/.test(request.url()))receipt.network.push(request.url());});
+ const get=id=>page.locator('#nw-'+id),exchange=id=>get('style-'+id),desk=id=>get('palette-'+id);
+ const status=text=>page.waitForFunction(value=>document.getElementById('nw-status').textContent===value,text);
+ const palette=()=>page.evaluate(()=>JSON.parse(Mappo.world.exportArchive()).palette??null);
+ const snapshot=()=>page.evaluate(()=>Mappo.world.getSnapshot());
+ const upload=async pack=>{
+  await exchange('file').setInputFiles({name:'styles.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(pack))});
+  await page.waitForFunction(()=>!document.getElementById('nw-style-preview').disabled);
+ };
+ const apply=async()=>{await get('apply').click();await status('City style applied');};
+ const install=async()=>{
+  await exchange('open').click();await upload(input.pack);await exchange('preview').click();
+  await exchange('review').click();await apply();
+ };
+ const update=async pack=>{
+  await exchange('open').click();await exchange('mode').selectOption('update');await upload(pack);await exchange('preview').click();
+ };
+ const downloadText=async control=>{
+  const pending=page.waitForEvent('download');await control.click();
+  const {readFile}=await import('node:fs/promises');
+  return readFile(await (await pending).path(),'utf8');
+ };
+ const load=async document=>{
+  await get('open').setInputFiles({name:'destination.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
+  await status('Native archive opened');
+ };
+ try{
+  await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);await status('Native city generated');
+  await load(input.document);const before=await snapshot();
+  await exchange('open').click();await upload(input.pack);await exchange('preview').click();
+  await exchange('review').click();
+  assert.equal(await palette(),null);await get('cancel').click();assert.equal(await palette(),null);receipt.cancel=true;
+  await install();await install();
+  const libraries=(await palette()).libraries,first=libraries[0].key,second=libraries[1].key;
+  assert.notEqual(first,second);assert.deepEqual(libraries[0].pack,libraries[1].pack);receipt.separate=true;
+
+  await desk('open').click();await desk('slot').selectOption('ground.fill');await desk('collection').selectOption(first+'/ground');
+  await desk('review').click();await apply();
+  await desk('open').click();await desk('opacity').fill('40');await desk('review').click();await apply();
+  const local=await palette();
+  assert.equal(local.libraries[0].pack.recipes[0].opacity,1);
+  assert.equal(local.libraries[0].overrides[0].opacity,.4);receipt.localCustomization=true;
+
+  const incoming=structuredClone(input.pack);incoming.revision=2;incoming.resources[0].imagery.rgba=['AAD//w=='];
+  await update(incoming);
+  assert(await page.locator('[data-update-key="ground"]').isVisible());
+  assert.equal(await page.locator('[data-update-key="ground"]').inputValue(),'keep');
+  await exchange('review').click();await apply();
+  const updated=await palette(),updatedLibrary=updated.libraries[0];
+  assert.equal(updatedLibrary.pack.revision,2);
+  assert.equal(updatedLibrary.pack.resources[0].imagery.rgba[0],'AAD//w==');
+  assert.equal(updatedLibrary.resources[0].imagery.rgba[0],'/wAA/w==');
+  assert.equal(updatedLibrary.overrides[0].opacity,.4);
+  assert.deepEqual(updated.libraries[1],local.libraries[1]);receipt.update=true;
+
+  await exchange('open').click();await exchange('recipe').selectOption('ground');await exchange('reset').click();await apply();
+  assert.deepEqual((await palette()).libraries[0].overrides,[]);
+  await get('undo').click();assert.deepEqual(await palette(),updated);receipt.reset=true;
+  const incoming3={...incoming,revision:3};
+  await update(incoming3);await page.locator('[data-update-key="ground"]').selectOption('incoming');
+  await exchange('review').click();await apply();
+  assert.equal((await palette()).libraries[0].overrides,undefined);receipt.explicitIncoming=true;
+
+  const removed={...incoming,revision:4,recipes:[incoming.recipes[1]],resources:[],requiredDomains:['mappo.palette/1']};
+  await update(removed);
+  await page.locator('[data-update-key="ground"]').selectOption('incoming');
+  await page.waitForFunction(()=>document.getElementById('nw-style-status').textContent.includes('binding'));
+  assert(await exchange('review').isDisabled());
+  await page.locator('[data-update-key="ground"]').selectOption('keep');
+  await exchange('review').click();await apply();
+  const retained=await palette();
+  assert.equal(retained.libraries[0].retained[0].key,'ground');
+  assert.equal(retained.city[0].libraryKey,first);receipt.retainedRemoval=true;
+
+  await exchange('open').click();await exchange('recipe').selectOption('ground');
+  const selected=JSON.parse(await downloadText(exchange('export-recipe')));
+  assert.equal(selected.recipes.length,1);assert.equal(selected.resources.length,1);
+  assert.equal(selected.resources[0].imagery.rgba[0],'AAD//w==');
+  assert(!JSON.stringify(selected).includes(input.document.project.world.id));
+  const collection=JSON.parse(await downloadText(exchange('export-all')));
+  assert.equal(collection.packs.length,2);
+  assert(!Object.hasOwn(collection,'project'));receipt.exportClosure=true;
+  assert(await exchange('remove').isDisabled());
+  await exchange('installed').selectOption(second);await exchange('remove').click();await apply();
+  assert.equal((await palette()).libraries.length,1);
+  await get('undo').click();assert.deepEqual(await palette(),retained);
+  assert.deepEqual((await snapshot()).project,before.project);receipt.physicalExact=true;
+
+  const destination=structuredClone(input.document);destination.project.world.name='Destination city';
+  destination.project.world.id='w:'+'d'.repeat(32);destination.documentId='d:'+'e'.repeat(32);
+  await load(destination);
+  await exchange('open').click();await upload(collection);await exchange('preview').click();await exchange('review').click();await apply();
+  const imported=await palette();
+  assert.equal(imported.libraries.length,2);
+  assert(imported.libraries.every(row=>row.key!==first&&row.key!==second));
+  assert.deepEqual(imported.city,[]);
+  assert.equal((await snapshot()).project.world.id,destination.project.world.id);receipt.crossCity=true;
+  const importedCopy=structuredClone(imported);
+  await exchange('open').click();
+  await exchange('file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"format":"mappo-style-pack","script":"run"}')});
+  await page.waitForFunction(()=>document.getElementById('nw-style-status').textContent.length>0);
+  assert(await exchange('review').isDisabled());assert.deepEqual(await palette(),importedCopy);receipt.invalidAtomic=true;
+  await exchange('cancel').click();
+
+  // Hold the ordinary File read across a real city replacement.
+  await exchange('open').click();
+  await page.evaluate(()=>{
+   const original=File.prototype.arrayBuffer;
+   window.__styleReadOriginal=original;
+   File.prototype.arrayBuffer=function(){return new Promise(resolve=>{window.__releaseStyleRead=()=>original.call(this).then(resolve);});};
+  });
+  await exchange('file').setInputFiles({name:'delayed.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(input.pack))});
+  await page.waitForFunction(()=>typeof window.__releaseStyleRead==='function');
+  await page.evaluate(text=>Mappo.world.importArchive({text,replace:true}),JSON.stringify(destination));
+  await page.evaluate(async()=>{
+   File.prototype.arrayBuffer=window.__styleReadOriginal;await window.__releaseStyleRead();
+   delete window.__styleReadOriginal;delete window.__releaseStyleRead;
+  });
+  assert(await exchange('review').isDisabled());assert.equal(await palette(),null);receipt.staleFile=true;
+  await exchange('cancel').click();
+  await load(destination);
+  await exchange('open').click();await upload(collection);await exchange('preview').click();await exchange('review').click();await apply();
+  const saved=await palette(),download=page.waitForEvent('download');
+  await get('save').click();await get('open').setInputFiles(await (await download).path());await status('Native archive opened');
+  assert.deepEqual(await palette(),saved);receipt.reopened=true;
+  verifyStyleExchangeReceipt(receipt,expected);
+  await writeFile(resolve(directory,'royal-style-exchange-'+engine+'.json'),JSON.stringify(receipt,null,2)+'\n');
+  console.log('ROYAL_STYLE_EXCHANGE '+JSON.stringify({engine,reopened:true}));
+ }finally{await page.close();}
+}

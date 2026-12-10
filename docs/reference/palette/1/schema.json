@@ -8,6 +8,9 @@
     },
     {
       "$ref": "#/$defs/state"
+    },
+    {
+      "$ref": "#/$defs/collection"
     }
   ],
   "$defs": {
@@ -660,6 +663,38 @@
                 },
                 "maxItems": 9216,
                 "minItems": 0
+              },
+              "installed": {
+                "const": true
+              },
+              "retained": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/recipe"
+                },
+                "maxItems": 9216,
+                "minItems": 0
+              },
+              "resources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "$ref": "#/$defs/key"
+                    },
+                    "imagery": {
+                      "$ref": "#/$defs/imagery"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "imagery"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 9216,
+                "minItems": 0
               }
             },
             "required": [
@@ -777,6 +812,37 @@
         "regions",
         "objects",
         "paintLayers"
+      ],
+      "additionalProperties": false
+    },
+    "collection": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "mappo-style-collection"
+        },
+        "formatVersion": {
+          "const": 1
+        },
+        "requiredDomains": {
+          "const": [
+            "mappo.style-collection/1"
+          ]
+        },
+        "packs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 9216,
+          "items": {
+            "$ref": "#/$defs/pack"
+          }
+        }
+      },
+      "required": [
+        "format",
+        "formatVersion",
+        "requiredDomains",
+        "packs"
       ],
       "additionalProperties": false
     }

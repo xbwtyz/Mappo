@@ -1,3 +1,4 @@
+import {nwMountStyleExchange} from './preview-style-exchange.js';
 import {nwDrawPaintStroke} from './engine/preview-renderer.js';
 import {nwMountGroundPaint,nwAppendBrushSample} from './preview-ground-paint.js';
 import {nwMountPaletteDesk} from './preview-palette.js';
@@ -157,7 +158,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  diagnosticHeadline.id='nw-diagnostic-headline';diagnosticObjects.id='nw-diagnostic-objects';el('nw-diagnostic-evidence-empty').after(diagnosticObjects);diagnosticIssues.id='nw-diagnostic-issues';diagnosticIssues.setAttribute('aria-label','Why the edit stopped and what to try');diagnosticTechnical.id='nw-diagnostic-technical';diagnosticTechnicalTitle.textContent='Technical details and rejected attempts';diagnosticTechnical.append(diagnosticTechnicalTitle);
  for(const id of ['nw-diagnostic-code','nw-diagnostic-message','nw-diagnostic-precision','nw-diagnostic-causes','nw-diagnostic-evidence'])diagnosticTechnical.append(el(id));
  diagnosticPanel.prepend(diagnosticHeadline,diagnosticIssues);diagnosticPanel.append(diagnosticTechnical);diagnosticPanel.setAttribute('aria-live','polite');
- let collection=null,imagery=null,paletteDesk=null,groundPaint=null;const host=nwCreateEditorHost();let camera=null,canvasCenter=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
+ let collection=null,imagery=null,paletteDesk=null,groundPaint=null,styleExchange=null;const host=nwCreateEditorHost();let camera=null,canvasCenter=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
  let bridgeWidgetCache=null;let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,clipboardCache=null,weldPick=null,bridgePick=null,roadDraft=null,roadContextPoint=null,roadSplitContext=null,insertContextPoint=null,vertexContextPoint=null,ringContextPoint=null;
  let landDraft=null,insertionDraft=null,stampDraft=null,vertexReturnTool='select',waterControlTarget=null;
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
@@ -2146,7 +2147,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-undo').addEventListener('click',()=>replayFromUI('undo'));
  el('nw-redo').addEventListener('click',()=>replayFromUI('redo'));
  win.addEventListener('keydown',e=>{
-  if(el('nw-api-playground')?.open||paletteDesk?.open||groundPaint?.open)return;
+  if(el('nw-api-playground')?.open||paletteDesk?.open||groundPaint?.open||styleExchange?.open)return;
   if(!el('nw-context-menu').hidden){if(e.key==='Escape'){e.preventDefault();adminCloseMenu();canvas.focus({preventScroll:true});}return;}
   if(stampDraft){
    if(e.key==='Escape'){e.preventDefault();clearReview();paint();status('Paste canceled');}
@@ -2377,5 +2378,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   busy:paletteBusy,review:showPaletteReview,onError:reportError});
  groundPaint=nwMountGroundPaint({doc,view:()=>host.view(),busy:paletteBusy,identity:nwSecureNamespace,
   begin:startGroundDraft,beginBrush:startGroundBrush,review:showPaletteReview,onError:reportError});
+ styleExchange=nwMountStyleExchange({doc,view:()=>host.view(),busy:paletteBusy,identity:nwSecureNamespace,
+  review:showPaletteReview,onError:reportError});
  generate();
 }

@@ -56,12 +56,12 @@
     },
     {
       "name": "preview-host.js",
-      "sha256": "4b293a39a9ee169857e54f1ce2961c370ae7e4e17bbfdd73e9ba57ebc05cf0bd",
+      "sha256": "848764fb776a0be8bb58a43dc1998baae7be658e8a051ca24fe83b361d8d1aae",
       "bytes": 64211
     },
     {
       "name": "preview-renderer.js",
-      "sha256": "727adf1272fafb1a2ec8ac74e262a315e0e03b6e87b7fb4de004bc40b6a23a67",
+      "sha256": "e40ca9d9b003a56cc44bf805221f55f7f2483cd5e54ce866fa9c2ca53a5f558a",
       "bytes": 8630
     },
     {
@@ -101,7 +101,7 @@
     },
     {
       "name": "world-archive.js",
-      "sha256": "4709a9f8627097e19a04e6e325458f8c0528c6aa3f3d64c9b2eec780bc8e244a",
+      "sha256": "8949517391036ede3e1b1d6d53a7e3fceb3d931db310a75a99a6d8453b3607c4",
       "bytes": 17825
     },
     {
@@ -186,7 +186,7 @@
     },
     {
       "name": "world-palette.js",
-      "sha256": "03eda9d9d7c75ce1db1a901b78a0aa94e25e071543b1cc8ff402526f471a4c54"
+      "sha256": "a285a0d5e547ecc4b8e89c7d97a58dbe7218fa8afad9cfca7c144b487b8ee5b8"
     },
     {
       "name": "world-path-vertices.js",

@@ -66,6 +66,30 @@ function nwPaletteShape(x,m){
   nwPaletteRecord(x,['kind','points','radius'],[],m,'stroke mask');nwPaletteNumber(x.radius,0,NW_LIMITS.coordinate,'brush radius',true);const points=nwPaletteArray(x.points,NW_LIMITS.path,m,'stroke points',1);let prior=null;for(const p of points){nwPalettePoint(p,m);if(Math.abs(p.x)+x.radius>NW_LIMITS.coordinate||Math.abs(p.y)+x.radius>NW_LIMITS.coordinate)nwPaletteFail('stroke extent exceeds coordinate envelope');if(prior&&p.x===prior.x&&p.y===prior.y)nwPaletteFail('duplicate consecutive stroke point');prior=p;}
  }else nwPaletteFail('unsupported paint shape','UNSUPPORTED_CAPABILITY');
 }
+function nwPaletteValidateLibrary(l,m){
+ nwPaletteRecord(l,['key','pack'],['overrides','retained','resources','installed'],m,'library');
+ nwPaletteKey(l.key);
+ if(Object.hasOwn(l,'installed')&&l.installed!==true)nwPaletteFail('installed marker must be true');
+ const p=nwPaletteValidatePack(l.pack,m),resources=p.resources,recipes=p.recipes;
+ for(const resource of nwPaletteArray(l.resources??[],NW_LIMITS.entities,m,'local resources')){
+  nwPaletteRecord(resource,['key','imagery'],[],m,'local resource');nwPaletteKey(resource.key);
+  if(resources.has(resource.key))nwPaletteFail('local resource key collides with base');
+  nwValidateImagery(resource.imagery,m);resources.set(resource.key,resource);
+  p.pixels+=resource.imagery.width*resource.imagery.height;p.records++;
+ }
+ for(const recipe of nwPaletteArray(l.retained??[],NW_LIMITS.entities,m,'retained recipes')){
+  nwPaletteValidateRecipe(recipe,resources,new Set(),m);
+  if(recipes.has(recipe.key))nwPaletteFail('retained recipe collides with base');
+  recipes.set(recipe.key,recipe);p.records++;
+ }
+ const overridden=new Set();
+ for(const recipe of nwPaletteArray(l.overrides??[],NW_LIMITS.entities,m,'local recipe overrides')){
+  nwPaletteValidateRecipe(recipe,resources,new Set(),m);
+  if(overridden.has(recipe.key)||!recipes.has(recipe.key)||recipes.get(recipe.key).slot!==recipe.slot)nwPaletteFail('duplicate/missing/wrong-slot local override');
+  overridden.add(recipe.key);recipes.set(recipe.key,recipe);p.records++;
+ }
+ return p;
+}
 function nwPaletteValidateState(state,project,m,physicalValidated=false){
  nwPaletteRecord(state,['format','formatVersion','requiredDomains','libraries','city','regions','objects','paintLayers'],[],m,'palette state');if(state.format!=='mappo-palette-state'||state.formatVersion!==1)nwPaletteFail('unsupported palette state','UNSUPPORTED_CAPABILITY');
  // A detached palette never authenticates, modifies or admits its physical context.
@@ -75,7 +99,11 @@ function nwPaletteValidateState(state,project,m,physicalValidated=false){
  }
  const es=new Map(project.world.entities.map(e=>[e.id,e])),libraries=new Map(),regions=[],objects=new Map();let records=0,pixels=0;
  for(const e of project.world.entities){m.spend();if(e.payload.imagery)pixels+=e.payload.imagery.width*e.payload.imagery.height;}
- for(const l of nwPaletteArray(state.libraries,NW_LIMITS.entities,m,'libraries')){nwPaletteRecord(l,['key','pack'],['overrides'],m,'library');nwPaletteKey(l.key);if(libraries.has(l.key))nwPaletteFail('duplicate library key');const p=nwPaletteValidatePack(l.pack,m);const overrides=new Set();if(Object.hasOwn(l,'overrides'))for(const r of nwPaletteArray(l.overrides,NW_LIMITS.entities,m,'local recipe overrides')){nwPaletteValidateRecipe(r,p.resources,new Set(),m);if(overrides.has(r.key)||!p.recipes.has(r.key)||p.recipes.get(r.key).slot!==r.slot)nwPaletteFail('duplicate/missing/wrong-slot local override');overrides.add(r.key);p.recipes.set(r.key,r);}records+=p.records+overrides.size;pixels+=p.pixels;libraries.set(l.key,p);}
+ for(const l of nwPaletteArray(state.libraries,NW_LIMITS.entities,m,'libraries')){
+  const checked=nwPaletteValidateLibrary(l,m);
+  if(libraries.has(l.key))nwPaletteFail('duplicate library key');
+  records+=checked.records;pixels+=checked.pixels;libraries.set(l.key,checked);
+ }
  const city=nwPaletteBindings(state.city,libraries,m);if(city.size)records++;
  const seen=new Set();for(const r of nwPaletteArray(state.regions,NW_LIMITS.entities,m,'regional layers')){nwPaletteRecord(r,['regionId','bindings'],[],m,'regional style');if(typeof r.regionId!=='string'||seen.has(r.regionId)||es.get(r.regionId)?.kind!=='region')nwPaletteFail('missing/duplicate region');seen.add(r.regionId);records++;regions.push({row:r,bindings:nwPaletteBindings(r.bindings,libraries,m)});}
  for(const r of nwPaletteArray(state.objects,NW_LIMITS.entities,m,'object styles')){nwPaletteRecord(r,['targetId','bindings'],[],m,'object style');if(typeof r.targetId!=='string'||objects.has(r.targetId)||!es.has(r.targetId))nwPaletteFail('missing/duplicate object target');const e=es.get(r.targetId);const b=nwPaletteBindings(r.bindings,libraries,m,s=>nwPaletteFitsSlot(e,s));if(!b.size)nwPaletteFail('object style requires an applicable binding');objects.set(r.targetId,b);records++;}
@@ -133,4 +161,154 @@ export function nwHasPaletteBrush(state,m){
   }
  }
  return false;
+}
+
+export function nwPaletteLibraryRecipes(library){
+ const recipes=new Map(library.pack.recipes.map(recipe=>[recipe.key,recipe]));
+ for(const recipe of library.retained??[])recipes.set(recipe.key,recipe);
+ for(const recipe of library.overrides??[])recipes.set(recipe.key,recipe);
+ return [...recipes.values()];
+}
+export function nwPaletteResource(library,key){
+ return library.resources?.find(resource=>resource.key===key)??library.pack.resources.find(resource=>resource.key===key);
+}
+function nwPaletteEqual(a,b,m){
+ m.spend();
+ if(a===null||b===null||typeof a!=='object'||typeof b!=='object'){
+  if(typeof a==='string')m.spend(1+Math.ceil(a.length/64));
+  if(typeof b==='string')m.spend(1+Math.ceil(b.length/64));
+  return Object.is(a,b);
+ }
+ const keys=Object.keys(a);m.spend(1+keys.length+Object.keys(b).length);
+ return keys.length===Object.keys(b).length&&keys.every(key=>Object.hasOwn(b,key)&&nwPaletteEqual(a[key],b[key],m));
+}
+function nwPaletteRecipeValue(library,recipe){
+ return recipe?{recipe,image:recipe.material.kind==='image'?nwPaletteResource(library,recipe.material.resourceKey)?.imagery:null}:null;
+}
+export function nwPaletteReferenceCount(state,libraryKey,recipeKey=null,m=nwCreateStructureMeter()){
+ let count=0;
+ const visit=binding=>{m.spend();if(binding?.libraryKey===libraryKey&&(recipeKey===null||binding.recipeKey===recipeKey))count++;};
+ for(const binding of state.city)visit(binding);
+ for(const row of [...state.regions,...state.objects])for(const binding of row.bindings)visit(binding);
+ for(const layer of state.paintLayers)for(const operation of layer.operations)visit(operation.binding);
+ return count;
+}
+export function nwPaletteStateDomains(libraries,paintLayers){
+ return ['mappo.palette/1',...(libraries.some(library=>library.pack.resources.length||library.resources?.length)?['mappo.imagery/1','mappo.shared-imagery/1']:[]),...(paintLayers.length?['mappo.palette-paint/1']:[])];
+}
+export function nwHasPaletteUpdates(state,m){
+ for(const library of state?.libraries??[]){
+  m.spend();
+  if(Object.hasOwn(library,'resources')||Object.hasOwn(library,'retained')||Object.hasOwn(library,'installed'))return true;
+ }
+ return false;
+}
+export function nwPaletteInstall(state,packs,keys,project,m=nwCreateStructureMeter()){
+ nwPaletteArray(packs,NW_LIMITS.entities,m,'installed packs',1);
+ nwPaletteArray(keys,NW_LIMITS.entities,m,'local collection keys',1);
+ if(packs.length!==keys.length)nwPaletteFail('one fresh key per pack is required');
+ const existing=new Set(state?.libraries.map(library=>library.key)??[]);
+ const additions=packs.map((pack,index)=>{
+  const key=nwPaletteKey(keys[index]);
+  if(existing.has(key))nwPaletteFail('fresh local collection identity required');
+  existing.add(key);nwPaletteValidatePack(pack,m);return {key,pack,installed:true};
+ });
+ const prior=state??{format:'mappo-palette-state',formatVersion:1,city:[],regions:[],objects:[],paintLayers:[],libraries:[]};
+ const libraries=[...prior.libraries,...additions],next={...prior,libraries,requiredDomains:nwPaletteStateDomains(libraries,prior.paintLayers)};
+ return nwValidatePaletteState(next,project,m).state;
+}
+export function nwPaletteExportLibrary(library,recipeKey=null,m=nwCreateStructureMeter()){
+ const checked=nwPaletteValidateLibrary(library,m);
+ const recipes=[...checked.recipes.values()].filter(recipe=>recipeKey===null||recipe.key===recipeKey);
+ if(!recipes.length)nwPaletteFail('select an existing recipe for export');
+ const keys=new Set(recipes.filter(recipe=>recipe.material.kind==='image').map(recipe=>recipe.material.resourceKey));
+ const resources=[...checked.resources.values()].filter(resource=>keys.has(resource.key));
+ const pack={...library.pack,recipes,resources,requiredDomains:['mappo.palette/1',...(resources.length?['mappo.imagery/1','mappo.shared-imagery/1']:[])]};
+ return nwValidatePalettePack(pack,m).pack;
+}
+export function nwValidateStyleCollection(value,m=nwCreateStructureMeter()){
+ nwPaletteRecord(value,['format','formatVersion','requiredDomains','packs'],[],m,'style collection');
+ if(value.format!=='mappo-style-collection'||value.formatVersion!==1)nwPaletteFail('unsupported style collection','UNSUPPORTED_CAPABILITY');
+ nwPaletteDomains(value.requiredDomains,['mappo.style-collection/1'],m);
+ let records=0,pixels=0;
+ for(const pack of nwPaletteArray(value.packs,NW_LIMITS.entities,m,'collection packs',1)){
+  const checked=nwPaletteValidatePack(pack,m);records+=checked.records;pixels+=checked.pixels;
+ }
+ if(records>NW_LIMITS.entities||pixels>NW_IMAGE_LIMITS.worldPixels)nwPaletteFail('style collection allowance exhausted','RESOURCE_EXHAUSTED');
+ return nwPaletteClone(value,m);
+}
+export function nwPaletteUpdate(state,libraryKey,incoming,choices,project,m=nwCreateStructureMeter()){
+ // Validate the existing context and incoming bytes independently before merging.
+ nwPaletteValidateState(state,project,m);
+ nwPaletteValidatePack(incoming,m);
+ nwPaletteArray(choices,NW_LIMITS.entities,m,'update choices');
+ const library=state.libraries.find(row=>row.key===libraryKey);
+ if(!library)nwPaletteFail('choose an installed collection');
+ if(incoming.lineage!==library.pack.lineage||incoming.revision<=library.pack.revision)nwPaletteFail('update requires matching lineage and a newer revision');
+ const decisions=new Map();
+ for(const choice of choices){
+  nwPaletteRecord(choice,['key','decision'],[],m,'update choice');nwPaletteKey(choice.key);
+  nwPaletteChoice(choice.decision,['keep','incoming'],'update decision');
+  if(decisions.has(choice.key))nwPaletteFail('duplicate update choice');
+  decisions.set(choice.key,choice.decision);
+ }
+ const base=new Map(library.pack.recipes.map(recipe=>[recipe.key,recipe]));
+ const local=new Map(nwPaletteLibraryRecipes(library).map(recipe=>[recipe.key,recipe]));
+ const nextBase=new Map(incoming.recipes.map(recipe=>[recipe.key,recipe]));
+ for(const key of decisions.keys())if(!local.has(key)&&!nextBase.has(key))nwPaletteFail('unknown update choice');
+ const resources=[],retained=[],overrides=[],rows=[];
+ const retainedImages=new Map();
+ function retainImage(recipe){
+  if(recipe.material.kind!=='image')return recipe;
+  const image=nwPaletteResource(library,recipe.material.resourceKey)?.imagery;
+  const incomingImage=incoming.resources.find(row=>row.key===recipe.material.resourceKey)?.imagery;
+  if(incomingImage&&nwPaletteEqual(image,incomingImage,m))return recipe;
+  let key=retainedImages.get(recipe.material.resourceKey);
+  if(!key){
+   let index=resources.length+1;key='local-image-'+index;
+   const occupied=new Set([...incoming.resources,...resources].map(row=>row.key));
+   while(occupied.has(key)){m.spend();key='local-image-'+(++index);}
+   retainedImages.set(recipe.material.resourceKey,key);resources.push({key,imagery:image});
+  }
+  return {...recipe,material:{...recipe.material,resourceKey:key}};
+ }
+ for(const key of new Set([...local.keys(),...nextBase.keys()])){
+  m.spend();
+  const old=base.get(key),mine=local.get(key),next=nextBase.get(key),references=nwPaletteReferenceCount(state,libraryKey,key,m);
+  if(mine&&next&&mine.slot!==next.slot)nwPaletteFail('entry slot changed; import as a separate collection');
+  const customized=!!mine&&(library.installed!==true||!old||!nwPaletteEqual(nwPaletteRecipeValue(library,old),nwPaletteRecipeValue(library,mine),m));
+  const changed=!nwPaletteEqual(nwPaletteRecipeValue(library,old),nwPaletteRecipeValue({pack:incoming},next),m);
+  const decision=decisions.get(key)??'keep';
+  const keep=!!mine&&decision==='keep'&&(customized||!next&&references>0);
+  if(!next&&references&&!keep)nwPaletteFail('remove or replace every binding before accepting deletion of '+key);
+  if(keep){
+   const recipe=retainImage(mine);
+   if(next)overrides.push(recipe);else retained.push(recipe);
+  }
+  rows.push({key,change:!old&&next?'added':!next?'removed':changed?'changed':'unchanged',references,customized,
+   conflict:customized&&changed,keptLocal:keep,base:old??null,local:mine??null,incoming:next??null});
+ }
+ // Resources belong to the installed local collection until an explicit
+ // collection removal. Retain unused local pixels under fresh noncolliding keys.
+ for(const resource of library.resources??[]){
+  m.spend();
+  if(retainedImages.has(resource.key))continue;
+  let index=resources.length+1,key='local-image-'+index;
+  const occupied=new Set([...incoming.resources,...resources].map(row=>row.key));
+  while(occupied.has(key)){m.spend();key='local-image-'+(++index);}
+  resources.push({key,imagery:resource.imagery});
+ }
+ const replacement={key:library.key,pack:incoming,installed:true,...(overrides.length?{overrides}:{}),
+  ...(retained.length?{retained}:{}),...(resources.length?{resources}:{})};
+ const libraries=state.libraries.map(row=>row.key===libraryKey?replacement:row);
+ const next={...state,libraries,requiredDomains:nwPaletteStateDomains(libraries,state.paintLayers)};
+ return {state:nwValidatePaletteState(next,project,m).state,rows:nwPaletteClone(rows,m)};
+}
+export function nwPaletteRemoveLibrary(state,key,project,m=nwCreateStructureMeter()){
+ nwPaletteValidateState(state,project,m);
+ if(!state.libraries.some(library=>library.key===key))nwPaletteFail('choose an installed collection');
+ if(nwPaletteReferenceCount(state,key,null,m))nwPaletteFail('collection is still referenced; clear or replace its bindings first');
+ const libraries=state.libraries.filter(library=>library.key!==key);
+ if(!libraries.length)return null;
+ return nwValidatePaletteState({...state,libraries,requiredDomains:nwPaletteStateDomains(libraries,state.paintLayers)},project,m).state;
 }

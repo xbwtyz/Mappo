@@ -1,5 +1,5 @@
 import {nwDrawPaletteMaterial} from './engine/preview-renderer.js';
-import { NW_PALETTE_SLOTS,nwPaletteFitsSlot } from './engine/world-palette.js';
+import { NW_PALETTE_SLOTS,nwPaletteFitsSlot,nwPaletteLibraryRecipes,nwPaletteResource,nwPaletteStateDomains } from './engine/world-palette.js';
 import { NW_IMAGE_LIMITS } from './engine/world-structure.js';
 import { nwImageFileInfo,nwImageryFromPixels } from './preview-imagery.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
@@ -12,7 +12,7 @@ function nwDeskSameRecipe(style,source){
  const a=style.recipe,b=source.recipe,x=a.material,y=b.material;
  if(a.name!==b.name||a.opacity!==b.opacity||a.edge?.width!==b.edge?.width||a.edge?.side!==b.edge?.side||x.kind!==y.kind)return false;
  if(x.kind==='solid')return x.color===y.color;
- return style.image===source.library.pack.resources.find(row=>row.key===y.resourceKey)?.imagery&&
+ return style.image===nwPaletteResource(source.library,y.resourceKey)?.imagery&&
   x.size.x===y.size.x&&x.size.y===y.size.y&&x.offset.x===y.offset.x&&x.offset.y===y.offset.y&&
   x.anchor===y.anchor&&x.rotationDegrees===y.rotationDegrees;
 }
@@ -98,7 +98,7 @@ export function nwMountPaletteDesk({doc,view,busy,identity,selection,resolveStyl
  function load(){
   serial++;
   const current=currentBinding();
-  const entries=libraries().flatMap(library=>library.pack.recipes.filter(recipe=>recipe.slot===activeSlot()).map(recipe=>[library.key+'/'+recipe.key,recipe.name]));
+  const entries=libraries().flatMap(library=>nwPaletteLibraryRecipes(library).filter(recipe=>recipe.slot===activeSlot()).map(recipe=>[library.key+'/'+recipe.key,recipe.name]));
   const key=current?current.libraryKey+'/'+current.recipeKey:'';
   options(collection,[['','New style'],...entries],key);
   loadRecipe();
@@ -107,14 +107,14 @@ export function nwMountPaletteDesk({doc,view,busy,identity,selection,resolveStyl
   serial++;
   const [libraryKey,recipeKey]=collection.value.split('/');
   const library=libraries().find(row=>row.key===libraryKey);
-  const recipe=library&&(library.overrides?.find(row=>row.key===recipeKey)??library.pack.recipes.find(row=>row.key===recipeKey));
+  const recipe=library&&nwPaletteLibraryRecipes(library).find(row=>row.key===recipeKey);
   source=recipe?{library,recipe}:null;
   name.value=recipe?.name??'';
   material.value=recipe?.material.kind??'solid';
   color.value=recipe?.material.color?.slice(0,7)??NW_PALETTE_BASE;
   alpha=recipe?.material.color?.slice(7)??'ff';
   opacity.value=String((recipe?.opacity??1)*100);
-  image=library?.pack.resources.find(row=>row.key===recipe?.material.resourceKey)?.imagery??null;
+  image=library?nwPaletteResource(library,recipe?.material.resourceKey)?.imagery??null:null;
   file.value='';
   width.value=String(recipe?.material.size?.x??8);height.value=String(recipe?.material.size?.y??8);
   rotation.value=String(recipe?.material.rotationDegrees??0);
@@ -167,7 +167,7 @@ export function nwMountPaletteDesk({doc,view,busy,identity,selection,resolveStyl
  }
  function publish(nextLibraries,city,regions,objects,description){
   const paintLayers=base.document.palette?.paintLayers??[];
-  const requiredDomains=[NW_STYLE_DOMAIN,...(nextLibraries.some(row=>row.pack.resources.length)?NW_STYLE_IMAGE_DOMAINS:[]),...(paintLayers.length?['mappo.palette-paint/1']:[])];
+  const requiredDomains=nwPaletteStateDomains(nextLibraries,paintLayers);
   const next={format:'mappo-palette-state',formatVersion:1,requiredDomains,libraries:nextLibraries,city,regions,objects,paintLayers};
   review(JSON.stringify(next),base,description);
   desk.close();
@@ -182,10 +182,23 @@ export function nwMountPaletteDesk({doc,view,busy,identity,selection,resolveStyl
    let key=source?.library.key;
    if(prior&&nwDeskSameRecipe(style,source)){
     // Reuse an unchanged style from the collection.
-   }else if(prior&&current&&matches(current)&&allBindings.filter(matches).length===1&&source.library.pack.recipes.length===1&&!source.library.overrides?.length){
+   }else if(prior&&current&&matches(current)&&allBindings.filter(matches).length===1&&!source.library.installed&&source.library.pack.recipes.length===1&&!source.library.overrides?.length&&!source.library.retained?.length){
     const requiredDomains=[NW_STYLE_DOMAIN,...(style.image?NW_STYLE_IMAGE_DOMAINS:[])];
     const replacement={...source.library,pack:{...source.library.pack,name:recipe.name,requiredDomains,recipes:[recipe],
      resources:style.image?[{key:recipe.material.resourceKey,imagery:style.image}]:[]}};
+    nextLibraries=nextLibraries.map(library=>library.key===key?replacement:library);
+   }else if(prior&&current&&matches(current)&&allBindings.filter(matches).length===1){
+    const key=source.library.key,baseRecipe=source.library.pack.recipes.find(row=>row.key===prior.key);
+    const resources=[...(source.library.resources??[])];
+    let localRecipe=recipe;
+    if(style.image&&style.image!==nwPaletteResource(source.library,recipe.material.resourceKey)?.imagery){
+     let resourceKey='local-image-'+identity();
+     resources.push({key:resourceKey,imagery:style.image});
+     localRecipe={...recipe,material:{...recipe.material,resourceKey}};
+    }
+    const replacement={...source.library,...(resources.length?{resources}:{})};
+    if(baseRecipe)replacement.overrides=[...(source.library.overrides??[]).filter(row=>row.key!==recipe.key),localRecipe];
+    else replacement.retained=[...(source.library.retained??[]).filter(row=>row.key!==recipe.key),localRecipe];
     nextLibraries=nextLibraries.map(library=>library.key===key?replacement:library);
    }else{
     const lineage=identity();key='style-'+lineage;

@@ -23,6 +23,7 @@
     "src/native/preview-renderer.js",
     "src/native/preview-road-controls.js",
     "src/native/preview-snap.js",
+    "src/native/preview-style-exchange.js",
     "src/native/preview-survey.js",
     "src/native/preview-tools.js",
     "src/native/preview-transform-controls.js",
@@ -946,7 +947,11 @@
         "RP-05 polygon, brush and erase retain order through atomic history and portable admission",
         "RP-06 road texture frames keep cumulative metre phase through bends and reversed carriers",
         "RP-06 mixed junction styles follow physical incident IDs and explicit overrides remain inspectable",
-        "RP-07 shoreline paths preserve ordered outer rings, island rings and independent material state"
+        "RP-07 shoreline paths preserve ordered outer rings, island rings and independent material state",
+        "RP-08 repeated style installs use fresh identities and removal preserves referenced collections",
+        "RP-08 update previews retain local choices and referenced removals with exact history",
+        "RP-08 image updates retain the installed base and local pixels through export and re-admission",
+        "RP-08 portable collections validate closure and reject foreign lineage revisions and executable fields"
       ],
       "deferred": ["RP-02 a styled actual 2048-building city still supports physical Apply and history"]
     }
