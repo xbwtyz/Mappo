@@ -1,3 +1,7 @@
+## Royal Express RE-02 — owner approval 2026-12-11
+
+The owner approved the 39-worker redistribution after RE-01 qualified at 336e7d0. Read [the schedule, checks and rollback](docs/development/reports/royal-express-re02.md). Use the actual run for qualification, then normal subsequent batches for repeatability and cost. No later batch, merge or release is authorized here.
+
 ## Royal Express RE-01 — owner approval 2026-12-11
 
 Begin with measurement only. Read [the plan](docs/plans/0.4x/royal-express/README.md) and [the baseline](docs/development/reports/royal-express-re01.md). Keep every worker assignment, deadline and product safeguard. The preceding RS-01 test correction and the timer share one branch qualification. Check its result before claiming either is qualified. No merge, release or later batch is approved here.

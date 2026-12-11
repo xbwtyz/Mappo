@@ -159,12 +159,12 @@ import {nwImagePlacement} from '../../src/native/engine/world-structure.js';
 import {waters2kPaintProbe,waters2kSummary} from './royal-waters-2k-browser.mjs';
 export const IMAGERY_2K_ACTIONS=Object.freeze(['attach-source','align-source','capture-source','import-painted','place-one','place-two','align-copy','move-copy','rotate-copy','detach-copy','height-copy','resize-copy','physical-vertex','remove-copy-artwork','replace-copy-artwork','repeat-import','retire-unused-template','retire-unused-resource']);
 export const IMAGERY_2K_LANES=Object.freeze([
- {lane:'current-api-chromium',engine:'chromium',layout:'connected'},
- {lane:'current-law-chromium',engine:'firefox',layout:'connected'},
- {lane:'current-api-firefox',engine:'firefox',layout:'sparse'},
- {lane:'current-blockers-chromium',engine:'chromium',layout:'sparse'},
- {lane:'current-law-firefox',engine:'chromium',layout:'irregular'},
- {lane:'current-playability-firefox-sparse',engine:'firefox',layout:'irregular'}
+ {lane:'palette-rp10-chromium-sparse',engine:'chromium',layout:'connected'},
+ {lane:'palette-rp10-chromium-irregular',engine:'firefox',layout:'connected'},
+ {lane:'palette-rp10-firefox-village',engine:'firefox',layout:'sparse'},
+ {lane:'palette-rp10-chromium-connected',engine:'chromium',layout:'sparse'},
+ {lane:'palette-rp10-chromium-village',engine:'chromium',layout:'irregular'},
+ {lane:'palette-rp10-firefox-connected',engine:'firefox',layout:'irregular'}
 ].map(Object.freeze));
 export const IMAGERY_2K_FLAGS=Object.freeze(['originalsPreserved','exactPixels','sharedOnce','freshIds','destinationAccess','independentCopy','boundaryLinkedArtwork','renderedArtwork','physicalPicking','cancel','invalidAtomic','staleRead','liveOwnerRefusal','history','saveOpen','deliveredCoordinates','nodeMirrorExact']);
 export function imagery2kIdentity(){return {inputSha256:createHash('sha256').update(JSON.stringify(FUNCTIONAL_ASSET_LAYOUTS.map(l=>functionalAssets2kInput(l).inputSha256))).digest('hex')};}

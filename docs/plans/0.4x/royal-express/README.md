@@ -18,3 +18,5 @@ The initial targets are 1–3 minutes for focused local verification, 2–4 for 
 Measure the current schedule before changing assignments. Test the timer with deterministic clocks and failed operations, compare the ordered browser call inventory, check both push paths, and verify the offline HTML against the entry digest. Avoid timing individual gestures inside performance measurements. Timing reports are diagnostic only. A failed test remains failed even when telemetry is unavailable. Revert the RE-01 commit to remove instrumentation and leave historical results intact.
 
 [RE-01 baseline, measurement guide and decision criteria](../../../development/reports/royal-express-re01.md)
+
+[RE-02 assignments, model, evidence checks and rollback](../../../development/reports/royal-express-re02.md)

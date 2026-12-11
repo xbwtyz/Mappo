@@ -193,3 +193,41 @@ test('Royal Express measures browser work without hiding failures or mixing atte
  assert.equal(clock.report(false).groups.at(-1).passed,false);
  assert.throws(()=>check(clock.report(true)));
 });
+
+test('Royal Express keeps every browser group and rejects missing duplicate or misplaced evidence',async()=>{
+ const {canvasAssignments,canvasLane,scheduledReceipts,verifyScheduledFiles}=await import('../scripts/development/royal-express-schedule.mjs');
+ const {currentBrowserLanes}=await import('../scripts/development/native-current-evidence.mjs');
+ const {IMAGERY_2K_LANES:imagery}=await import('../scripts/development/royal-imagery-browser.mjs');
+ const lanes=currentBrowserLanes(),tasks=scheduledReceipts(imagery);
+ const rows=readFileSync(new URL('../docs/development/metrics/royal-express-re02.csv',import.meta.url),'utf8')
+  .trim().split('\n').slice(1).map(line=>line.split(','));
+ assert.equal(rows.length,177);
+ assert.equal(rows.filter(r=>r[0]!==r[5]).length,41);
+ for(const col of [0,5]){
+  assert.deepEqual([...new Set(rows.map(r=>r[col]))].sort(),[...lanes].sort());
+  assert.equal(new Set(rows.map(r=>[r[col],r[1],r[2]].join('/'))).size,177);
+ }
+ assert.equal(canvasAssignments().length,74);
+ assert.equal(imagery.length,6);
+ assert.equal(new Set(imagery.map(t=>t.lane)).size,6);
+ for(const t of imagery)assert.match(t.lane,/^palette-rp10-(chromium|firefox)-(village|connected|sparse|irregular)$/);
+ // Compare the new producers with the frozen RE-01 inventory, including
+ // the imagery session whose engine differs from its receiving worker.
+ const reference=rows.filter(r=>r[3]).map(([,engine,group,file,,lane])=>({engine,group,file,lane}));
+ assert.equal(reference.length,80);
+ for(const t of tasks){
+  const group=t.layout?'qualifyImagery2kBrowser':t.id==='05'?'rcv05RoadWitness':'qualifyRcv'+t.id;
+  assert.deepEqual(reference.find(r=>r.file===t.file),{engine:t.engine,group,file:t.file,lane:t.lane});
+  if(t.id)assert(t.lane.includes(t.engine));
+ }
+ verifyScheduledFiles(reference,imagery);
+ for(const t of reference){
+  const rest=reference.filter(r=>r!==t);
+  assert.throws(()=>verifyScheduledFiles(rest,imagery));
+  assert.throws(()=>verifyScheduledFiles([...reference,t],imagery));
+  assert.throws(()=>verifyScheduledFiles([...rest,{...t,lane:'scout'}],imagery));
+ }
+ assert.throws(()=>canvasLane('09b1','unknown','law'));
+ assert.throws(()=>canvasLane('09b1','firefox','unknown'));
+ assert.throws(()=>canvasLane('05','firefox','supplement'));
+});

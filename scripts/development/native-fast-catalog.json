@@ -147,7 +147,8 @@
         "Appended cases stay focused only when old test bytes and explicit fast registrations are retained",
         "Completed campaigns always escalate even for proven additive test-only pushes",
         "Mounted Scout and full browser harnesses use the current published API contract and retain version rejection",
-        "Royal Express measures browser work without hiding failures or mixing attempts"
+        "Royal Express measures browser work without hiding failures or mixing attempts",
+        "Royal Express keeps every browser group and rejects missing duplicate or misplaced evidence"
       ],
       "deferred": []
     },
