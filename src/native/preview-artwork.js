@@ -1,3 +1,4 @@
+import {nwMatchingResolveEntity} from './engine/world-matching.js';
 import {nwArtworkPlacement} from './engine/world-artwork.js';
 import {nwCreateStructureMeter} from './engine/world-structure.js';
 const NW_ARTWORK_PLANS=new WeakMap();
@@ -10,6 +11,7 @@ export function nwArtworkPlan(plan,project,state){
 
 // Native-size ghost follows the sampled pose but never stretches the image.
 export function nwArtworkLiveArea(area,polygons,shift,angleDelta=0){
- if(!area.catalogue)return null;const old=area.imagePose,o=shift(old),rotation=old.rotation+angleDelta,c=Math.cos(rotation),s=Math.sin(rotation),pose={...old,x:o.x,y:o.y,rotation};const ring=r=>r.map(p=>{const x=p.x-pose.x,y=p.y-pose.y;return {x:c*x+s*y,y:-s*x+c*y};});const entity={...area.catalogue.entity,geometry:{...area.catalogue.entity.geometry,transform:pose,polygons:polygons.map(p=>({outer:ring(p.outer),holes:p.holes.map(ring)}))}};
- try{return {...area,polygons,imagePose:pose,imageAngle:rotation,imagePlacement:nwArtworkPlacement(entity,area.catalogue.entry,nwCreateStructureMeter()),imageWarpMesh:null};}catch{const {imagery,catalogue,imagePlacement,imagePose,imageAngle,...physical}=area;return {...physical,polygons};}
+ if(!area.catalogue&&!area.matchingContext)return null;if(area.matchingEntity?.payload.imagery||area.matchingEntity?.payload.imageResourceId)return null;const old=area.imagePose??area.matchingEntity.geometry.transform,o=shift(old),rotation=old.rotation+angleDelta,c=Math.cos(rotation),s=Math.sin(rotation),pose={...old,x:o.x,y:o.y,rotation};const ring=r=>r.map(p=>{const x=p.x-pose.x,y=p.y-pose.y;return {x:c*x+s*y,y:-s*x+c*y};});const source=area.catalogue?.entity??area.matchingEntity,entity={...source,geometry:{...source.geometry,transform:pose,polygons:polygons.map(p=>({outer:ring(p.outer),holes:p.holes.map(ring)}))}};
+ let entry=area.catalogue?.entry,imagery=area.imagery;if(area.matchingContext){const row=nwMatchingResolveEntity(area.matchingContext,entity,nwCreateStructureMeter());if(['automatic-rule','manual-catalogue'].includes(row.source)){entry={...area.matchingContext.entries.get(row.entryKey),quarterTurn:row.quarterTurn};imagery=area.matchingContext.artwork.resources.find(r=>r.key===entry.resourceKey).imagery;}else{const {imagery,catalogue,imagePlacement,imagePose,imageAngle,...physical}=area;return {...physical,polygons};}}
+ try{return {...area,imagery,catalogue:{entry,entity},polygons,imagePose:pose,imageAngle:rotation,imagePlacement:nwArtworkPlacement(entity,entry,nwCreateStructureMeter()),imageWarpMesh:null};}catch{const {imagery,catalogue,imagePlacement,imagePose,imageAngle,...physical}=area;return {...physical,polygons};}
 }

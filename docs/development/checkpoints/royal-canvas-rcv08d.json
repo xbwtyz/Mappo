@@ -1,0 +1,386 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv08d",
+  "status": "Implemented; focused local checks passed. Authorized branch publication and exact published-source hosted qualification pending.",
+  "baselineSource": "02d8f5a323736b08ebbe4e5d94afc7dd577fbe47",
+  "baselineRun": 48708704618,
+  "baselineObserved": {
+    "jobs": 41,
+    "passed": 41,
+    "pending": 0,
+    "failed": 0,
+    "fullQualification": true
+  },
+  "proposal": {
+    "scopeAndMatrix": "docs/plans/0.4x/royal-canvas-rcv08d.md",
+    "schema": "docs/reference/matching/1/schema.json",
+    "examples": "docs/reference/matching/1/examples.json",
+    "matching": 1,
+    "envelope": 6,
+    "api": "0.66.0",
+    "requiredChecks": "D01-D12"
+  },
+  "documentValidation": {
+    "positiveExamples": 3,
+    "structuralRefusals": 15,
+    "runtimeQualified": false
+  },
+  "retained": {
+    "nodeFiles": 105,
+    "nodeShards": 16,
+    "browserWorkers": 23,
+    "totalWorkers": 39,
+    "limitsChanged": false
+  },
+  "remaining": [
+    "Exact-range ordinary/completed planner preflight before branch publication",
+    "Exact published-source full hosted qualification; launch without waiting",
+    "Owner visual review;08E/RCV09+ remain deferred"
+  ],
+  "laterBatches": "08E/RCV09+ deferred; no merge/release/deployment",
+  "completed": [
+    "Closed metered matching1 grammar/canonical bytes, exact deterministic native rectangle matching",
+    "Envelope6/root matching, joint accounting, supported1-5 and frozen08C refusal",
+    "API0.66.0 contract/readonly inspect/explain/both preview paths",
+    "Independent Apply, physical lifecycle and exact history/save recovery",
+    "Palette rule/weighted variant editor, Auto/Procedural, visible source/review/history/omission disclosures",
+    "Immutable bounded derived plans and display-only cache with fresh admission regression",
+    "Six mandatory existing-lane producers and strict aggregate consumption",
+    "49 engine modules, frozen08C candidate/reference and separate08D seals"
+  ],
+  "localObserved": {
+    "matchingNode": {
+      "tests": 10,
+      "passed": 10
+    },
+    "publicApi": {
+      "tests": 9,
+      "passed": 9
+    },
+    "catalogueRetained": {
+      "tests": 7,
+      "passed": 7
+    },
+    "sealCases": {
+      "tests": 2,
+      "passed": 2
+    },
+    "browserMatrix": [
+      {
+        "engine": "chromium",
+        "group": "api",
+        "elapsedMs": 15525.379248000001,
+        "sha256": "b7d60d6b03f02272a93ad85009da5c99b600c31c7f15886d3c88329bcc39d335",
+        "producerSha256": "ecd8986bce1c1df2bf4333e36d334702537a0a4aaa94a9e10b39d04a52988b71",
+        "inputSha256": "2c031d0de9d7012d4a3016e3dbff87daa815ab2ffee31378a5e835dce6565dcb",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "D01",
+          "D02",
+          "D03",
+          "D04",
+          "D05",
+          "D06"
+        ]
+      },
+      {
+        "engine": "chromium",
+        "group": "law",
+        "elapsedMs": 9573.301541,
+        "sha256": "b7d60d6b03f02272a93ad85009da5c99b600c31c7f15886d3c88329bcc39d335",
+        "producerSha256": "ecd8986bce1c1df2bf4333e36d334702537a0a4aaa94a9e10b39d04a52988b71",
+        "inputSha256": "2c031d0de9d7012d4a3016e3dbff87daa815ab2ffee31378a5e835dce6565dcb",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "D07",
+          "D08",
+          "D09",
+          "D10"
+        ]
+      },
+      {
+        "engine": "chromium",
+        "group": "supplement",
+        "elapsedMs": 88355.54540900001,
+        "sha256": "b7d60d6b03f02272a93ad85009da5c99b600c31c7f15886d3c88329bcc39d335",
+        "producerSha256": "ecd8986bce1c1df2bf4333e36d334702537a0a4aaa94a9e10b39d04a52988b71",
+        "inputSha256": "2c031d0de9d7012d4a3016e3dbff87daa815ab2ffee31378a5e835dce6565dcb",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "D11",
+          "D12"
+        ],
+        "scales": [
+          {
+            "count": 100,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 19911,
+              "remaining": 1980089
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 179070,
+              "remaining": 3820930
+            },
+            "actualBuildings": 100,
+            "resolveMs": 6.800000000745058,
+            "resolveWork": 15347,
+            "coldMs": 68.10000000149012,
+            "warmMs": [
+              15.299999997019768,
+              11.100000001490116,
+              13.199999999254942
+            ],
+            "physicalWork": null
+          },
+          {
+            "count": 1000,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 186024,
+              "remaining": 1813976
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 1760841,
+              "remaining": 2239159
+            },
+            "actualBuildings": 1000,
+            "resolveMs": 34.899999998509884,
+            "resolveWork": 154093,
+            "coldMs": 166.10000000149012,
+            "warmMs": [
+              125.79999999701977,
+              110.5,
+              113.90000000223517
+            ],
+            "physicalWork": null
+          },
+          {
+            "count": 2048,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 379590,
+              "remaining": 1620410
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3606292,
+              "remaining": 393708
+            },
+            "actualBuildings": 2048,
+            "resolveMs": 52.29999999701977,
+            "resolveWork": 316287,
+            "coldMs": 273.1000000014901,
+            "warmMs": [
+              200.79999999701977,
+              169.10000000149012,
+              169.10000000149012
+            ],
+            "physicalWork": {
+              "review": {
+                "success": true,
+                "limit": 2000000,
+                "spent": 1687178,
+                "remaining": 312822
+              },
+              "apply": {
+                "success": true,
+                "limit": 4000000,
+                "spent": 3757417,
+                "remaining": 242583,
+                "scribe": {
+                  "calls": 2,
+                  "reused": 33275,
+                  "bytes": 8791954
+                },
+                "proofReuse": {
+                  "captured": 1,
+                  "reused": 1,
+                  "fallbacks": 1,
+                  "immutableWork": 1
+                }
+              }
+            }
+          }
+        ],
+        "inspectionWork": {
+          "success": true,
+          "limit": 6000000,
+          "spent": 2710016
+        },
+        "refusal": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 2000000,
+          "remaining": 0
+        }
+      },
+      {
+        "engine": "firefox",
+        "group": "api",
+        "elapsedMs": 17294.105569,
+        "sha256": "b7d60d6b03f02272a93ad85009da5c99b600c31c7f15886d3c88329bcc39d335",
+        "producerSha256": "ecd8986bce1c1df2bf4333e36d334702537a0a4aaa94a9e10b39d04a52988b71",
+        "inputSha256": "2c031d0de9d7012d4a3016e3dbff87daa815ab2ffee31378a5e835dce6565dcb",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "D01",
+          "D02",
+          "D03",
+          "D04",
+          "D05",
+          "D06"
+        ]
+      },
+      {
+        "engine": "firefox",
+        "group": "law",
+        "elapsedMs": 10682.913880999999,
+        "sha256": "b7d60d6b03f02272a93ad85009da5c99b600c31c7f15886d3c88329bcc39d335",
+        "producerSha256": "ecd8986bce1c1df2bf4333e36d334702537a0a4aaa94a9e10b39d04a52988b71",
+        "inputSha256": "2c031d0de9d7012d4a3016e3dbff87daa815ab2ffee31378a5e835dce6565dcb",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "D07",
+          "D08",
+          "D09",
+          "D10"
+        ]
+      },
+      {
+        "engine": "firefox",
+        "group": "supplement",
+        "elapsedMs": 112275.721753,
+        "sha256": "b7d60d6b03f02272a93ad85009da5c99b600c31c7f15886d3c88329bcc39d335",
+        "producerSha256": "ecd8986bce1c1df2bf4333e36d334702537a0a4aaa94a9e10b39d04a52988b71",
+        "inputSha256": "2c031d0de9d7012d4a3016e3dbff87daa815ab2ffee31378a5e835dce6565dcb",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "D11",
+          "D12"
+        ],
+        "scales": [
+          {
+            "count": 100,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 19845,
+              "remaining": 1980155
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 180455,
+              "remaining": 3819545
+            },
+            "actualBuildings": 100,
+            "resolveMs": 7,
+            "resolveWork": 15347,
+            "coldMs": 100,
+            "warmMs": [
+              26,
+              27,
+              26
+            ],
+            "physicalWork": null
+          },
+          {
+            "count": 1000,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 187716,
+              "remaining": 1812284
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 1778939,
+              "remaining": 2221061
+            },
+            "actualBuildings": 1000,
+            "resolveMs": 104,
+            "resolveWork": 154093,
+            "coldMs": 566,
+            "warmMs": [
+              197,
+              286,
+              212
+            ],
+            "physicalWork": null
+          },
+          {
+            "count": 2048,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 387048,
+              "remaining": 1612952
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3654313,
+              "remaining": 345687
+            },
+            "actualBuildings": 2048,
+            "resolveMs": 784,
+            "resolveWork": 316287,
+            "coldMs": 3129,
+            "warmMs": [
+              812,
+              1591,
+              734
+            ],
+            "physicalWork": {
+              "review": {
+                "success": true,
+                "limit": 2000000,
+                "spent": 1690682,
+                "remaining": 309318
+              },
+              "apply": {
+                "success": true,
+                "limit": 4000000,
+                "spent": 3760126,
+                "remaining": 239874,
+                "scribe": {
+                  "calls": 2,
+                  "reused": 33275,
+                  "bytes": 8791954
+                },
+                "proofReuse": {
+                  "captured": 1,
+                  "reused": 1,
+                  "fallbacks": 1,
+                  "immutableWork": 1
+                }
+              }
+            }
+          }
+        ],
+        "inspectionWork": {
+          "success": true,
+          "limit": 6000000,
+          "spent": 2713829
+        },
+        "refusal": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 2000000,
+          "remaining": 0
+        }
+      }
+    ],
+    "claims": "All D01-D12 passed in both browsers on identical final build/producer/input identities. Local preparation only; the complete hosted suite was not duplicated locally."
+  }
+}

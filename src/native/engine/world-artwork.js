@@ -13,8 +13,8 @@ function nwArtworkFail(s,code='INVALID_INPUT'){throw new NwDiagnosticError(code,
 const NW_ARTWORK_ORDERED=new WeakSet();
 function nwArtworkMark(s){if(s&&typeof s==='object'){NW_ARTWORK_ORDERED.add(s);for(const v of Object.values(s))nwArtworkMark(v);}return s;}
 export function nwArtworkCanonicalKeys(s){return s&&typeof s==='object'&&NW_ARTWORK_ORDERED.has(s)?Object.keys(s):null;}
-function nwArtworkStructural(x,s,m){
- m.spend();if(s.$ref)s=NW_ARTWORK_SCHEMA.$defs[s.$ref.slice(8)];
+export function nwArtworkStructural(x,s,m,defs=NW_ARTWORK_SCHEMA){
+ m.spend();if(s.$ref)s=defs.$defs[s.$ref.slice(8)];
  if(typeof x==='number'&&(!Number.isFinite(x)||Object.is(x,-0)))nwArtworkFail('finite number and positive zero required');
  if(s.const!==undefined){if(Array.isArray(s.const)){if(!Array.isArray(x)||Object.getPrototypeOf(x)!==Array.prototype||Reflect.ownKeys(x).length!==s.const.length+1||x.length!==s.const.length||!s.const.every((v,i)=>{const d=Object.getOwnPropertyDescriptor(x,String(i));return d?.enumerable&&Object.hasOwn(d,'value')&&d.value===v;}))nwArtworkFail('required capability','UNSUPPORTED_CAPABILITY');return s.const.slice();}if(x!==s.const)nwArtworkFail('unsupported format/version','UNSUPPORTED_CAPABILITY');}
  if(s.enum&&!s.enum.includes(x))nwArtworkFail('unsupported enum');
@@ -22,12 +22,13 @@ function nwArtworkStructural(x,s,m){
   if(!x||typeof x!=='object'||Array.isArray(x)||![Object.prototype,null].includes(Object.getPrototypeOf(x)))nwArtworkFail('closed record required');const ks=Reflect.ownKeys(x);m.spend(1+ks.length);
   for(const k of s.required??[])if(!Object.hasOwn(x,k))nwArtworkFail('missing '+k);
   for(const k of ks){const d=Object.getOwnPropertyDescriptor(x,k);if(typeof k!=='string'||!Object.hasOwn(s.properties,k)||!d?.enumerable||!Object.hasOwn(d,'value'))nwArtworkFail('unknown/accessor field');}
-  const out={};for(const k of Object.keys(s.properties))if(Object.hasOwn(x,k))out[k]=nwArtworkStructural(Object.getOwnPropertyDescriptor(x,k).value,s.properties[k],m);return out;
+  const out={};for(const k of Object.keys(s.properties))if(Object.hasOwn(x,k))out[k]=nwArtworkStructural(Object.getOwnPropertyDescriptor(x,k).value,s.properties[k],m,defs);return out;
  }
  if(s.type==='array'){
   if(!Array.isArray(x)||Object.getPrototypeOf(x)!==Array.prototype||Reflect.ownKeys(x).length!==x.length+1||x.length<(s.minItems??0)||x.length>(s.maxItems??9216))nwArtworkFail('array bounds','RESOURCE_EXHAUSTED');
-  const a=Array.from({length:x.length},(_,i)=>{const d=Object.getOwnPropertyDescriptor(x,String(i));if(!d?.enumerable||!Object.hasOwn(d,'value'))nwArtworkFail('sparse/accessor array');return nwArtworkStructural(d.value,s.items??{},m);});if(s.uniqueItems&&new Set(a).size!==a.length)nwArtworkFail('duplicate turn');return a;
+  const a=Array.from({length:x.length},(_,i)=>{const d=Object.getOwnPropertyDescriptor(x,String(i));if(!d?.enumerable||!Object.hasOwn(d,'value'))nwArtworkFail('sparse/accessor array');return nwArtworkStructural(d.value,s.items??{},m,defs);});if(s.uniqueItems&&new Set(a).size!==a.length)nwArtworkFail('duplicate turn');return a;
  }
+ if(s.type==='boolean'&&typeof x!=='boolean')nwArtworkFail('boolean required');
  if(s.type==='string'){if(typeof x!=='string'||!x.isWellFormed()||x.length<(s.minLength??0)||x.length>(s.maxLength??4096)||s.pattern&&!new RegExp(s.pattern).test(x))nwArtworkFail('text/key grammar');m.spend(1+Math.ceil(x.length/64));}
  if(['number','integer'].includes(s.type)&&(typeof x!=='number'||s.type==='integer'&&!Number.isSafeInteger(x)||s.minimum!==undefined&&x<s.minimum||s.exclusiveMinimum!==undefined&&x<=s.exclusiveMinimum||s.maximum!==undefined&&x>s.maximum))nwArtworkFail('numeric range');
  return x;

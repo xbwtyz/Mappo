@@ -26,6 +26,8 @@
     "src/native/preview-inspection.js",
     "src/native/preview-intelligence.js",
     "src/native/preview-live.js",
+    "src/native/preview-matching-editor.js",
+    "src/native/preview-matching.js",
     "src/native/preview-palette.js",
     "src/native/preview-preferences.js",
     "src/native/preview-renderer.js",
@@ -374,7 +376,17 @@
         "RCV-08C copied and retired building bindings share one physical history step and exact recovery",
         "RCV-08C deleting live resources or entries refuses atomically and explicit unassignment restores procedural fallback",
         "RCV-08C catalogue shares combined pixel record and archive domains with canvas scatter and physical imagery",
-        "RCV-08C required catalogue receipts reject missing checks foreign source fake success and changed limits"
+        "RCV-08C required catalogue receipts reject missing checks foreign source fake success and changed limits",
+        "RCV-08D closed matching grammar canonicalizes policy and rejects unsafe fields references bounds and accessors",
+        "RCV-08D native rectangle fitting has independent priority quarter-turn tolerance and stable weighted hash oracles",
+        "RCV-08D precedence masks automatic art and unsupported shapes fall back without touching physical data",
+        "RCV-08D accepted matching edits preserve exact physical authority and one-step save history with envelope6 downgrade",
+        "RCV-08D disabled rule references prevent catalogue loss and shared definition edits name automatic users atomically",
+        "RCV-08D physical copy and retirement remap matching choices and restore exact overrides through history",
+        "RCV-08D rule variant and joint record ceilings retain native work and safe archive refusal",
+        "RCV-08D public matching paths inspection and explanations preserve pending reviews and refuse stale consent atomically",
+        "RCV-08D required matching receipts reject every missing proof foreign identity false work and incomplete scale evidence",
+        "RCV-08D warmed display outcomes never bypass fresh metered admission or independent Apply"
       ],
       "deferred": []
     },

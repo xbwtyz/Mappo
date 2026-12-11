@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mappostudio:artwork-matching:1:rcv08d-review",
+  "$comment": "Review proposal only. Contextual reference closure, min<=max, canonical ordering, unique row keys, native coordinate safety, joint accounting, unsafe JSON/-0 rejection, deterministic matching, metering and independent Apply are mandatory runtime obligations. No adoption implied.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "mappo-artwork-matching"
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "requiredDomains": {
+      "const": [
+        "mappo.canvas-matching/1"
+      ]
+    },
+    "rules": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/$defs/key"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "\\S"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "criteria": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "const": "rectangle"
+              },
+              "minWidthMetres": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100000
+              },
+              "maxWidthMetres": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100000
+              },
+              "minDepthMetres": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100000
+              },
+              "maxDepthMetres": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100000
+              },
+              "functionalClass": {
+                "enum": [
+                  "any",
+                  "decorative",
+                  "access-required"
+                ]
+              }
+            },
+            "required": [
+              "shape",
+              "minWidthMetres",
+              "maxWidthMetres",
+              "minDepthMetres",
+              "maxDepthMetres",
+              "functionalClass"
+            ],
+            "additionalProperties": false
+          },
+          "sizeTolerance": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.25
+          },
+          "variants": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "properties": {
+                "entryKey": {
+                  "$ref": "#/$defs/key"
+                },
+                "weight": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                }
+              },
+              "required": [
+                "entryKey",
+                "weight"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "enabled",
+          "priority",
+          "seed",
+          "criteria",
+          "sizeTolerance",
+          "variants"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "objects": {
+      "type": "array",
+      "maxItems": 9216,
+      "items": {
+        "type": "object",
+        "properties": {
+          "targetId": {
+            "type": "string",
+            "pattern": "^e:[0-9a-f]{32}:[1-9][0-9]{0,15}$"
+          },
+          "mode": {
+            "enum": [
+              "auto",
+              "procedural"
+            ]
+          }
+        },
+        "required": [
+          "targetId",
+          "mode"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "requiredDomains",
+    "rules",
+    "objects"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9:._-]+$"
+    }
+  }
+}

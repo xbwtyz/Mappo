@@ -1,3 +1,7 @@
+# API0.66.0 — RCV08D
+
+Adds matching1 contracts, read-only inspection/explanation and reviewed matching edits. Portable matching requires envelope6; existing catalogue1 and all prior methods/limits remain. Exact source qualification pending.
+
 # Royal Archives — public API compatibility and changelog
 
 ## 0.65.0 — Artwork catalogue (candidate)

@@ -1,3 +1,4 @@
+import {NW_MATCHING_DOMAIN,nwValidateMatching,nwCanonicalMatching,nwMatchingCanonicalKeys} from './world-matching.js';
 import {NW_ARTWORK_DOMAIN,nwValidateArtwork,nwCanonicalArtwork,nwArtworkCanonicalKeys} from './world-artwork.js';
 import {NW_CANVAS_DOMAIN,nwValidateCanvas,nwCanonicalCanvas,nwCanvasCanonicalKeys} from './world-canvas.js';
 import {NW_SCATTER_DOMAIN,nwEvaluateScatter} from './world-scatter.js';
@@ -55,9 +56,9 @@ function nwArchiveWorkspace(w,m){
  if(Math.abs(c.x)>NW_LIMITS.coordinate||Math.abs(c.y)>NW_LIMITS.coordinate||c.zoom<NW_ARCHIVE_LIMITS.zoomMin||c.zoom>NW_ARCHIVE_LIMITS.zoomMax)nwArchiveFail('camera range');
 }
 function nwArchiveEnvelope(document,m){
- const d=nwArchiveRecord(document,NW_ARCHIVE_KEYS,['workspace','requiredDomains','palette','scatter','canvas','artwork'],m,'envelope');
- if(d.format!=='mappo-project'||![1,2,3,4,5].includes(d.formatVersion))nwArchiveFail('unsupported portable format','UNSUPPORTED_CAPABILITY');
- const domains=d.requiredDomains,known=['mappo.waters/1','mappo.bridges/1','mappo.bridge-appearance/1','mappo.assets/1','mappo.functional-assets/1','mappo.asset-scale/1','mappo.asset-frontage/1','mappo.imagery/1','mappo.image-placement/1','mappo.shared-imagery/1','mappo.palette-city/1','mappo.palette-scopes/1','mappo.palette-paint/1','mappo.palette-brush/1','mappo.palette-updates/1','mappo.image-warp/1',NW_SCATTER_DOMAIN,NW_CANVAS_DOMAIN,NW_ARTWORK_DOMAIN];
+ const d=nwArchiveRecord(document,NW_ARCHIVE_KEYS,['workspace','requiredDomains','palette','scatter','canvas','artwork','matching'],m,'envelope');
+ if(d.format!=='mappo-project'||![1,2,3,4,5,6].includes(d.formatVersion))nwArchiveFail('unsupported portable format','UNSUPPORTED_CAPABILITY');
+ const domains=d.requiredDomains,known=['mappo.waters/1','mappo.bridges/1','mappo.bridge-appearance/1','mappo.assets/1','mappo.functional-assets/1','mappo.asset-scale/1','mappo.asset-frontage/1','mappo.imagery/1','mappo.image-placement/1','mappo.shared-imagery/1','mappo.palette-city/1','mappo.palette-scopes/1','mappo.palette-paint/1','mappo.palette-brush/1','mappo.palette-updates/1','mappo.image-warp/1',NW_SCATTER_DOMAIN,NW_CANVAS_DOMAIN,NW_ARTWORK_DOMAIN,NW_MATCHING_DOMAIN];
  if(d.formatVersion===1&&Object.hasOwn(d,'requiredDomains')||d.formatVersion>=2&&(!Array.isArray(domains)||!domains.length||domains.length>known.length||domains.some((v,k)=>!known.includes(v)||k>0&&known.indexOf(v)<=known.indexOf(domains[k-1]))||domains.includes(known[1])&&!domains.includes(known[0])||domains.includes(known[2])&&!domains.includes(known[1])))nwArchiveFail('unsupported portable format: required domain missing or unsupported','UNSUPPORTED_CAPABILITY');
  nwArchiveText(d.documentId,200,'document identity');
  if(!/^d:[a-f0-9]{32}$/.test(d.documentId))nwArchiveFail('native document identity');
@@ -95,9 +96,10 @@ function nwArchiveEnvelope(document,m){
  if(warp!==(domains?.includes('mappo.image-warp/1')===true))nwArchiveFail('deformed artwork requires its matching portable domain','UNSUPPORTED_CAPABILITY');
  if(placement&&(d.formatVersion<2||!domains.includes('mappo.image-placement/1')))nwArchiveFail('artwork alignment requires image placement domain','UNSUPPORTED_CAPABILITY');
  if(pixels&&(d.formatVersion<2||!domains.includes('mappo.imagery/1')))nwArchiveFail('imagery requires supported imagery domain','UNSUPPORTED_CAPABILITY');
- const scatter=Object.hasOwn(d,'scatter');if(scatter!==(domains?.includes(NW_SCATTER_DOMAIN)===true)||(d.formatVersion===3&&!scatter)||(scatter&&![3,4,5].includes(d.formatVersion)))nwArchiveFail('scatter requires portable format3 and exact capability','UNSUPPORTED_CAPABILITY');if(scatter){if(!d.scatter?.sources?.length)nwArchiveFail('empty scatter envelope');nwEvaluateScatter(d.scatter,d.project,m,d.palette??null);}
- const canvas=Object.hasOwn(d,'canvas');if(canvas!==(domains?.includes(NW_CANVAS_DOMAIN)===true)||(d.formatVersion===4&&!canvas||canvas&&![4,5].includes(d.formatVersion)))nwArchiveFail('appearance requires exact portable format4/domain','UNSUPPORTED_CAPABILITY');if(canvas&&nwValidateCanvas(d.canvas,d.project,m,d.palette??null,d.scatter??null).summary.empty)nwArchiveFail('empty appearance envelope');
- const artwork=Object.hasOwn(d,'artwork');if(artwork!==(domains?.includes(NW_ARTWORK_DOMAIN)===true)||artwork!==(d.formatVersion===5))nwArchiveFail('catalogue requires exact portable format5/domain','UNSUPPORTED_CAPABILITY');if(artwork&&nwValidateArtwork(d.artwork,d.project,m,d.palette??null,d.scatter??null,d.canvas??null).summary.empty)nwArchiveFail('empty catalogue envelope');
+ const scatter=Object.hasOwn(d,'scatter');if(scatter!==(domains?.includes(NW_SCATTER_DOMAIN)===true)||(d.formatVersion===3&&!scatter)||(scatter&&![3,4,5,6].includes(d.formatVersion)))nwArchiveFail('scatter requires portable format3 and exact capability','UNSUPPORTED_CAPABILITY');if(scatter){if(!d.scatter?.sources?.length)nwArchiveFail('empty scatter envelope');nwEvaluateScatter(d.scatter,d.project,m,d.palette??null);}
+ const canvas=Object.hasOwn(d,'canvas');if(canvas!==(domains?.includes(NW_CANVAS_DOMAIN)===true)||(d.formatVersion===4&&!canvas||canvas&&![4,5,6].includes(d.formatVersion)))nwArchiveFail('appearance requires exact portable format4/domain','UNSUPPORTED_CAPABILITY');if(canvas&&nwValidateCanvas(d.canvas,d.project,m,d.palette??null,d.scatter??null).summary.empty)nwArchiveFail('empty appearance envelope');
+ const artwork=Object.hasOwn(d,'artwork');if(artwork!==(domains?.includes(NW_ARTWORK_DOMAIN)===true)||artwork!==([5,6].includes(d.formatVersion)))nwArchiveFail('catalogue requires exact portable format5/domain','UNSUPPORTED_CAPABILITY');if(artwork&&!d.matching&&nwValidateArtwork(d.artwork,d.project,m,d.palette??null,d.scatter??null,d.canvas??null).summary.empty)nwArchiveFail('empty catalogue envelope');
+ const matching=Object.hasOwn(d,'matching');if(matching!==(domains?.includes(NW_MATCHING_DOMAIN)===true)||matching!==(d.formatVersion===6))nwArchiveFail('matching requires exact format6/domain','UNSUPPORTED_CAPABILITY');if(matching&&nwValidateMatching(d.matching,d.project,m,d.artwork??null,d.palette??null,d.scatter??null,d.canvas??null).summary.empty)nwArchiveFail('empty matching envelope');
  const suffix=d.documentId.slice(2);
  if(d.project.world.id==='w:'+suffix||d.project.world.allocation.namespaces.some(n=>n.namespace===suffix))nwArchiveFail('document and world/allocator identity must be distinct');
  if(Object.hasOwn(d,'workspace'))nwArchiveWorkspace(d.workspace,m);
@@ -199,7 +201,7 @@ function nwArchiveWrite(root,m,fragmentCache=null,details=false){
   if(typeof v==='string'){nwArchiveUnicode(v);const s=JSON.stringify(v);if(s.length>NW_ARCHIVE_LIMITS.token)nwArchiveFail('output token limit','RESOURCE_EXHAUSTED');emit(prefix+s);return;}
   if(typeof v==='number'){if(!Number.isFinite(v)||Object.is(v,-0))nwArchiveFail('output number','INTERNAL_VERIFICATION_DEFECT');emit(prefix+JSON.stringify(v));return;}
   if(Array.isArray(v)){emit(prefix+'[');for(let i=0;i<v.length;i++)write(v[i],depth+1,i?',':'');emit(']');return;}
-  if(!v||typeof v!=='object')nwArchiveFail('unsupported output value','INTERNAL_VERIFICATION_DEFECT');const keys=nwArtworkCanonicalKeys(v)??nwCanvasCanonicalKeys(v)??Object.keys(v).sort((a,b)=>nwArchiveOrder(a,b,m));emit(prefix+'{');
+  if(!v||typeof v!=='object')nwArchiveFail('unsupported output value','INTERNAL_VERIFICATION_DEFECT');const keys=nwMatchingCanonicalKeys(v)??nwArtworkCanonicalKeys(v)??nwCanvasCanonicalKeys(v)??Object.keys(v).sort((a,b)=>nwArchiveOrder(a,b,m));emit(prefix+'{');
   for(let i=0;i<keys.length;i++){const k=keys[i];if(NW_BAD_KEYS.has(k))nwArchiveFail('unsafe output key','INTERNAL_VERIFICATION_DEFECT');write(v[k],depth+1,(i?',':'')+JSON.stringify(k)+':');}emit('}');
  }
  write(root,0);const result=parts.join(''),bytes=encoder.encode(result);if(bytes.byteLength!==size)nwArchiveFail('output byte accounting','INTERNAL_VERIFICATION_DEFECT');return details?{bytes,text:result,nodes,maxDepth,reused}:bytes;
@@ -273,9 +275,10 @@ export function nwCheckCombinedPaletteArchive(document,physicalBytes,m){
   nwArchiveFail('missing matching canonical world bounds','INTERNAL_VERIFICATION_DEFECT');
  }
  if(document.palette)nwValidateCityPalette(document.palette,document.project,m);
- if(!!document.canvas!==(document.requiredDomains?.includes(NW_CANVAS_DOMAIN)===true)||(document.formatVersion===4&&!document.canvas||document.canvas&&![4,5].includes(document.formatVersion)))nwArchiveFail('appearance envelope/domain mismatch','UNSUPPORTED_CAPABILITY');
+ if(!!document.canvas!==(document.requiredDomains?.includes(NW_CANVAS_DOMAIN)===true)||(document.formatVersion===4&&!document.canvas||document.canvas&&![4,5,6].includes(document.formatVersion)))nwArchiveFail('appearance envelope/domain mismatch','UNSUPPORTED_CAPABILITY');
  if(document.canvas&&nwValidateCanvas(document.canvas,document.project,m,document.palette??null,document.scatter??null).summary.empty)nwArchiveFail('empty appearance envelope');
- if(!!document.artwork!==(document.requiredDomains?.includes(NW_ARTWORK_DOMAIN)===true)||!!document.artwork!==(document.formatVersion===5))nwArchiveFail('catalogue envelope/domain mismatch','UNSUPPORTED_CAPABILITY');if(document.artwork&&nwValidateArtwork(document.artwork,document.project,m,document.palette??null,document.scatter??null,document.canvas??null).summary.empty)nwArchiveFail('empty catalogue envelope');
+ if(!!document.artwork!==(document.requiredDomains?.includes(NW_ARTWORK_DOMAIN)===true)||!!document.artwork!==([5,6].includes(document.formatVersion)))nwArchiveFail('catalogue envelope/domain mismatch','UNSUPPORTED_CAPABILITY');if(document.artwork&&!document.matching&&nwValidateArtwork(document.artwork,document.project,m,document.palette??null,document.scatter??null,document.canvas??null).summary.empty)nwArchiveFail('empty catalogue envelope');
+ if(!!document.matching!==(document.requiredDomains?.includes(NW_MATCHING_DOMAIN)===true)||!!document.matching!==(document.formatVersion===6))nwArchiveFail('matching envelope/domain mismatch','UNSUPPORTED_CAPABILITY');if(document.matching&&nwValidateMatching(document.matching,document.project,m,document.artwork??null,document.palette??null,document.scatter??null,document.canvas??null).summary.empty)nwArchiveFail('empty matching envelope');
  const envelope=nwArchiveWrite({...document,project:null},m,null,true);
  let byteLength=physicalBytes.length+envelope.bytes.length-4,nodes=bounds.nodes+envelope.nodes-1;
  let depth=Math.max(bounds.maxDepth+1,envelope.maxDepth);
@@ -292,6 +295,7 @@ export function nwEncodeNativeDocument(document,m=nwCreateStructureMeter()){
  nwArchiveEnvelope(document,m);
  if(document.canvas)document={...document,canvas:nwCanonicalCanvas(document.canvas,m)};
  if(document.artwork)document={...document,artwork:nwCanonicalArtwork(document.artwork,m)};
+ if(document.matching)document={...document,matching:nwCanonicalMatching(document.matching,m)};
  return nwArchiveWrite({...document,project:nwArchiveCanonicalProject(document.project,m)},m,NW_SCRIBE_SCOPES.get(m)?.fragments??null);
 }
 export function nwDecodeNativeDocument(bytes,m=nwCreateStructureMeter()){
@@ -299,6 +303,7 @@ export function nwDecodeNativeDocument(bytes,m=nwCreateStructureMeter()){
  const evidence=nwArchiveEnvelope(document,m);
  if(document.canvas)document={...document,canvas:nwCanonicalCanvas(document.canvas,m)};
  if(document.artwork)document={...document,artwork:nwCanonicalArtwork(document.artwork,m)};
+ if(document.matching)document={...document,matching:nwCanonicalMatching(document.matching,m)};
  // Detached validated candidate only. No entropy/session/host mutation,
  // no repair, no regeneration, no trusted receipt from persisted content.
  return {document,evidence:Object.freeze({...evidence,stage:'archive',work:m.snapshot()})};

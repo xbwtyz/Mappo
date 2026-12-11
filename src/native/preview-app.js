@@ -1,5 +1,6 @@
 import {nwMountArtworkEditor} from './preview-artwork-editor.js';
-import {nwArtworkPlan} from './preview-artwork.js';
+import {nwMatchingPlan} from './preview-matching.js';
+import {nwMountMatchingEditor} from './preview-matching-editor.js';
 import {nwMountAppearanceEditor} from './preview-appearance-editor.js';
 import {nwMountScatterEditor} from './preview-scatter-editor.js';
 import {nwCreatePresentation,nwComposePresentation,nwRenderPresentation} from './preview-scene.js';
@@ -170,7 +171,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
  let inspectorInfo=null,inspectorRoots=[],disconnectedIds=[],presentedConnectivity=null;
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
- let scatterEditor=null,appearanceEditor=null,artworkEditor=null;
+ let scatterEditor=null,appearanceEditor=null,artworkEditor=null,matchingEditor=null;
  const integration=nwCreatePublicApi({requestAuthorityAudit:host.authorityAudit?(id=>host.authorityAudit(id)):null,requestAdministrativeImpact:host.administrativeImpact?(q=>host.administrativeImpact(q)):null,normalizeLawIntent:host.normalizeLawIntent?(q=>host.normalizeLawIntent(q)):null,view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>nwEditorHostWork(host),requestGenerate:requestPublicGenerate,requestOpen:requestPublicOpen,requestSave:workspace=>host.save(workspace),onError:reportError,onFault:showRuntimeFault});
  function previewEditorRequest(request,reference){
   if(request.preserveAuthority===true||request.policyLineage==='preserve'||request.kind==='recovery-preset')return integration.api.edit.previewLaw(request);
@@ -540,8 +541,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   // A moving object is drawn exactly once, on the frozen visual scene
   // captured at pointerdown. Neither the accepted pose nor the previous
   // reviewed pose is drawn underneath its live replacement.
-  scatterEditor?.sync();appearanceEditor?.sync();artworkEditor?.sync();
- const scene=presentation.scene({plan:layerPlan(live?gesture.background:vertexLive||review?.plan||view.plan),palette:review?.intent.operation==='city-palette'?review.palette:view.document.palette,entities:view.document.project.world.entities,revision:view.revision,worldId:view.document.project.world.id,scatter:review?.scatterState??view.document.scatter??null,project:review?.artworkProject??review?.scatterProject??view.document.project,artwork:artworkEditor?.draftActive?artworkEditor.draft:Object.hasOwn(review??{},'artworkState')?review.artworkState:view.document.artwork??null,appearance:appearanceEditor?.draftActive?appearanceEditor.draft:Object.hasOwn(review??{},'canvasState')?review.canvasState:view.document.canvas??null,draft:!!(live||vertexLive||review)});
+  scatterEditor?.sync();appearanceEditor?.sync();artworkEditor?.sync();matchingEditor?.sync();
+ const scene=presentation.scene({plan:layerPlan(live?gesture.background:vertexLive||review?.plan||view.plan),palette:review?.intent.operation==='city-palette'?review.palette:view.document.palette,entities:view.document.project.world.entities,revision:view.revision,worldId:view.document.project.world.id,scatter:review?.scatterState??view.document.scatter??null,project:review?.artworkProject??review?.scatterProject??view.document.project,matching:matchingEditor?.draftActive?matchingEditor.draft:Object.hasOwn(review??{},'matchingState')?review.matchingState:view.document.matching??null,artwork:artworkEditor?.draftActive?artworkEditor.draft:Object.hasOwn(review??{},'artworkState')?review.artworkState:view.document.artwork??null,appearance:appearanceEditor?.draftActive?appearanceEditor.draft:Object.hasOwn(review??{},'canvasState')?review.canvasState:view.document.canvas??null,draft:!!(live||vertexLive||review)});
   nwRenderPresentation(ctx,nwComposePresentation(scene,{camera,width,height,dpr,mode:el('nw-display-mode').value,groundDetail:el('nw-ground-detail').checked,waterDetail:el('nw-water-detail').checked,roadDetail:el('nw-road-detail').checked,previewArchitecture:el('nw-preview-architecture')?.checked??false,scatterDetail:el('nw-scatter-detail').checked,architecture:{roofDetail:el('nw-roof-detail').checked,roofProfile:el('nw-roof-profile').value,roofMaterial:el('nw-roof-material').value,roofHeight:Number(el('nw-roof-height').value),lightAngle:Number(el('nw-light-angle').value),lightIntensity:Number(el('nw-light-intensity').value),lightColor:el('nw-light-color').value,roofShadows:el('nw-roof-shadows').checked}}),{selected:live?null:selectedIds,live,hover:gesture?null:hoverId,marquee:gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null});
   scatterEditor?.draw(ctx,{camera,width,height});
   const followerIds=new Set(shownStubFollowers.map(f=>f.roadId));
@@ -1254,14 +1255,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     }
     if(hit?.kind==='move')axisHandle=hit;
     else if(hit&&hit.kind!=='pivot'){
-     const source=selectedIds.length===1?nwLiveTranslation(nwArtworkPlan(base.plan,base.document.project,base.document.artwork),base.document.project,selectedId,false):nwLiveGroupTranslation(nwArtworkPlan(base.plan,base.document.project,base.document.artwork),base.document.project,selectedIds,[],false);
+     const source=selectedIds.length===1?nwLiveTranslation(nwMatchingPlan(base.plan,base.document.project,base.document.artwork,base.document.matching),base.document.project,selectedId,false):nwLiveGroupTranslation(nwMatchingPlan(base.plan,base.document.project,base.document.artwork,base.document.matching),base.document.project,selectedIds,[],false);
      if(!source)return;
      const transform=hit.kind,independent=transform==='scale'&&(hit.edge||(courtyardResize||e.altKey)&&hit.corner);
      const priorPivot=pivotFields(),grip=independent?nwAxisScaleGrip(layout,hit,camera,width,height,!courtyardResize&&!!priorPivot?.pivot):null;
      if(independent&&!grip){status('Axis resize requires a pivot separated from the grip',true);return;}
      const descriptor={...source,operation:transform==='rotate'?'rotate':'resize',pivot:grip?.pivot??layout.pivot,...(grip?.localFrame?{axisAngle:grip.localFrame.angle}:{})},field=transform==='rotate'?'nw-angle':'nw-scale-factor';
      const sampleOffset={x:hit.x-picked.x,y:hit.y-picked.y};
-     gesture={id:e.pointerId,start,base,target:selectedIds,edit:true,moved:false,transform,descriptor,background:nwLiveBackground(nwArtworkPlan(base.plan,base.document.project,base.document.artwork),descriptor),center:layout.handles[0],sampleOffset,sampleStart:{x:start.x+sampleOffset.x,y:start.y+sampleOffset.y},pivotFields:grip?{pivot:grip.pivot}:priorPivot,priorPivot,grip,sample:null,field,previousValue:el(field).value,allowClearance:el('nw-rotation-clearance').checked};
+     gesture={id:e.pointerId,start,base,target:selectedIds,edit:true,moved:false,transform,descriptor,background:nwLiveBackground(nwMatchingPlan(base.plan,base.document.project,base.document.artwork,base.document.matching),descriptor),center:layout.handles[0],sampleOffset,sampleStart:{x:start.x+sampleOffset.x,y:start.y+sampleOffset.y},pivotFields:grip?{pivot:grip.pivot}:priorPivot,priorPivot,grip,sample:null,field,previousValue:el(field).value,allowClearance:el('nw-rotation-clearance').checked};
      if(transform==='rotate'){
       gesture.angularMode=el('nw-angle-snap').value;gesture.angularStep=Number(el('nw-angle-step').value);gesture.angularTolerance=Number(el('nw-angle-tolerance').value);
       if(['geometry','both'].includes(gesture.angularMode)){
@@ -1285,7 +1286,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    try{edit=ids.has(nwPickNative(only,p,camera,kind));}catch(err){reportError(err);return;}
    if(edit&&prior)offset=prior;
   }
-  const base=host.view(),prior=edit?reviewedTranslation():null,scene=nwArtworkPlan(prior?review.plan:base.plan,review?.artworkProject??base.document.project,base.document.artwork);
+  const base=host.view(),prior=edit?reviewedTranslation():null,scene=nwMatchingPlan(prior?review.plan:base.plan,review?.artworkProject??base.document.project,base.document.artwork,base.document.matching);
   const snap=el('nw-live-snap').checked,step=Number(el('nw-grid-step').value),axis=axisHandle?.axis||el('nw-drag-axis').value;
   if(edit&&snap&&!nwLiveGridStepValid(step)){reportError(new NwDiagnosticError('INVALID_INPUT','Drag snap increment must be 0.001–100 m in millimetre steps',{},'editor'));return;}
   let descriptor;try{descriptor=edit?(groupMovable?nwLiveGroupTranslation(scene,base.document.project,selectedIds,prior?review.groupReassignments:[]):nwLiveTranslation(scene,base.document.project,selectedId)):null;}catch(error){reportError(error);return;}
@@ -1620,12 +1621,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-clear').addEventListener('click',()=>editorCommands.run('clear'));
  for(const id of ['nw-live-snap','nw-grid-step','nw-drag-axis','nw-geometry-snap','nw-snap-radius','nw-snap-pixel-cap'])el(id).addEventListener('change',()=>cancelGesture());
  function requestPublicReview(request){
+  if(matchingEditor?.dirty&&request.operation!=='artwork-matching-edit')throw new NwDiagnosticError('INVALID_INPUT','Apply or Cancel the matching draft first');
   if(artworkEditor?.draftActive&&request.operation!=='artwork-catalogue-edit')throw new NwDiagnosticError('INVALID_INPUT','Apply or Cancel the catalogue draft first');
   if(appearanceEditor?.draftActive&&request.operation!=='canvas-appearance-edit')throw new NwDiagnosticError('INVALID_INPUT','Apply or Cancel the appearance draft first');
   if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
   if(selectedIds.length>1&&!['group-translate','group-retire'].includes(request.operation))inspect(null);
   clearReview();
   try{
+   if(request.operation==='artwork-matching-edit'){const {operation,...q}=request;review=host.previewArtworkMatching(q);el('nw-apply').disabled=false;el('nw-cancel').disabled=false;el('nw-preview-label').textContent='REVIEW — automatic matching; physical city unchanged';paint();status('Review matching, then Apply or Cancel');return review;}
    if(request.operation==='artwork-catalogue-edit'){const {operation,...q}=request;review=host.previewArtworkCatalogue(q);el('nw-apply').disabled=false;el('nw-cancel').disabled=false;el('nw-preview-label').textContent='REVIEW — artwork catalogue; physical city unchanged';paint();status('Review catalogue, then Apply or Cancel');return review;}
    if(request.operation==='canvas-appearance-edit'){const {operation,...q}=request;review=host.previewCanvasAppearance(q);el('nw-apply').disabled=false;el('nw-cancel').disabled=false;el('nw-preview-label').textContent='REVIEW — saved appearance; physical city unchanged';paint();status('Review appearance, then Apply or Cancel');return review;}
    if(['scatter-edit','scatter-convert'].includes(request.operation)){
@@ -2113,7 +2116,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const result=host.applyMove(review,approvedIds);
    return finishAccepted(result,'apply',()=>{
    clearReview();
-   if(reviewIntentOperation==='artwork-catalogue-edit'){show(result,true);status('Artwork catalogue applied');}
+   if(reviewIntentOperation==='artwork-matching-edit'){show(result,true);status('Automatic matching applied');}
+   else if(reviewIntentOperation==='artwork-catalogue-edit'){show(result,true);status('Artwork catalogue applied');}
    else if(reviewIntentOperation==='canvas-appearance-edit'){show(result,true);status('Saved appearance applied');}
    else if(reviewIntentOperation==='scatter-edit'){show(result,true);status('Visual detail applied');}
    else if(service){show(result,true);status('Native access service applied');}
@@ -2176,7 +2180,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-undo').addEventListener('click',()=>replayFromUI('undo'));
  el('nw-redo').addEventListener('click',()=>replayFromUI('redo'));
  win.addEventListener('keydown',e=>{
-  if(el('nw-api-playground')?.open||paletteDesk?.open||groundPaint?.open||styleExchange?.open||scatterEditor?.open||appearanceEditor?.open||artworkEditor?.open)return;
+  if(el('nw-api-playground')?.open||paletteDesk?.open||groundPaint?.open||styleExchange?.open||scatterEditor?.open||appearanceEditor?.open||artworkEditor?.open||matchingEditor?.open)return;
   if(!el('nw-context-menu').hidden){if(e.key==='Escape'){e.preventDefault();adminCloseMenu();canvas.focus({preventScroll:true});}return;}
   if(stampDraft){
    if(e.key==='Escape'){e.preventDefault();clearReview();paint();status('Paste canceled');}
@@ -2411,6 +2415,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   review:showPaletteReview,onError:reportError});
  scatterEditor=nwMountScatterEditor({doc,canvas,view:()=>host.view(),camera:()=>camera,busy:paletteBusy,api:integration.api,cancel:cancelReviewedFromUI,repaint:paint,status,onError:reportError});
  appearanceEditor=nwMountAppearanceEditor({doc,view:()=>host.view(),selection:()=>selectedIds.length===1?selectedId:null,busy:paletteBusy,api:integration.api,repaint:paint,status,onError:reportError});
- artworkEditor=nwMountArtworkEditor({doc,view:()=>host.view(),selection:()=>selectedIds.length===1?selectedId:null,busy:()=>paletteBusy()||!!appearanceEditor?.open||!!scatterEditor?.open,api:integration.api,repaint:paint,status,onError:reportError});
+ artworkEditor=nwMountArtworkEditor({doc,view:()=>host.view(),selection:()=>selectedIds.length===1?selectedId:null,busy:()=>paletteBusy()||!!appearanceEditor?.open||!!scatterEditor?.open||!!matchingEditor?.open,api:integration.api,repaint:paint,status,onError:reportError});
+ matchingEditor=nwMountMatchingEditor({doc,view:()=>host.view(),selection:()=>selectedIds.length===1?selectedId:null,busy:()=>paletteBusy()||!!appearanceEditor?.open||!!scatterEditor?.open,api:integration.api,repaint:paint,status,onError:reportError,catalogue:artworkEditor});
  generate();
 }

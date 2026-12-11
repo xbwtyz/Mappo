@@ -1,0 +1,73 @@
+{
+  "notice": "Detached review examples, not loadable city saves. Entry and target IDs require real destination references.",
+  "examples": [
+    {
+      "name": "Clear matching",
+      "state": {
+        "format": "mappo-artwork-matching",
+        "formatVersion": 1,
+        "requiredDomains": [
+          "mappo.canvas-matching/1"
+        ],
+        "rules": [],
+        "objects": []
+      }
+    },
+    {
+      "name": "Opt-in weighted matching",
+      "state": {
+        "format": "mappo-artwork-matching",
+        "formatVersion": 1,
+        "requiredDomains": [
+          "mappo.canvas-matching/1"
+        ],
+        "rules": [
+          {
+            "key": "homes",
+            "name": "Small rectangular homes",
+            "enabled": true,
+            "priority": 100,
+            "seed": 42,
+            "criteria": {
+              "shape": "rectangle",
+              "minWidthMetres": 8,
+              "maxWidthMetres": 16,
+              "minDepthMetres": 6,
+              "maxDepthMetres": 12,
+              "functionalClass": "any"
+            },
+            "sizeTolerance": 0.15,
+            "variants": [
+              {
+                "entryKey": "artwork-1",
+                "weight": 3
+              },
+              {
+                "entryKey": "artwork-2",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "objects": []
+      }
+    },
+    {
+      "name": "Procedural override",
+      "state": {
+        "format": "mappo-artwork-matching",
+        "formatVersion": 1,
+        "requiredDomains": [
+          "mappo.canvas-matching/1"
+        ],
+        "rules": [],
+        "objects": [
+          {
+            "targetId": "e:11111111111111111111111111111111:1",
+            "mode": "procedural"
+          }
+        ]
+      }
+    }
+  ]
+}
