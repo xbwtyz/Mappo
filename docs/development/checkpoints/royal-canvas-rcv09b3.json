@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "status": "Implemented; focused local checks passed. Exact published-source full qualification pending.",
+  "baselineSource": "b8a57cd6585d94d306750584d087c6f60aade170",
+  "candidate": {
+    "sha256": "8b8b4cbb8790e3d48cc025b0efbb2412795bd0eda2bbf5c5f7d00a8c2fab3fd9",
+    "bytes": 2037168
+  },
+  "formats": {
+    "schema": 12,
+    "palette": 1,
+    "scatter": 1,
+    "canvas": 1,
+    "catalogue": 1,
+    "matching": 1,
+    "maxEnvelope": 8,
+    "api": "0.70.0",
+    "artworkPack": 2,
+    "canvasPreset": 2,
+    "presetUpdates": 1,
+    "artworkUpdates": 1,
+    "theme": 1,
+    "scatterPreset": 1
+  },
+  "inventoryModules": 55,
+  "retained": {
+    "nodeFiles": 105,
+    "nodeShards": 16,
+    "browserWorkers": 23,
+    "totalWorkers": 39,
+    "jobWallMinutes": 30,
+    "groupDeadlineSeconds": 900,
+    "actionSeconds": 15
+  },
+  "kind": "royal-canvas-rcv09b3",
+  "baselineRun": 48857859862,
+  "baselineObserved": {
+    "approvalReviewJobs": 41,
+    "approvalReviewPassed": 41,
+    "resumeConnectorFirstPageJobs": 30,
+    "resumeConnectorFirstPagePassed": 30,
+    "runConclusion": "success"
+  },
+  "scope": "docs/plans/0.4x/royal-canvas-rcv09b3.md",
+  "report": "docs/development/reports/royal-canvas-rcv09b3.md",
+  "contract": "docs/reference/scatter-preset/1/schema.json",
+  "local": {
+    "nodeCases": 79,
+    "newNodeCases": 11,
+    "browserMatrixCases": 24,
+    "retainedBrowserCases": 8,
+    "sameBuildSha256": "8b8b4cbb8790e3d48cc025b0efbb2412795bd0eda2bbf5c5f7d00a8c2fab3fd9",
+    "fullSuiteDuplicatedLocally": false
+  },
+  "publication": "Authorized feature-branch completed-batch push; exact range preflight; launch full hosted qualification without waiting. No merge/release/deployment.",
+  "deferred": [
+    "combined scatter-theme exchange",
+    "persistent scatter preset shelf/tracking/updates",
+    "RCV-09D",
+    "RCV-10+",
+    "GPU/optimization",
+    "individual scatter movement"
+  ]
+}

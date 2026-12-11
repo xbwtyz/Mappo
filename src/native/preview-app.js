@@ -1627,7 +1627,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-clear').addEventListener('click',()=>editorCommands.run('clear'));
  for(const id of ['nw-live-snap','nw-grid-step','nw-drag-axis','nw-geometry-snap','nw-snap-radius','nw-snap-pixel-cap'])el(id).addEventListener('change',()=>cancelGesture());
  function requestPublicReview(request){
-  themeEditor?.beforeReview();artworkImporter?.beforeReview();artworkPacks?.beforeReview();presetEditor?.beforeReview();presetUpdatesEditor?.beforeReview();artworkUpdatesEditor?.beforeReview();
+  scatterEditor?.beforeReview();themeEditor?.beforeReview();artworkImporter?.beforeReview();artworkPacks?.beforeReview();presetEditor?.beforeReview();presetUpdatesEditor?.beforeReview();artworkUpdatesEditor?.beforeReview();
   if(matchingEditor?.dirty&&request.operation!=='artwork-matching-edit')throw new NwDiagnosticError('INVALID_INPUT','Apply or Cancel the matching draft first');
   if(artworkEditor?.draftActive&&request.operation!=='artwork-catalogue-edit')throw new NwDiagnosticError('INVALID_INPUT','Apply or Cancel the catalogue draft first');
   if(appearanceEditor?.draftActive&&request.operation!=='canvas-appearance-edit')throw new NwDiagnosticError('INVALID_INPUT','Apply or Cancel the appearance draft first');

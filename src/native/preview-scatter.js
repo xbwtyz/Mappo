@@ -10,8 +10,11 @@ export function nwScatterPresentation(state,project,palette=null){
 }
 export function nwScatterDrawRotation(instance){return instance.appearance.kind==='builtin'&&instance.appearance.key==='pine'?0:-instance.rotationDegrees*Math.PI/180;}
 export function nwDrawScatter(ctx,state,project,palette,view){
- const data=nwScatterPresentation(state,project,palette),{camera,width,height}=view,meter=nwCreateStructureMeter(),zoom=camera.zoom;let entities=null;
- for(const i of data.instances){const x=width/2+(i.x-camera.x)*zoom,y=height/2-(i.y-camera.y)*zoom,r=i.radius*zoom;if(x+r<0||x-r>width||y+r<0||y-r>height)continue;
+ const data=nwScatterPresentation(state,project,palette);nwDrawScatterInstances(ctx,data.instances,project,view);return data.summary;
+}
+export function nwDrawScatterInstances(ctx,instances,project,view){
+ const {camera,width,height}=view,meter=nwCreateStructureMeter(),zoom=camera.zoom;let entities=null;
+ for(const i of instances){const x=width/2+(i.x-camera.x)*zoom,y=height/2-(i.y-camera.y)*zoom,r=i.radius*zoom;if(x+r<0||x-r>width||y+r<0||y-r>height)continue;
   if(i.appearance.kind==='stamp'){
    entities??=new Map(project.world.entities.map(e=>[e.id,e]));
    const def=entities.get(i.appearance.definitionId),local=def.geometry.polygons.map(p=>({outer:p.outer.map(v=>({x:v.x*i.scale,y:v.y*i.scale})),holes:p.holes.map(ring=>ring.map(v=>({x:v.x*i.scale,y:v.y*i.scale})))})),pose={x:i.x,y:i.y,z:0,rotation:i.rotationDegrees*Math.PI/180},visual={geometry:{kind:'localArea',polygons:local,transform:pose}},polygons=nwGeometryWorldPolygons(visual,meter),image=nwResolveImagery(def,entities,meter);
@@ -24,5 +27,5 @@ export function nwDrawScatter(ctx,state,project,palette,view){
   else if(key==='shrub'){circle(0,0,.82,'#6b8051');circle(-.25,-.18,.52,'#8c9e58');circle(.25,.18,.48,'#7d9450');}
   else{ctx.beginPath();for(let n=0;n<6;n++){const a=n*Math.PI/3,rad=n%2?.72:.88;n?ctx.lineTo(Math.cos(a)*rad,Math.sin(a)*rad):ctx.moveTo(Math.cos(a)*rad,Math.sin(a)*rad);}ctx.closePath();ctx.fillStyle='#8a8e88';ctx.fill();ctx.beginPath();ctx.moveTo(-.7,-.25);ctx.lineTo(-.45,-.75);ctx.lineTo(.55,-.3);ctx.lineTo(.1,.1);ctx.closePath();ctx.fillStyle='#afb3a4';ctx.fill();}ctx.restore();
  }
- return data.summary;
+
 }

@@ -165,3 +165,6 @@ export function buildRoyalCanvas09C1ReferenceBaseline(){return buildFrozenBaseli
 // Qualified09C2 predecessor, frozen independently of the maintained theme graph.
 export function buildRoyalCanvas09C2Baseline(){return buildFrozenBaseline('507e830dde3d97c026767bad40f40d5ff7868a88','8313d8bff97f7e809b559b9b1cb8bc83a8061dbc99f8067a49388a54cfb0521e');}
 export function buildRoyalCanvas09C2ReferenceBaseline(){return buildFrozenBaseline('507e830dde3d97c026767bad40f40d5ff7868a88','6d0f6f97b7d71622a4c10a38ec8589e03d94b4add8648bfdb28a6a388df39f1d',{source:'2493d16126f29530fa44fead640d2d33c9b80fc4',sha256:'8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b'});}
+
+export function buildRoyalCanvas09B2Baseline(){return buildFrozenBaseline('b8a57cd6585d94d306750584d087c6f60aade170','c15a0a0d21fb3f494db41120893be5e540773ef85dd4a4c4de48ce1eb7ddacfe');}
+export function buildRoyalCanvas09B2ReferenceBaseline(){return buildFrozenBaseline('b8a57cd6585d94d306750584d087c6f60aade170','1df6ce538697ee6ea56906d7749831f861c4c62d45e6e2d97fec176810241531',{source:'2493d16126f29530fa44fead640d2d33c9b80fc4',sha256:'8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b'});}

@@ -20,7 +20,7 @@ async function prepare(){
   }
   await writeFile(join(dir,row.name),text);
  }
- assert.equal(inventory.length,54);
+ assert.equal(inventory.length,55);
  const module=await import(pathToFileURL(join(dir,'preview-host.js')).href);
  return {module,inventorySha256:sha(JSON.stringify(inventory)),observer:'one private editMeter return-site observation; no changed work implementation, allowance or engine behavior'};
 }

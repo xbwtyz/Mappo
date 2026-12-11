@@ -1,0 +1,398 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv09b3-prepared-candidate",
+  "status": "Implemented; focused local checks passed. Exact published-source full qualification pending.",
+  "baselineSource": "b8a57cd6585d94d306750584d087c6f60aade170",
+  "baselineSha256": "c15a0a0d21fb3f494db41120893be5e540773ef85dd4a4c4de48ce1eb7ddacfe",
+  "candidate": {
+    "sha256": "8b8b4cbb8790e3d48cc025b0efbb2412795bd0eda2bbf5c5f7d00a8c2fab3fd9",
+    "bytes": 2037168
+  },
+  "reference": {
+    "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv09b3/seal/rp10-render-reference.html",
+    "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+    "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+    "htmlSha256": "23ef7137cde6ee2f6aa1406b89cbb02d09a98908aadf1b3e0a5f7fcab0993afe",
+    "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+  },
+  "formats": {
+    "schema": 12,
+    "palette": 1,
+    "scatter": 1,
+    "canvas": 1,
+    "catalogue": 1,
+    "matching": 1,
+    "maxEnvelope": 8,
+    "api": "0.70.0",
+    "artworkPack": 2,
+    "canvasPreset": 2,
+    "presetUpdates": 1,
+    "artworkUpdates": 1,
+    "theme": 1,
+    "scatterPreset": 1
+  },
+  "inventoryModules": 55,
+  "retained": {
+    "nodeFiles": 105,
+    "nodeShards": 16,
+    "browserWorkers": 23,
+    "totalWorkers": 39,
+    "jobWallMinutes": 30,
+    "groupDeadlineSeconds": 900,
+    "actionSeconds": 15
+  },
+  "authority": "Owner approved focused09B3 scatter-preset1/API0.70.0/SP01\u2013SP12; no saved preset root or theme1 extension.",
+  "baselineLaneSeconds": {
+    "current-api-chromium": 558,
+    "current-api-firefox": 675,
+    "current-law-chromium": 577,
+    "current-law-firefox": 690,
+    "palette-rp10-chromium-supplement": 632,
+    "palette-rp10-firefox-supplement": 741
+  },
+  "focusedBrowser": [
+    {
+      "engine": "chromium",
+      "group": "api",
+      "elapsedMs": 11450.529038,
+      "producerSha256": "3daf936e1615cc91ded08439d0614a0cd738c2c819273e4046da3618f319babc",
+      "inputSha256": "5e3ac3f1caeede37e3960a16776c3ba4f6dabdb1c497c84a89dc2b7e9043b4e3",
+      "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+      "sha256": "8b8b4cbb8790e3d48cc025b0efbb2412795bd0eda2bbf5c5f7d00a8c2fab3fd9",
+      "rows": 4
+    },
+    {
+      "engine": "chromium",
+      "group": "law",
+      "elapsedMs": 13895.106595,
+      "producerSha256": "3daf936e1615cc91ded08439d0614a0cd738c2c819273e4046da3618f319babc",
+      "inputSha256": "5e3ac3f1caeede37e3960a16776c3ba4f6dabdb1c497c84a89dc2b7e9043b4e3",
+      "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+      "sha256": "8b8b4cbb8790e3d48cc025b0efbb2412795bd0eda2bbf5c5f7d00a8c2fab3fd9",
+      "rows": 4
+    },
+    {
+      "engine": "chromium",
+      "group": "supplement",
+      "elapsedMs": 109572.516903,
+      "producerSha256": "3daf936e1615cc91ded08439d0614a0cd738c2c819273e4046da3618f319babc",
+      "inputSha256": "5e3ac3f1caeede37e3960a16776c3ba4f6dabdb1c497c84a89dc2b7e9043b4e3",
+      "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+      "sha256": "8b8b4cbb8790e3d48cc025b0efbb2412795bd0eda2bbf5c5f7d00a8c2fab3fd9",
+      "rows": 4,
+      "scales": [
+        {
+          "count": 100,
+          "actualBuildings": 100,
+          "elapsedMs": 3995.4910889999956,
+          "empty": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 5202,
+              "remaining": 1994798
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 147917,
+              "remaining": 3852083
+            }
+          },
+          "paint": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 11697,
+              "remaining": 1988303
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 154178,
+              "remaining": 3845822
+            }
+          },
+          "instances": 13
+        },
+        {
+          "count": 1000,
+          "actualBuildings": 1000,
+          "elapsedMs": 21403.231173000007,
+          "empty": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 44402,
+              "remaining": 1955598
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 1453944,
+              "remaining": 2546056
+            }
+          },
+          "paint": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 50897,
+              "remaining": 1949103
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 1460205,
+              "remaining": 2539795
+            }
+          },
+          "instances": 13
+        },
+        {
+          "count": 2048,
+          "actualBuildings": 2048,
+          "elapsedMs": 40295.44382099999,
+          "empty": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 90121,
+              "remaining": 1909879
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2977564,
+              "remaining": 1022436
+            }
+          },
+          "paint": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 96616,
+              "remaining": 1903384
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2983825,
+              "remaining": 1016175
+            }
+          },
+          "instances": 13
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "group": "api",
+      "elapsedMs": 16153.821766,
+      "producerSha256": "3daf936e1615cc91ded08439d0614a0cd738c2c819273e4046da3618f319babc",
+      "inputSha256": "5e3ac3f1caeede37e3960a16776c3ba4f6dabdb1c497c84a89dc2b7e9043b4e3",
+      "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+      "sha256": "8b8b4cbb8790e3d48cc025b0efbb2412795bd0eda2bbf5c5f7d00a8c2fab3fd9",
+      "rows": 4
+    },
+    {
+      "engine": "firefox",
+      "group": "law",
+      "elapsedMs": 17450.682085,
+      "producerSha256": "3daf936e1615cc91ded08439d0614a0cd738c2c819273e4046da3618f319babc",
+      "inputSha256": "5e3ac3f1caeede37e3960a16776c3ba4f6dabdb1c497c84a89dc2b7e9043b4e3",
+      "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+      "sha256": "8b8b4cbb8790e3d48cc025b0efbb2412795bd0eda2bbf5c5f7d00a8c2fab3fd9",
+      "rows": 4
+    },
+    {
+      "engine": "firefox",
+      "group": "supplement",
+      "elapsedMs": 126347.54204200002,
+      "producerSha256": "3daf936e1615cc91ded08439d0614a0cd738c2c819273e4046da3618f319babc",
+      "inputSha256": "5e3ac3f1caeede37e3960a16776c3ba4f6dabdb1c497c84a89dc2b7e9043b4e3",
+      "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+      "sha256": "8b8b4cbb8790e3d48cc025b0efbb2412795bd0eda2bbf5c5f7d00a8c2fab3fd9",
+      "rows": 4,
+      "scales": [
+        {
+          "count": 100,
+          "actualBuildings": 100,
+          "elapsedMs": 5501.030278999999,
+          "empty": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 5212,
+              "remaining": 1994788
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 149388,
+              "remaining": 3850612
+            }
+          },
+          "paint": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 11691,
+              "remaining": 1988309
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 155615,
+              "remaining": 3844385
+            }
+          },
+          "instances": 13
+        },
+        {
+          "count": 1000,
+          "actualBuildings": 1000,
+          "elapsedMs": 22202.787881999997,
+          "empty": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 44412,
+              "remaining": 1955588
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 1470370,
+              "remaining": 2529630
+            }
+          },
+          "paint": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 50891,
+              "remaining": 1949109
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 1476597,
+              "remaining": 2523403
+            }
+          },
+          "instances": 13
+        },
+        {
+          "count": 2048,
+          "actualBuildings": 2048,
+          "elapsedMs": 40732.857124,
+          "empty": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 90131,
+              "remaining": 1909869
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3018147,
+              "remaining": 981853
+            }
+          },
+          "paint": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 96610,
+              "remaining": 1903390
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3024374,
+              "remaining": 975626
+            }
+          },
+          "instances": 13
+        }
+      ]
+    }
+  ],
+  "retainedBrowser": [
+    {
+      "batch": "rcv09b2",
+      "engine": "chromium",
+      "rows": 4,
+      "elapsedMs": 13523.451649999999,
+      "sha256": "8b8b4cbb8790e3d48cc025b0efbb2412795bd0eda2bbf5c5f7d00a8c2fab3fd9"
+    },
+    {
+      "batch": "rcv09b2",
+      "engine": "firefox",
+      "rows": 4,
+      "elapsedMs": 16050.138837,
+      "sha256": "8b8b4cbb8790e3d48cc025b0efbb2412795bd0eda2bbf5c5f7d00a8c2fab3fd9"
+    }
+  ],
+  "laneHeadroom": [
+    {
+      "lane": "current-api-chromium",
+      "baselineSeconds": 558,
+      "newGroupSeconds": 11.450529038,
+      "estimatedAccumulatedSeconds": 569.450529038,
+      "jobCapSeconds": 1800,
+      "estimatedHeadroomSeconds": 1230.549470962,
+      "basis": "Qualified09B2 wall plus measured additive group; estimate, not hosted09B3 observation"
+    },
+    {
+      "lane": "current-law-chromium",
+      "baselineSeconds": 577,
+      "newGroupSeconds": 13.895106595,
+      "estimatedAccumulatedSeconds": 590.895106595,
+      "jobCapSeconds": 1800,
+      "estimatedHeadroomSeconds": 1209.104893405,
+      "basis": "Qualified09B2 wall plus measured additive group; estimate, not hosted09B3 observation"
+    },
+    {
+      "lane": "palette-rp10-chromium-supplement",
+      "baselineSeconds": 632,
+      "newGroupSeconds": 109.572516903,
+      "estimatedAccumulatedSeconds": 741.572516903,
+      "jobCapSeconds": 1800,
+      "estimatedHeadroomSeconds": 1058.427483097,
+      "basis": "Qualified09B2 wall plus measured additive group; estimate, not hosted09B3 observation"
+    },
+    {
+      "lane": "current-api-firefox",
+      "baselineSeconds": 675,
+      "newGroupSeconds": 16.153821766,
+      "estimatedAccumulatedSeconds": 691.153821766,
+      "jobCapSeconds": 1800,
+      "estimatedHeadroomSeconds": 1108.846178234,
+      "basis": "Qualified09B2 wall plus measured additive group; estimate, not hosted09B3 observation"
+    },
+    {
+      "lane": "current-law-firefox",
+      "baselineSeconds": 690,
+      "newGroupSeconds": 17.450682085,
+      "estimatedAccumulatedSeconds": 707.450682085,
+      "jobCapSeconds": 1800,
+      "estimatedHeadroomSeconds": 1092.5493179149998,
+      "basis": "Qualified09B2 wall plus measured additive group; estimate, not hosted09B3 observation"
+    },
+    {
+      "lane": "palette-rp10-firefox-supplement",
+      "baselineSeconds": 741,
+      "newGroupSeconds": 126.34754204200001,
+      "estimatedAccumulatedSeconds": 867.347542042,
+      "jobCapSeconds": 1800,
+      "estimatedHeadroomSeconds": 932.652457958,
+      "basis": "Qualified09B2 wall plus measured additive group; estimate, not hosted09B3 observation"
+    }
+  ],
+  "localNodeCases": 79,
+  "localNewCases": 11,
+  "fullSuiteDuplicatedLocally": false
+}

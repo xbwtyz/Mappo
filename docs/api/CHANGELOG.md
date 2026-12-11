@@ -1,5 +1,10 @@
 # API 0.67.0 — RCV-09C1
 
+## 0.70.0 — RCV-09B3 scatter settings presets
+
+Adds only `world.getScatterPresetContract()` and `world.inspectScatterPreset({text})`. Settings-only scatter-preset1 files have a64KiB UTF8 limit and explicit temporary prop slots. The editor creates fresh unpainted ordinary scatter drafts; existing scatter Review/Apply and physical conversion remain the only edit routes. Inspection is observational and preserves pending Review. No new city root/domain, theme1 change, envelope or tracker. Scatter Review exposes additive `jointSummary` accounting for every visual domain and both trackers without changing existing scatter summary meanings.
+
+
 ## 0.69.0 — RCV-09B2 combined theme snapshots
 
 Adds world.getThemeContract(), world.inspectTheme({text}), edit.previewThemeImport({text,selection,expectedRevision}) and generic theme-import. Theme1 composes existing materials, appearance, artwork and optional matching into one explicit, atomic visual edit with one Undo. Fresh copies, rules skipped by default, unchanged existing ownership; ordinary changed owned appearance fields pin. Review exposes themeImpact. No new city root/domain/envelope; existing limits and formats remain.

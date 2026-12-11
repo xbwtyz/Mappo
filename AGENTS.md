@@ -1,3 +1,10 @@
+## Royal Canvas RCV-09B3 — owner approved 2026-12-11
+
+Implemented checkpoint: docs/development/checkpoints/royal-canvas-rcv09b3.json.79 focused Node cases,24 SP01–SP12 browser cases and8 retained09B2 API cases passed on the same final HTML. Exact published-source full qualification remains pending.55 active modules; all historical seals,105 Node files/39 workers, tests and limits remain. Scatter uses fresh combined visual checks after same-operation independent physical canonical admission; no work-limit increase.
+
+
+Owner approved the focused scatter-preset1 proposal and SP01–SP12 as written, with API0.70.0 and additive existing API/Law/Supplement placement. Implement settings-only accepted-source export, explicit temporary prop-slot mapping and fresh unpainted ordinary scatter drafts through existing painting/Review/Apply. No saved preset root, theme1 extension, automatic assets or existing-source replacement. Preserve every test/limit,105 Node files/39 workers and immutable seals; measure accumulated lane time, use focused local checks, exact routing preflight, authorized feature-branch push and full hosted qualification launch without waiting. Later combined scatter-theme exchange/09D/RCV10+, optimization/GPU, individual scatter movement, merge/release/deployment remain deferred. Entryb8a57cd6 independently verified green in48857859862.
+
 ## Royal Canvas RCV-09B2 — owner approved 2026-12-11
 
 Implemented checkpoint: docs/development/checkpoints/royal-canvas-rcv09b2.json.56 focused Node cases,24 TB01–TB12 browser cases and16 retained09C1/09C2 API cases pass on the same HTML. Exact published-source qualification remains pending; do not claim acceptance until it passes. Active54-module graph and all frozen seals,105 Node files/39 workers, tests and limits are retained.

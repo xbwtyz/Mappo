@@ -42,6 +42,7 @@
     "src/native/preview-renderer.js",
     "src/native/preview-road-controls.js",
     "src/native/preview-scatter-editor.js",
+    "src/native/preview-scatter-preset-editor.js",
     "src/native/preview-scatter.js",
     "src/native/preview-scene.js",
     "src/native/preview-snap.js",
@@ -443,7 +444,18 @@
         "RCV-09B2 partial components derive existing envelopes and skip matching until explicit activation",
         "RCV-09B2 all50 appearance leaves and16 city slots preserve explicit false zero and literal surface keys",
         "RCV-09B2 maximum theme section inventory admits under original allowances and overflows refuse",
-        "RCV-09B2 mandatory receipts reject omitted proofs substituted source and fabricated budgets or scene counts"
+        "RCV-09B2 mandatory receipts reject omitted proofs substituted source and fabricated budgets or scene counts",
+        "RCV-09B3 empty source settings draft uses existing scatter history without changing the physical city",
+        "RCV-09B3 deterministic settings export removes painted coordinates suppression and contextual definition identities",
+        "RCV-09B3 full file grammar rejects invalid unselected values hostile descriptors and slot closure",
+        "RCV-09B3 numeric extrema opaque legal keys and exact64KiB UTF8 bound retain original profile values",
+        "RCV-09B3 bindings require exact explicit destination decorative props and never install assets",
+        "RCV-09B3 repeated imports create fresh source keys and preserve old sources exactly within64 slots",
+        "RCV-09B3 actual painted source preserves north pine rotation records and reversible ordinary scatter admission",
+        "RCV-09B3 API adds only two observational methods and inspection preserves a pending unrelated Review",
+        "RCV-09B3 Review and draft preparation count both update trackers at the exact joint record boundary",
+        "RCV-09B3 mandatory matrix receipts reject missing scene proofs substituted identities and fabricated counts or meters",
+        "RCV-09B3 combined scatter admission validates fresh visual law against exact independently encoded physical bytes"
       ],
       "deferred": []
     },

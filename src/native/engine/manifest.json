@@ -56,8 +56,8 @@
     },
     {
       "name": "preview-host.js",
-      "sha256": "4977449addc9626a7d8024e30a06e15333060fc06d7c3d43e3943472f63e49e7",
-      "bytes": 124497
+      "sha256": "645f9c16cb93016bd02521011c6613bb7ab25cbbc8c64d319d6b358563592a2f",
+      "bytes": 124201
     },
     {
       "name": "preview-renderer.js",
@@ -101,8 +101,8 @@
     },
     {
       "name": "world-archive.js",
-      "sha256": "51d5e9f49f075e6cd68cb120140456d504479798cdb403b0ce3482051d0b61dc",
-      "bytes": 38639
+      "sha256": "6412f42ef9c7e4fb660bb4293c5c4287ce33761acf409c270bff665fbb12a202",
+      "bytes": 39093
     },
     {
       "name": "world-artwork.js",
@@ -318,6 +318,11 @@
       "name": "world-theme.js",
       "sha256": "6ffdff8349d5446b9451316466e6e293f0dce578f0f4bd5aac01c57fb781e363",
       "bytes": 33981
+    },
+    {
+      "name": "world-scatter-preset.js",
+      "sha256": "c05b1d8a44e7753468c96e92f26ec28f97157402ce6644a21fadb86a2c8e2c2a",
+      "bytes": 12936
     }
   ],
   "fluency": {

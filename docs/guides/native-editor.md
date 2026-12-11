@@ -5,6 +5,18 @@ Baseline: qualified Royal Lexicon 61e56e739c3d00b592b8cae4d00b0a6b1cb8c3ad, Nati
 
 [Manual inspection checklist](native-inspection.md) · [Developer API](../api/0.43.0/reference.md) · [Campaign](../plans/0.4x/royal-renovations.md)
 
+## Scatter settings presets (RCV-09B3)
+
+Open **Visual detail → Vegetation and props**. **Export selected source preset** copies the selected accepted source's seed, density, cell size, spacing, complete variant weights/ranges and ordinary clearance settings. Apply or Reload any pending draft first. The file excludes painted areas, custom exclusion masks, hidden identities, city coordinates, physical stamps and image pixels. Name and supplied author/description/license are file-only claims. Keep original artwork and stamp files separately.
+
+**Import scatter preset** reads one settings file, shows every setting and gives one appearance-only sample. For each custom prop slot, explicitly choose an existing decorative stamp or a built-in prop. Matching names never choose a stamp automatically. The slot picker reuses one destination list even with many stamps. No asset is installed, and the sample does not predict where objects will fit.
+
+Click **Add as new draft source**, then **Paint → Review distribution → Apply reviewed detail**. Adding alone changes no accepted data and arms no drawing tool. Profile and painted area become one ordinary scatter edit/Undo action. Or Review and Apply without painting to save an empty source's settings; it consumes one of64 source slots and creates no instances. A new source identity, destination obstacles and mapped stamp size can change placement even with the same seed. Minimum spacing remains within each source; overlapping groves can overlap each other.
+
+Cancel before Add releases the file and mappings without changing the painter. After Add, **Reload saved sources** or **Cancel review** discards the ordinary draft; **Close** hides it and retains its work. Save includes accepted state only. Apply or Reload the draft before another preset exchange. Changed/replaced cities invalidate an open import, and an already staged stale draft requires explicit Reload. Built-in pines still point north without rewriting stored rotation ranges; filled live polygons, E to finish drawing only, persistent pending areas and separate Review/Apply remain.
+
+The file is an independent whole profile for a new source. There is no preset shelf, tracked family, update operation, existing-source replacement or combined-theme scatter section. Schema12/scatter1 and portable envelopes1–8 stay unchanged. Applied cities open in the preceding09B2 build; that build safely refuses detached preset files. Schema11 migration remains excluded.
+
 ## Combined theme snapshots (RCV-09B2)
 
 Open **Palette → Themes → Export theme / Import theme**. A theme bundles selected material collections and city slots, authored procedural defaults, catalogue artwork and optional rectangle-only matching rules. It is an independent snapshot; importing again creates another copy.
