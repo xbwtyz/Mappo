@@ -75,3 +75,17 @@ The cross-browser comparison checks authored data and canvas output, without cla
 An additional experiment forcing the current loader onto all of native-preview.test.js failed the camera stroke-count and compiled 1024-copy parity assertions. The same two assertions failed on the untouched parent under that loader. The regular preview suite passed. Preserve those controls and check the standard CI lanes on the pushed SHA. Local results alone do not establish batch acceptance.
 
 If a replacement bypass or lost draft appears, hold the batch and retain the failing archive and action sequence. Revert the RS-01 commit as a unit to restore the prior UI, browser journeys and seal pointers. That rollback reintroduces the original single-click loss risk. No save migration is required.
+
+## Retained Canvas recovery journeys
+
+[The corrected candidate](https://github.com/xbwtyz/Mappo/actions/runs/48892797354/job/150363599455) stopped in Chromium at the RCV-09C1 latest-checkpoint assertion. The test had untracked the preset, clicked Restore and immediately compared state while the replacement dialog was awaiting a choice. The recovery consent checkbox alone no longer completes a dirty-city restore.
+
+Use the existing clickReplacingCity helper for both latest and previous in RCV-09C1, C2, B2, B3, B4 and C3A. Keep the original state comparisons and the dedicated RS-01 cancel and discard tests. All six law journeys passed locally in each of Chromium and Firefox on the unchanged 2,127,249-byte preview. Hosted confirmation remains separate.
+
+### Coverage of the second correction
+
+The failed run produced four failure reports. Both engines stopped in U08 (RCV-09C1 law) and AU09 (RCV-09C2 supplement). Each read state after clicking Restore latest without completing the dirty-city confirmation. The other four affected recovery cases are TB09, SP09, BT09 and CT09. Check those in the supplement group. Passing the law group alone covers only U08.
+
+The retained tests choose Discard and continue when asked, then compare the latest and previous checkpoint contents separately. The product, the recovery consent checkbox and the dedicated tests for declining replacement are unchanged.
+
+Local verification reached all six recovery witnesses in Chromium and Firefox, including 24 latest and previous checkpoint comparisons. The unchanged HTML digest is affbf279d2959077d7bd6dbf9cc11439fcbedbc3eaf757915846b6b5368c194b.
