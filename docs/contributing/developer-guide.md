@@ -4,7 +4,9 @@
 
 ## Native development branch
 
-The active Schema12 development application lives under `src/native/`, with Engine F in `src/native/engine/`; build through `npm run build`. Current API0.68.0 adds tracked artwork-pack2 updates and envelope8, alongside retained preset updates, catalogue, matching, Palette and scatter domains. See the [09C2 report](../development/reports/royal-canvas-rcv09c2.md), [API](../api/0.68.0/reference.md) and [editor handbook](../guides/native-editor.md). All105 Node files remain on16 shards with23 browser lanes/39 workers. Use focused local checks; completed saved-data/history batches require exact-source hosted qualification. No merge/release/deployment is implied.
+The active Schema12 development application lives under `src/native/`, with Engine F in `src/native/engine/`; build through `npm run build`. API0.68.0 added tracked artwork-pack2 updates and envelope8, alongside retained preset updates, catalogue, matching, Palette and scatter domains. See the [09C2 report](../development/reports/royal-canvas-rcv09c2.md), [API](../api/0.68.0/reference.md) and [editor handbook](../guides/native-editor.md). All105 Node files remain on16 shards with23 browser lanes/39 workers. Use focused local checks; completed saved-data/history batches require exact-source hosted qualification. No merge/release/deployment is implied.
+
+Current API0.69.0 adds detached theme1 and an atomic multi-domain snapshot transaction, with no new save root/domain/envelope. The shared pack/preset helpers now live in native engine modules with unchanged UI-path compatibility exports. The54-module inventory and all active observer/current-UI seal consumers are verified together; frozen09C2 and earlier graphs remain exact. See the [09B2 report](../development/reports/royal-canvas-rcv09b2.md).
 
 ## Historical source organization (v0.2.0)
 

@@ -1,5 +1,10 @@
 # API 0.67.0 — RCV-09C1
 
+## 0.69.0 — RCV-09B2 combined theme snapshots
+
+Adds world.getThemeContract(), world.inspectTheme({text}), edit.previewThemeImport({text,selection,expectedRevision}) and generic theme-import. Theme1 composes existing materials, appearance, artwork and optional matching into one explicit, atomic visual edit with one Undo. Fresh copies, rules skipped by default, unchanged existing ownership; ordinary changed owned appearance fields pin. Review exposes themeImpact. No new city root/domain/envelope; existing limits and formats remain.
+
+
 Adds four tracked-preset contract/inspection/update/tracking methods, four generic operations and optional Snapshot.presetUpdates/Review.presetImpact. Envelope7 carries one installed preset2 base and up to50 owned paths; actual city-default edits derive pins atomically. All earlier methods/formats and limits are preserved.
 
 # API0.66.0 — RCV08D

@@ -203,7 +203,7 @@ export function nwHasPaletteUpdates(state,m){
  }
  return false;
 }
-export function nwPaletteInstall(state,packs,keys,project,m=nwCreateStructureMeter()){
+function nwPaletteInstalled(state,packs,keys,project,m,physicalKnown){
  nwPaletteArray(packs,NW_LIMITS.entities,m,'installed packs',1);
  nwPaletteArray(keys,NW_LIMITS.entities,m,'local collection keys',1);
  if(packs.length!==keys.length)nwPaletteFail('one fresh key per pack is required');
@@ -215,8 +215,13 @@ export function nwPaletteInstall(state,packs,keys,project,m=nwCreateStructureMet
  });
  const prior=state??{format:'mappo-palette-state',formatVersion:1,city:[],regions:[],objects:[],paintLayers:[],libraries:[]};
  const libraries=[...prior.libraries,...additions],next={...prior,libraries,requiredDomains:nwPaletteStateDomains(libraries,prior.paintLayers)};
+ if(physicalKnown){nwPaletteValidateState(next,project,m,true);return nwPaletteClone(next,m);}
  return nwValidatePaletteState(next,project,m).state;
 }
+export function nwPaletteInstall(state,packs,keys,project,m=nwCreateStructureMeter()){return nwPaletteInstalled(state,packs,keys,project,m,false);}
+// Visual candidate construction against an unchanged admitted project. This
+// validates every Palette record/reference; host Apply still proves full law.
+export function nwPaletteInstallVisual(state,packs,keys,project,m){return nwPaletteInstalled(state,packs,keys,project,m,true);}
 export function nwPaletteExportLibrary(library,recipeKey=null,m=nwCreateStructureMeter()){
  const checked=nwPaletteValidateLibrary(library,m);
  const recipes=[...checked.recipes.values()].filter(recipe=>recipeKey===null||recipe.key===recipeKey);

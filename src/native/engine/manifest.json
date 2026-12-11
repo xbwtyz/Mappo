@@ -56,8 +56,8 @@
     },
     {
       "name": "preview-host.js",
-      "sha256": "2763a6f465223d6ca5e5415d84172b3564f2fa67bb0c9706cbfabd1b9131e0b2",
-      "bytes": 119838
+      "sha256": "4977449addc9626a7d8024e30a06e15333060fc06d7c3d43e3943472f63e49e7",
+      "bytes": 124497
     },
     {
       "name": "preview-renderer.js",
@@ -181,8 +181,8 @@
     },
     {
       "name": "world-history-bytes.js",
-      "sha256": "2ba6bfc9efd6d8208efb30fc582565a71a7efcb5114a98387b17fba6b10f3793",
-      "bytes": 9680
+      "sha256": "8be4e3d109f4ab6b745a69404e444698fdaf4c6937292cbc8d31bddf88ea1a19",
+      "bytes": 9828
     },
     {
       "name": "world-land.js",
@@ -196,8 +196,8 @@
     },
     {
       "name": "world-palette.js",
-      "sha256": "ee153bc81a734e3b9bd3893b11a382ced9dff39f86700ae987be94fde992eeec",
-      "bytes": 30507
+      "sha256": "b28fc361a4e241b2c170cec7e909bec9fe86dc161981fdaea8242f1f1d64900a",
+      "bytes": 31018
     },
     {
       "name": "world-path-vertices.js",
@@ -303,6 +303,21 @@
       "name": "world-artwork-updates.js",
       "sha256": "ea87facaeebff81e653a18cd3689175a0740a677c4f72efa8f7934fc7ea9b634",
       "bytes": 21509
+    },
+    {
+      "name": "world-artwork-pack.js",
+      "sha256": "c7d5886281b8c162059fe07a0db4463249ad89536772cefccc5d436e283fd166",
+      "bytes": 7852
+    },
+    {
+      "name": "world-canvas-preset.js",
+      "sha256": "c664345c0c4a360bb35307875651b80329cfd887a8279624646217c9ad435908",
+      "bytes": 9266
+    },
+    {
+      "name": "world-theme.js",
+      "sha256": "6ffdff8349d5446b9451316466e6e293f0dce578f0f4bd5aac01c57fb781e363",
+      "bytes": 33981
     }
   ],
   "fluency": {

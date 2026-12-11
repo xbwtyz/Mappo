@@ -47,6 +47,7 @@
     "src/native/preview-snap.js",
     "src/native/preview-style-exchange.js",
     "src/native/preview-survey.js",
+    "src/native/preview-theme-editor.js",
     "src/native/preview-tools.js",
     "src/native/preview-transform-controls.js",
     "src/native/preview-vertices.js",
@@ -432,7 +433,17 @@
         "RCV-09C2 grammar family ownership census schemas and coupled history accounting reject hostile state atomically",
         "RCV-09C2 untrack derives envelopes one through seven and couples local pin history bytes exactly",
         "RCV-09C2 mandatory receipts reject omitted proofs and fabricated budgets or scale evidence",
-        "RCV-09C2 accepts the full64-row comparison union without adopting removed entries"
+        "RCV-09C2 accepts the full64-row comparison union without adopting removed entries",
+        "RCV-09B2 full theme is one physical-exact transaction with changed-section history and archive measurement parity",
+        "RCV-09B2 dependencies choices and all-off no-op refuse atomically without adoption or partial installation",
+        "RCV-09B2 snapshots use collision-safe independent copies and preserve incoming image sharing and existing rule records",
+        "RCV-09B2 closed full-file validation rejects unselected bad components and aggregate section overflows",
+        "RCV-09B2 exported snapshot has stable selected closure and excludes city ownership context",
+        "RCV-09B2 ordinary theme appearance changes pin only changed tracked fields and retain artwork tombstones",
+        "RCV-09B2 partial components derive existing envelopes and skip matching until explicit activation",
+        "RCV-09B2 all50 appearance leaves and16 city slots preserve explicit false zero and literal surface keys",
+        "RCV-09B2 maximum theme section inventory admits under original allowances and overflows refuse",
+        "RCV-09B2 mandatory receipts reject omitted proofs substituted source and fabricated budgets or scene counts"
       ],
       "deferred": []
     },

@@ -5,9 +5,19 @@ Baseline: qualified Royal Lexicon 61e56e739c3d00b592b8cae4d00b0a6b1cb8c3ad, Nati
 
 [Manual inspection checklist](native-inspection.md) · [Developer API](../api/0.43.0/reference.md) · [Campaign](../plans/0.4x/royal-renovations.md)
 
+## Combined theme snapshots (RCV-09B2)
+
+Open **Palette → Themes → Export theme / Import theme**. A theme bundles selected material collections and city slots, authored procedural defaults, catalogue artwork and optional rectangle-only matching rules. It is an independent snapshot; importing again creates another copy.
+
+Export from accepted state: select collections and their current city slots, choose artwork, optionally include authored appearance and rules, and enter theme name/claimed metadata. **Include selected dependencies** explicitly adds collections/artwork needed by selected bindings/rules. No physical city data, painted areas, scatter, building assignments, regional/object overrides or update-tracking bases travel with it.
+
+Import: choose one theme file. Include/exclude collections and artwork; Keep current or Use incoming for supplied material slots and individual appearance fields. Unmentioned settings stay. Matching starts **Skip**; explicitly Add disabled or Add enabled only after reviewing its dependencies and destination matches/fallbacks. Existing custom overrides, attached images, manual artwork and per-building Procedural modes retain priority. **Include required dependencies** resolves visible selection requirements; it never silently chooses existing art by name.
+
+Preview the whole choice on the map, **Review theme**, then **Apply theme** once. Undo/Redo reverses/replays the complete transaction, including any newly pinned owned procedural settings. Existing artwork update ownership remains; imported art is untracked. Save/Open uses the usual single city file with existing formats1–8. Theme name/metadata are file-only; retain source files. The example is a tiny technical fixture, not a finished demonstration theme. Reusable scatter presets and combined-theme updates remain deferred.
+
 ## Tracked artwork updates (RCV-09C2)
 
-Current development API is0.68.0; the older baseline above documents the original handbook. Open **Palette → Artwork catalogue** for **Install tracked artwork**, **Update tracked artwork**, **Manage tracked artwork** and **Export updateable artwork**.
+Current development API is0.69.0; the older baseline above documents the original handbook. Open **Palette → Artwork catalogue** for **Install tracked artwork**, **Update tracked artwork**, **Manage tracked artwork** and **Export updateable artwork**.
 
 1. Export selected accepted catalogue entries as a new artwork family at revision1, or choose an externally authored artwork-pack2 file to install. Installation adds unassigned entries; existing assignments and rules do not change.
 2. For an update, choose a strictly newer revision of the same family. Compare installed base, current and incoming entry definitions. Local edits, local deletion and explicit Keep choices stay pinned; Use incoming explicitly replaces the complete entry and clears its pin. New entries require explicit selection. Removed source entries are kept as ordinary local artwork unless explicitly deleted; referenced entries cannot be deleted.

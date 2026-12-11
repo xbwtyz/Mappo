@@ -1,3 +1,10 @@
+## Royal Canvas RCV-09B2 — owner approved 2026-12-11
+
+Implemented checkpoint: docs/development/checkpoints/royal-canvas-rcv09b2.json.56 focused Node cases,24 TB01–TB12 browser cases and16 retained09C1/09C2 API cases pass on the same HTML. Exact published-source qualification remains pending; do not claim acceptance until it passes. Active54-module graph and all frozen seals,105 Node files/39 workers, tests and limits are retained.
+
+
+Owner approved focused09B2 as written: theme1/API0.69.0, TB01–TB12 and additive existing API/Law/Supplement placement. Implement fresh snapshot copies and explicit per-item selection, matching off by default, one atomic multi-domain Review/Apply/history, existing local preset pins and unchanged artwork ownership. No new city format/tracker. Preserve every test/limit,105 Node files/39 workers and frozen seals; focused local checks, exact routing preflight, authorized feature-branch push and full hosted qualification launch without waiting. Later scatter presets/09D/RCV10+, optimization/GPU, merge/release/deployment remain deferred. Entry507e830d independently verified41/41 in48846443241.
+
 ## Royal Canvas RCV-09C2 — owner approved 2026-12-11
 
 Implemented checkpoint: docs/development/checkpoints/royal-canvas-rcv09c2.json.46 focused Node cases, all24 AU01–AU12 browser cases and8 retained09C1 API cases passed on the same HTML. Exact published-source full qualification remains pending; do not claim acceptance until that run passes. All105 Node files/39 workers, tests, limits and historical seals remain.

@@ -1,0 +1,172 @@
+{
+  "format": "mappo-theme",
+  "formatVersion": 1,
+  "requiredDomains": [
+    "mappo.theme/1"
+  ],
+  "name": "Example combined theme",
+  "metadata": {
+    "author": "Example creator",
+    "description": "Technical review fixture; not a finished artwork theme",
+    "license": "CC0-1.0"
+  },
+  "materials": {
+    "libraries": [
+      {
+        "key": "surfaces",
+        "pack": {
+          "format": "mappo-style-pack",
+          "formatVersion": 1,
+          "requiredDomains": [
+            "mappo.palette/1"
+          ],
+          "lineage": "33333333333333333333333333333333",
+          "revision": 1,
+          "name": "Example material snapshot",
+          "metadata": {
+            "author": "Example creator",
+            "description": "Technical review fixture; not a finished artwork theme",
+            "license": "CC0-1.0"
+          },
+          "recipes": [
+            {
+              "key": "ground",
+              "name": "Neutral ground",
+              "slot": "ground.fill",
+              "material": {
+                "kind": "solid",
+                "color": "#d8decfff"
+              },
+              "opacity": 1,
+              "edge": null
+            },
+            {
+              "key": "road",
+              "name": "Worn stone color",
+              "slot": "road.surface",
+              "material": {
+                "kind": "solid",
+                "color": "#68675fff"
+              },
+              "opacity": 1,
+              "edge": null
+            }
+          ],
+          "resources": []
+        }
+      }
+    ],
+    "city": [
+      {
+        "slot": "ground.fill",
+        "libraryKey": "surfaces",
+        "recipeKey": "ground"
+      },
+      {
+        "slot": "road.surface",
+        "libraryKey": "surfaces",
+        "recipeKey": "road"
+      }
+    ]
+  },
+  "appearance": {
+    "format": "mappo-canvas-preset",
+    "formatVersion": 1,
+    "requiredDomains": [
+      "mappo.canvas-preset/1",
+      "mappo.canvas-appearance/1"
+    ],
+    "name": "Example procedural defaults",
+    "metadata": {
+      "author": "Example creator",
+      "description": "Technical review fixture; not a finished artwork theme",
+      "license": "CC0-1.0"
+    },
+    "defaults": {
+      "roof": {
+        "profile": "gabled",
+        "color": "#68765fff"
+      },
+      "lighting": {
+        "intensity": 0.65,
+        "shadows": false
+      }
+    }
+  },
+  "artwork": {
+    "format": "mappo-artwork-pack",
+    "formatVersion": 1,
+    "requiredDomains": [
+      "mappo.artwork-pack/1",
+      "mappo.canvas-artwork/1"
+    ],
+    "name": "Example artwork snapshot",
+    "metadata": {
+      "author": "Example creator",
+      "description": "Technical review fixture; not a finished artwork theme",
+      "license": "CC0-1.0"
+    },
+    "resources": [
+      {
+        "key": "roof-pixels",
+        "imagery": {
+          "format": "rgba8",
+          "width": 1,
+          "height": 1,
+          "rgba": [
+            "/wAA/w=="
+          ]
+        }
+      }
+    ],
+    "entries": [
+      {
+        "key": "roof",
+        "name": "Example roof",
+        "resourceKey": "roof-pixels",
+        "nativeWidthMetres": 8,
+        "nativeDepthMetres": 8,
+        "anchor": {
+          "u": 0.5,
+          "v": 0.5
+        },
+        "quarterTurns": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "attribution": {
+          "author": "Example creator",
+          "license": "CC0-1.0"
+        }
+      }
+    ]
+  },
+  "matching": {
+    "rules": [
+      {
+        "key": "small-roofs",
+        "name": "Example eight-metre roofs",
+        "enabled": true,
+        "priority": 100,
+        "seed": 42,
+        "criteria": {
+          "shape": "rectangle",
+          "minWidthMetres": 7,
+          "maxWidthMetres": 9,
+          "minDepthMetres": 7,
+          "maxDepthMetres": 9,
+          "functionalClass": "any"
+        },
+        "sizeTolerance": 0.125,
+        "variants": [
+          {
+            "entryKey": "roof",
+            "weight": 1
+          }
+        ]
+      }
+    ]
+  }
+}
