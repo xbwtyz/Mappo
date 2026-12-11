@@ -1,0 +1,288 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv09a",
+  "status": "Implemented; all focused local checks passed. Exact published-source full hosted qualification pending.",
+  "baselineSource": "6ab9b3dc21305edfe53206ef3c25bd1375b25d1f",
+  "baselineRun": 48720095755,
+  "baselineObserved": {
+    "jobs": 41,
+    "passed": 41,
+    "pending": 0,
+    "failed": 0,
+    "fullQualification": true
+  },
+  "scope": "docs/plans/0.4x/royal-canvas-rcv09a.md",
+  "contract": "docs/reference/artwork-pack/1/schema.json",
+  "candidate": {
+    "sha256": "aefc090ce9fd7b804ec01944b1ef12f01e4ac750122cf3c1c4a39a04e31da87b",
+    "bytes": 1831090
+  },
+  "formats": {
+    "schema": 12,
+    "palette": 1,
+    "scatter": 1,
+    "canvas": 1,
+    "catalogue": 1,
+    "matching": 1,
+    "maxEnvelope": 6,
+    "api": "0.66.0",
+    "artworkPack": 1
+  },
+  "retained": {
+    "nodeFiles": 105,
+    "nodeShards": 16,
+    "browserWorkers": 23,
+    "totalWorkers": 39,
+    "limitsChanged": false,
+    "engineModules": 49
+  },
+  "localObserved": {
+    "node": {
+      "tests": 7,
+      "passed": 7
+    },
+    "sealCases": {
+      "tests": 2,
+      "passed": 2
+    },
+    "browserMatrix": [
+      {
+        "engine": "chromium",
+        "group": "api",
+        "elapsedMs": 14010.397598000001,
+        "sha256": "aefc090ce9fd7b804ec01944b1ef12f01e4ac750122cf3c1c4a39a04e31da87b",
+        "producerSha256": "7e691a83be79f11d5df741ba152914162ec88947cd7599fdf6a742082759aab8",
+        "inputSha256": "bd97b08565be1ad7ec78c8408b3a97c4ae36f266882e1cc8edef0fd6801d5186",
+        "scaleInputSha256": "62d14e17571a7bbc3614517f10f7e8f8bd22a9d2a4f309b904e8cbbde181ebb6",
+        "rows": [
+          "G01",
+          "G02",
+          "G03",
+          "G04"
+        ]
+      },
+      {
+        "engine": "chromium",
+        "group": "law",
+        "elapsedMs": 53831.335583,
+        "sha256": "aefc090ce9fd7b804ec01944b1ef12f01e4ac750122cf3c1c4a39a04e31da87b",
+        "producerSha256": "7e691a83be79f11d5df741ba152914162ec88947cd7599fdf6a742082759aab8",
+        "inputSha256": "bd97b08565be1ad7ec78c8408b3a97c4ae36f266882e1cc8edef0fd6801d5186",
+        "scaleInputSha256": "62d14e17571a7bbc3614517f10f7e8f8bd22a9d2a4f309b904e8cbbde181ebb6",
+        "rows": [
+          "G05",
+          "G06",
+          "G07",
+          "G08"
+        ]
+      },
+      {
+        "engine": "chromium",
+        "group": "supplement",
+        "elapsedMs": 164814.85660199999,
+        "sha256": "aefc090ce9fd7b804ec01944b1ef12f01e4ac750122cf3c1c4a39a04e31da87b",
+        "producerSha256": "7e691a83be79f11d5df741ba152914162ec88947cd7599fdf6a742082759aab8",
+        "inputSha256": "bd97b08565be1ad7ec78c8408b3a97c4ae36f266882e1cc8edef0fd6801d5186",
+        "scaleInputSha256": "62d14e17571a7bbc3614517f10f7e8f8bd22a9d2a4f309b904e8cbbde181ebb6",
+        "rows": [
+          "G09",
+          "G10",
+          "G11",
+          "G12"
+        ],
+        "scales": [
+          {
+            "count": 100,
+            "actualBuildings": 100,
+            "imported": 32,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 13776,
+              "remaining": 1986224
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 163323,
+              "remaining": 3836677
+            },
+            "elapsedMs": 7638.372936
+          },
+          {
+            "count": 1000,
+            "actualBuildings": 1000,
+            "imported": 32,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 24552,
+              "remaining": 1975448
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 1458886,
+              "remaining": 2541114
+            },
+            "elapsedMs": 44062.70285500001
+          },
+          {
+            "count": 2048,
+            "actualBuildings": 2048,
+            "imported": 32,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 37128,
+              "remaining": 1962872
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2970323,
+              "remaining": 1029677
+            },
+            "elapsedMs": 50506.650613000005
+          }
+        ],
+        "historyRefusal": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1765082,
+            "remaining": 234918
+          },
+          "apply": {
+            "success": false,
+            "limit": 4000000,
+            "spent": 1781937,
+            "remaining": 2218063
+          }
+        }
+      },
+      {
+        "engine": "firefox",
+        "group": "api",
+        "elapsedMs": 15648.851463,
+        "sha256": "aefc090ce9fd7b804ec01944b1ef12f01e4ac750122cf3c1c4a39a04e31da87b",
+        "producerSha256": "7e691a83be79f11d5df741ba152914162ec88947cd7599fdf6a742082759aab8",
+        "inputSha256": "bd97b08565be1ad7ec78c8408b3a97c4ae36f266882e1cc8edef0fd6801d5186",
+        "scaleInputSha256": "62d14e17571a7bbc3614517f10f7e8f8bd22a9d2a4f309b904e8cbbde181ebb6",
+        "rows": [
+          "G01",
+          "G02",
+          "G03",
+          "G04"
+        ]
+      },
+      {
+        "engine": "firefox",
+        "group": "law",
+        "elapsedMs": 68711.800386,
+        "sha256": "aefc090ce9fd7b804ec01944b1ef12f01e4ac750122cf3c1c4a39a04e31da87b",
+        "producerSha256": "7e691a83be79f11d5df741ba152914162ec88947cd7599fdf6a742082759aab8",
+        "inputSha256": "bd97b08565be1ad7ec78c8408b3a97c4ae36f266882e1cc8edef0fd6801d5186",
+        "scaleInputSha256": "62d14e17571a7bbc3614517f10f7e8f8bd22a9d2a4f309b904e8cbbde181ebb6",
+        "rows": [
+          "G05",
+          "G06",
+          "G07",
+          "G08"
+        ]
+      },
+      {
+        "engine": "firefox",
+        "group": "supplement",
+        "elapsedMs": 167732.206178,
+        "sha256": "aefc090ce9fd7b804ec01944b1ef12f01e4ac750122cf3c1c4a39a04e31da87b",
+        "producerSha256": "7e691a83be79f11d5df741ba152914162ec88947cd7599fdf6a742082759aab8",
+        "inputSha256": "bd97b08565be1ad7ec78c8408b3a97c4ae36f266882e1cc8edef0fd6801d5186",
+        "scaleInputSha256": "62d14e17571a7bbc3614517f10f7e8f8bd22a9d2a4f309b904e8cbbde181ebb6",
+        "rows": [
+          "G09",
+          "G10",
+          "G11",
+          "G12"
+        ],
+        "scales": [
+          {
+            "count": 100,
+            "actualBuildings": 100,
+            "imported": 32,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 13775,
+              "remaining": 1986225
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 164778,
+              "remaining": 3835222
+            },
+            "elapsedMs": 10379.867621000005
+          },
+          {
+            "count": 1000,
+            "actualBuildings": 1000,
+            "imported": 32,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 24551,
+              "remaining": 1975449
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 1475296,
+              "remaining": 2524704
+            },
+            "elapsedMs": 47627.09649899999
+          },
+          {
+            "count": 2048,
+            "actualBuildings": 2048,
+            "imported": 32,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 37127,
+              "remaining": 1962873
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3010890,
+              "remaining": 989110
+            },
+            "elapsedMs": 52652.588323
+          }
+        ],
+        "historyRefusal": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 1765089,
+            "remaining": 234911
+          },
+          "apply": {
+            "success": false,
+            "limit": 4000000,
+            "spent": 1781799,
+            "remaining": 2218201
+          }
+        }
+      }
+    ],
+    "claims": "G01-G12 passed in both browsers on identical final build/producer/input identities. Focused local preparation only; full hosted qualification was not duplicated locally."
+  },
+  "remaining": [
+    "Exact-range ordinary/completed routing preflight before branch publication",
+    "Launch exact published-source full hosted qualification without waiting",
+    "Owner visual review"
+  ],
+  "laterBatches": "09B-09D, combined themes, update tracking, bulk replacement/assignment/deletion, scatter movement, GPU/optimization, merge/release/deployment deferred"
+}

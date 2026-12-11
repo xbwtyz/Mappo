@@ -10,6 +10,8 @@
     "src/native/preview-artwork-editor.js",
     "src/native/preview-artwork-import.js",
     "src/native/preview-artwork-importer.js",
+    "src/native/preview-artwork-pack-editor.js",
+    "src/native/preview-artwork-pack.js",
     "src/native/preview-artwork.js",
     "src/native/preview-assets.js",
     "src/native/preview-carriers.js",
@@ -395,7 +397,14 @@
         "RCV-08E cumulative preflight blocks allocation and counts equal pixels without dedup credit",
         "RCV-08E cancel and changed accepted revision discard late decoding and release transient ownership",
         "RCV-08E mandatory bulk receipts reject every missing proof foreign identity unsafe ownership and changed limits",
-        "RCV-08E cancelled bulk decoders serialize with the next session and release real adapter ownership"
+        "RCV-08E cancelled bulk decoders serialize with the next session and release real adapter ownership",
+        "RCV-09A artwork-pack1 exact grammar canonical bytes and shared resource closure match the approved schema",
+        "RCV-09A fresh key remapping preserves existing references and one atomic catalogue history action",
+        "RCV-09A unsafe hostile and dangling packs refuse without accepting metadata or executable extensions",
+        "RCV-09A pack preparation retains exact existing work pixel and catalogue ceilings without reset",
+        "RCV-09A export whitelists selected entries and pixels without leaking world assignments or other domains",
+        "RCV-09A file-only provenance is never installed while entry attribution survives portable city replay",
+        "RCV-09A mandatory gallery receipts reject missing proofs foreign identity false work and incomplete scale ownership evidence"
       ],
       "deferred": []
     },

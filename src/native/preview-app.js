@@ -1,3 +1,4 @@
+import {nwMountArtworkPackEditor} from './preview-artwork-pack-editor.js';
 import {nwMountArtworkImporter} from './preview-artwork-importer.js';
 import {nwMountArtworkEditor} from './preview-artwork-editor.js';
 import {nwMatchingPlan} from './preview-matching.js';
@@ -172,7 +173,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
  let inspectorInfo=null,inspectorRoots=[],disconnectedIds=[],presentedConnectivity=null;
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
- let scatterEditor=null,appearanceEditor=null,artworkEditor=null,matchingEditor=null,artworkImporter=null;
+ let scatterEditor=null,appearanceEditor=null,artworkEditor=null,matchingEditor=null,artworkImporter=null,artworkPacks=null;
  const integration=nwCreatePublicApi({requestAuthorityAudit:host.authorityAudit?(id=>host.authorityAudit(id)):null,requestAdministrativeImpact:host.administrativeImpact?(q=>host.administrativeImpact(q)):null,normalizeLawIntent:host.normalizeLawIntent?(q=>host.normalizeLawIntent(q)):null,view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>nwEditorHostWork(host),requestGenerate:requestPublicGenerate,requestOpen:requestPublicOpen,requestSave:workspace=>host.save(workspace),onError:reportError,onFault:showRuntimeFault});
  function previewEditorRequest(request,reference){
   if(request.preserveAuthority===true||request.policyLineage==='preserve'||request.kind==='recovery-preset')return integration.api.edit.previewLaw(request);
@@ -542,7 +543,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   // A moving object is drawn exactly once, on the frozen visual scene
   // captured at pointerdown. Neither the accepted pose nor the previous
   // reviewed pose is drawn underneath its live replacement.
-  scatterEditor?.sync();appearanceEditor?.sync();artworkEditor?.sync();matchingEditor?.sync();artworkImporter?.sync();
+  scatterEditor?.sync();appearanceEditor?.sync();artworkEditor?.sync();matchingEditor?.sync();artworkImporter?.sync();artworkPacks?.sync();
  const scene=presentation.scene({plan:layerPlan(live?gesture.background:vertexLive||review?.plan||view.plan),palette:review?.intent.operation==='city-palette'?review.palette:view.document.palette,entities:view.document.project.world.entities,revision:view.revision,worldId:view.document.project.world.id,scatter:review?.scatterState??view.document.scatter??null,project:review?.artworkProject??review?.scatterProject??view.document.project,matching:matchingEditor?.draftActive?matchingEditor.draft:Object.hasOwn(review??{},'matchingState')?review.matchingState:view.document.matching??null,artwork:artworkEditor?.draftActive?artworkEditor.draft:Object.hasOwn(review??{},'artworkState')?review.artworkState:view.document.artwork??null,appearance:appearanceEditor?.draftActive?appearanceEditor.draft:Object.hasOwn(review??{},'canvasState')?review.canvasState:view.document.canvas??null,draft:!!(live||vertexLive||review)});
   nwRenderPresentation(ctx,nwComposePresentation(scene,{camera,width,height,dpr,mode:el('nw-display-mode').value,groundDetail:el('nw-ground-detail').checked,waterDetail:el('nw-water-detail').checked,roadDetail:el('nw-road-detail').checked,previewArchitecture:el('nw-preview-architecture')?.checked??false,scatterDetail:el('nw-scatter-detail').checked,architecture:{roofDetail:el('nw-roof-detail').checked,roofProfile:el('nw-roof-profile').value,roofMaterial:el('nw-roof-material').value,roofHeight:Number(el('nw-roof-height').value),lightAngle:Number(el('nw-light-angle').value),lightIntensity:Number(el('nw-light-intensity').value),lightColor:el('nw-light-color').value,roofShadows:el('nw-roof-shadows').checked}}),{selected:live?null:selectedIds,live,hover:gesture?null:hoverId,marquee:gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null});
   scatterEditor?.draw(ctx,{camera,width,height});
@@ -1622,7 +1623,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-clear').addEventListener('click',()=>editorCommands.run('clear'));
  for(const id of ['nw-live-snap','nw-grid-step','nw-drag-axis','nw-geometry-snap','nw-snap-radius','nw-snap-pixel-cap'])el(id).addEventListener('change',()=>cancelGesture());
  function requestPublicReview(request){
-  artworkImporter?.beforeReview();
+  artworkImporter?.beforeReview();artworkPacks?.beforeReview();
   if(matchingEditor?.dirty&&request.operation!=='artwork-matching-edit')throw new NwDiagnosticError('INVALID_INPUT','Apply or Cancel the matching draft first');
   if(artworkEditor?.draftActive&&request.operation!=='artwork-catalogue-edit')throw new NwDiagnosticError('INVALID_INPUT','Apply or Cancel the catalogue draft first');
   if(appearanceEditor?.draftActive&&request.operation!=='canvas-appearance-edit')throw new NwDiagnosticError('INVALID_INPUT','Apply or Cancel the appearance draft first');
@@ -2182,7 +2183,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-undo').addEventListener('click',()=>replayFromUI('undo'));
  el('nw-redo').addEventListener('click',()=>replayFromUI('redo'));
  win.addEventListener('keydown',e=>{
-  if(el('nw-api-playground')?.open||paletteDesk?.open||groundPaint?.open||styleExchange?.open||scatterEditor?.open||appearanceEditor?.open||artworkEditor?.open||matchingEditor?.open||artworkImporter?.open)return;
+  if(el('nw-api-playground')?.open||paletteDesk?.open||groundPaint?.open||styleExchange?.open||scatterEditor?.open||appearanceEditor?.open||artworkEditor?.open||matchingEditor?.open||artworkImporter?.open||artworkPacks?.open)return;
   if(!el('nw-context-menu').hidden){if(e.key==='Escape'){e.preventDefault();adminCloseMenu();canvas.focus({preventScroll:true});}return;}
   if(stampDraft){
    if(e.key==='Escape'){e.preventDefault();clearReview();paint();status('Paste canceled');}
@@ -2417,8 +2418,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   review:showPaletteReview,onError:reportError});
  scatterEditor=nwMountScatterEditor({doc,canvas,view:()=>host.view(),camera:()=>camera,busy:paletteBusy,api:integration.api,cancel:cancelReviewedFromUI,repaint:paint,status,onError:reportError});
  appearanceEditor=nwMountAppearanceEditor({doc,view:()=>host.view(),selection:()=>selectedIds.length===1?selectedId:null,busy:paletteBusy,api:integration.api,repaint:paint,status,onError:reportError});
- artworkEditor=nwMountArtworkEditor({doc,view:()=>host.view(),selection:()=>selectedIds.length===1?selectedId:null,busy:()=>paletteBusy()||!!appearanceEditor?.open||!!scatterEditor?.open||!!matchingEditor?.open||!!artworkImporter?.open,api:integration.api,repaint:paint,status,onError:reportError});
- matchingEditor=nwMountMatchingEditor({doc,view:()=>host.view(),selection:()=>selectedIds.length===1?selectedId:null,busy:()=>paletteBusy()||!!appearanceEditor?.open||!!scatterEditor?.open||!!artworkImporter?.open,api:integration.api,repaint:paint,status,onError:reportError,catalogue:artworkEditor});
- artworkImporter=nwMountArtworkImporter({doc,view:()=>host.view(),busy:()=>paletteBusy()||!!appearanceEditor?.open||!!scatterEditor?.open||!!matchingEditor?.open,api:integration.api,repaint:paint,status,onError:reportError,catalogue:artworkEditor});
+ artworkEditor=nwMountArtworkEditor({doc,view:()=>host.view(),selection:()=>selectedIds.length===1?selectedId:null,busy:()=>paletteBusy()||!!appearanceEditor?.open||!!scatterEditor?.open||!!matchingEditor?.open||!!artworkImporter?.open||!!artworkPacks?.open,api:integration.api,repaint:paint,status,onError:reportError});
+ matchingEditor=nwMountMatchingEditor({doc,view:()=>host.view(),selection:()=>selectedIds.length===1?selectedId:null,busy:()=>paletteBusy()||!!appearanceEditor?.open||!!scatterEditor?.open||!!artworkImporter?.open||!!artworkPacks?.open,api:integration.api,repaint:paint,status,onError:reportError,catalogue:artworkEditor});
+ artworkImporter=nwMountArtworkImporter({doc,view:()=>host.view(),busy:()=>paletteBusy()||!!appearanceEditor?.open||!!scatterEditor?.open||!!matchingEditor?.open||!!artworkPacks?.open,api:integration.api,repaint:paint,status,onError:reportError,catalogue:artworkEditor});
+ artworkPacks=nwMountArtworkPackEditor({doc,view:()=>host.view(),busy:()=>paletteBusy()||!!appearanceEditor?.open||!!scatterEditor?.open||!!matchingEditor?.open||!!artworkImporter?.open,api:integration.api,repaint:paint,status,onError:reportError,catalogue:artworkEditor});
  generate();
 }

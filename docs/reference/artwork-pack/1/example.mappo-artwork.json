@@ -1,0 +1,50 @@
+{
+  "format": "mappo-artwork-pack",
+  "formatVersion": 1,
+  "requiredDomains": [
+    "mappo.artwork-pack/1",
+    "mappo.canvas-artwork/1"
+  ],
+  "name": "One Pixel Review Example",
+  "metadata": {
+    "author": "",
+    "description": "Structural review fixture only; not a demonstration art pack.",
+    "license": ""
+  },
+  "resources": [
+    {
+      "key": "pixel",
+      "imagery": {
+        "format": "rgba8",
+        "width": 1,
+        "height": 1,
+        "rgba": [
+          "/////w=="
+        ]
+      }
+    }
+  ],
+  "entries": [
+    {
+      "key": "building-art",
+      "name": "Review swatch",
+      "resourceKey": "pixel",
+      "nativeWidthMetres": 12,
+      "nativeDepthMetres": 8,
+      "anchor": {
+        "u": 0.5,
+        "v": 0.5
+      },
+      "quarterTurns": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "attribution": {
+        "author": "",
+        "license": ""
+      }
+    }
+  ]
+}
