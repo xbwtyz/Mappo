@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "Implemented; all focused local checks passed. Exact published-source hosted qualification pending.",
+  "status": "Implemented; initial exact-source qualification failed on obsolete qualification references. Corrective full qualification pending.",
   "baselineSource": "c88a3f044803f41a78a2c934f05a1b4b3cbe45c9",
   "candidate": {
     "sha256": "4dfc9d163c37f5bf8b86b283c7c45f6115f0bbbfd82cd7c3fb0a35acd8b6d998",
@@ -57,5 +57,25 @@
     "RCV-10+",
     "GPU/optimization",
     "individual scatter movement"
-  ]
+  ],
+  "initialQualification": {
+    "head": "06de06140fc164e5ab3499a4226a282b29122b39",
+    "run": 48832503546,
+    "jobsPassed": 31,
+    "jobsFailed": 10,
+    "cause": "RP-10 observer expected49 active modules; current renderer test selected09B1 UI seal instead of09C1. Eight browser workers stopped at common observer preparation; two Node checks failed and aggregate refused."
+  },
+  "correction": {
+    "runtimeChanged": false,
+    "htmlChanged": false,
+    "testsRemoved": 0,
+    "limitsChanged": false,
+    "historicalSealsChanged": false,
+    "workerCount": 39,
+    "changes": [
+      "Observer verifies all50 approved engine modules with original per-file hashes and meter implementation",
+      "Current UI reference uses09C1 seal; explicit frozen09B1 reference assertion added"
+    ],
+    "local": "Both failing Node checks and end-to-end RP-10 village in Chromium/Firefox; exact-range planners before push."
+  }
 }

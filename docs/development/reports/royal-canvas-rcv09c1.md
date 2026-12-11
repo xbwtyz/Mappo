@@ -29,3 +29,9 @@ Witnesses include Artistic draft/cancel pixels, explicit subset install, stable 
 The active graph adds one validator/merge component (49→50 modules), with exact refreshed inventory assertions. All prior frozen graphs/hashes remain unchanged. All105 Node files remain assigned uniquely across16 shards;23 browser lanes/39 total workers remain. The six additive groups run after prior witnesses in existing API/Law/Supplement lanes. Completed09B1 lane walls were589–765s for these API/Law lanes and536/633s for Supplement; new group costs fit the existing30-minute worker walls.900-second group guards,15-second actions,6M preparation/inspection,2M Review,4M Apply,20MiB archive and32-entry/16MiB history limits remain unchanged.
 
 No combined themes/scatter persistence, artwork updates,09D/RCV10+, GPU/general optimization, individual scatter movement, merge, release or deployment is included. Next: inspect the exact published-source hosted result, then owner visual review of this focused batch. Later work requires its own approved scope.
+
+## Qualification correction
+
+Initial published head06de0614 failed qualification48832503546:31/41 jobs passed. Eight RP-10 primary lanes stopped before scenario execution at an observer-only49-module assertion; shard14 also failed that check and a current-UI renderer reference still selecting09B1. The aggregate correctly refused acceptance. These were missed qualification consumers in the09C1 integration.
+
+The observer now requires all50 approved modules and retains every per-file SHA/meter guard. The current UI comparison selects the sealed09C1 reference; a separate assertion preserves the exact frozen09B1 reference. Neither runtime nor compiled HTML, historical seals, limits, tests or39-worker placement changes. Both failing Node checks and full RP-10 village scenarios in Chromium/Firefox are focused corrective evidence. A fresh exact-source full qualification is required; no acceptance claim until it completes.
