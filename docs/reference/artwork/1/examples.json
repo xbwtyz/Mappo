@@ -1,0 +1,237 @@
+{
+  "status": "review proposal; not supported by08B",
+  "notes": "The binding example requires that exact building to exist; detached examples are authoring fixtures, not valid city archives or admission proofs.",
+  "validDetached": [
+    {
+      "name": "clear",
+      "state": {
+        "format": "mappo-artwork-catalogue",
+        "formatVersion": 1,
+        "requiredDomains": [
+          "mappo.canvas-artwork/1"
+        ],
+        "resources": [],
+        "entries": [],
+        "objects": []
+      }
+    },
+    {
+      "name": "single-entry",
+      "state": {
+        "format": "mappo-artwork-catalogue",
+        "formatVersion": 1,
+        "requiredDomains": [
+          "mappo.canvas-artwork/1"
+        ],
+        "resources": [
+          {
+            "key": "roof-pixel",
+            "imagery": {
+              "format": "rgba8",
+              "width": 1,
+              "height": 1,
+              "rgba": [
+                "mFUw/w=="
+              ]
+            }
+          }
+        ],
+        "entries": [
+          {
+            "key": "tile-house",
+            "name": "Tile House",
+            "resourceKey": "roof-pixel",
+            "nativeWidthMetres": 12,
+            "nativeDepthMetres": 8,
+            "anchor": {
+              "u": 0.5,
+              "v": 0.5
+            },
+            "quarterTurns": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "attribution": {
+              "author": "",
+              "license": ""
+            }
+          }
+        ],
+        "objects": []
+      }
+    }
+  ],
+  "contextual": [
+    {
+      "name": "one-building-binding",
+      "state": {
+        "format": "mappo-artwork-catalogue",
+        "formatVersion": 1,
+        "requiredDomains": [
+          "mappo.canvas-artwork/1"
+        ],
+        "resources": [
+          {
+            "key": "roof-pixel",
+            "imagery": {
+              "format": "rgba8",
+              "width": 1,
+              "height": 1,
+              "rgba": [
+                "mFUw/w=="
+              ]
+            }
+          }
+        ],
+        "entries": [
+          {
+            "key": "tile-house",
+            "name": "Tile House",
+            "resourceKey": "roof-pixel",
+            "nativeWidthMetres": 12,
+            "nativeDepthMetres": 8,
+            "anchor": {
+              "u": 0.5,
+              "v": 0.5
+            },
+            "quarterTurns": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "attribution": {
+              "author": "",
+              "license": ""
+            }
+          }
+        ],
+        "objects": [
+          {
+            "targetId": "e:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:16",
+            "entryKey": "tile-house",
+            "quarterTurn": 1
+          }
+        ]
+      }
+    }
+  ],
+  "mustRefuse": [
+    {
+      "name": "dangling-resource",
+      "state": {
+        "format": "mappo-artwork-catalogue",
+        "formatVersion": 1,
+        "requiredDomains": [
+          "mappo.canvas-artwork/1"
+        ],
+        "resources": [],
+        "entries": [
+          {
+            "key": "tile-house",
+            "name": "Tile House",
+            "resourceKey": "roof-pixel",
+            "nativeWidthMetres": 12,
+            "nativeDepthMetres": 8,
+            "anchor": {
+              "u": 0.5,
+              "v": 0.5
+            },
+            "quarterTurns": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "attribution": {
+              "author": "",
+              "license": ""
+            }
+          }
+        ],
+        "objects": []
+      }
+    },
+    {
+      "name": "missing-entry",
+      "state": {
+        "format": "mappo-artwork-catalogue",
+        "formatVersion": 1,
+        "requiredDomains": [
+          "mappo.canvas-artwork/1"
+        ],
+        "resources": [
+          {
+            "key": "roof-pixel",
+            "imagery": {
+              "format": "rgba8",
+              "width": 1,
+              "height": 1,
+              "rgba": [
+                "mFUw/w=="
+              ]
+            }
+          }
+        ],
+        "entries": [],
+        "objects": [
+          {
+            "targetId": "e:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:16",
+            "entryKey": "tile-house",
+            "quarterTurn": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "reserved-matching-field",
+      "state": {
+        "format": "mappo-artwork-catalogue",
+        "formatVersion": 1,
+        "requiredDomains": [
+          "mappo.canvas-artwork/1"
+        ],
+        "resources": [
+          {
+            "key": "roof-pixel",
+            "imagery": {
+              "format": "rgba8",
+              "width": 1,
+              "height": 1,
+              "rgba": [
+                "mFUw/w=="
+              ]
+            }
+          }
+        ],
+        "entries": [
+          {
+            "key": "tile-house",
+            "name": "Tile House",
+            "resourceKey": "roof-pixel",
+            "nativeWidthMetres": 12,
+            "nativeDepthMetres": 8,
+            "anchor": {
+              "u": 0.5,
+              "v": 0.5
+            },
+            "quarterTurns": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "attribution": {
+              "author": "",
+              "license": ""
+            }
+          }
+        ],
+        "objects": [],
+        "rules": []
+      }
+    }
+  ]
+}

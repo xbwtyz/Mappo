@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mappostudio:artwork-catalogue:1:rcv08c-review",
+  "$comment": "RCV08C REVIEW PROPOSAL ONLY. Context, identity/reference closure, canonical bytes/base64, decoded pixel/record accounting, negative zero/unsafe data rejection and independent metered admission are mandatory. No runtime adoption implied.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "mappo-artwork-catalogue"
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "requiredDomains": {
+      "const": [
+        "mappo.canvas-artwork/1"
+      ]
+    },
+    "resources": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/resource"
+      }
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "objects": {
+      "type": "array",
+      "maxItems": 9216,
+      "items": {
+        "$ref": "#/$defs/binding"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "requiredDomains",
+    "resources",
+    "entries",
+    "objects"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9:._-]+$"
+    },
+    "metres": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 100000
+    },
+    "unit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "imagery": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "rgba8"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "rgba": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1367,
+          "items": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 4092,
+            "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+          }
+        }
+      },
+      "required": [
+        "format",
+        "width",
+        "height",
+        "rgba"
+      ],
+      "additionalProperties": false
+    },
+    "resource": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "imagery": {
+          "$ref": "#/$defs/imagery"
+        }
+      },
+      "required": [
+        "key",
+        "imagery"
+      ],
+      "additionalProperties": false
+    },
+    "entry": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "\\S"
+        },
+        "resourceKey": {
+          "$ref": "#/$defs/key"
+        },
+        "nativeWidthMetres": {
+          "$ref": "#/$defs/metres"
+        },
+        "nativeDepthMetres": {
+          "$ref": "#/$defs/metres"
+        },
+        "anchor": {
+          "type": "object",
+          "properties": {
+            "u": {
+              "$ref": "#/$defs/unit"
+            },
+            "v": {
+              "$ref": "#/$defs/unit"
+            }
+          },
+          "required": [
+            "u",
+            "v"
+          ],
+          "additionalProperties": false
+        },
+        "quarterTurns": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        "attribution": {
+          "type": "object",
+          "properties": {
+            "author": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "license": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          "required": [
+            "author",
+            "license"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "resourceKey",
+        "nativeWidthMetres",
+        "nativeDepthMetres",
+        "anchor",
+        "quarterTurns",
+        "attribution"
+      ],
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "targetId": {
+          "type": "string",
+          "pattern": "^e:[0-9a-f]{32}:[1-9][0-9]{0,15}$"
+        },
+        "entryKey": {
+          "$ref": "#/$defs/key"
+        },
+        "quarterTurn": {
+          "enum": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "required": [
+        "targetId",
+        "entryKey",
+        "quarterTurn"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

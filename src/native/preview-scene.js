@@ -1,3 +1,4 @@
+import {nwArtworkPlan} from './preview-artwork.js';
 import {nwCanvasContext} from './engine/world-canvas.js';
 import {nwAppearanceLayers,nwAppearanceRoof,nwAppearanceOptions,nwAppearanceWaterLayers} from './preview-appearance-paint.js';
 import {nwDrawCarrier} from './preview-carriers.js';
@@ -24,10 +25,10 @@ function nwCanvasPhysicalPlan(plan){
 export function nwCreatePresentation(){
  let previous=null;
  return Object.freeze({
-  scene({plan,palette=null,entities,revision,draft=false,worldId=null,scatter=null,project=null,appearance=null}){
-   if(previous?.plan===plan&&previous.palette===palette&&previous.entities===entities&&previous.revision===revision&&previous.draft===draft&&previous.worldId===worldId&&previous.scatter===scatter&&previous.project===project&&previous.appearance===appearance)return previous;
+  scene({plan,palette=null,entities,revision,draft=false,worldId=null,scatter=null,project=null,appearance=null,artwork=null}){
+   if(previous?.plan===plan&&previous.palette===palette&&previous.entities===entities&&previous.revision===revision&&previous.draft===draft&&previous.worldId===worldId&&previous.scatter===scatter&&previous.project===project&&previous.appearance===appearance&&previous.artwork===artwork)return previous;
    if(!plan||!Array.isArray(plan.areas)||!Array.isArray(plan.roads)||!Array.isArray(plan.paths)||!Array.isArray(plan.junctions)||!Array.isArray(entities)||!Number.isSafeInteger(revision)||revision<0||typeof draft!=='boolean')throw Error('Invalid presentation source');
-   previous=Object.freeze({plan,palette,entities,revision,draft,worldId,scatter,project,appearance,passes:NW_PRESENTATION_PASSES});return previous;
+   previous=Object.freeze({plan,palette,entities,revision,draft,worldId,scatter,project,appearance,artwork,passes:NW_PRESENTATION_PASSES});return previous;
   }
  });
 }
@@ -50,7 +51,7 @@ function nwCanvasPhysicalOutlines(ctx,plan,camera,width,height,selected,hover,li
  }finally{ctx.restore();}
 }
 export function nwRenderPresentation(ctx,{scene,view},{selected=null,live=null,hover=null,marquee=null}={}){
- const {camera,width,height,mode}=view,physical=mode==='physical',plan=physical?nwCanvasPhysicalPlan(scene.plan):scene.plan;
+ const {camera,width,height,mode}=view,physical=mode==='physical',plan=physical?nwCanvasPhysicalPlan(scene.plan):nwArtworkPlan(scene.plan,scene.project,scene.artwork);
  const preview=physical&&live?{...live,areas:live.areas.map(nwCanvasPhysicalArea)}:live;
  const appearance=physical?null:nwCanvasContext(scene.appearance,scene.project,scene.palette);
  const ground=(target,surface)=>{const family='ground.'+(surface.kind==='ground'?'background':surface.kind);return nwAppearanceLayers(target,appearance,family,surface.id,view,options=>nwDrawGroundSurface(target,surface,view,scene.worldId,options));};

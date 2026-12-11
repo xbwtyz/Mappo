@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv08c",
+  "status": "Implemented; focused local checks passed. Authorized branch publication and exact published-source hosted qualification pending.",
+  "baselineSource": "25397b81d42310c09e6b621323075fbf2376fb69",
+  "baselineRun": 48699593051,
+  "baselineJobs": 41,
+  "approval": "Owner approved exact catalogue1/envelope5/API0.65.0, C01-C12, additive existing API/Law/Supplement placement, preserve all tests/limits, focused local checks, do not wait CI.",
+  "workers": 39,
+  "limitsChanged": false,
+  "laterBatches": "deferred",
+  "completed": [
+    "Closed metered catalogue1 validation and canonical encoding",
+    "Envelope5 joint records/pixels/archive admission and downgrade",
+    "API0.65.0 contract, inspection, both preview entrypoints and empty consent",
+    "Independent Apply, bounded history, physical binding lifecycle and stamp omission disclosure",
+    "City-local single-image catalogue editor, shared resource replacement and reference-safe removal",
+    "Immutable native-size clipped presentation, precedence, Physical fallback and live gestures",
+    "Six mandatory additive producers/aggregate consumers, all old witnesses retained",
+    "48 engine modules, exact frozen08B baseline and separate08C candidate/reference seal"
+  ],
+  "localObserved": {
+    "catalogueNode": {
+      "tests": 7,
+      "passed": 7
+    },
+    "publicApi": {
+      "tests": 60,
+      "passed": 60
+    },
+    "sealCases": {
+      "tests": 2,
+      "passed": 2
+    },
+    "browserMatrix": [
+      {
+        "engine": "chromium",
+        "group": "api",
+        "elapsedMs": 13888.766024,
+        "sha256": "14680e753409e820fff01aa02e8738ae55bd33c8ec6f0af0ca1960ea010f844c",
+        "producerSha256": "ba8d992e66def99877e71da9c0a9636b425e4c191f94ba25e69e199e36769af4",
+        "inputSha256": "0eb190733920e2e714c0c03207aafc92fef26e3e35ec90612bab45d855eaacc5",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "C01",
+          "C02",
+          "C03",
+          "C04",
+          "C05",
+          "C06"
+        ]
+      },
+      {
+        "engine": "chromium",
+        "group": "law",
+        "elapsedMs": 9922.600858000002,
+        "sha256": "14680e753409e820fff01aa02e8738ae55bd33c8ec6f0af0ca1960ea010f844c",
+        "producerSha256": "ba8d992e66def99877e71da9c0a9636b425e4c191f94ba25e69e199e36769af4",
+        "inputSha256": "0eb190733920e2e714c0c03207aafc92fef26e3e35ec90612bab45d855eaacc5",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "C07",
+          "C08",
+          "C09",
+          "C10"
+        ]
+      },
+      {
+        "engine": "chromium",
+        "group": "supplement",
+        "elapsedMs": 62691.32765200001,
+        "sha256": "14680e753409e820fff01aa02e8738ae55bd33c8ec6f0af0ca1960ea010f844c",
+        "producerSha256": "ba8d992e66def99877e71da9c0a9636b425e4c191f94ba25e69e199e36769af4",
+        "inputSha256": "0eb190733920e2e714c0c03207aafc92fef26e3e35ec90612bab45d855eaacc5",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "C11",
+          "C12"
+        ]
+      },
+      {
+        "engine": "firefox",
+        "group": "api",
+        "elapsedMs": 25979.163247,
+        "sha256": "14680e753409e820fff01aa02e8738ae55bd33c8ec6f0af0ca1960ea010f844c",
+        "producerSha256": "ba8d992e66def99877e71da9c0a9636b425e4c191f94ba25e69e199e36769af4",
+        "inputSha256": "0eb190733920e2e714c0c03207aafc92fef26e3e35ec90612bab45d855eaacc5",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "C01",
+          "C02",
+          "C03",
+          "C04",
+          "C05",
+          "C06"
+        ]
+      },
+      {
+        "engine": "firefox",
+        "group": "law",
+        "elapsedMs": 10843.786571,
+        "sha256": "14680e753409e820fff01aa02e8738ae55bd33c8ec6f0af0ca1960ea010f844c",
+        "producerSha256": "ba8d992e66def99877e71da9c0a9636b425e4c191f94ba25e69e199e36769af4",
+        "inputSha256": "0eb190733920e2e714c0c03207aafc92fef26e3e35ec90612bab45d855eaacc5",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "C07",
+          "C08",
+          "C09",
+          "C10"
+        ]
+      },
+      {
+        "engine": "firefox",
+        "group": "supplement",
+        "elapsedMs": 145682.458966,
+        "sha256": "14680e753409e820fff01aa02e8738ae55bd33c8ec6f0af0ca1960ea010f844c",
+        "producerSha256": "ba8d992e66def99877e71da9c0a9636b425e4c191f94ba25e69e199e36769af4",
+        "inputSha256": "0eb190733920e2e714c0c03207aafc92fef26e3e35ec90612bab45d855eaacc5",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "C11",
+          "C12"
+        ]
+      }
+    ],
+    "claims": "Local preparation only; all C01-C12 pass in both browsers on identical candidate/producer/input hashes. No full hosted suite duplicated locally."
+  },
+  "retained": {
+    "nodeFiles": 105,
+    "nodeShards": 16,
+    "browserWorkers": 23,
+    "jobWallMinutes": 30,
+    "plannerAggregateMinutes": 5,
+    "groupDeadlineMs": 900000,
+    "actionTimeoutMs": 15000
+  },
+  "remaining": [
+    "Exact-range ordinary/completed planners before authorized branch push",
+    "Same-source full hosted qualification; launch without waiting",
+    "Owner visual review before any later batch"
+  ]
+}

@@ -318,3 +318,5 @@ export function nwValidatePaletteShape(shape,m){nwPaletteMeter(m);nwPaletteShape
 // Appearance-only census: caller owns physical validation and the shared meter.
 // This grants no project admission or edit authority.
 export function nwPaletteAppearanceRecordCount(state,project,m){nwPaletteMeter(m);return nwPaletteValidateState(state,project,m,true).records;}
+
+export function nwPaletteAppearanceUsage(state,project,m){nwPaletteMeter(m);const v=nwPaletteValidateState(state,project,m,true);return {records:v.records,pixels:v.pixels};}

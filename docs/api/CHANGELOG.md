@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.65.0 — Artwork catalogue (candidate)
+
+Adds ratified catalogue1/root artwork/envelope5, native-size clipped manual building bindings and the three contract/inspection/preview methods. Existing canvas1/Schema12/Palette1/scatter1 and envelopes1–4 remain. Catalogue changes are reviewed atomic visual metadata with shared budget accounting, named reference-safe removal, physical copy/retire/history adapters and explicit stamp omission acknowledgement. Matching, bulk import and expanded pack exchange remain deferred. No limits change; exact-source qualification pending.
+
 ## 0.64.0 — Saved procedural appearance (candidate)
 
 Adds canvas1/envelope4 and the three approved contract/inspection/preview methods. City/region/object appearance is independent of physical Schema12. Existing Palette1/scatter1/illustrated packs and supported envelopes1/2/3 remain; older builds refuse4 atomically. Current limits and existing Apply/history/consent remain. Exact-source qualification pending; no catalogue, automatic matching or bulk import.

@@ -1,3 +1,4 @@
+import {nwArtworkLiveArea} from './preview-artwork.js';
 import {nwImageBoundaryVisual} from './preview-vertices.js';
 import {nwBridgeJunctionFollowers} from './engine/world-geometry.js';
 import {nwCreateStructureMeter} from './engine/world-structure.js';
@@ -72,9 +73,9 @@ export function nwLiveBackground(plan,descriptor){
 }
 // All tools produce the same render-only envelope. This is not an engine
 // intent or public API; no new persistent identity is allocated.
-function nwLiveMapGeometry(descriptor,shift){
+function nwLiveMapGeometry(descriptor,shift,angleDelta=0){
  const line=({record,first,last,all,follower})=>({...record,...(follower?{follower:true}: {}),points:record.points.map((p,i)=>all||i===0&&first||i===record.points.length-1&&last?shift(p):p)});
- return {areas:descriptor.areas.map(a=>nwImageBoundaryVisual(a,a.polygons.map(p=>({outer:p.outer.map(shift),holes:p.holes.map(h=>h.map(shift))})))),
+ return {areas:descriptor.areas.map(a=>{const polygons=a.polygons.map(p=>({outer:p.outer.map(shift),holes:p.holes.map(h=>h.map(shift))}));return nwArtworkLiveArea(a,polygons,shift,angleDelta)??nwImageBoundaryVisual(a,polygons);}),
  roads:descriptor.roads.map(line),paths:descriptor.paths.map(line),junctions:descriptor.junctions.map(j=>({...j,position:shift(j.position)})),targetId:descriptor.targetId};
 }
 export function nwLiveGeometry(descriptor,dx,dy){
@@ -124,7 +125,7 @@ export function nwLiveVisual(d,s){
     map=p=>{const x=p.x-pivot.x,y=p.y-pivot.y,dx=(c*x+n*y)*s.scaleX,dy=(-n*x+c*y)*s.scaleY;return {...p,x:pivot.x+c*dx-n*dy,y:pivot.y+n*dx+c*dy};};
    }else map=p=>({...p,x:pivot.x+(p.x-pivot.x)*s.scaleX,y:pivot.y+(p.y-pivot.y)*s.scaleY});
   }
-  const g=nwLiveMapGeometry(d,map);
+  const g=nwLiveMapGeometry(d,map,d.operation==='rotate'?s.angle:0);
   return {...g,handles:[pivot]};
  }
  if(!nwLivePointValid(s.point))return null;

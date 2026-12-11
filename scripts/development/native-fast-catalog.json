@@ -7,6 +7,8 @@
     "src/native/preview-appearance-editor.js",
     "src/native/preview-appearance-paint.js",
     "src/native/preview-architecture.js",
+    "src/native/preview-artwork-editor.js",
+    "src/native/preview-artwork.js",
     "src/native/preview-assets.js",
     "src/native/preview-carriers.js",
     "src/native/preview-contextual-inspector.js",
@@ -365,7 +367,14 @@
         "RCV-08B scoped settings follow copied identities and physical moves through exact history",
         "RCV-08B priority resolution and partition cells retain per-field overlap inheritance and holes",
         "RCV-08B canonical appearance bytes preserve the ratified key order and reject substituted physical bounds",
-        "RCV-08B mandatory six-lane receipts reject omitted semantic checks and false success substitutions"
+        "RCV-08B mandatory six-lane receipts reject omitted semantic checks and false success substitutions",
+        "RCV-08C closed catalogue grammar canonicalizes identities and rejects hostile references without executing accessors",
+        "RCV-08C catalogue Review Apply Cancel replay and format5 portability preserve the complete physical project",
+        "RCV-08C native artwork pose follows exact quarter turns anchors and full local footprint bounds without accepting physical changes",
+        "RCV-08C copied and retired building bindings share one physical history step and exact recovery",
+        "RCV-08C deleting live resources or entries refuses atomically and explicit unassignment restores procedural fallback",
+        "RCV-08C catalogue shares combined pixel record and archive domains with canvas scatter and physical imagery",
+        "RCV-08C required catalogue receipts reject missing checks foreign source fake success and changed limits"
       ],
       "deferred": []
     },
