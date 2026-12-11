@@ -2,7 +2,32 @@
 
 On 2026-12-11 the owner ratified the [balanced Royal Stewardship contract](../../plans/0.4x/royal-stewardship/README.md), including O1 and O3. Authorization covers RS-01, one branch update after the preceding qualification finishes, and CI. RS-02 and later work, merge and release remain outside this decision.
 
-## What changed
+## Correction after the first qualification
+
+The first RS-01 candidate at [527852d](https://github.com/xbwtyz/Mappo/commit/527852d5b8e61ab205cec0d4a61ca90448592311) [failed qualification](https://github.com/xbwtyz/Mappo/actions/runs/48890301816). The original evidence below describes that candidate. The [corrected build record](../metrics/royal-stewardship-rs01-reopen.json) links the replacement build to that parent. Check GitHub Actions on the commit introducing the corrected record before acceptance.
+
+On the first candidate the same 4,396,278-byte waterfront file opened from startup but returned RESOURCE_EXHAUSTED after Generate, before showing a decision. Both Chromium and Firefox retained the generated city. The file SHA-256 was `f5248c847a8bad66dc87418fd80d8da3bac0ddafea5477f8a2ee4b4516bcd518`.
+
+The editor now uses the host’s indexed validation for the incoming archive and for canonical comparisons after edits or Undo. Each operation receives a fresh meter and an independent index scope. The check before the dialog cannot publish a city or authorize an import. Open decodes the file again on confirmation. The same protection applies to recovery. Work limits, format, API, worker counts and deadlines are unchanged.
+
+Artwork panels previously intercepted the modal buttons. The dialog now handles only its own buttons before panel handlers see the click. A focused input finishes its outstanding change event before the file read begins. New input during the read still invalidates it. Existing Canvas and Palette journeys now explicitly choose discard when intentionally switching cities. The cumulative 2K waterfront test requires a visible decision after the road split and reports the editor’s status on refusal.
+
+### Reproduce the correction
+
+Run these focused checks from the repository root with the development browser dependencies installed.
+
+```sh
+npm run build
+npm run verify
+node scripts/development/royal-stewardship-rs01-2k.mjs
+node scripts/development/royal-stewardship-rs01.mjs
+```
+
+In Chromium 141 and Firefox 153, the file opened from startup and after generation. After adding a lake across a road, Cancel preserved the 2,048 buildings, the new lake and one Undo. Discard restored the original file at the next revision with empty history. The small-city, delayed read, recovery and cross-browser checks also passed. The historical build and renderer controls remain pinned separately.
+
+A separate attempt to disconnect access on the first served building of this 2K fixture reached a geometry work limit on the parent as well. It occurs during the edit before Open. That issue is outside the replacement correction. The tested lake operation is the same one used by the retained waterfront journey.
+
+## Original RS-01 implementation
 
 The baseline was PR #165 at `140d75657c3f3bff67e53f6ce03ada2ee9612a6c`. In Chromium and Firefox with recovery off, select building 49 in First Living City, focus the map, press ArrowRight and E, then Generate. Before RS-01, x went from 10 to 11 and back to 10 in a new world. Undo went from one entry to zero without a question.
 

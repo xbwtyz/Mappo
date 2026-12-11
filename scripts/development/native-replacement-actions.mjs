@@ -2,7 +2,10 @@
 // Invalid input and clean sessions have no decision. Keep the caller’s outcome checks.
 async function discardIfAsked(control){
  const dialog=control.page().locator('#nw-replace[open]');
- if(await dialog.count())await dialog.getByRole('button',{name:'Discard and continue',exact:true}).click();
+ if(await dialog.count()){
+  await dialog.getByRole('button',{name:'Discard and continue',exact:true}).click();
+  if(await dialog.count())throw Error('The replacement dialog did not accept Discard');
+ }
 }
 export async function openReplacingCity(picker,file){
  await picker.setInputFiles(file);

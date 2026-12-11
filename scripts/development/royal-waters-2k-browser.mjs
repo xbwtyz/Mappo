@@ -81,7 +81,15 @@ export async function qualifyWaters2kBrowser(browser,engine,directory='artifacts
   await select('road',{x:110,y:-12});await get('nw-road-interior').fill('140, -13');await previewButton('nw-road-reshape','carrier-bend',{operation:'road-reshape',targetId:newRoadId,interior:[{x:140,y:-13}]});r.carrier=true;
   await select('road',{x:110,y:0});await get('nw-road-split-distance').fill('44');s=await previewButton('nw-road-split','wet-split',{operation:'road-split',targetId:input.roadId,distance:44});assert.equal(s.project.world.entities.find(e=>e.id===bridgeId).geometry.intervals.length,2);r.wetSplit=true;
   // Accepted-city save/reopen preserves customization before dry retirement.
-  const savedDigest=sha(stable(waters2kCanonicalProject(s.project)));await openReplacingCity(get('nw-open'),s.path);await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');assert.equal(await archiveDigest(),savedDigest);r.saveOpen=true;
+  const savedDigest=sha(stable(waters2kCanonicalProject(s.project)));
+  // This edited 2K city needs both a content comparison and an incoming file check.
+  // A budget refusal must fail here with the editor's diagnostic, not a polling timeout.
+  await get('nw-open').setInputFiles(s.path);
+  await page.waitForFunction(()=>!document.getElementById('nw-open').hasAttribute('aria-busy'));
+  assert(await get('nw-replace').isVisible(),await get('nw-status').textContent());
+  await get('nw-replace-discard').click();
+  assert.equal(await get('nw-status').textContent(),'Native archive opened');
+  assert.equal(await archiveDigest(),savedDigest);r.saveOpen=true;
   await focusWaterfront();await before();await get('nw-water-toggle').click();await get('nw-water-outline').click();const b=input.buildingBounds;for(const p of [{x:b.minX,y:b.minY},{x:b.maxX,y:b.minY},{x:b.maxX,y:b.maxY},{x:b.minX,y:b.maxY}])await click(p);await key('e');assert(await get('nw-apply').isDisabled());const failed=await page.evaluate(()=>window.Mappo.edit.lastAttempt());assert(failed.diagnostic.affectedRecordIds.includes(input.buildingId));assert.match(await get('nw-diagnostic-issues').textContent(),/Water would cover a building/);assert.match(await get('nw-diagnostic-evidence').textContent(),new RegExp(input.buildingId));assert(await get('nw-blocked-banner').isVisible());await witness.unchanged('before');r.refusal={code:failed.diagnostic.code,work:failed.work};r.conflictHighlight=true;await key('Escape');await witness.unchanged('before');r.cancel=true;
   await select('waterBody',{x:124,y:7});await get('nw-dx').fill('0');await get('nw-dy').fill('-60');s=await previewButton('nw-preview','water-away',{operation:'water-translate',targetId:waterId,dx:0,dy:-60});assert.equal(s.project.world.entities.filter(e=>e.kind==='bridgeSpan').length,0);r.dryRetirement=true;r.conflictRecovery=true;
   await witness.capture('after');r.undoPaint=await paint('click','nw-undo',null,()=>get('nw-undo').click());await witness.project('before','after');r.redoPaint=await paint('click','nw-redo',null,()=>get('nw-redo').click());await witness.project('after');r.history=true;

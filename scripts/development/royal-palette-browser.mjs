@@ -1,3 +1,4 @@
+import {openReplacingCity} from './native-replacement-actions.mjs';
 import {nwReadMountedArchive,nwCaptureCameraFrame,nwFramePoint} from './native-browser-helpers.mjs';
 import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
@@ -59,7 +60,7 @@ export async function qualifyPaletteDesk(browser,engine,directory='artifacts/nat
  try{
   await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);
   await status('Native city generated');
-  await control('open').setInputFiles(payload('desk-fixture.mappo.json',Buffer.from(JSON.stringify(document))));
+  await openReplacingCity(control('open'),payload('desk-fixture.mappo.json',Buffer.from(JSON.stringify(document))));
   await status('Native archive opened');
   const before=await world(),basePixel=await pixel();
   await field('open').click();
@@ -123,7 +124,7 @@ export async function qualifyPaletteDesk(browser,engine,directory='artifacts/nat
   const download=page.waitForEvent('download');
   await control('save').click();
   const archive=await (await download).path();
-  await control('open').setInputFiles(archive);
+  await openReplacingCity(control('open'),archive);
   await status('Native archive opened');
   assert.deepEqual(await palette(),styled);
   assert.deepEqual((await world()).project,before.project);
@@ -189,7 +190,7 @@ export async function qualifyPaletteTapestry(browser,engine,directory='artifacts
   await status('Native city generated');
   // Retain exact pre-Canvas water/road pixels; RCV-04/05 own separate default-detail witnesses.
   await control('all-controls').click();if(!await control('administration').evaluate(e=>e.open))await page.locator('#nw-administration > summary').click();await control('water-detail').uncheck();await control('road-detail').uncheck();
-  await control('open').setInputFiles({name:'districts.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
+  await openReplacingCity(control('open'),{name:'districts.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
   await status('Native archive opened');
   const baseline=await snapshot();
   await open('city','road.surface');await style('City road','#444444');await apply('city-road');
@@ -238,7 +239,7 @@ export async function qualifyPaletteTapestry(browser,engine,directory='artifacts
   await control('undo').click();assert.deepEqual(await palette(),customized);
   await control('redo').click();assert.deepEqual(await palette(),cleared);receipt.history=true;
   const download=page.waitForEvent('download');await control('save').click();
-  await control('open').setInputFiles(await (await download).path());await status('Native archive opened');
+  await openReplacingCity(control('open'),await (await download).path());await status('Native archive opened');
   assert.deepEqual(await palette(),cleared);receipt.reopened=true;
   const physical=(await snapshot()).project;
   assert.deepEqual(physical,baseline.project);
@@ -294,7 +295,7 @@ export async function qualifyPaintedGround(browser,engine,directory='artifacts/n
   await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);await status('Native city generated');
   // Retain exact pre-Canvas water/road pixels; RCV-04/05 own separate default-detail witnesses.
   await control('all-controls').click();if(!await control('administration').evaluate(e=>e.open))await page.locator('#nw-administration > summary').click();await control('water-detail').uncheck();await control('road-detail').uncheck();
-  await control('open').setInputFiles(stateFixture);await status('Native archive opened');
+  await openReplacingCity(control('open'),stateFixture);await status('Native archive opened');
   const baseline=await snapshot(),outside=await pixel(-15,5);
   await field('open').click();await field('color').fill('#337744');
   await trace(outer,await start());await review();
@@ -350,7 +351,7 @@ export async function qualifyPaintedGround(browser,engine,directory='artifacts/n
   await control('palette-name').fill('City ground');await control('palette-review').click();await apply('palette-preserves-fill');
   const final=await palette();assert.deepEqual(final.paintLayers,removed.paintLayers);
   const download=page.waitForEvent('download');await control('save').click();
-  await control('open').setInputFiles(await (await download).path());await status('Native archive opened');
+  await openReplacingCity(control('open'),await (await download).path());await status('Native archive opened');
   assert.deepEqual(await palette(),final);receipt.reopened=true;
   assert.deepEqual((await snapshot()).project,baseline.project);receipt.physicalExact=true;
   verifyPaintedGroundReceipt(receipt,expected);
@@ -409,7 +410,7 @@ export async function qualifyLivingBrush(browser,engine,directory='artifacts/nat
   await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);await status('Native city generated');
   // Retain exact pre-Canvas water/road pixels; RCV-04/05 own separate default-detail witnesses.
   await control('all-controls').click();if(!await control('administration').evaluate(e=>e.open))await page.locator('#nw-administration > summary').click();await control('water-detail').uncheck();await control('road-detail').uncheck();
-  await control('open').setInputFiles({name:'brush-scene.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
+  await openReplacingCity(control('open'),{name:'brush-scene.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
   await status('Native archive opened');const baseline=await snapshot();
 
   await field('open').click();await field('name').fill('Undercoat');await field('color').fill('#337744');await field('size').fill('12');
@@ -469,7 +470,7 @@ export async function qualifyLivingBrush(browser,engine,directory='artifacts/nat
   const savedPalette=await palette();assert.deepEqual(savedPalette.paintLayers,repainted.paintLayers);
   const download=page.waitForEvent('download');await control('save').click();
   await field('open').click();await field('brush').click();
-  await control('open').setInputFiles(await (await download).path());await status('Native archive opened');
+  await openReplacingCity(control('open'),await (await download).path());await status('Native archive opened');
   assert(await field('drawing').isHidden());receipt.staleSession=true;
   assert.deepEqual(await palette(),savedPalette);assert.deepEqual(await pixel(-6,-8),purple);receipt.reopened=true;
   assert.deepEqual((await snapshot()).project,baseline.project);receipt.physicalExact=true;
@@ -509,7 +510,7 @@ export async function qualifyDressedHighways(browser,engine,directory='artifacts
  const open=async slot=>{await field('open').click();await field('slot').selectOption(slot);};
  const commit=async()=>{await field('review').click();await get('apply').click();await status('City style applied');};
  const load=async document=>{
-  await get('open').setInputFiles({name:'highways.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
+  await openReplacingCity(get('open'),{name:'highways.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
   await status('Native archive opened');
  };
  try{
@@ -549,7 +550,7 @@ export async function qualifyDressedHighways(browser,engine,directory='artifacts
   await get('undo').click();await get('redo').click();assert.deepEqual(await palette(),saved);receipt.history=true;
   assert.deepEqual(await snapshot(),before);receipt.physicalExact=true;
   const download=page.waitForEvent('download');await get('save').click();
-  await get('open').setInputFiles(await (await download).path());await status('Native archive opened');
+  await openReplacingCity(get('open'),await (await download).path());await status('Native archive opened');
   assert.deepEqual(await palette(),saved);assert.deepEqual(await pixel(-10,-18),[204,68,34,255]);receipt.reopened=true;
 
   await get('zoom-in').click();await get('zoom-in').click();
@@ -617,9 +618,9 @@ export async function qualifyPaintedWaters(browser,engine,directory='artifacts/n
   // A separate water-free control preserves the exact world, camera and ground seed.
   // Procedural ground varies by coordinate: a nearby dry pixel is not an oracle.
   const groundDocument=structuredClone(document);groundDocument.project.world.entities=groundDocument.project.world.entities.filter(entity=>entity.kind!=='waterBody');
-  await get('open').setInputFiles({name:'water-free-control.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(groundDocument))});await status('Native archive opened');
+  await openReplacingCity(get('open'),{name:'water-free-control.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(groundDocument))});await status('Native archive opened');
   const exposedGround={fill:await pixel(-35,16),land:await pixel(-41,16),islandSide:await pixel(-24,22)};
-  await get('open').setInputFiles({name:'water-palette.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
+  await openReplacingCity(get('open'),{name:'water-palette.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
   await status('Native archive opened');
   const before=await snapshot(),island=await pixel(-21,22);
   for(const [slot,color,name] of [['water.lake.fill','#226688','Lake'],['water.river.fill','#337744','River'],['water.ocean.fill','#6655aa','Ocean']]){
@@ -675,7 +676,7 @@ export async function qualifyPaintedWaters(browser,engine,directory='artifacts/n
   const empty=nwFramePoint(await frame(),{x:0,y:-36});await page.mouse.move(empty.x,empty.y);
   assert.deepEqual(await pixel(-43,16),gold);receipt.bankEdit=true;
   const download=page.waitForEvent('download');await get('save').click();
-  await get('open').setInputFiles(await (await download).path());await status('Native archive opened');
+  await openReplacingCity(get('open'),await (await download).path());await status('Native archive opened');
   assert.deepEqual(await palette(),waterStyle);assert.deepEqual(await snapshot(),changed);
   assert.deepEqual(await pixel(-43,16),gold);receipt.reopened=true;
   await open('water.shore');await field('scope').selectOption('city');
@@ -693,7 +694,7 @@ export async function qualifyPaintedWaters(browser,engine,directory='artifacts/n
   receipt.texture=true;
   const {automaticBridgesInputs}=await import('./royal-automatic-bridges-browser.mjs');
   const chain=automaticBridgesInputs().chainDocument;
-  await get('open').setInputFiles({name:'shore-crossing.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(chain))});
+  await openReplacingCity(get('open'),{name:'shore-crossing.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(chain))});
   await status('Native archive opened');const chainBefore=await snapshot();
   await open('water.shore');await field('name').fill('Bridge bank');await field('color').fill('#ddaa33');
   await field('edge-width').fill('3');await field('edge-side').selectOption('water');await commit();
@@ -741,7 +742,7 @@ export async function qualifyStyleExchange(browser,engine,directory='artifacts/n
   return readFile(await (await pending).path(),'utf8');
  };
  const load=async document=>{
-  await get('open').setInputFiles({name:'destination.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
+  await openReplacingCity(get('open'),{name:'destination.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
   await status('Native archive opened');
  };
  try{
@@ -841,7 +842,7 @@ export async function qualifyStyleExchange(browser,engine,directory='artifacts/n
   await load(destination);
   await exchange('open').click();await upload(collection);await exchange('preview').click();await exchange('review').click();await apply();
   const saved=await palette(),download=page.waitForEvent('download');
-  await get('save').click();await get('open').setInputFiles(await (await download).path());await status('Native archive opened');
+  await get('save').click();await openReplacingCity(get('open'),await (await download).path());await status('Native archive opened');
   assert.deepEqual(await palette(),saved);receipt.reopened=true;
   verifyStyleExchangeReceipt(receipt,expected);
   await writeFile(resolve(directory,'royal-style-exchange-'+engine+'.json'),JSON.stringify(receipt,null,2)+'\n');
@@ -872,7 +873,7 @@ export async function qualifyCreatorHandbook(browser,engine,directory='artifacts
  const status=text=>page.waitForFunction(value=>document.getElementById('nw-status').textContent===value,text);
  const archive=()=>page.evaluate(()=>JSON.parse(Mappo.world.exportArchive()));
  const payload=value=>({name:'creator.json',mimeType:'application/json',buffer:Buffer.from(typeof value==='string'?value:JSON.stringify(value))});
- const load=async()=>{await get('open').setInputFiles(payload(input.document));await status('Native archive opened');};
+ const load=async()=>{await openReplacingCity(get('open'),payload(input.document));await status('Native archive opened');};
  const apply=async()=>{await get('apply').click();await status('City style applied');};
  const upload=async value=>{await style('file').setInputFiles(payload(value));await page.waitForFunction(()=>!document.getElementById('nw-style-preview').disabled);};
  const download=async control=>{const event=page.waitForEvent('download');await control.click();return await (await event).path();};
@@ -932,11 +933,11 @@ export async function qualifyCreatorHandbook(browser,engine,directory='artifacts
   await page.waitForFunction(()=>document.getElementById('nw-style-status').textContent.includes('Keep every referenced image'));
   assert(await style('preview').isDisabled());assert(await style('review').isDisabled());
   assert.deepEqual((await archive()).palette,accepted.palette);assert.deepEqual((await archive()).project,accepted.project);receipt.invalidAtomic=true;await style('cancel').click();
-  const saved=await download(get('save'));await get('open').setInputFiles(saved);await status('Native archive opened');
+  const saved=await download(get('save'));await openReplacingCity(get('open'),saved);await status('Native archive opened');
   assert.deepEqual((await archive()).palette,accepted.palette);assert.deepEqual((await archive()).project,before.project);
   receipt.reopened=true;receipt.physicalExact=true;
   // Whole-pack city defaults use actual controls and one normal history entry.
-  await get('open').setInputFiles(payload(input.defaultsDocument));await status('Native archive opened');
+  await openReplacingCity(get('open'),payload(input.defaultsDocument));await status('Native archive opened');
   await style('open').click();await upload(input.defaultsPack);await style('preview').click();await style('review').click();await apply();
   const baselineDefaults=(await archive()).palette,installedKey=baselineDefaults.libraries.at(-1).key;
   const openDefaults=async()=>{await style('open').click();await style('installed').selectOption(installedKey);await style('apply-pack').click();};
@@ -954,7 +955,7 @@ export async function qualifyCreatorHandbook(browser,engine,directory='artifacts
   assert.deepEqual(defaults.regions,baselineDefaults.regions);assert.deepEqual(defaults.objects,baselineDefaults.objects);assert.deepEqual(defaults.paintLayers,baselineDefaults.paintLayers);assert.deepEqual(defaults.libraries,baselineDefaults.libraries);receipt.packDefaultsScopes=true;
   assert.equal(await page.evaluate(()=>Mappo.edit.history().undo),undoCount+1);
   await get('undo').click();assert.deepEqual((await archive()).palette,baselineDefaults);await get('redo').click();assert.deepEqual((await archive()).palette,defaults);
-  const defaultsSave=await download(get('save'));await get('open').setInputFiles(defaultsSave);await status('Native archive opened');assert.deepEqual((await archive()).palette,defaults);
+  const defaultsSave=await download(get('save'));await openReplacingCity(get('open'),defaultsSave);await status('Native archive opened');assert.deepEqual((await archive()).palette,defaults);
   assert.deepEqual((await archive()).project,input.defaultsDocument.project);receipt.packDefaults=true;
   await openDefaults();assert(await style('review-pack-defaults').isDisabled());
   await page.locator('[data-pack-default-slot="road.surface"]').selectOption('alternative-road');

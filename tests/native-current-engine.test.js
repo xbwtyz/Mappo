@@ -23,8 +23,13 @@ test('Default F is the exact qualified candidate, with frozen rollback and subst
  assert.equal(sha(await buildRoyalCanvas09C3AReferenceBaseline()),themeUpdateSeal.reference.htmlSha256);
  const stewardship=JSON.parse(await readFile(new URL('../docs/development/metrics/royal-stewardship-rs01-candidate.json',import.meta.url)));
  assert.equal(stewardship.baselineSha256,themeUpdateSeal.candidate.sha256);
- assert.equal((await rp10ReferenceBuild(dir)).htmlSha256,stewardship.reference.htmlSha256);
- assert.equal(sha(await buildPlayable()),stewardship.candidate.sha256);
+ const {buildRoyalStewardship01Baseline,buildRoyalStewardship01ReferenceBaseline}=await import('../scripts/development/royal-hands-on.mjs');
+ assert.equal(sha(await buildRoyalStewardship01Baseline()),stewardship.candidate.sha256);
+ assert.equal(sha(await buildRoyalStewardship01ReferenceBaseline()),stewardship.reference.htmlSha256);
+ const reopen=JSON.parse(await readFile(new URL('../docs/development/metrics/royal-stewardship-rs01-reopen.json',import.meta.url)));
+ assert.equal(reopen.baselineSha256,stewardship.candidate.sha256);
+ assert.equal((await rp10ReferenceBuild(dir)).htmlSha256,reopen.reference.htmlSha256);
+ assert.equal(sha(await buildPlayable()),reopen.candidate.sha256);
  const {buildInactiveFPreview}=await import('../scripts/development/native-inactive-f.mjs');assert.equal(sha(await buildInactiveFPreview()),'b0ae4b0dda9a04e82a1984988b5ce067c1cf9ca9f1569d8a3100a4cdbce4472e');const fluencySeal=JSON.parse(await readFile(new URL('../docs/development/metrics/royal-fluency-seal.json',import.meta.url))),{buildFrozenFluency}=await import('../scripts/development/royal-responsiveness.mjs');assert.equal(sha(await buildFrozenFluency()),fluencySeal.candidate.sha256);const priorSeal=JSON.parse(await readFile(new URL('../docs/development/metrics/royal-responsiveness-seal.json',import.meta.url)));assert.equal(sha(await buildRealityBaseline()),priorSeal.candidate.sha256);const seal=JSON.parse(await readFile(new URL('../docs/development/metrics/royal-reality-seal.json',import.meta.url)));assert.equal(sha(html),seal.candidate.sha256);assert.equal((await currentEngineInventory()).modules.length,56);assert.equal(sha(await readFile(new URL('../rollback/MappoStudio-before-F.html',import.meta.url))),ROLLBACK_SHA256);const m=await writeNativePreview(dir,source);assert.deepEqual(await verifyNativePreview(dir,source),m);await assert.rejects(()=>verifyNativePreview(dir,'b'.repeat(40)));await writeFile(join(dir,'current-engine.json'),JSON.stringify({active:false}));await assert.rejects(()=>verifyNativePreview(dir,source));await writeNativePreview(dir,source);await writeFile(join(dir,'mappo-new-world.html'),html+'\n');await assert.rejects(()=>verifyNativePreview(dir,source));}finally{await rm(dir,{recursive:true,force:true});}
 });
 test('Current browser gate retains five core workers and requires all thirteen isolated lanes without omissions or duplicates',()=>{

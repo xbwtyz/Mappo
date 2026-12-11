@@ -40,7 +40,7 @@ import { nwFitCamera,nwDrawNative,nwScreenToWorld,nwWorldToScreen } from './prev
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwContextSelection,nwNextOverlap,nwInspectEntity } from './preview-inspection.js';
 import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
 import { nwInteriorSplitPoint,nwGeometryPointLocation } from './world-geometry.js';
-import { NW_ARCHIVE_LIMITS,nwDecodeNativeDocument,nwCanonicalWorldBytes } from './world-archive.js';
+import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwCreatePublicApi } from './public-api.js';
 import { nwBoundaryHandleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle,nwAxisScaleGrip,nwSampleAxisScale,nwSamplePivotDrag } from './preview-handles.js';
 import { nwFrontageGuide,nwPickFrontageEdge,nwDrawFrontageGuide } from './preview-frontage.js';
@@ -1174,13 +1174,18 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const stay=choice('cancel','Cancel'),copy=choice('save','Save a copy'),discard=choice('discard','Discard and continue');
  stay.autofocus=true;doc.body.append(prompt);
  function dismiss(){decision=null;if(prompt.open)prompt.close();}
- stay.addEventListener('click',dismiss);
  prompt.addEventListener('cancel',dismiss);
  prompt.addEventListener('close',()=>{if(!prompt.open)decision=null;});
- copy.addEventListener('click',()=>{dismiss();saveCopy();});
- discard.addEventListener('click',()=>{
-  const run=prompt.open&&decision;dismiss();if(run)run();
- });
+ // Tool panels intercept outside clicks at document capture. Only the active
+ // replacement dialog owns these buttons, including keyboard activation.
+ win.addEventListener('click',event=>{
+  const button=event.target;
+  if(!prompt.open||![stay,copy,discard].includes(button))return;
+  event.stopPropagation();
+  const run=decision;dismiss();
+  if(button===copy)saveCopy();
+  else if(button===discard&&run)run();
+ },true);
  function pendingWork(){
   return !!(review||gesture||roadDraft||landDraft||insertionDraft||stampDraft||bridgePick||weldPick||
    imagery?.drawing||scatterEditor?.pending||matchingEditor?.dirty||appearanceEditor?.draftActive||
@@ -1193,11 +1198,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(pendingWork()||!original||original.session!==view.session)return true;
   const current=view.document,prior=original.document;
   if(current===prior)return false;
-  if(current.project!==prior.project){
-   // A replay may reorder records without changing their content.
-   const a=nwCanonicalWorldBytes(current.project),b=nwCanonicalWorldBytes(prior.project);
-   if(a.length!==b.length||a.some((byte,i)=>byte!==b[i]))return true;
-  }
+  // Replay can reorder records. Use the same indexed validation as Open.
+  if(!host.matchesProject(prior.project))return true;
   return [...new Set([...Object.keys(current),...Object.keys(prior)])].some(key=>
    !['project','workspace','savedAt'].includes(key)&&current[key]!==prior[key]&&JSON.stringify(current[key])!==JSON.stringify(prior[key]));
  }
@@ -1218,7 +1220,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   };
   if(!protectedWork(host.view()))return run();
   // Reject malformed inputs before asking for discard. Host admission is still mandatory.
-  if(bytes)nwDecodeNativeDocument(bytes);
+  if(bytes)host.checkArchive(bytes);
   question.textContent=action+' and replace “'+host.view().document.project.world.name+'”?';
   decision=run;prompt.showModal();stay.focus();
  }
@@ -2403,9 +2405,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  let latestRead=0;
  picker.addEventListener('cancel',()=>{openRequest++;});
  picker.addEventListener('change',async()=>{
-  const file=picker.files?.[0],current=beginReplacement();picker.value='';
-  if(!file)return;
-  if(review||gesture){blocked();return;}
+  const file=picker.files?.[0];picker.value='';
+  if(!file){openRequest++;return;}
+  if(review||gesture){openRequest++;blocked();return;}
+  // A focused text field can still owe a change event for an earlier edit.
+  // Settle it before the read so showing the dialog cannot invalidate itself.
+  const focused=doc.activeElement;
+  if(focused!==picker&&focused?.matches('input,textarea'))focused.blur();
+  const current=beginReplacement();
   const read=++latestRead;picker.setAttribute('aria-busy','true');
   try{
    if(file.size>NW_ARCHIVE_LIMITS.bytes)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Native archive exceeds byte limit',{},'editor');

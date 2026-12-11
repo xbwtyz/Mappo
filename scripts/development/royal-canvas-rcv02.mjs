@@ -1,3 +1,4 @@
+import {openReplacingCity} from './native-replacement-actions.mjs';
 // Focused local Canvas witnesses; never substitutes for the retained full gate.
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
@@ -14,7 +15,7 @@ const root=resolve(import.meta.dirname,'../..'),base='02a16805c7dfce27d8b02be478
 export async function rcv02UiWitness(browser,engine,directory){
  const f=rp10RenderFixture('styled'),page=await browser.newPage({viewport:{width:1800,height:1100},deviceScaleFactor:1,offline:true}),errors=[],network=[],result={kind:'RCV-02 mounted local witness',engine,browserVersion:browser.version(),fixtureSha256:f.inputSha256,errors,network,modes:[]};page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
  const get=id=>page.locator('#nw-'+id),wait=text=>page.waitForFunction(s=>document.getElementById('nw-status').textContent===s,text),snapshot=()=>page.evaluate(()=>Mappo.world.getSnapshot().project),palette=()=>page.evaluate(()=>JSON.parse(Mappo.world.exportArchive()).palette),history=()=>page.evaluate(()=>Mappo.edit.history()),settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))),frame=()=>nwCaptureCameraFrame(()=>page.evaluate(nwReadMountedArchive,{cameraOnly:true}),()=>get('map').boundingBox());
- const load=async document=>{await get('open').setInputFiles({name:'canvas.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});await wait('Native archive opened');await settle();};
+ const load=async document=>{await openReplacingCity(get('open'),{name:'canvas.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});await wait('Native archive opened');await settle();};
  try{
   await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);await wait('Native city generated');await get('all-controls').click();if(!await get('administration').getAttribute('open'))await get('administration').locator('summary').first().click();await get('kind').selectOption('road');await load(f.document);
   const camera=(await frame()).camera;assert.deepEqual(camera,f.document.workspace.view.camera);const before=await snapshot(),originalPalette=await palette(),originalHistory=await history(),pixels={};

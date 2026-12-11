@@ -154,6 +154,16 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   try{return nwWithResearchRelationshipGrid(m,run);}
   finally{scope.close();nwResetGeometryIndexContext(token);}
  }
+ // Preflight and publication use identical admission rules, with fresh work
+ // meters and index scopes. No preflight result is trusted by open().
+ function decodeForOpen(bytes){
+  const m=nwCreateStructureMeter();
+  return admissionProof(m,()=>nwDecodeNativeDocument(bytes,m)).document;
+ }
+ function projectBytes(project){
+  const m=nwCreateStructureMeter();
+  return admissionProof(m,()=>nwCanonicalWorldBytes(project,m));
+ }
  function stage(document,extra,imported=false){
   // All fallible validation, identity creation and render preparation precede publication.
   const ex=new Set(extra),w=document.project.world;
@@ -562,7 +572,13 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
    const time=now(),document={format:'mappo-project',formatVersion:1,documentId:'d:'+docNamespace,appVersion:'0.4.0-dev',createdAt:time,savedAt:time,project:r.project};
    return stage(document,ex);
   },
-  open(bytes){const m=nwCreateStructureMeter(),r=admissionProof(m,()=>nwDecodeNativeDocument(bytes,m));return stage(r.document,[],true);},
+  checkArchive(bytes){decodeForOpen(bytes);},
+  matchesProject(prior){
+   if(!accepted)return false;
+   const current=accepted.document.project;
+   return current===prior||sameBytes(projectBytes(current),projectBytes(prior),nwCreateStructureMeter());
+  },
+  open(bytes){return stage(decodeForOpen(bytes),[],true);},
   previewScatterConversion(request){
    pending=null;const m=editMeter(REVIEW_WORK);let success=false;try{nwScatterValidateRequest(request,true,m);if(!accepted||accepted.revision!==request.expectedRevision||!accepted.document.scatter)throw new NwDiagnosticError('STALE_REVIEW','Scatter revision changed');const base=accepted,definition=base.document.project.world.entities.find(e=>{m.spend();return e.id===request.definitionId;});if(definition?.kind!=='assetDefinition'||definition.payload.assetKind!=='decorative-building')throw new NwDiagnosticError('INVALID_INPUT','Choose an existing decorative stamp');const derived=nwEvaluateScatter(base.document.scatter,base.document.project,m,base.document.palette??null),instance=derived.instances.find(i=>i.id===request.instanceId&&i.sourceKey===request.sourceKey);if(!instance)throw new NwDiagnosticError('INVALID_INPUT','Scatter instance absent or suppressed');const after=nwPaletteParseText(JSON.stringify(base.document.scatter),m),source=after.sources.find(s=>s.key===request.sourceKey);source.suppressed.push(instance.id);nwValidateScatterState(after,base.document.project,m,base.document.palette??null);const intent={operation:'asset-instantiate',definitionId:request.definitionId,x:instance.x,y:instance.y,angleDegrees:instance.rotationDegrees,scale:instance.scale},conversion=nwHostFreeze({request:{...request},after,instance,debt:m.snapshot().spent});success=true;return prepare(intent,'land',false,false,conversion);
    }finally{if(!success)lastReviewWork=Object.freeze({success:false,limit:REVIEW_WORK,...m.snapshot()});}
