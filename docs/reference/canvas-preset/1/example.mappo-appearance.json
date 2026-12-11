@@ -1,0 +1,39 @@
+{
+  "format": "mappo-canvas-preset",
+  "formatVersion": 1,
+  "requiredDomains": [
+    "mappo.canvas-preset/1",
+    "mappo.canvas-appearance/1"
+  ],
+  "name": "Slate and Warm Light — review example",
+  "metadata": {
+    "author": "",
+    "description": "Partial procedural defaults only; no surface images, assignments, geometry or complete theme.",
+    "license": ""
+  },
+  "defaults": {
+    "surfaces": {
+      "road": {
+        "material": "worn-stone",
+        "variation": 0.6
+      },
+      "path": {
+        "material": "packed-earth"
+      },
+      "water.lake": {
+        "color": "#346b7aff",
+        "bankStrength": 0.5
+      }
+    },
+    "roof": {
+      "material": "slate",
+      "visualHeightMetres": 3
+    },
+    "lighting": {
+      "directionDegrees": 135,
+      "intensity": 0.6,
+      "color": "#fff1d0ff",
+      "shadows": true
+    }
+  }
+}

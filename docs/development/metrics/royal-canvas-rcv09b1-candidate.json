@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv09b1-prepared-candidate",
+  "status": "Implemented; all focused local checks passed. Exact published-source full hosted qualification pending.",
+  "baselineSource": "57e5639dc438317d76bbf11d66b537001a57c475",
+  "baselineSha256": "aefc090ce9fd7b804ec01944b1ef12f01e4ac750122cf3c1c4a39a04e31da87b",
+  "candidate": {
+    "sha256": "6465f7b04082139fa8033b650f7c5fb1efc3605be9b95cb67bd1be8ad7edd598",
+    "bytes": 1851286
+  },
+  "reference": {
+    "path": "artifacts/royal-canvas-rcv09b1/seal/rp10-render-reference.html",
+    "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+    "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+    "htmlSha256": "dc8c08ff802306ddb44a2e66265024addac3351fba30c168b019fe1548ab0424",
+    "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+  },
+  "formats": {
+    "schema": 12,
+    "palette": 1,
+    "scatter": 1,
+    "canvas": 1,
+    "catalogue": 1,
+    "matching": 1,
+    "maxEnvelope": 6,
+    "api": "0.66.0",
+    "artworkPack": 1,
+    "canvasPreset": 1
+  },
+  "workers": 39,
+  "limitsChanged": false
+}

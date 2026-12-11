@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mappostudio:canvas-preset:1",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "mappo-canvas-preset"
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "requiredDomains": {
+      "const": [
+        "mappo.canvas-preset/1",
+        "mappo.canvas-appearance/1"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "\\S"
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "license": {
+          "type": "string",
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "author",
+        "description",
+        "license"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "$ref": "#/$defs/city"
+    }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "requiredDomains",
+    "name",
+    "metadata",
+    "defaults"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "opaqueColor": {
+      "type": "string",
+      "pattern": "^#[0-9a-f]{6}ff$"
+    },
+    "ground": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/opaqueColor"
+        },
+        "variation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "road": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "enum": [
+            "worn-stone",
+            "packed-earth"
+          ]
+        },
+        "color": {
+          "$ref": "#/$defs/opaqueColor"
+        },
+        "variation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "rimColor": {
+          "$ref": "#/$defs/opaqueColor"
+        },
+        "rimInsetMetres": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "bridge": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/opaqueColor"
+        },
+        "variation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "rimColor": {
+          "$ref": "#/$defs/opaqueColor"
+        },
+        "rimInsetMetres": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "water": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/opaqueColor"
+        },
+        "variation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "bankColor": {
+          "$ref": "#/$defs/opaqueColor"
+        },
+        "bankStrength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "roof": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "enum": [
+            "auto",
+            "flat",
+            "gabled",
+            "hipped"
+          ]
+        },
+        "material": {
+          "enum": [
+            "auto",
+            "tile",
+            "slate",
+            "thatch",
+            "stone"
+          ]
+        },
+        "color": {
+          "$ref": "#/$defs/opaqueColor"
+        },
+        "visualHeightMetres": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "lighting": {
+      "type": "object",
+      "properties": {
+        "directionDegrees": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "intensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "color": {
+          "$ref": "#/$defs/opaqueColor"
+        },
+        "shadows": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "surfaces": {
+      "type": "object",
+      "properties": {
+        "ground.background": {
+          "$ref": "#/$defs/ground"
+        },
+        "ground.settlement": {
+          "$ref": "#/$defs/ground"
+        },
+        "ground.region": {
+          "$ref": "#/$defs/ground"
+        },
+        "ground.parcel": {
+          "$ref": "#/$defs/ground"
+        },
+        "road": {
+          "$ref": "#/$defs/road"
+        },
+        "path": {
+          "$ref": "#/$defs/road"
+        },
+        "water.river": {
+          "$ref": "#/$defs/water"
+        },
+        "water.lake": {
+          "$ref": "#/$defs/water"
+        },
+        "water.ocean": {
+          "$ref": "#/$defs/water"
+        },
+        "bridge.wood": {
+          "$ref": "#/$defs/bridge"
+        },
+        "bridge.stone": {
+          "$ref": "#/$defs/bridge"
+        },
+        "bridge.iron": {
+          "$ref": "#/$defs/bridge"
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "city": {
+      "type": "object",
+      "properties": {
+        "surfaces": {
+          "$ref": "#/$defs/surfaces"
+        },
+        "roof": {
+          "$ref": "#/$defs/roof"
+        },
+        "lighting": {
+          "$ref": "#/$defs/lighting"
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    }
+  }
+}

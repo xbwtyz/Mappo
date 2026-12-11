@@ -14,6 +14,8 @@
     "src/native/preview-artwork-pack.js",
     "src/native/preview-artwork.js",
     "src/native/preview-assets.js",
+    "src/native/preview-canvas-preset-editor.js",
+    "src/native/preview-canvas-preset.js",
     "src/native/preview-carriers.js",
     "src/native/preview-contextual-inspector.js",
     "src/native/preview-creator-handbook.js",
@@ -404,7 +406,14 @@
         "RCV-09A pack preparation retains exact existing work pixel and catalogue ceilings without reset",
         "RCV-09A export whitelists selected entries and pixels without leaking world assignments or other domains",
         "RCV-09A file-only provenance is never installed while entry attribution survives portable city replay",
-        "RCV-09A mandatory gallery receipts reject missing proofs foreign identity false work and incomplete scale ownership evidence"
+        "RCV-09A mandatory gallery receipts reject missing proofs foreign identity false work and incomplete scale ownership evidence",
+        "RCV-09B1 canvas-preset1 schema and canonical authored-only export preserve absence auto zero and false",
+        "RCV-09B1 selected leaf merge preserves literal dotted keys unrelated fields and explicit inheritance intent",
+        "RCV-09B1 unsafe presets and unknown duplicate accessor merge choices fail closed",
+        "RCV-09B1 preset acceptance uses existing canvas transaction with exact physical data one history and portable replay",
+        "RCV-09B1 preset export whitelist omits all region object and unrelated city state",
+        "RCV-09B1 preset actions preserve the shared native preparation meter and closed field bounds",
+        "RCV-09B1 mandatory preset receipts reject omitted proofs foreign identity changed budgets and incomplete scale lifecycle evidence"
       ],
       "deferred": []
     },

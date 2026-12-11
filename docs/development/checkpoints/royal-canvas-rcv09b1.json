@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv09b1",
+  "status": "Implemented; all focused local checks passed. Exact published-source full hosted qualification pending.",
+  "baselineSource": "57e5639dc438317d76bbf11d66b537001a57c475",
+  "baselineRun": 48723862650,
+  "baselineObserved": {
+    "jobs": 41,
+    "passed": 41,
+    "pending": 0,
+    "failed": 0,
+    "fullQualification": true
+  },
+  "scope": "docs/plans/0.4x/royal-canvas-rcv09b1.md",
+  "contract": "docs/reference/canvas-preset/1/schema.json",
+  "candidate": {
+    "sha256": "6465f7b04082139fa8033b650f7c5fb1efc3605be9b95cb67bd1be8ad7edd598",
+    "bytes": 1851286
+  },
+  "formats": {
+    "schema": 12,
+    "palette": 1,
+    "scatter": 1,
+    "canvas": 1,
+    "catalogue": 1,
+    "matching": 1,
+    "maxEnvelope": 6,
+    "api": "0.66.0",
+    "artworkPack": 1,
+    "canvasPreset": 1
+  },
+  "retained": {
+    "nodeFiles": 105,
+    "nodeShards": 16,
+    "browserWorkers": 23,
+    "totalWorkers": 39,
+    "limitsChanged": false,
+    "engineModules": 49
+  },
+  "localObserved": {
+    "node": {
+      "tests": 7,
+      "passed": 7
+    },
+    "sealCases": {
+      "tests": 2,
+      "passed": 2
+    },
+    "browserMatrix": [
+      {
+        "engine": "chromium",
+        "group": "api",
+        "elapsedMs": 22220.761899,
+        "sha256": "6465f7b04082139fa8033b650f7c5fb1efc3605be9b95cb67bd1be8ad7edd598",
+        "producerSha256": "3e0db1770024924dfdc34afb3401373631e2294fff657ab3a217d3e0b753b7ef",
+        "inputSha256": "707d50d3d3d1e8a19822a2a2cc9bc4db9ebca945e3c2ca0967fe1f619d0c0f55",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "P01",
+          "P02",
+          "P03",
+          "P04"
+        ]
+      },
+      {
+        "engine": "chromium",
+        "group": "law",
+        "elapsedMs": 55125.006064,
+        "sha256": "6465f7b04082139fa8033b650f7c5fb1efc3605be9b95cb67bd1be8ad7edd598",
+        "producerSha256": "3e0db1770024924dfdc34afb3401373631e2294fff657ab3a217d3e0b753b7ef",
+        "inputSha256": "707d50d3d3d1e8a19822a2a2cc9bc4db9ebca945e3c2ca0967fe1f619d0c0f55",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "P05",
+          "P06",
+          "P07",
+          "P08"
+        ]
+      },
+      {
+        "engine": "chromium",
+        "group": "supplement",
+        "elapsedMs": 195995.854382,
+        "sha256": "6465f7b04082139fa8033b650f7c5fb1efc3605be9b95cb67bd1be8ad7edd598",
+        "producerSha256": "3e0db1770024924dfdc34afb3401373631e2294fff657ab3a217d3e0b753b7ef",
+        "inputSha256": "707d50d3d3d1e8a19822a2a2cc9bc4db9ebca945e3c2ca0967fe1f619d0c0f55",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "P09",
+          "P10",
+          "P11",
+          "P12"
+        ],
+        "scales": [
+          {
+            "count": 100,
+            "actualBuildings": 100,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1295,
+              "remaining": 1998705
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 145440,
+              "remaining": 3854560
+            },
+            "elapsedMs": 6025.546168000001
+          },
+          {
+            "count": 1000,
+            "actualBuildings": 1000,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 8479,
+              "remaining": 1991521
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 1433819,
+              "remaining": 2566181
+            },
+            "elapsedMs": 28759.360526000004
+          },
+          {
+            "count": 2048,
+            "actualBuildings": 2048,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 16863,
+              "remaining": 1983137
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2936872,
+              "remaining": 1063128
+            },
+            "elapsedMs": 52311.979268000025
+          }
+        ]
+      },
+      {
+        "engine": "firefox",
+        "group": "api",
+        "elapsedMs": 25225.212702,
+        "sha256": "6465f7b04082139fa8033b650f7c5fb1efc3605be9b95cb67bd1be8ad7edd598",
+        "producerSha256": "3e0db1770024924dfdc34afb3401373631e2294fff657ab3a217d3e0b753b7ef",
+        "inputSha256": "707d50d3d3d1e8a19822a2a2cc9bc4db9ebca945e3c2ca0967fe1f619d0c0f55",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "P01",
+          "P02",
+          "P03",
+          "P04"
+        ]
+      },
+      {
+        "engine": "firefox",
+        "group": "law",
+        "elapsedMs": 72576.082207,
+        "sha256": "6465f7b04082139fa8033b650f7c5fb1efc3605be9b95cb67bd1be8ad7edd598",
+        "producerSha256": "3e0db1770024924dfdc34afb3401373631e2294fff657ab3a217d3e0b753b7ef",
+        "inputSha256": "707d50d3d3d1e8a19822a2a2cc9bc4db9ebca945e3c2ca0967fe1f619d0c0f55",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "P05",
+          "P06",
+          "P07",
+          "P08"
+        ]
+      },
+      {
+        "engine": "firefox",
+        "group": "supplement",
+        "elapsedMs": 205315.801407,
+        "sha256": "6465f7b04082139fa8033b650f7c5fb1efc3605be9b95cb67bd1be8ad7edd598",
+        "producerSha256": "3e0db1770024924dfdc34afb3401373631e2294fff657ab3a217d3e0b753b7ef",
+        "inputSha256": "707d50d3d3d1e8a19822a2a2cc9bc4db9ebca945e3c2ca0967fe1f619d0c0f55",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "P09",
+          "P10",
+          "P11",
+          "P12"
+        ],
+        "scales": [
+          {
+            "count": 100,
+            "actualBuildings": 100,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 1294,
+              "remaining": 1998706
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 146895,
+              "remaining": 3853105
+            },
+            "elapsedMs": 7700.973751999991
+          },
+          {
+            "count": 1000,
+            "actualBuildings": 1000,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 8478,
+              "remaining": 1991522
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 1450229,
+              "remaining": 2549771
+            },
+            "elapsedMs": 31174.124966000003
+          },
+          {
+            "count": 2048,
+            "actualBuildings": 2048,
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 16862,
+              "remaining": 1983138
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 2977439,
+              "remaining": 1022561
+            },
+            "elapsedMs": 55333.971674
+          }
+        ]
+      }
+    ],
+    "claims": "P01-P12 passed in both browsers on identical final build/producer/input identities. Focused local preparation only; full hosted qualification was not duplicated locally."
+  },
+  "remaining": [
+    "Exact-range ordinary/completed routing preflight before branch publication",
+    "Launch exact published-source full hosted qualification without waiting",
+    "Owner visual review"
+  ],
+  "laterBatches": "Combined themes and persistent scatter presets/09C/09D/RCV10+, GPU/optimization, individual scatter movement, merge/release/deployment deferred"
+}
