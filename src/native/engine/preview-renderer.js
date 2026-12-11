@@ -247,7 +247,7 @@ function nwWaterGroundBuffer(ctx){
  return canvas;
 }
 
-export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null,entities=[],ground=null,water=null,architecture=null,scatter=null){
+export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null,palette=null,entities=[],ground=null,water=null,architecture=null,scatter=null,carriers=null){
  const xy=p=>nwWorldToScreen(p,camera,width,height);
  // Only discard ordinary submissions whose complete visual bounds miss the view.
  // Keep the full plan for picking/validation and keep overlays, water composition
@@ -272,8 +272,8 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
  function bridgeDeck(a){const colors={wood:['#705444','#d8bc86'],stone:['#666965','#c3c6bf'],iron:['#344751','#8da4ae']}[a.appearance??'wood'];line(a,colors[0]);line({...a,width:Math.max(.01,a.width-Math.min(1,a.width*.3))},colors[1]);}
  const styles=nwPaletteRenderIndex(palette),worldOrigin=xy({x:0,y:0}),paletteMeter=styles?.regions.size?nwCreateStructureMeter():null;
  const regionShapes=new Map(),waterKinds=new Map(),incident=new Map();
- if(styles){
-  if(styles.regions.size)for(const area of plan.areas)if(area.kind==='region'){
+ if(styles||carriers){
+  if(styles?.regions.size)for(const area of plan.areas)if(area.kind==='region'){
    regionShapes.set(area.id,{area,bounds:nwPaletteRenderBounds(area.polygons.flatMap(p=>p.outer))});
   }
   const roadRecords=new Map(plan.roads.map(row=>[row.id,row]));
@@ -320,13 +320,17 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
   }
   return styles?.objects.get(id)?.get(slot)??style;
  }
+ function carrierStyled(record,kind){
+  if(!styles)return false;const slots=kind==='road'?['road.surface','road.edge']:kind==='path'?['path.surface','path.edge']:['bridge.'+(record.appearance??'wood')+'.deck','bridge.'+(record.appearance??'wood')+'.edge'];
+  const bounds=nwPaletteRenderBounds(record.points);for(const slot of slots){if(styles.objects.get(record.id)?.has(slot)||styles.city.has(slot))return true;for(const layer of styles.regions.get(slot)??[]){const shape=regionShapes.get(layer.id);if(!shape)continue;const b=shape.bounds,pad=record.width/2+(layer.style.recipe.edge?.width??0);if(bounds.x1+pad>=b.x0&&bounds.x0-pad<=b.x1&&bounds.y1+pad>=b.y0&&bounds.y0-pad<=b.y1)return true;}}return false;
+ }
  function paletteLine(record,slot,neutral){
   const edgeSlot=slot.replace('.surface','.edge'),explicit=styles?.objects.get(record.id)?.get(edgeSlot);
   const edges=explicit?[explicit]:[styles?.city.get(edgeSlot),...(styles?.regions.get(edgeSlot)??[]).map(mask=>mask.style)];
   let radius=Math.max(.25/camera.zoom,record.width/2);
   for(const style of edges){const edge=style?.recipe.edge;if(edge)radius=Math.max(radius,record.width/2+(edge.side==='outside'?edge.width:edge.side==='center'?edge.width/2:0));}
   if(offscreen(record.points,radius+2/camera.zoom)){line(record,neutral);return;}
-  line(record,neutral);
+  if(!carriers||carrierStyled(record,slot==='road.surface'?'road':'path')||carriers(ctx,record,slot==='road.surface'?'road':'path')!==true)line(record,neutral);
   styleSurface(slot,record.id,record.points,record.width/2,(style,replace)=>{
    if(replace)line(record,neutral);
    nwPaintRoadMaterial(ctx,record,style,xy,camera.zoom,line);
@@ -432,7 +436,7 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
   const station=bridgeStations.get(deck.id)??0;
   const r={...deck,textureDistance:station};
   bridgeStations.set(deck.id,station+nwRoadTextureFrames(deck.points).reduce((sum,frame)=>sum+frame.length,0));
-  bridgeDeck(r);
+  if(!carriers||carrierStyled(r,'bridge')||carriers(ctx,r,'bridge')!==true)bridgeDeck(r);
   styleSurface('bridge.'+(r.appearance??'wood')+'.deck',r.id,r.points,r.width/2,(style,replace)=>{
    if(replace)bridgeDeck(r);
    nwPaintRoadMaterial(ctx,r,style,xy,camera.zoom,line);
@@ -445,8 +449,9 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
  nwPaintImagery(ctx,plan,camera,width,height);
  for(const j of plan.junctions){
   const p=xy(j.position);
-  const radius=styles?Math.max(4.5,...(incident.get(j.id)??[]).map(road=>road.width*camera.zoom/2)):Math.max(4.5,Math.min(6,camera.zoom*.4));
+  const radius=styles||carriers?Math.max(4.5,...(incident.get(j.id)??[]).map(road=>road.width*camera.zoom/2)):Math.max(4.5,Math.min(6,camera.zoom*.4));
   if(offscreen([j.position],(radius+2)/camera.zoom)){ctx.beginPath();ctx.fillStyle='#818e79';ctx.strokeStyle='#46574a';ctx.lineWidth=1;continue;}
+  if(carriers&&!pointStyle('junction.surface',j.id,j.position)&&!(incident.get(j.id)??[]).some(r=>carrierStyled(r,'road'))&&carriers(ctx,j,'junction',incident.get(j.id)??[])===true)continue;
   const circle=()=>{ctx.beginPath();ctx.arc(p.x,p.y,radius,0,2*Math.PI);};
   const fill=color=>{circle();ctx.fillStyle=color;ctx.fill();};
   fill('#818e79');

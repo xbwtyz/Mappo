@@ -6,6 +6,7 @@
     "src/native/preview-app.js",
     "src/native/preview-architecture.js",
     "src/native/preview-assets.js",
+    "src/native/preview-carriers.js",
     "src/native/preview-contextual-inspector.js",
     "src/native/preview-creator-handbook.js",
     "src/native/preview-diagnostics.js",
@@ -350,7 +351,11 @@
         "RCV-06 mandatory roof receipts reject missing clipping image precedence history lighting and stale identities",
         "RCV-07 mandatory scatter receipts reject missing gestures ceilings limits and foreign identities",
         "RCV-07 drawn polygons accept either winding while retaining strict geometry refusal and caller coordinates",
-        "RCV-07 pending mask overlays retain world coordinates and pine drawing stays north without altering other variants"
+        "RCV-07 pending mask overlays retain world coordinates and pine drawing stays north without altering other variants",
+        "RCV-05 carrier samples are deterministic periodic distinct and bounded without a world raster",
+        "RCV-05 admitted ten-scene fixtures preserve13 buildings illustrated resources protected grammar and repeatable inputs",
+        "RCV-05 custom carrier styles including zero opacity suppress built-in decoration while unstyled carriers remain eligible",
+        "RCV-05 mandatory road receipts reject missing scenes actions scales custom parity budgets and foreign identities"
       ],
       "deferred": []
     },

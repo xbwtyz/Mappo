@@ -1,0 +1,279 @@
+{
+  "version": 2,
+  "kind": "royal-canvas-rcv05",
+  "date": "2026-12-10 Pacific",
+  "branch": "feature/new-world-native-foundation",
+  "pr": 165,
+  "approval": "Owner explicitly approved RCV05 scope and S01\u2013S10 scene/action matrix as written, with worn-stone roads and packed-earth paths as initial built-in defaults.",
+  "baselineSource": "ec85357c7a770c1205ecebd1e4e690b1303c72d5",
+  "baselineQualification": {
+    "run": 48674585177,
+    "jobs": 41,
+    "conclusion": "success"
+  },
+  "candidate": {
+    "sha256": "044f4edfbb32537ee9074dbfaf4ed228a9f068f824d3278f6ba07409a58c570f",
+    "bytes": 1652439
+  },
+  "status": "Implemented; focused local qualification passed. Exact published-source hosted qualification and owner artistic review pending.",
+  "scope": [
+    "Deterministic bounded stone roads and packed-earth paths",
+    "Inward rims, round bends and built-in junction continuity",
+    "Wood/stone/iron bridge distinction and approaches",
+    "Session-only Road detail control with original technical/Physical fallback",
+    "Original custom Palette compositor and physical/edit/history rules retained"
+  ],
+  "evidence": {
+    "previewWorkbenchNode": 79,
+    "roadWaterNode": 136,
+    "historicalSealCases": 2,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "browsers": {
+      "chromium": {
+        "elapsedMs": 19544.670253,
+        "cache": {
+          "entries": 4,
+          "tileBytes": 262144,
+          "entryLimit": 4
+        },
+        "uiWork": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 19730,
+            "remaining": 1980270,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 33562,
+            "remaining": 3966438,
+            "scribe": {
+              "calls": 2,
+              "reused": 175,
+              "bytes": 49880
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          }
+        },
+        "actions": 8,
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "timings": [
+          {
+            "count": 100,
+            "warmTechnical": [
+              6.599999999627471,
+              5.100000001490116,
+              10.699999999254942,
+              4.300000000745058,
+              5.099999999627471
+            ],
+            "warmDetail": [
+              8.600000001490116,
+              6,
+              6.399999998509884,
+              8.800000000745058,
+              8.300000000745058
+            ]
+          },
+          {
+            "count": 1000,
+            "warmTechnical": [
+              66.90000000037253,
+              49.40000000037253,
+              49.20000000111759,
+              41.79999999888241,
+              58.40000000037253
+            ],
+            "warmDetail": [
+              116.90000000037253,
+              49.40000000037253,
+              78.59999999962747,
+              63.80000000074506,
+              71.89999999850988
+            ]
+          },
+          {
+            "count": 2048,
+            "warmTechnical": [
+              136,
+              119.29999999888241,
+              155.59999999962747,
+              124,
+              204.40000000037253
+            ],
+            "warmDetail": [
+              142.7999999988824,
+              293,
+              152.80000000074506,
+              158.30000000074506,
+              206.5
+            ]
+          }
+        ],
+        "medians": [
+          {
+            "count": 100,
+            "technicalMs": 5.100000001490116,
+            "detailMs": 8.300000000745058
+          },
+          {
+            "count": 1000,
+            "technicalMs": 49.40000000037253,
+            "detailMs": 71.89999999850988
+          },
+          {
+            "count": 2048,
+            "technicalMs": 136,
+            "detailMs": 158.30000000074506
+          }
+        ]
+      },
+      "firefox": {
+        "elapsedMs": 95479.367737,
+        "cache": {
+          "entries": 4,
+          "tileBytes": 262144,
+          "entryLimit": 4
+        },
+        "uiWork": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 19726,
+            "remaining": 1980274,
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 0,
+              "immutableWork": 1
+            }
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 33558,
+            "remaining": 3966442,
+            "scribe": {
+              "calls": 2,
+              "reused": 175,
+              "bytes": 49880
+            },
+            "proofReuse": {
+              "captured": 1,
+              "reused": 1,
+              "fallbacks": 1,
+              "immutableWork": 1
+            }
+          }
+        },
+        "actions": 8,
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "timings": [
+          {
+            "count": 100,
+            "warmTechnical": [
+              60,
+              57,
+              51,
+              50,
+              44
+            ],
+            "warmDetail": [
+              67,
+              66,
+              90,
+              64,
+              55
+            ]
+          },
+          {
+            "count": 1000,
+            "warmTechnical": [
+              370,
+              451,
+              391,
+              371,
+              377
+            ],
+            "warmDetail": [
+              437,
+              482,
+              463,
+              462,
+              445
+            ]
+          },
+          {
+            "count": 2048,
+            "warmTechnical": [
+              807,
+              794,
+              817,
+              843,
+              896
+            ],
+            "warmDetail": [
+              974,
+              938,
+              969,
+              1081,
+              1004
+            ]
+          }
+        ],
+        "medians": [
+          {
+            "count": 100,
+            "technicalMs": 51,
+            "detailMs": 66
+          },
+          {
+            "count": 1000,
+            "technicalMs": 377,
+            "detailMs": 462
+          },
+          {
+            "count": 2048,
+            "technicalMs": 817,
+            "detailMs": 974
+          }
+        ]
+      }
+    },
+    "retainedPixelComparisons": 32,
+    "distinctFocusedNode": 217,
+    "retainedBrowsers": [
+      "illustrated capture/copy/history",
+      "RCV02 modes and gestures",
+      "RCV03 ground",
+      "RCV04 water",
+      "RCV06 roofs",
+      "RCV07 scatter and drawing controls",
+      "RP10 original renderer32 pixel comparisons"
+    ]
+  },
+  "ci": "Mandatory new source/build/run/attempt/producer/fixture/scale receipts in existing API lanes. Retain39 workers,105 unique Node files, all tests/limits; no workflow change.",
+  "limitations": [
+    "Whole-carrier conservative fallback around applicable regional carrier style bounds",
+    "Additional rendering cost, especially large Firefox overview; no timing target or optimization acceptance claimed",
+    "Bounded small bridge marks omitted at extreme scales/spans",
+    "Manual artistic and hosted exact-source qualification pending"
+  ],
+  "plan": "../../plans/0.4x/royal-canvas-rcv05.md",
+  "report": "../reports/royal-canvas-rcv05.md",
+  "rollback": "Revert this bounded presentation batch or disable session Road detail. Preserve every historical candidate/reference seal; saves require no conversion."
+}

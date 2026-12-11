@@ -1,3 +1,4 @@
+import {nwDrawCarrier} from './preview-carriers.js';
 import {nwDrawScatter} from './preview-scatter.js';
 import {nwRoofOptions,nwDrawArchitecture} from './preview-architecture.js';
 import {nwDrawWaterScene} from './preview-water.js';
@@ -28,10 +29,10 @@ export function nwCreatePresentation(){
   }
  });
 }
-export function nwComposePresentation(scene,{camera,width,height,dpr=1,mode='artistic',time=null,groundDetail=true,waterDetail=true,architecture={},scatterDetail=true}){
- if(!scene||!NW_PRESENTATION_MODES.includes(mode)||!camera||![camera.x,camera.y,camera.zoom,width,height,dpr].every(Number.isFinite)||camera.zoom<=0||width<=0||height<=0||dpr<=0||time!==null||typeof groundDetail!=='boolean'||typeof waterDetail!=='boolean'||typeof scatterDetail!=='boolean')throw Error('Unsupported presentation view');
+export function nwComposePresentation(scene,{camera,width,height,dpr=1,mode='artistic',time=null,groundDetail=true,waterDetail=true,architecture={},scatterDetail=true,roadDetail=true}){
+ if(!scene||!NW_PRESENTATION_MODES.includes(mode)||!camera||![camera.x,camera.y,camera.zoom,width,height,dpr].every(Number.isFinite)||camera.zoom<=0||width<=0||height<=0||dpr<=0||time!==null||typeof groundDetail!=='boolean'||typeof waterDetail!=='boolean'||typeof scatterDetail!=='boolean'||typeof roadDetail!=='boolean')throw Error('Unsupported presentation view');
  // Reserved time input stays null: this batch introduces no animation loop.
- return Object.freeze({scene,view:Object.freeze({camera:Object.freeze({...camera}),width,height,dpr,mode,time,groundDetail,waterDetail,scatterDetail,architecture:nwRoofOptions(architecture)})});
+ return Object.freeze({scene,view:Object.freeze({camera:Object.freeze({...camera}),width,height,dpr,mode,time,groundDetail,waterDetail,scatterDetail,roadDetail,architecture:nwRoofOptions(architecture)})});
 }
 function nwCanvasPhysicalOutlines(ctx,plan,camera,width,height,selected,hover,live){
  // Selection/hover/live already receive their original physical highlight.
@@ -51,6 +52,6 @@ export function nwRenderPresentation(ctx,{scene,view},{selected=null,live=null,h
  const preview=physical&&live?{...live,areas:live.areas.map(nwCanvasPhysicalArea)}:live;
  // Preserve the existing compositor and its exact pass order. An adapter,
  // rather than new physical geometry, owns artistic/inspection composition.
- nwDrawNative(ctx,plan,camera,width,height,selected,preview,hover,marquee,physical?null:scene.palette,scene.entities,!physical&&view.groundDetail?((target,surface)=>nwDrawGroundSurface(target,surface,view,scene.worldId)):null,!physical&&view.waterDetail?((target,bodies)=>nwDrawWaterScene(target,bodies,view,scene.worldId)):null,!physical&&view.architecture.roofDetail?((target,areas,phase)=>nwDrawArchitecture(target,areas,view,scene.worldId,phase)):null,!physical&&view.scatterDetail&&scene.scatter&&scene.project?((target)=>nwDrawScatter(target,scene.scatter,scene.project,scene.palette,view)):null);
+ nwDrawNative(ctx,plan,camera,width,height,selected,preview,hover,marquee,physical?null:scene.palette,scene.entities,!physical&&view.groundDetail?((target,surface)=>nwDrawGroundSurface(target,surface,view,scene.worldId)):null,!physical&&view.waterDetail?((target,bodies)=>nwDrawWaterScene(target,bodies,view,scene.worldId)):null,!physical&&view.architecture.roofDetail?((target,areas,phase)=>nwDrawArchitecture(target,areas,view,scene.worldId,phase)):null,!physical&&view.scatterDetail&&scene.scatter&&scene.project?((target)=>nwDrawScatter(target,scene.scatter,scene.project,scene.palette,view)):null,!physical&&view.roadDetail?((target,record,kind,incident)=>nwDrawCarrier(target,record,kind,view,scene.worldId,incident)):null);
  if(mode==='hybrid')nwCanvasPhysicalOutlines(ctx,scene.plan,camera,width,height,selected,hover,live);
 }

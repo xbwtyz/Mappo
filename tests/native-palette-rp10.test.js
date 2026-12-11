@@ -72,7 +72,7 @@ test('RP-10 renderer omits only offscreen ordinary work while wide edges junctio
 });
 test('RP-10 renderer parity requires immutable reference and every DPR case before accepting pixel evidence',async()=>{
  const {spawnSync}=await import('node:child_process'),{mkdtemp,rm,readFile}=await import('node:fs/promises'),{tmpdir}=await import('node:os'),{resolve,join}=await import('node:path'),{fileURLToPath,pathToFileURL}=await import('node:url'),root=fileURLToPath(new URL('../',import.meta.url)),dir=await mkdtemp(join(tmpdir(),'rp10-container-owner-'));
- const {buildRoyalPaletteReferenceBaseline}=await import('../scripts/development/royal-hands-on.mjs'),{createHash}=await import('node:crypto'),canvas=JSON.parse(await readFile(new URL('../docs/development/metrics/royal-canvas-rcv07-candidate.json',import.meta.url)));
+ const {buildRoyalPaletteReferenceBaseline}=await import('../scripts/development/royal-hands-on.mjs'),{createHash}=await import('node:crypto'),canvas=JSON.parse(await readFile(new URL('../docs/development/metrics/royal-canvas-rcv05-candidate.json',import.meta.url)));
  assert.equal(createHash('sha256').update(await buildRoyalPaletteReferenceBaseline()).digest('hex'),'a5c6fbd89204f581c2b24b4f04b45a673b0731b632bdd10b8f2a3a6032124bf2','Immutable pre-Canvas HTML remains recoverable');
  try{
   const env={...process.env,GIT_TEST_ASSUME_DIFFERENT_OWNER:'1',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'},denied=spawnSync('git',['-C',root,'show','2493d16126f29530fa44fead640d2d33c9b80fc4:src/native/engine/preview-renderer.js'],{env,encoding:'utf8'});assert.notEqual(denied.status,0);assert.match(denied.stderr,/dubious ownership/);

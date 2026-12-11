@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv05-prepared-candidate",
+  "status": "Prepared; exact-source hosted qualification and owner artistic review pending",
+  "baselineSource": "ec85357c7a770c1205ecebd1e4e690b1303c72d5",
+  "baselineSha256": "7779ae78e0e62943c299d03863cbdabe8faffc5440c63fb51ea382f35277bcbb",
+  "candidate": {
+    "sha256": "044f4edfbb32537ee9074dbfaf4ed228a9f068f824d3278f6ba07409a58c570f",
+    "bytes": 1652439
+  },
+  "reference": {
+    "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv05/rp10-render-reference-rcv05-seal.html",
+    "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+    "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+    "htmlSha256": "47153434f11be3f0b7b02c2d4d693fbb91da9fc35af7939345ce3fbcf75c9681",
+    "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+  },
+  "technicalReference": "Ground, Water, Building and Road detail off; immutable original renderer, all retained DPR cases",
+  "physicalRulesChanged": false,
+  "formatsChanged": false,
+  "limitsChanged": false,
+  "sequence": "Deferred RCV05 implemented after separately qualified RCV07 controls"
+}

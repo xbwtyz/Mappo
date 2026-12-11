@@ -42,7 +42,7 @@ export function rcv02RenderProbe(document){
  const cameraLocal=document.workspace.view.camera,cameraOverview=nwFitCamera(v.plan.bounds,1280,720),selected=[v.plan.areas.find(a=>a.kind==='building').id];
  const source={plan:v.plan,palette:v.document.palette??null,entities:v.document.project.world.entities,revision:v.revision};
  for(const [id,camera]of [['local',cameraLocal],['overview',cameraOverview]]){
-  const direct=()=>nwDrawNative(ctx,v.plan,camera,1280,720,selected,null,null,null,v.document.palette,source.entities),adapted=()=>nwRenderPresentation(ctx,nwComposePresentation(presentation.scene(source),{camera,width:1280,height:720,groundDetail:false,waterDetail:false,architecture:{roofDetail:false}}),{selected});
+  const direct=()=>nwDrawNative(ctx,v.plan,camera,1280,720,selected,null,null,null,v.document.palette,source.entities),adapted=()=>nwRenderPresentation(ctx,nwComposePresentation(presentation.scene(source),{camera,width:1280,height:720,groundDetail:false,waterDetail:false,roadDetail:false,architecture:{roofDetail:false}}),{selected});
   direct();adapted();const samples={direct:[],adapted:[]};
   for(let i=0;i<8;i++)for(const [key,run]of i%2?[['adapted',adapted],['direct',direct]]:[['direct',direct],['adapted',adapted]]){const t=performance.now();run();samples[key].push(performance.now()-t);}
   direct();const reference=canvas.toDataURL('image/png');adapted();const candidate=canvas.toDataURL('image/png');if(reference!==candidate)throw Error('Artistic pixel mismatch');
