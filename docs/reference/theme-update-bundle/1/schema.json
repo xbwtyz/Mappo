@@ -1,0 +1,1585 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mappostudio:theme-update-bundle:1",
+  "$comment": "Closed detached update coordinator; existing component laws, full native validation, shared metering and independent atomic Apply remain required.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "mappo-theme-update-bundle"
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "requiredDomains": {
+      "const": [
+        "mappo.theme-update-bundle/1"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "\\S"
+    },
+    "metadata": {
+      "$ref": "#/$defs/metadata"
+    },
+    "materials": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+          },
+          "pack": {
+            "$ref": "#/$defs/materialPack"
+          }
+        },
+        "required": [
+          "key",
+          "pack"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "appearance": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/appearancePreset"
+        }
+      ]
+    },
+    "artwork": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/artworkPack"
+        }
+      ]
+    }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "requiredDomains",
+    "name",
+    "metadata",
+    "materials",
+    "appearance",
+    "artwork"
+  ],
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "properties": {
+        "materials": {
+          "minItems": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "appearance": {
+          "type": "object"
+        }
+      }
+    },
+    {
+      "properties": {
+        "artwork": {
+          "type": "object"
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "pal_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+      "not": {
+        "enum": [
+          "__proto__",
+          "constructor",
+          "prototype"
+        ]
+      }
+    },
+    "pal_point": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": -100000,
+          "maximum": 100000
+        },
+        "y": {
+          "type": "number",
+          "minimum": -100000,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "pal_binding": {
+      "type": "object",
+      "properties": {
+        "slot": {
+          "type": "string",
+          "enum": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ]
+        },
+        "libraryKey": {
+          "$ref": "#/$defs/pal_key"
+        },
+        "recipeKey": {
+          "$ref": "#/$defs/pal_key"
+        }
+      },
+      "required": [
+        "slot",
+        "libraryKey",
+        "recipeKey"
+      ],
+      "additionalProperties": false
+    },
+    "pal_solid": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "solid"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-f0-9]{8}$"
+        }
+      },
+      "required": [
+        "kind",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "pal_imageMaterial": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "image"
+        },
+        "resourceKey": {
+          "$ref": "#/$defs/pal_key"
+        },
+        "size": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100000
+            },
+            "y": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100000
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "offset": {
+          "$ref": "#/$defs/pal_point"
+        },
+        "rotationDegrees": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "anchor": {
+          "type": "string",
+          "enum": [
+            "world",
+            "surface",
+            "object"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "resourceKey",
+        "size",
+        "offset",
+        "rotationDegrees",
+        "anchor"
+      ],
+      "additionalProperties": false
+    },
+    "pal_edge": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100000
+        },
+        "side": {
+          "type": "string",
+          "enum": [
+            "inside",
+            "outside",
+            "center",
+            "land",
+            "water"
+          ]
+        }
+      },
+      "required": [
+        "width",
+        "side"
+      ],
+      "additionalProperties": false
+    },
+    "pal_recipe": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/pal_key"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "ground.fill",
+            "road.surface",
+            "road.edge",
+            "path.surface",
+            "path.edge",
+            "junction.surface",
+            "water.river.fill",
+            "water.lake.fill",
+            "water.ocean.fill",
+            "water.shore",
+            "bridge.wood.deck",
+            "bridge.wood.edge",
+            "bridge.stone.deck",
+            "bridge.stone.edge",
+            "bridge.iron.deck",
+            "bridge.iron.edge"
+          ]
+        },
+        "material": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/pal_solid"
+            },
+            {
+              "$ref": "#/$defs/pal_imageMaterial"
+            }
+          ]
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "edge": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/pal_edge"
+            }
+          ]
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "slot",
+        "material",
+        "opacity",
+        "edge"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "slot": {
+                "enum": [
+                  "road.edge",
+                  "path.edge",
+                  "bridge.wood.edge",
+                  "bridge.stone.edge",
+                  "bridge.iron.edge"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "edge": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100000
+                  },
+                  "side": {
+                    "type": "string",
+                    "enum": [
+                      "inside",
+                      "outside",
+                      "center"
+                    ]
+                  }
+                },
+                "required": [
+                  "width",
+                  "side"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "else": {
+            "if": {
+              "properties": {
+                "slot": {
+                  "const": "water.shore"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "edge": {
+                  "type": "object",
+                  "properties": {
+                    "width": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 100000
+                    },
+                    "side": {
+                      "type": "string",
+                      "enum": [
+                        "land",
+                        "water",
+                        "center"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "width",
+                    "side"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "edge": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "pal_imagery": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "rgba8"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "rgba": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 4092,
+            "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+          },
+          "maxItems": 1367,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "format",
+        "width",
+        "height",
+        "rgba"
+      ],
+      "additionalProperties": false
+    },
+    "pal_pack": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "mappo-style-pack"
+        },
+        "formatVersion": {
+          "const": 1
+        },
+        "requiredDomains": {
+          "oneOf": [
+            {
+              "const": [
+                "mappo.palette/1"
+              ]
+            },
+            {
+              "const": [
+                "mappo.palette/1",
+                "mappo.imagery/1",
+                "mappo.shared-imagery/1"
+              ]
+            }
+          ]
+        },
+        "lineage": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "author": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "license": {
+              "type": "string",
+              "maxLength": 1024
+            }
+          },
+          "required": [
+            "author",
+            "description",
+            "license"
+          ],
+          "additionalProperties": false
+        },
+        "recipes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pal_recipe"
+          },
+          "maxItems": 9216,
+          "minItems": 1
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "$ref": "#/$defs/pal_key"
+              },
+              "imagery": {
+                "$ref": "#/$defs/pal_imagery"
+              }
+            },
+            "required": [
+              "key",
+              "imagery"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 9216,
+          "minItems": 0
+        }
+      },
+      "required": [
+        "format",
+        "formatVersion",
+        "requiredDomains",
+        "lineage",
+        "revision",
+        "name",
+        "metadata",
+        "recipes",
+        "resources"
+      ],
+      "additionalProperties": false
+    },
+    "pal_polygon": {
+      "type": "object",
+      "properties": {
+        "outer": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pal_point"
+          },
+          "maxItems": 128,
+          "minItems": 3
+        },
+        "holes": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/pal_point"
+            },
+            "maxItems": 128,
+            "minItems": 3
+          },
+          "maxItems": 15,
+          "minItems": 0
+        }
+      },
+      "required": [
+        "outer",
+        "holes"
+      ],
+      "additionalProperties": false
+    },
+    "pal_shape": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "polygon"
+            },
+            "polygons": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/pal_polygon"
+              },
+              "maxItems": 8,
+              "minItems": 1
+            }
+          },
+          "required": [
+            "kind",
+            "polygons"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "stroke"
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/pal_point"
+              },
+              "maxItems": 128,
+              "minItems": 1
+            },
+            "radius": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100000
+            }
+          },
+          "required": [
+            "kind",
+            "points",
+            "radius"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "pal_operation": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/pal_key"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "paint",
+            "erase"
+          ]
+        },
+        "shape": {
+          "$ref": "#/$defs/pal_shape"
+        },
+        "binding": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/pal_binding"
+            }
+          ]
+        }
+      },
+      "required": [
+        "key",
+        "mode",
+        "shape",
+        "binding"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "erase"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "binding": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "binding": {
+                "$ref": "#/$defs/pal_binding"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "pal_state": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "mappo-palette-state"
+        },
+        "formatVersion": {
+          "const": 1
+        },
+        "requiredDomains": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "mappo.palette/1",
+              "mappo.imagery/1",
+              "mappo.shared-imagery/1",
+              "mappo.palette-paint/1"
+            ]
+          },
+          "maxItems": 4,
+          "minItems": 1
+        },
+        "libraries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "$ref": "#/$defs/pal_key"
+              },
+              "pack": {
+                "$ref": "#/$defs/pal_pack"
+              },
+              "overrides": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/pal_recipe"
+                },
+                "maxItems": 9216,
+                "minItems": 0
+              },
+              "installed": {
+                "const": true
+              },
+              "retained": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/pal_recipe"
+                },
+                "maxItems": 9216,
+                "minItems": 0
+              },
+              "resources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "$ref": "#/$defs/pal_key"
+                    },
+                    "imagery": {
+                      "$ref": "#/$defs/pal_imagery"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "imagery"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 9216,
+                "minItems": 0
+              }
+            },
+            "required": [
+              "key",
+              "pack"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 9216,
+          "minItems": 0
+        },
+        "city": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pal_binding"
+          },
+          "maxItems": 16,
+          "minItems": 0
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "regionId": {
+                "type": "string",
+                "maxLength": 51,
+                "pattern": "^e:[a-f0-9]{32}:[1-9][0-9]{0,15}$"
+              },
+              "bindings": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/pal_binding"
+                },
+                "maxItems": 16,
+                "minItems": 0
+              }
+            },
+            "required": [
+              "regionId",
+              "bindings"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 9216,
+          "minItems": 0
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "targetId": {
+                "type": "string",
+                "maxLength": 51,
+                "pattern": "^e:[a-f0-9]{32}:[1-9][0-9]{0,15}$"
+              },
+              "bindings": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/pal_binding"
+                },
+                "maxItems": 16,
+                "minItems": 1
+              }
+            },
+            "required": [
+              "targetId",
+              "bindings"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 9216,
+          "minItems": 0
+        },
+        "paintLayers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "$ref": "#/$defs/pal_key"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "operations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/pal_operation"
+                },
+                "maxItems": 9216,
+                "minItems": 0
+              }
+            },
+            "required": [
+              "key",
+              "name",
+              "operations"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 9216,
+          "minItems": 0
+        }
+      },
+      "required": [
+        "format",
+        "formatVersion",
+        "requiredDomains",
+        "libraries",
+        "city",
+        "regions",
+        "objects",
+        "paintLayers"
+      ],
+      "additionalProperties": false
+    },
+    "pal_collection": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "mappo-style-collection"
+        },
+        "formatVersion": {
+          "const": 1
+        },
+        "requiredDomains": {
+          "const": [
+            "mappo.style-collection/1"
+          ]
+        },
+        "packs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 9216,
+          "items": {
+            "$ref": "#/$defs/pal_pack"
+          }
+        }
+      },
+      "required": [
+        "format",
+        "formatVersion",
+        "requiredDomains",
+        "packs"
+      ],
+      "additionalProperties": false
+    },
+    "app_opaqueColor": {
+      "type": "string",
+      "pattern": "^#[0-9a-f]{6}ff$"
+    },
+    "app_ground": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/app_opaqueColor"
+        },
+        "variation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "app_road": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "enum": [
+            "worn-stone",
+            "packed-earth"
+          ]
+        },
+        "color": {
+          "$ref": "#/$defs/app_opaqueColor"
+        },
+        "variation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "rimColor": {
+          "$ref": "#/$defs/app_opaqueColor"
+        },
+        "rimInsetMetres": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "app_bridge": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/app_opaqueColor"
+        },
+        "variation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "rimColor": {
+          "$ref": "#/$defs/app_opaqueColor"
+        },
+        "rimInsetMetres": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "app_water": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/app_opaqueColor"
+        },
+        "variation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "bankColor": {
+          "$ref": "#/$defs/app_opaqueColor"
+        },
+        "bankStrength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "app_roof": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "enum": [
+            "auto",
+            "flat",
+            "gabled",
+            "hipped"
+          ]
+        },
+        "material": {
+          "enum": [
+            "auto",
+            "tile",
+            "slate",
+            "thatch",
+            "stone"
+          ]
+        },
+        "color": {
+          "$ref": "#/$defs/app_opaqueColor"
+        },
+        "visualHeightMetres": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "app_lighting": {
+      "type": "object",
+      "properties": {
+        "directionDegrees": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "intensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "color": {
+          "$ref": "#/$defs/app_opaqueColor"
+        },
+        "shadows": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "app_surfaces": {
+      "type": "object",
+      "properties": {
+        "ground.background": {
+          "$ref": "#/$defs/app_ground"
+        },
+        "ground.settlement": {
+          "$ref": "#/$defs/app_ground"
+        },
+        "ground.region": {
+          "$ref": "#/$defs/app_ground"
+        },
+        "ground.parcel": {
+          "$ref": "#/$defs/app_ground"
+        },
+        "road": {
+          "$ref": "#/$defs/app_road"
+        },
+        "path": {
+          "$ref": "#/$defs/app_road"
+        },
+        "water.river": {
+          "$ref": "#/$defs/app_water"
+        },
+        "water.lake": {
+          "$ref": "#/$defs/app_water"
+        },
+        "water.ocean": {
+          "$ref": "#/$defs/app_water"
+        },
+        "bridge.wood": {
+          "$ref": "#/$defs/app_bridge"
+        },
+        "bridge.stone": {
+          "$ref": "#/$defs/app_bridge"
+        },
+        "bridge.iron": {
+          "$ref": "#/$defs/app_bridge"
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "app_city": {
+      "type": "object",
+      "properties": {
+        "surfaces": {
+          "$ref": "#/$defs/app_surfaces"
+        },
+        "roof": {
+          "$ref": "#/$defs/app_roof"
+        },
+        "lighting": {
+          "$ref": "#/$defs/app_lighting"
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "art_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9:._-]+$"
+    },
+    "art_metres": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 100000
+    },
+    "art_unit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "art_imagery": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "rgba8"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "rgba": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1367,
+          "items": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 4092,
+            "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+          }
+        }
+      },
+      "required": [
+        "format",
+        "width",
+        "height",
+        "rgba"
+      ],
+      "additionalProperties": false
+    },
+    "art_resource": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/art_key"
+        },
+        "imagery": {
+          "$ref": "#/$defs/art_imagery"
+        }
+      },
+      "required": [
+        "key",
+        "imagery"
+      ],
+      "additionalProperties": false
+    },
+    "art_entry": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/art_key"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "\\S"
+        },
+        "resourceKey": {
+          "$ref": "#/$defs/art_key"
+        },
+        "nativeWidthMetres": {
+          "$ref": "#/$defs/art_metres"
+        },
+        "nativeDepthMetres": {
+          "$ref": "#/$defs/art_metres"
+        },
+        "anchor": {
+          "type": "object",
+          "properties": {
+            "u": {
+              "$ref": "#/$defs/art_unit"
+            },
+            "v": {
+              "$ref": "#/$defs/art_unit"
+            }
+          },
+          "required": [
+            "u",
+            "v"
+          ],
+          "additionalProperties": false
+        },
+        "quarterTurns": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        "attribution": {
+          "type": "object",
+          "properties": {
+            "author": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "license": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          "required": [
+            "author",
+            "license"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "resourceKey",
+        "nativeWidthMetres",
+        "nativeDepthMetres",
+        "anchor",
+        "quarterTurns",
+        "attribution"
+      ],
+      "additionalProperties": false
+    },
+    "materialPack": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "mappo-style-pack"
+        },
+        "formatVersion": {
+          "const": 1
+        },
+        "requiredDomains": {
+          "oneOf": [
+            {
+              "const": [
+                "mappo.palette/1"
+              ]
+            },
+            {
+              "const": [
+                "mappo.palette/1",
+                "mappo.imagery/1",
+                "mappo.shared-imagery/1"
+              ]
+            }
+          ]
+        },
+        "lineage": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "author": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "license": {
+              "type": "string",
+              "maxLength": 1024
+            }
+          },
+          "required": [
+            "author",
+            "description",
+            "license"
+          ],
+          "additionalProperties": false
+        },
+        "recipes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pal_recipe"
+          },
+          "maxItems": 9216,
+          "minItems": 1
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "$ref": "#/$defs/pal_key"
+              },
+              "imagery": {
+                "$ref": "#/$defs/pal_imagery"
+              }
+            },
+            "required": [
+              "key",
+              "imagery"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 9216,
+          "minItems": 0
+        }
+      },
+      "required": [
+        "format",
+        "formatVersion",
+        "requiredDomains",
+        "lineage",
+        "revision",
+        "name",
+        "metadata",
+        "recipes",
+        "resources"
+      ],
+      "additionalProperties": false
+    },
+    "appearancePreset": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "mappo-canvas-preset"
+        },
+        "formatVersion": {
+          "const": 2
+        },
+        "requiredDomains": {
+          "const": [
+            "mappo.canvas-preset/2",
+            "mappo.canvas-appearance/1"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "\\S"
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "author": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "license": {
+              "type": "string",
+              "maxLength": 1024
+            }
+          },
+          "required": [
+            "author",
+            "description",
+            "license"
+          ],
+          "additionalProperties": false
+        },
+        "defaults": {
+          "$ref": "#/$defs/app_city"
+        },
+        "lineage": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "format",
+        "formatVersion",
+        "requiredDomains",
+        "name",
+        "metadata",
+        "defaults",
+        "lineage",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "artworkPack": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "mappo-artwork-pack"
+        },
+        "formatVersion": {
+          "const": 2
+        },
+        "requiredDomains": {
+          "const": [
+            "mappo.artwork-pack/2",
+            "mappo.canvas-artwork/1"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "\\S"
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "author": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "license": {
+              "type": "string",
+              "maxLength": 1024
+            }
+          },
+          "required": [
+            "author",
+            "description",
+            "license"
+          ],
+          "additionalProperties": false
+        },
+        "resources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/art_resource"
+          }
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/art_entry"
+          }
+        },
+        "lineage": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "format",
+        "formatVersion",
+        "requiredDomains",
+        "name",
+        "metadata",
+        "resources",
+        "entries",
+        "lineage",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "license": {
+          "type": "string",
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "author",
+        "description",
+        "license"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

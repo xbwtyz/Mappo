@@ -390,7 +390,7 @@ test('courtyard expansion transforms the complete functional footprint and prese
 });
 
 test('Royal Codex: ring destinations, initial orientation and nested corner reference are documented',()=>{
- const m=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.71.0/manifest.json',import.meta.url),'utf8')),schema=m.methods['edit.preview'].parameters[0].schema,{api}=fixture(),id=api.world.getEntities('building')[0].id;
+ const m=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.72.0/manifest.json',import.meta.url),'utf8')),schema=m.methods['edit.preview'].parameters[0].schema,{api}=fixture(),id=api.world.getEntities('building')[0].id;
  const q={operation:'building-ring-add',targetId:id,polygonIndex:0,points:[{x:1,y:1},{x:1,y:2},{x:2,y:2},{x:2,y:1}]};
  for(const index of [0,7,null])assert(nwManifestAccepts(schema,{...q,polygonIndex:index}));for(const index of [-1,8,'0',false])assert(!nwManifestAccepts(schema,{...q,polygonIndex:index}));
  const edge={targetId:id,polygonIndex:0,ringIndex:0,vertexIndex:0},edit={operation:'corner-move',edges:[edge,{...edge,vertexIndex:1}],dx:1,dy:1};assert(nwManifestAccepts(schema,{operation:'vertex-frontage',edit}));assert(!nwManifestAccepts(schema,{...edit,allowAccessLoss:true}));

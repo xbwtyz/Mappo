@@ -1,0 +1,124 @@
+{
+  "format": "mappo-theme-update-bundle",
+  "formatVersion": 1,
+  "requiredDomains": [
+    "mappo.theme-update-bundle/1"
+  ],
+  "name": "Woodland update review",
+  "metadata": {
+    "author": "Example only",
+    "description": "Review proposal: existing tracked child families are updated together; no new installation authority.",
+    "license": ""
+  },
+  "materials": [
+    {
+      "key": "surfaces",
+      "pack": {
+        "format": "mappo-style-pack",
+        "formatVersion": 1,
+        "requiredDomains": [
+          "mappo.palette/1"
+        ],
+        "lineage": "11111111111111111111111111111111",
+        "revision": 2,
+        "name": "Neutral example",
+        "metadata": {
+          "author": "MappoStudio",
+          "description": "Minimal original colour-only authoring example",
+          "license": "CC0-1.0"
+        },
+        "recipes": [
+          {
+            "key": "ground",
+            "name": "Neutral ground",
+            "slot": "ground.fill",
+            "material": {
+              "kind": "solid",
+              "color": "#d8decfff"
+            },
+            "opacity": 1,
+            "edge": null
+          }
+        ],
+        "resources": []
+      }
+    }
+  ],
+  "appearance": {
+    "format": "mappo-canvas-preset",
+    "formatVersion": 2,
+    "requiredDomains": [
+      "mappo.canvas-preset/2",
+      "mappo.canvas-appearance/1"
+    ],
+    "lineage": "11111111111111111111111111111111",
+    "revision": 2,
+    "name": "Slate Daylight",
+    "metadata": {
+      "author": "Example creator",
+      "description": "Review fixture; no runtime qualification.",
+      "license": ""
+    },
+    "defaults": {
+      "roof": {
+        "material": "tile"
+      },
+      "lighting": {
+        "intensity": 0.8,
+        "shadows": false
+      }
+    }
+  },
+  "artwork": {
+    "format": "mappo-artwork-pack",
+    "formatVersion": 2,
+    "requiredDomains": [
+      "mappo.artwork-pack/2",
+      "mappo.canvas-artwork/1"
+    ],
+    "name": "Tower artwork",
+    "metadata": {
+      "author": "Example creator",
+      "description": "Review fixture; not a qualified pack.",
+      "license": "Example only"
+    },
+    "lineage": "22222222222222222222222222222222",
+    "revision": 2,
+    "resources": [
+      {
+        "key": "roof-pixels",
+        "imagery": {
+          "format": "rgba8",
+          "width": 1,
+          "height": 1,
+          "rgba": [
+            "AAD//w=="
+          ]
+        }
+      }
+    ],
+    "entries": [
+      {
+        "key": "tower",
+        "name": "Tower",
+        "resourceKey": "roof-pixels",
+        "nativeWidthMetres": 9,
+        "nativeDepthMetres": 8,
+        "anchor": {
+          "u": 0.5,
+          "v": 0.5
+        },
+        "quarterTurns": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "attribution": {
+          "author": "Example creator",
+          "license": "Example only"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv09c3a-prepared-candidate",
+  "status": "Implemented;109 focused Node cases,24 CT01\u2013CT12 mounted cases and16 retained browser cases passed. Exact published-source full qualification pending.",
+  "baselineSource": "f66633a87688cd44118b290007eebb845482a6e6",
+  "baselineSha256": "e3c7c454cdc5aac54c666af52dba2f2a82460b064837a638272e46482e81ab40",
+  "candidate": {
+    "sha256": "8db766f7f32478bfbda28d5f1d5e324e2090dc5c588f422817266ceed94dc4e9",
+    "bytes": 2121348
+  },
+  "reference": {
+    "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv09c3a/seal/rp10-render-reference.html",
+    "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+    "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+    "htmlSha256": "6fc4a326d5b058e36178a2bd7f2b76e6aa1153073c69d421e53b816c723c7ca8",
+    "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+  },
+  "formats": {
+    "schema": 12,
+    "palette": 1,
+    "canvas": 1,
+    "scatter": 1,
+    "catalogue": 1,
+    "matching": 1,
+    "maxEnvelope": 8,
+    "api": "0.72.0",
+    "theme": 2,
+    "themeUpdateBundle": 1,
+    "canvasPreset": 2,
+    "artworkPack": 2,
+    "presetUpdates": 1,
+    "artworkUpdates": 1
+  },
+  "inventoryModules": 56,
+  "retained": {
+    "nodeFiles": 105,
+    "nodeShards": 16,
+    "browserWorkers": 23,
+    "totalWorkers": 39,
+    "jobWallMinutes": 30,
+    "groupDeadlineSeconds": 900,
+    "actionSeconds": 15
+  },
+  "baselineLaneSeconds": {
+    "current-api-chromium": 610,
+    "current-api-firefox": 700,
+    "current-law-chromium": 556,
+    "current-law-firefox": 792,
+    "palette-rp10-chromium-supplement": 728,
+    "palette-rp10-firefox-supplement": 1270
+  },
+  "authority": "Owner approved focused09C3A/update-bundle1/API0.72.0/CT01\u2013CT12 and additive existing lanes; existing tracked parts only.",
+  "integrationParent": "b241bd446d680331f92dd92ed3c00a6e206fa5e2",
+  "integrationNote": "Documentation-only Royal Stewardship guides carried forward unchanged; qualified runtime remains f66633a8.",
+  "focusedBrowser": [
+    {
+      "engine": "chromium",
+      "group": "api",
+      "elapsedMs": 14208.561524999997,
+      "producerSha256": "3a135985825623116b475c6c2d6eadd3911787e36b062b4ff3e794c22cd5cf1c",
+      "inputSha256": "2b5b3e49bb0470a439a0b5412cd5904a73c4371a05fd010664cccc9004e92262",
+      "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+      "sha256": "8db766f7f32478bfbda28d5f1d5e324e2090dc5c588f422817266ceed94dc4e9",
+      "rows": 4
+    },
+    {
+      "engine": "chromium",
+      "group": "law",
+      "elapsedMs": 19367.166406,
+      "producerSha256": "3a135985825623116b475c6c2d6eadd3911787e36b062b4ff3e794c22cd5cf1c",
+      "inputSha256": "2b5b3e49bb0470a439a0b5412cd5904a73c4371a05fd010664cccc9004e92262",
+      "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+      "sha256": "8db766f7f32478bfbda28d5f1d5e324e2090dc5c588f422817266ceed94dc4e9",
+      "rows": 4
+    },
+    {
+      "engine": "chromium",
+      "group": "supplement",
+      "elapsedMs": 118157.192068,
+      "producerSha256": "3a135985825623116b475c6c2d6eadd3911787e36b062b4ff3e794c22cd5cf1c",
+      "inputSha256": "2b5b3e49bb0470a439a0b5412cd5904a73c4371a05fd010664cccc9004e92262",
+      "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+      "sha256": "8db766f7f32478bfbda28d5f1d5e324e2090dc5c588f422817266ceed94dc4e9",
+      "rows": 4,
+      "scales": [
+        {
+          "count": 100,
+          "actualBuildings": 100,
+          "selected": 3,
+          "changedPixels": true,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 48293,
+              "remaining": 1951707
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 162951,
+              "remaining": 3837049
+            }
+          },
+          "elapsedMs": 3850.799936000003
+        },
+        {
+          "count": 1000,
+          "actualBuildings": 1000,
+          "selected": 3,
+          "changedPixels": true,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 411352,
+              "remaining": 1588648
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 1523834,
+              "remaining": 2476166
+            }
+          },
+          "elapsedMs": 18747.087892999996
+        },
+        {
+          "count": 2048,
+          "actualBuildings": 2048,
+          "selected": 3,
+          "changedPixels": true,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 834481,
+              "remaining": 1165519
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3110921,
+              "remaining": 889079
+            }
+          },
+          "elapsedMs": 37626.63227100001
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "group": "api",
+      "elapsedMs": 16289.743702,
+      "producerSha256": "3a135985825623116b475c6c2d6eadd3911787e36b062b4ff3e794c22cd5cf1c",
+      "inputSha256": "2b5b3e49bb0470a439a0b5412cd5904a73c4371a05fd010664cccc9004e92262",
+      "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+      "sha256": "8db766f7f32478bfbda28d5f1d5e324e2090dc5c588f422817266ceed94dc4e9",
+      "rows": 4
+    },
+    {
+      "engine": "firefox",
+      "group": "law",
+      "elapsedMs": 19906.010201999998,
+      "producerSha256": "3a135985825623116b475c6c2d6eadd3911787e36b062b4ff3e794c22cd5cf1c",
+      "inputSha256": "2b5b3e49bb0470a439a0b5412cd5904a73c4371a05fd010664cccc9004e92262",
+      "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+      "sha256": "8db766f7f32478bfbda28d5f1d5e324e2090dc5c588f422817266ceed94dc4e9",
+      "rows": 4
+    },
+    {
+      "engine": "firefox",
+      "group": "supplement",
+      "elapsedMs": 121658.415828,
+      "producerSha256": "3a135985825623116b475c6c2d6eadd3911787e36b062b4ff3e794c22cd5cf1c",
+      "inputSha256": "2b5b3e49bb0470a439a0b5412cd5904a73c4371a05fd010664cccc9004e92262",
+      "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+      "sha256": "8db766f7f32478bfbda28d5f1d5e324e2090dc5c588f422817266ceed94dc4e9",
+      "rows": 4,
+      "scales": [
+        {
+          "count": 100,
+          "actualBuildings": 100,
+          "selected": 3,
+          "changedPixels": true,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 48260,
+              "remaining": 1951740
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 164387,
+              "remaining": 3835613
+            }
+          },
+          "elapsedMs": 4779.858347000001
+        },
+        {
+          "count": 1000,
+          "actualBuildings": 1000,
+          "selected": 3,
+          "changedPixels": true,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 413077,
+              "remaining": 1586923
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 1541983,
+              "remaining": 2458017
+            }
+          },
+          "elapsedMs": 20424.873147
+        },
+        {
+          "count": 2048,
+          "actualBuildings": 2048,
+          "selected": 3,
+          "changedPixels": true,
+          "work": {
+            "review": {
+              "success": true,
+              "limit": 2000000,
+              "spent": 841972,
+              "remaining": 1158028
+            },
+            "apply": {
+              "success": true,
+              "limit": 4000000,
+              "spent": 3158993,
+              "remaining": 841007
+            }
+          },
+          "elapsedMs": 36318.200129000004
+        }
+      ]
+    }
+  ],
+  "retainedBrowser": [
+    {
+      "batch": "rcv09b4",
+      "engine": "chromium",
+      "rows": 4,
+      "elapsedMs": 10063.342449,
+      "sha256": "8db766f7f32478bfbda28d5f1d5e324e2090dc5c588f422817266ceed94dc4e9"
+    },
+    {
+      "batch": "rcv09c2",
+      "engine": "chromium",
+      "rows": 4,
+      "elapsedMs": 11550.757269,
+      "sha256": "8db766f7f32478bfbda28d5f1d5e324e2090dc5c588f422817266ceed94dc4e9"
+    },
+    {
+      "batch": "rcv09b4",
+      "engine": "firefox",
+      "rows": 4,
+      "elapsedMs": 12390.849597,
+      "sha256": "8db766f7f32478bfbda28d5f1d5e324e2090dc5c588f422817266ceed94dc4e9"
+    },
+    {
+      "batch": "rcv09c2",
+      "engine": "firefox",
+      "rows": 4,
+      "elapsedMs": 12215.750517000002,
+      "sha256": "8db766f7f32478bfbda28d5f1d5e324e2090dc5c588f422817266ceed94dc4e9"
+    }
+  ],
+  "laneHeadroom": [
+    {
+      "lane": "current-api-chromium",
+      "baselineSeconds": 610,
+      "newGroupSeconds": 14.208561524999997,
+      "estimatedAccumulatedSeconds": 624.208561525,
+      "jobCapSeconds": 1800,
+      "estimatedHeadroomSeconds": 1175.791438475,
+      "basis": "Qualified09B4 actual wall plus measured additive CT group; estimate, not hosted09C3A observation"
+    },
+    {
+      "lane": "current-law-chromium",
+      "baselineSeconds": 556,
+      "newGroupSeconds": 19.367166406,
+      "estimatedAccumulatedSeconds": 575.367166406,
+      "jobCapSeconds": 1800,
+      "estimatedHeadroomSeconds": 1224.632833594,
+      "basis": "Qualified09B4 actual wall plus measured additive CT group; estimate, not hosted09C3A observation"
+    },
+    {
+      "lane": "palette-rp10-chromium-supplement",
+      "baselineSeconds": 728,
+      "newGroupSeconds": 118.157192068,
+      "estimatedAccumulatedSeconds": 846.157192068,
+      "jobCapSeconds": 1800,
+      "estimatedHeadroomSeconds": 953.842807932,
+      "basis": "Qualified09B4 actual wall plus measured additive CT group; estimate, not hosted09C3A observation"
+    },
+    {
+      "lane": "current-api-firefox",
+      "baselineSeconds": 700,
+      "newGroupSeconds": 16.289743702,
+      "estimatedAccumulatedSeconds": 716.289743702,
+      "jobCapSeconds": 1800,
+      "estimatedHeadroomSeconds": 1083.7102562979999,
+      "basis": "Qualified09B4 actual wall plus measured additive CT group; estimate, not hosted09C3A observation"
+    },
+    {
+      "lane": "current-law-firefox",
+      "baselineSeconds": 792,
+      "newGroupSeconds": 19.906010201999997,
+      "estimatedAccumulatedSeconds": 811.906010202,
+      "jobCapSeconds": 1800,
+      "estimatedHeadroomSeconds": 988.093989798,
+      "basis": "Qualified09B4 actual wall plus measured additive CT group; estimate, not hosted09C3A observation"
+    },
+    {
+      "lane": "palette-rp10-firefox-supplement",
+      "baselineSeconds": 1270,
+      "newGroupSeconds": 121.658415828,
+      "estimatedAccumulatedSeconds": 1391.658415828,
+      "jobCapSeconds": 1800,
+      "estimatedHeadroomSeconds": 408.341584172,
+      "basis": "Qualified09B4 actual wall plus measured additive CT group; estimate, not hosted09C3A observation"
+    }
+  ],
+  "localNodeCases": 109,
+  "localNewCases": 12,
+  "fullSuiteDuplicatedLocally": false
+}

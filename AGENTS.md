@@ -1,3 +1,10 @@
+## Royal Canvas RCV-09C3A — owner approved 2026-12-11
+
+Implemented checkpoint: docs/development/checkpoints/royal-canvas-rcv09c3a.json.109 focused Node cases,24 CT01–CT12 mounted cases and16 retained09B4/09C2 API cases pass on the same final HTML.56 active engine modules and every current observer/reference advance together; frozen09B4 and all earlier seals remain exact.105 Node files/39 workers, every test and limit remain. Royal Stewardship documentation-only parentb241bd44 is carried forward unchanged. Exact published-source full qualification remains pending.
+
+
+Owner approved the focused09C3A scope/matrix as written: update-bundle1/API0.72.0, existing tracked material/appearance/artwork updates only,4 packs/64 recipes/32 material resources/256 material comparison rows per target, CT01–CT12 and additive existing API/Law/Supplement placement. Reuse each native conflict/ownership law, one atomic theme delta/history and one shared meter; no new saved root/domain/envelope, adoption, whole-theme ownership, matching/scatter updates or later work. Preserve every test/limit,105 Node files/39 workers and frozen seals. Focused local checks, exact routing preflight, authorized feature-branch push/full qualification launch without waiting. Per standing owner instruction, reversible local work proceeds while09B4's final lane finishes; verify its exact aggregate before dependent publication and resolve any failure first. Entryf66633a8/48879070992 independently verified41/41 successful including aggregate before publication. No merge/release/deployment.
+
 ## Royal Canvas RCV-09B4 — owner approved 2026-12-11
 
 Implemented checkpoint: docs/development/checkpoints/royal-canvas-rcv09b4.json. All24 BT01–BT12 mounted cases and16 retained09B2/09B3 API cases pass on final HTML; 95 focused Node contract/gate/seal cases pass. Exact published-source full qualification remains pending.55 active modules;105 Node files/39 workers, every test/limit and frozen historical seal remain.

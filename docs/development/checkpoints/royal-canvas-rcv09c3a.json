@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "status": "Implemented;109 focused Node cases,24 CT01\u2013CT12 mounted cases and16 retained browser cases passed. Exact published-source full qualification pending.",
+  "baselineSource": "f66633a87688cd44118b290007eebb845482a6e6",
+  "integrationParent": "b241bd446d680331f92dd92ed3c00a6e206fa5e2",
+  "candidate": {
+    "sha256": "8db766f7f32478bfbda28d5f1d5e324e2090dc5c588f422817266ceed94dc4e9",
+    "bytes": 2121348
+  },
+  "formats": {
+    "schema": 12,
+    "palette": 1,
+    "canvas": 1,
+    "scatter": 1,
+    "catalogue": 1,
+    "matching": 1,
+    "maxEnvelope": 8,
+    "api": "0.72.0",
+    "theme": 2,
+    "themeUpdateBundle": 1,
+    "canvasPreset": 2,
+    "artworkPack": 2,
+    "presetUpdates": 1,
+    "artworkUpdates": 1
+  },
+  "inventoryModules": 56,
+  "retained": {
+    "nodeFiles": 105,
+    "nodeShards": 16,
+    "browserWorkers": 23,
+    "totalWorkers": 39,
+    "jobWallMinutes": 30,
+    "groupDeadlineSeconds": 900,
+    "actionSeconds": 15
+  },
+  "kind": "royal-canvas-rcv09c3a",
+  "baselineRun": 48879070992,
+  "baselineObserved": {
+    "jobs": 41,
+    "passed": 41,
+    "runConclusion": "success"
+  },
+  "scope": "docs/plans/0.4x/royal-canvas-rcv09c3a.md",
+  "report": "docs/development/reports/royal-canvas-rcv09c3a.md",
+  "contract": "docs/reference/theme-update-bundle/1/schema.json",
+  "local": {
+    "nodeCases": 109,
+    "newNodeCases": 12,
+    "browserMatrixCases": 24,
+    "retainedBrowserCases": 16,
+    "sameBuildSha256": "8db766f7f32478bfbda28d5f1d5e324e2090dc5c588f422817266ceed94dc4e9",
+    "fullSuiteDuplicatedLocally": false
+  },
+  "publication": "Authorized feature-branch completed-batch push; exact-range preflight; full hosted qualification launch without waiting. No merge/release/deployment.",
+  "deferred": [
+    "first tracked installation/adoption through coordinator",
+    "persistent whole-theme ownership",
+    "matching/scatter updates",
+    "RCV-09D",
+    "RCV-10+",
+    "GPU/optimization",
+    "individual scatter movement"
+  ]
+}

@@ -56,7 +56,7 @@
     },
     {
       "name": "preview-host.js",
-      "sha256": "645f9c16cb93016bd02521011c6613bb7ab25cbbc8c64d319d6b358563592a2f",
+      "sha256": "090585a49948051b311e762ff0e8e8a00bbd81f94b5922987377b5363175b50f",
       "bytes": 124201
     },
     {
@@ -105,6 +105,16 @@
       "bytes": 39093
     },
     {
+      "name": "world-artwork-pack.js",
+      "sha256": "c7d5886281b8c162059fe07a0db4463249ad89536772cefccc5d436e283fd166",
+      "bytes": 7852
+    },
+    {
+      "name": "world-artwork-updates.js",
+      "sha256": "ea87facaeebff81e653a18cd3689175a0740a677c4f72efa8f7934fc7ea9b634",
+      "bytes": 21509
+    },
+    {
       "name": "world-artwork.js",
       "sha256": "7891fe36700d9ab30de65b977c54ca8dc7439f0f62a8b63228f76db4a1cdd60c",
       "bytes": 13620
@@ -113,6 +123,11 @@
       "name": "world-authority.js",
       "sha256": "11bc1f1706e8b98b6317c97eef6df2b68bb04855116c8af79e6730fda36ea3b5",
       "bytes": 13007
+    },
+    {
+      "name": "world-canvas-preset.js",
+      "sha256": "c664345c0c4a360bb35307875651b80329cfd887a8279624646217c9ad435908",
+      "bytes": 9266
     },
     {
       "name": "world-canvas.js",
@@ -195,8 +210,13 @@
       "bytes": 4442
     },
     {
+      "name": "world-matching.js",
+      "sha256": "92f641b1801e8f698134a13fe7de057dd178dc55f98347319e7d8cc1215f5946",
+      "bytes": 14186
+    },
+    {
       "name": "world-palette.js",
-      "sha256": "b28fc361a4e241b2c170cec7e909bec9fe86dc161981fdaea8242f1f1d64900a",
+      "sha256": "2b66ed548746924a11d865196a6528a3f0f0c4f595a0f3d9781f00dc264b51b7",
       "bytes": 31018
     },
     {
@@ -208,6 +228,11 @@
       "name": "world-pose.js",
       "sha256": "34e8e4d84f372b3de8318b954cca4aea78204a2c0827bca31bc3fbd8cd2c0ab5",
       "bytes": 1393
+    },
+    {
+      "name": "world-preset-updates.js",
+      "sha256": "60414338e104a90fa9c54dd74c6b63cee30475a49d260f516710c3db6c094cb5",
+      "bytes": 21414
     },
     {
       "name": "world-primitives.js",
@@ -255,6 +280,11 @@
       "bytes": 9783
     },
     {
+      "name": "world-scatter-preset.js",
+      "sha256": "24d804eded729c67c3fc6c3c3327ce533c99f598c8234fa3c03147e07e67cc96",
+      "bytes": 13719
+    },
+    {
       "name": "world-scatter.js",
       "sha256": "840eecd8c73f7c40b4f81dfe09d6e4bf7236a6553dec4754510f155518e9b743",
       "bytes": 15336
@@ -263,6 +293,15 @@
       "name": "world-structure.js",
       "sha256": "8e5e3da70b63c92fddbd52f499aaca5a68a8dfa793a189ae2c1eef0a315354ca",
       "bytes": 34502
+    },
+    {
+      "name": "world-theme-updates.js",
+      "sha256": "54727cbd07b94da14ba2399d72572d278cd08c852e2d022ead52d0f220f7fbf6"
+    },
+    {
+      "name": "world-theme.js",
+      "sha256": "8825c41c43d2d9a61e40c00a8b02ffb36d743c3e59fd2235e3b0e1b82a3f4e35",
+      "bytes": 61014
     },
     {
       "name": "world-transaction-delta.js",
@@ -288,41 +327,6 @@
       "name": "world-water.js",
       "sha256": "d42be0cd629a8cc1000f1dae17c76b2b303104003ab502fa3042a08555c08d4d",
       "bytes": 64080
-    },
-    {
-      "name": "world-matching.js",
-      "sha256": "92f641b1801e8f698134a13fe7de057dd178dc55f98347319e7d8cc1215f5946",
-      "bytes": 14186
-    },
-    {
-      "name": "world-preset-updates.js",
-      "sha256": "60414338e104a90fa9c54dd74c6b63cee30475a49d260f516710c3db6c094cb5",
-      "bytes": 21414
-    },
-    {
-      "name": "world-artwork-updates.js",
-      "sha256": "ea87facaeebff81e653a18cd3689175a0740a677c4f72efa8f7934fc7ea9b634",
-      "bytes": 21509
-    },
-    {
-      "name": "world-artwork-pack.js",
-      "sha256": "c7d5886281b8c162059fe07a0db4463249ad89536772cefccc5d436e283fd166",
-      "bytes": 7852
-    },
-    {
-      "name": "world-canvas-preset.js",
-      "sha256": "c664345c0c4a360bb35307875651b80329cfd887a8279624646217c9ad435908",
-      "bytes": 9266
-    },
-    {
-      "name": "world-theme.js",
-      "sha256": "8825c41c43d2d9a61e40c00a8b02ffb36d743c3e59fd2235e3b0e1b82a3f4e35",
-      "bytes": 61014
-    },
-    {
-      "name": "world-scatter-preset.js",
-      "sha256": "24d804eded729c67c3fc6c3c3327ce533c99f598c8234fa3c03147e07e67cc96",
-      "bytes": 13719
     }
   ],
   "fluency": {

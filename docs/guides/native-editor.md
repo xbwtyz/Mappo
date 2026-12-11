@@ -1,9 +1,19 @@
 # Royal Handbook — MappoStudio native editor
 
-Development build 0.4.0-dev · Schema 12 · API 0.43.0.
-Baseline: qualified Royal Lexicon 61e56e739c3d00b592b8cae4d00b0a6b1cb8c3ad, Native Qualification [47423014261](https://github.com/xbwtyz/Mappo/actions/runs/47423014261). Not a release or deployment.
+Development build 0.4.0-dev · Schema 12 · API 0.72.0.
+Historical handbook baseline: qualified Royal Lexicon 61e56e739c3d00b592b8cae4d00b0a6b1cb8c3ad, Native Qualification [47423014261](https://github.com/xbwtyz/Mappo/actions/runs/47423014261). Not a release or deployment.
 
-[Manual inspection checklist](native-inspection.md) · [Developer API](../api/0.43.0/reference.md) · [Campaign](../plans/0.4x/royal-renovations.md)
+[Manual inspection checklist](native-inspection.md) · [Developer API](../api/0.72.0/reference.md) · [Campaign](../plans/0.4x/royal-renovations.md)
+
+## Update tracked theme parts together (RCV-09C3A)
+
+Open **Palette → Themes → Update tracked theme parts** and choose one update-bundle1 JSON file. Materials, appearance and artwork start at **Skip**. Choose **Update existing** for wanted parts; choose each material destination explicitly. Only already installed/tracked matching families with strictly newer incoming revisions qualify. A snapshot theme's appearance/artwork is not automatically enrolled; native tracked installation remains in the individual controls.
+
+Use **Focused part**, **Focused change** and **Decision** to review base/current/incoming values. Existing local recipes, appearance pins and artwork deletion choices keep their native rules. Palette Keep preserves customizations/required removed recipes; untouched base recipes can still refresh. Artwork cleanup starts off and only lists superseded unused images eligible for removal. Existing manual users, matching references and shared images remain protected.
+
+**Review selected updates → Apply updates** accepts every selected part together, with one Undo. A failed final part accepts nothing. Selected base revisions can advance even when you keep all visible local values. Matching rules and groves stay unchanged, though updated artwork can change matches or fallbacks. Cancel releases the file and preview without accepting changes. Apply or Reload a pending scatter draft first, even if its panel is closed; Close retains that draft.
+
+Keep original update files: this route provides no complete bundle export or old-pixel reset. A wrapper adds no saved theme identity, ownership or city format. Existing individual updaters and portable saves remain available.
 
 ## Combined themes with scatter settings (RCV-09B4)
 

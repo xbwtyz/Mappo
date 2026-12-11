@@ -242,9 +242,15 @@ export function nwValidateStyleCollection(value,m=nwCreateStructureMeter()){
  if(records>NW_LIMITS.entities||pixels>NW_IMAGE_LIMITS.worldPixels)nwPaletteFail('style collection allowance exhausted','RESOURCE_EXHAUSTED');
  return nwPaletteClone(value,m);
 }
-export function nwPaletteUpdate(state,libraryKey,incoming,choices,project,m=nwCreateStructureMeter()){
+// Candidate staging only. No physical admission or acceptance authority.
+function nwPaletteUpdateReferenceIndex(state,m){const refs=new Map(),visit=b=>{m.spend();if(b){const k=JSON.stringify([b.libraryKey,b.recipeKey]);refs.set(k,(refs.get(k)??0)+1);}};for(const b of state.city)visit(b);for(const r of [...state.regions,...state.objects])for(const b of r.bindings)visit(b);for(const l of state.paintLayers)for(const o of l.operations)visit(o.binding);return refs;}
+export function nwPaletteUpdateRows(state,libraryKey,incoming,m=nwCreateStructureMeter(),referenceIndex=null){nwPaletteMeter(m);nwPaletteValidatePack(incoming,m);const l=state?.libraries.find(l=>l.key===libraryKey);if(!l)nwPaletteFail('choose an installed collection');if(incoming.lineage!==l.pack.lineage||incoming.revision<=l.pack.revision)nwPaletteFail('update requires matching lineage and a newer revision');const refs=referenceIndex??nwPaletteUpdateReferenceIndex(state,m),B=new Map(l.pack.recipes.map(r=>[r.key,r])),C=new Map(nwPaletteLibraryRecipes(l).map(r=>[r.key,r])),N=new Map(incoming.recipes.map(r=>[r.key,r]));return [...new Set([...C.keys(),...N.keys()])].sort().map(key=>{m.spend();const base=B.get(key),local=C.get(key),next=N.get(key),references=refs.get(JSON.stringify([libraryKey,key]))??0,customized=!!local&&(l.installed!==true||!base||!nwPaletteEqual(nwPaletteRecipeValue(l,base),nwPaletteRecipeValue(l,local),m)),changed=!nwPaletteEqual(nwPaletteRecipeValue(l,base),nwPaletteRecipeValue({pack:incoming},next),m);return {key,base:base??null,local:local??null,incoming:next??null,references,customized,conflict:customized&&changed,change:!base&&next?'added':!next?'removed':changed?'changed':'unchanged',defaultDecision:local&&(customized||!next&&references)?'keep':'incoming'};});}
+export function nwPaletteDescribeUpdates(state,packs,m=nwCreateStructureMeter()){nwPaletteMeter(m);if(!state)return packs.map(p=>({key:p.key,targets:[]}));const refs=nwPaletteUpdateReferenceIndex(state,m);return packs.map(p=>({key:p.key,targets:state.libraries.filter(l=>{m.spend();return l.installed===true&&l.pack.lineage===p.pack.lineage&&l.pack.revision<p.pack.revision;}).map(l=>({libraryKey:l.key,name:l.pack.name,fromRevision:l.pack.revision,rows:nwPaletteUpdateRows(state,l.key,p.pack,m,refs)}))}));}
+export function nwPaletteStageUpdates(state,updates,project,m=nwCreateStructureMeter()){nwPaletteMeter(m);if(!updates.length)return {state,rows:[]};nwPaletteValidateState(state,project,m,true);const refs=nwPaletteUpdateReferenceIndex(state,m),seen=new Set(),rows=[];let next=state;for(const u of nwPaletteArray(updates,4,m,'selected updates')){nwPaletteRecord(u,['libraryKey','pack','choices'],[],m,'selected update');if(seen.has(u.libraryKey))nwPaletteFail('duplicate update target');seen.add(u.libraryKey);const p=nwPaletteUpdateCore(next,u.libraryKey,u.pack,u.choices,project,m,refs,true);next=p.state;rows.push({libraryKey:u.libraryKey,rows:p.rows});}return {state:next,rows};}
+export function nwPaletteUpdate(state,libraryKey,incoming,choices,project,m=nwCreateStructureMeter()){return nwPaletteUpdateCore(state,libraryKey,incoming,choices,project,m);}
+function nwPaletteUpdateCore(state,libraryKey,incoming,choices,project,m,referenceIndex=null,staged=false){
  // Validate the existing context and incoming bytes independently before merging.
- nwPaletteValidateState(state,project,m);
+ if(!staged)nwPaletteValidateState(state,project,m);
  nwPaletteValidatePack(incoming,m);
  nwPaletteArray(choices,NW_LIMITS.entities,m,'update choices');
  const library=state.libraries.find(row=>row.key===libraryKey);
@@ -279,7 +285,7 @@ export function nwPaletteUpdate(state,libraryKey,incoming,choices,project,m=nwCr
  }
  for(const key of new Set([...local.keys(),...nextBase.keys()])){
   m.spend();
-  const old=base.get(key),mine=local.get(key),next=nextBase.get(key),references=nwPaletteReferenceCount(state,libraryKey,key,m);
+  const old=base.get(key),mine=local.get(key),next=nextBase.get(key),references=referenceIndex?.get(JSON.stringify([libraryKey,key]))??(referenceIndex?0:nwPaletteReferenceCount(state,libraryKey,key,m));
   if(mine&&next&&mine.slot!==next.slot)nwPaletteFail('entry slot changed. Use a separate collection import');
   const customized=!!mine&&(library.installed!==true||!old||!nwPaletteEqual(nwPaletteRecipeValue(library,old),nwPaletteRecipeValue(library,mine),m));
   const changed=!nwPaletteEqual(nwPaletteRecipeValue(library,old),nwPaletteRecipeValue({pack:incoming},next),m);
@@ -307,7 +313,7 @@ export function nwPaletteUpdate(state,libraryKey,incoming,choices,project,m=nwCr
   ...(retained.length?{retained}:{}),...(resources.length?{resources}:{})};
  const libraries=state.libraries.map(row=>row.key===libraryKey?replacement:row);
  const next={...state,libraries,requiredDomains:nwPaletteStateDomains(libraries,state.paintLayers)};
- return {state:nwValidatePaletteState(next,project,m).state,rows:nwPaletteClone(rows,m)};
+ return {state:staged?next:nwValidatePaletteState(next,project,m).state,rows:nwPaletteClone(rows,m)};
 }
 export function nwPaletteRemoveLibrary(state,key,project,m=nwCreateStructureMeter()){
  nwPaletteValidateState(state,project,m);

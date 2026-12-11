@@ -49,6 +49,7 @@
     "src/native/preview-style-exchange.js",
     "src/native/preview-survey.js",
     "src/native/preview-theme-editor.js",
+    "src/native/preview-theme-update-editor.js",
     "src/native/preview-tools.js",
     "src/native/preview-transform-controls.js",
     "src/native/preview-vertices.js",
@@ -465,7 +466,19 @@
         "RCV-09B4 accepted empty sources paint later through distinct ordinary history without changing the theme transaction",
         "RCV-09B4 readonly inspection preserves pending Review and exact empty consent remains independently required",
         "RCV-09B4 bridge-only cities import full themes without zero-work matching failure",
-        "RCV-09B4 mandatory receipts reject missing matrix proofs forged identities and expanded limits"
+        "RCV-09B4 mandatory receipts reject missing matrix proofs forged identities and expanded limits",
+        "RCV-09C3A combined tracked update accepts one theme delta and restores every native base through history and portable save",
+        "RCV-09C3A closed bundle validates skipped components aliases and complete declared bounds without invoking accessors",
+        "RCV-09C3A explicit eligible targets and exact choice rows cannot adopt missing stale or duplicate family ownership",
+        "RCV-09C3A native pins local material overrides and deleted artwork remain meaningful when selected bases advance",
+        "RCV-09C3A final component failure wrong effects stale and exhausted work never accept earlier staged parts",
+        "RCV-09C3A selected subset preserves unselected families and ordinary individual updates stay available after replay",
+        "RCV-09C3A full declared file maxima stage four libraries fifty fields and32 artwork entries under unchanged accounting",
+        "RCV-09C3A 256 comparison rows qualify while257 uses the unchanged individual material updater",
+        "RCV-09C3A joint9216 records include both existing tracker charges and independent overflow is atomic",
+        "RCV-09C3A readonly API inspection preserves pending Review and generic coordinator uses one published event",
+        "RCV-09C3A inherited appearance and absent catalogue remain absent while empty ownership trackers advance",
+        "RCV-09C3A mandatory receipts reject incomplete matrices foreign identities fabricated scales and relaxed limits"
       ],
       "deferred": []
     },

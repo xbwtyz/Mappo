@@ -1,5 +1,10 @@
 # API 0.67.0 — RCV-09C1
 
+## 0.72.0 — RCV-09C3A tracked theme-part coordination
+
+Adds world.getThemeUpdateContract(), world.inspectThemeUpdate({text}), edit.previewThemeUpdate({text,selection,expectedRevision}) and generic theme-update-bundle. Update-bundle1 wraps up to4 Palette1 files, canvas-preset2 and artwork-pack2; each starts Skip, uses explicit existing family targets and its unchanged conflict law. One atomic Apply/history event updates selected native sections and bases. No saved wrapper, first install/adoption, whole-theme ownership, matching/scatter updater, envelope or capacity change. Existing individual routes retain their limits; the coordinator limits material comparisons to256 rows/library. Complete versioned manifest/reference/quickstart/integration retained.
+
+
 ## 0.71.0 — RCV-09B4 combined themes with scatter settings
 
 Existing theme methods support theme1 and theme2. `getThemeContract` retains its v1 top-level fields and adds supportedFormatVersions/versions. Theme2 inspection adds profile rows, explicit Skip selections and eligible decorative definitions. Versioned theme selection adds scoped bindings and Add empty source; Review exposes additive themeImpact.scatter. Export selects theme2 only when accepted source settings are selected. One atomic theme history event adds empty ordinary sources; painting remains a separate edit. No new method, generic operation, saved root/domain, tracker, envelope or capacity change. Complete reference, manifest, quickstart and integration guides are retained for this version.

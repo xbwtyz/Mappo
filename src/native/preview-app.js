@@ -1635,7 +1635,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(selectedIds.length>1&&!['group-translate','group-retire'].includes(request.operation))inspect(null);
   clearReview();
   try{
-   if(request.operation==='theme-import'){const {operation,...q}=request;review=host.previewThemeImport(q);el('nw-apply').disabled=false;el('nw-cancel').disabled=false;el('nw-preview-label').textContent='REVIEW — combined theme';paint();status('Review selected theme parts, then Apply or Cancel');return review;}
+   if(request.operation==='theme-import'||request.operation==='theme-update-bundle'){const {operation,...q}=request;review=operation==='theme-import'?host.previewThemeImport(q):host.previewThemeUpdate(q);el('nw-apply').disabled=false;el('nw-cancel').disabled=false;el('nw-preview-label').textContent='REVIEW — combined theme';paint();status('Review selected theme parts, then Apply or Cancel');return review;}
    if(request.operation?.startsWith('artwork-update-')){const {operation,...q}=request;review=q.action==='untrack'?host.previewArtworkTracking(q):host.previewArtworkUpdate(q);el('nw-apply').disabled=false;el('nw-cancel').disabled=false;el('nw-preview-label').textContent='REVIEW — tracked artwork update';paint();status('Review artwork choices, affected users and cleanup, then Apply or Cancel');return review;}
    if(request.operation?.startsWith('canvas-preset-')){const {operation,...q}=request;review=['install','update'].includes(q.action)?host.previewCanvasPresetUpdate(q):host.previewCanvasPresetTracking(q);el('nw-apply').disabled=false;el('nw-cancel').disabled=false;el('nw-preview-label').textContent='REVIEW — tracked appearance preset';paint();status('Review preset fields and tracking, then Apply or Cancel');return review;}
    if(request.operation==='artwork-matching-edit'){const {operation,...q}=request;review=host.previewArtworkMatching(q);el('nw-apply').disabled=false;el('nw-cancel').disabled=false;el('nw-preview-label').textContent='REVIEW — automatic matching; physical city unchanged';paint();status('Review matching, then Apply or Cancel');return review;}
@@ -2128,7 +2128,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    clearReview();
    if(reviewIntentOperation==='artwork-matching-edit'){show(result,true);status('Automatic matching applied');}
    else if(reviewIntentOperation==='artwork-catalogue-edit'){show(result,true);status('Artwork catalogue applied');}
-   else if(reviewIntentOperation==='theme-import'){show(result,true);status('Combined theme applied');}
+   else if(reviewIntentOperation==='theme-import'||reviewIntentOperation==='theme-update-bundle'){show(result,true);status(reviewIntentOperation==='theme-import'?'Combined theme applied':'Tracked theme parts updated');}
    else if(reviewIntentOperation?.startsWith('artwork-update-')){show(result,true);status('Tracked artwork change applied');}
    else if(reviewIntentOperation?.startsWith('canvas-preset-')){show(result,true);status('Tracked appearance preset applied');}
    else if(reviewIntentOperation==='canvas-appearance-edit'){show(result,true);status('Saved appearance applied');}
