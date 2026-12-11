@@ -36,6 +36,7 @@
     "src/native/preview-matching.js",
     "src/native/preview-palette.js",
     "src/native/preview-preferences.js",
+    "src/native/preview-preset-updates-editor.js",
     "src/native/preview-renderer.js",
     "src/native/preview-road-controls.js",
     "src/native/preview-scatter-editor.js",
@@ -413,7 +414,13 @@
         "RCV-09B1 preset acceptance uses existing canvas transaction with exact physical data one history and portable replay",
         "RCV-09B1 preset export whitelist omits all region object and unrelated city state",
         "RCV-09B1 preset actions preserve the shared native preparation meter and closed field bounds",
-        "RCV-09B1 mandatory preset receipts reject omitted proofs foreign identity changed budgets and incomplete scale lifecycle evidence"
+        "RCV-09B1 mandatory preset receipts reject omitted proofs foreign identity changed budgets and incomplete scale lifecycle evidence",
+        "RCV-09C1 tracked preset identity, three-way local pins, deletion and zero ownership are exact",
+        "RCV-09C1 local absence, reset, untrack and scoped edits share atomic history and exact charges",
+        "RCV-09C1 hostile grammar, lineage, revision, consent and stale state refuse atomically",
+        "RCV-09C1 schemas, exact coupled history charge and literal ownership closure match the approved contracts",
+        "RCV-09C1 mandatory receipts reject missing false reordered foreign and fabricated budget evidence",
+        "RCV-09C1 untracking derives every remaining envelope capability after local absence"
       ],
       "deferred": []
     },

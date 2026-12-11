@@ -83,6 +83,7 @@ export function nwHistoryStorage(entries,m,exhaustive=false){
  nwHistoryBytesCheck(m);const chunks=new Set(),buffers=new Set(),scribes=new Set(),manifests=new Set(),storageKeys=new Set();let total=0,manifestBytes=0,chunkBytes=0,rawBytes=0,scribeBytes=0;
  for(const entry of entries){
   m.spend();
+  if(entry.presetEdit){if(!Number.isSafeInteger(entry.bytes)||entry.bytes<0)nwHistoryBytesFail();rawBytes+=entry.bytes;total+=entry.bytes;continue;}
   if(entry.matchingBytes){m.spend();if(!Number.isSafeInteger(entry.matchingBytes)||entry.matchingBytes<0)nwHistoryBytesFail();rawBytes+=entry.matchingBytes;total+=entry.matchingBytes;}
   if(entry.matchingEdit){if(!Number.isSafeInteger(entry.bytes)||entry.bytes<0)nwHistoryBytesFail();rawBytes+=entry.bytes;total+=entry.bytes;continue;}
   if(entry.artworkBytes){m.spend();if(!Number.isSafeInteger(entry.artworkBytes)||entry.artworkBytes<0)nwHistoryBytesFail();rawBytes+=entry.artworkBytes;total+=entry.artworkBytes;}

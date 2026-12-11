@@ -1,0 +1,234 @@
+{
+  "kind": "rcv09c1-review-examples-not-a-city-save",
+  "baseFileV2": {
+    "format": "mappo-canvas-preset",
+    "formatVersion": 2,
+    "requiredDomains": [
+      "mappo.canvas-preset/2",
+      "mappo.canvas-appearance/1"
+    ],
+    "lineage": "11111111111111111111111111111111",
+    "revision": 1,
+    "name": "Slate Daylight",
+    "metadata": {
+      "author": "Example creator",
+      "description": "Review fixture; no runtime qualification.",
+      "license": ""
+    },
+    "defaults": {
+      "roof": {
+        "material": "slate"
+      },
+      "lighting": {
+        "intensity": 0.6,
+        "shadows": true
+      }
+    }
+  },
+  "incomingFileV2": {
+    "format": "mappo-canvas-preset",
+    "formatVersion": 2,
+    "requiredDomains": [
+      "mappo.canvas-preset/2",
+      "mappo.canvas-appearance/1"
+    ],
+    "lineage": "11111111111111111111111111111111",
+    "revision": 2,
+    "name": "Slate Daylight",
+    "metadata": {
+      "author": "Example creator",
+      "description": "Review fixture; no runtime qualification.",
+      "license": ""
+    },
+    "defaults": {
+      "roof": {
+        "material": "tile"
+      },
+      "lighting": {
+        "intensity": 0.8,
+        "shadows": false
+      }
+    }
+  },
+  "currentCanvas": {
+    "format": "mappo-canvas-state",
+    "formatVersion": 1,
+    "requiredDomains": [
+      "mappo.canvas-appearance/1"
+    ],
+    "defaults": {
+      "roof": {
+        "material": "slate"
+      },
+      "lighting": {
+        "intensity": 0.2,
+        "shadows": true
+      }
+    },
+    "regions": [],
+    "objects": []
+  },
+  "savedTrackingState": {
+    "format": "mappo-canvas-preset-updates",
+    "formatVersion": 1,
+    "requiredDomains": [
+      "mappo.canvas-preset-updates/1"
+    ],
+    "installation": {
+      "base": {
+        "format": "mappo-canvas-preset",
+        "formatVersion": 2,
+        "requiredDomains": [
+          "mappo.canvas-preset/2",
+          "mappo.canvas-appearance/1"
+        ],
+        "lineage": "11111111111111111111111111111111",
+        "revision": 1,
+        "name": "Slate Daylight",
+        "metadata": {
+          "author": "Example creator",
+          "description": "Review fixture; no runtime qualification.",
+          "license": ""
+        },
+        "defaults": {
+          "roof": {
+            "material": "slate"
+          },
+          "lighting": {
+            "intensity": 0.6,
+            "shadows": true
+          }
+        }
+      },
+      "fields": [
+        {
+          "path": [
+            "lighting",
+            "intensity"
+          ],
+          "pinned": false
+        },
+        {
+          "path": [
+            "lighting",
+            "shadows"
+          ],
+          "pinned": false
+        },
+        {
+          "path": [
+            "roof",
+            "material"
+          ],
+          "pinned": true
+        }
+      ]
+    }
+  },
+  "expectedDefaultChoices": [
+    {
+      "path": [
+        "roof",
+        "material"
+      ],
+      "decision": "keep-local",
+      "reason": "Pinned even though equal to old base"
+    },
+    {
+      "path": [
+        "lighting",
+        "intensity"
+      ],
+      "decision": "keep-local",
+      "reason": "Local value differs from base"
+    },
+    {
+      "path": [
+        "lighting",
+        "shadows"
+      ],
+      "decision": "use-incoming",
+      "reason": "Unpinned and equal to old base"
+    }
+  ],
+  "expectedCanvasAfterUpdate": {
+    "format": "mappo-canvas-state",
+    "formatVersion": 1,
+    "requiredDomains": [
+      "mappo.canvas-appearance/1"
+    ],
+    "defaults": {
+      "roof": {
+        "material": "slate"
+      },
+      "lighting": {
+        "intensity": 0.2,
+        "shadows": false
+      }
+    },
+    "regions": [],
+    "objects": []
+  },
+  "expectedTrackingAfterUpdate": {
+    "format": "mappo-canvas-preset-updates",
+    "formatVersion": 1,
+    "requiredDomains": [
+      "mappo.canvas-preset-updates/1"
+    ],
+    "installation": {
+      "base": {
+        "format": "mappo-canvas-preset",
+        "formatVersion": 2,
+        "requiredDomains": [
+          "mappo.canvas-preset/2",
+          "mappo.canvas-appearance/1"
+        ],
+        "lineage": "11111111111111111111111111111111",
+        "revision": 2,
+        "name": "Slate Daylight",
+        "metadata": {
+          "author": "Example creator",
+          "description": "Review fixture; no runtime qualification.",
+          "license": ""
+        },
+        "defaults": {
+          "roof": {
+            "material": "tile"
+          },
+          "lighting": {
+            "intensity": 0.8,
+            "shadows": false
+          }
+        }
+      },
+      "fields": [
+        {
+          "path": [
+            "lighting",
+            "intensity"
+          ],
+          "pinned": true
+        },
+        {
+          "path": [
+            "lighting",
+            "shadows"
+          ],
+          "pinned": false
+        },
+        {
+          "path": [
+            "roof",
+            "material"
+          ],
+          "pinned": true
+        }
+      ]
+    }
+  },
+  "accounting": {
+    "baseLeaves": 3,
+    "ownedRows": 3,
+    "trackingRecords": 8
+  }
+}

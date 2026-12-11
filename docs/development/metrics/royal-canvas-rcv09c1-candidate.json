@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv09c1-prepared-candidate",
+  "status": "Implemented; all focused local checks passed. Exact published-source hosted qualification pending.",
+  "baselineSource": "c88a3f044803f41a78a2c934f05a1b4b3cbe45c9",
+  "baselineSha256": "6465f7b04082139fa8033b650f7c5fb1efc3605be9b95cb67bd1be8ad7edd598",
+  "candidate": {
+    "sha256": "4dfc9d163c37f5bf8b86b283c7c45f6115f0bbbfd82cd7c3fb0a35acd8b6d998",
+    "bytes": 1901033
+  },
+  "reference": {
+    "path": "artifacts/royal-canvas-rcv09c1/seal/rp10-render-reference.html",
+    "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+    "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+    "htmlSha256": "f70548bb6ff99a3b0313eac43f827e6b6810a3e0ce2fe34502bcc17cd43fc433",
+    "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+  },
+  "formats": {
+    "schema": 12,
+    "palette": 1,
+    "scatter": 1,
+    "canvas": 1,
+    "catalogue": 1,
+    "matching": 1,
+    "maxEnvelope": 7,
+    "api": "0.67.0",
+    "artworkPack": 1,
+    "canvasPreset": 2,
+    "presetUpdates": 1
+  },
+  "inventoryModules": 50,
+  "retained": {
+    "nodeFiles": 105,
+    "nodeShards": 16,
+    "browserWorkers": 23,
+    "totalWorkers": 39,
+    "jobWallMinutes": 30,
+    "groupDeadlineSeconds": 900,
+    "actionSeconds": 15
+  },
+  "authority": "Owner approved09C1/U01–U12 only; later artwork/theme/scatter work remains deferred.",
+  "focusedBrowser": [
+    {
+      "engine": "chromium",
+      "group": "api",
+      "elapsedMs": 15094.947220999999,
+      "rows": 4,
+      "producerSha256": "03a6325e16cbc6d42dc7c35cbb12f58dce16259a52752b5db53846f1153b6809",
+      "sha256": "4dfc9d163c37f5bf8b86b283c7c45f6115f0bbbfd82cd7c3fb0a35acd8b6d998"
+    },
+    {
+      "engine": "chromium",
+      "group": "law",
+      "elapsedMs": 20118.538669,
+      "rows": 4,
+      "producerSha256": "03a6325e16cbc6d42dc7c35cbb12f58dce16259a52752b5db53846f1153b6809",
+      "sha256": "4dfc9d163c37f5bf8b86b283c7c45f6115f0bbbfd82cd7c3fb0a35acd8b6d998"
+    },
+    {
+      "engine": "chromium",
+      "group": "supplement",
+      "elapsedMs": 89389.114367,
+      "rows": 4,
+      "producerSha256": "03a6325e16cbc6d42dc7c35cbb12f58dce16259a52752b5db53846f1153b6809",
+      "sha256": "4dfc9d163c37f5bf8b86b283c7c45f6115f0bbbfd82cd7c3fb0a35acd8b6d998",
+      "scales": [
+        {
+          "count": 100,
+          "actualBuildings": 100,
+          "elapsedMs": 4503.626111999998,
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 4862,
+            "remaining": 1995138
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 149115,
+            "remaining": 3850885
+          },
+          "physicalMove": true,
+          "exactReplay": true
+        },
+        {
+          "count": 1000,
+          "actualBuildings": 1000,
+          "elapsedMs": 17093.941483,
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 12046,
+            "remaining": 1987954
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 1441086,
+            "remaining": 2558914
+          },
+          "physicalMove": true,
+          "exactReplay": true
+        },
+        {
+          "count": 2048,
+          "actualBuildings": 2048,
+          "elapsedMs": 37634.352919,
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 20430,
+            "remaining": 1979570
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 2948331,
+            "remaining": 1051669
+          },
+          "physicalMove": true,
+          "exactReplay": true
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "group": "api",
+      "elapsedMs": 15560.096637999999,
+      "rows": 4,
+      "producerSha256": "03a6325e16cbc6d42dc7c35cbb12f58dce16259a52752b5db53846f1153b6809",
+      "sha256": "4dfc9d163c37f5bf8b86b283c7c45f6115f0bbbfd82cd7c3fb0a35acd8b6d998"
+    },
+    {
+      "engine": "firefox",
+      "group": "law",
+      "elapsedMs": 24715.548775,
+      "rows": 4,
+      "producerSha256": "03a6325e16cbc6d42dc7c35cbb12f58dce16259a52752b5db53846f1153b6809",
+      "sha256": "4dfc9d163c37f5bf8b86b283c7c45f6115f0bbbfd82cd7c3fb0a35acd8b6d998"
+    },
+    {
+      "engine": "firefox",
+      "group": "supplement",
+      "elapsedMs": 90218.089337,
+      "rows": 4,
+      "producerSha256": "03a6325e16cbc6d42dc7c35cbb12f58dce16259a52752b5db53846f1153b6809",
+      "sha256": "4dfc9d163c37f5bf8b86b283c7c45f6115f0bbbfd82cd7c3fb0a35acd8b6d998",
+      "scales": [
+        {
+          "count": 100,
+          "actualBuildings": 100,
+          "elapsedMs": 5244.565858999998,
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 4855,
+            "remaining": 1995145
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 150555,
+            "remaining": 3849445
+          },
+          "physicalMove": true,
+          "exactReplay": true
+        },
+        {
+          "count": 1000,
+          "actualBuildings": 1000,
+          "elapsedMs": 20626.922553,
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 12039,
+            "remaining": 1987961
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 1457481,
+            "remaining": 2542519
+          },
+          "physicalMove": true,
+          "exactReplay": true
+        },
+        {
+          "count": 2048,
+          "actualBuildings": 2048,
+          "elapsedMs": 34821.040356000005,
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 20423,
+            "remaining": 1979577
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 2988883,
+            "remaining": 1011117
+          },
+          "physicalMove": true,
+          "exactReplay": true
+        }
+      ]
+    }
+  ],
+  "baselineLaneSeconds": [
+    {
+      "name": "Successor scout offline browser witnesses (current-law-firefox)",
+      "seconds": 589
+    },
+    {
+      "name": "Successor scout offline browser witnesses (current-api-firefox)",
+      "seconds": 683
+    },
+    {
+      "name": "Successor scout offline browser witnesses (current-api-chromium)",
+      "seconds": 765
+    },
+    {
+      "name": "Successor scout offline browser witnesses (current-law-chromium)",
+      "seconds": 648
+    },
+    {
+      "name": "Successor scout offline browser witnesses (palette-rp10-chromium-supplement)",
+      "seconds": 633
+    },
+    {
+      "name": "Successor scout offline browser witnesses (palette-rp10-firefox-supplement)",
+      "seconds": 536
+    }
+  ]
+}

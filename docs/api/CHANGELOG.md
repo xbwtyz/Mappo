@@ -1,3 +1,7 @@
+# API 0.67.0 — RCV-09C1
+
+Adds four tracked-preset contract/inspection/update/tracking methods, four generic operations and optional Snapshot.presetUpdates/Review.presetImpact. Envelope7 carries one installed preset2 base and up to50 owned paths; actual city-default edits derive pins atomically. All earlier methods/formats and limits are preserved.
+
 # API0.66.0 — RCV08D
 
 Adds matching1 contracts, read-only inspection/explanation and reviewed matching edits. Portable matching requires envelope6; existing catalogue1 and all prior methods/limits remain. Exact source qualification pending.

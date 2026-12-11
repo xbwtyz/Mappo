@@ -1,3 +1,4 @@
+import {nwPresetCombinedSummary} from './engine/world-preset-updates.js';
 import {nwEmptyArtwork,nwArtworkStructural,nwCanonicalArtwork,nwValidateArtwork} from './engine/world-artwork.js';
 import {nwValidateMatching} from './engine/world-matching.js';
 import {nwCreateStructureMeter,nwIsNativeWorkMeter,nwValidateImagery,NW_IMAGE_LIMITS} from './engine/world-structure.js';
@@ -25,5 +26,5 @@ export function nwPrepareArtworkPack(text,document,m=nwCreateStructureMeter()){
  nwPackMeter(m);const {pack,summary}=nwReadArtworkPack(text,m),base=document.artwork??nwEmptyArtwork(),keys=new Set();for(const row of [...base.entries,...base.resources]){m.spend();keys.add(row.key);}let serial=0;const fresh=prefix=>{let k;do{m.spend();k=prefix+'-'+(++serial);}while(keys.has(k));keys.add(k);return k;},mapping=new Map(),entryMap=[];
  const resources=pack.resources.map(r=>{m.spend();const k=fresh('resource');mapping.set(r.key,k);return {key:k,imagery:r.imagery};}),entries=pack.entries.map(e=>{m.spend();const key=fresh('artwork');entryMap.push({source:e.key,destination:key});return {...e,key,resourceKey:mapping.get(e.resourceKey)};});
  const state=nwCanonicalArtwork({...base,resources:[...base.resources,...resources],entries:[...base.entries,...entries]},m),result=document.matching?nwValidateMatching(document.matching,document.project,m,state,document.palette??null,document.scatter??null,document.canvas??null):nwValidateArtwork(state,document.project,m,document.palette??null,document.scatter??null,document.canvas??null),before=nwEncodeCityPaletteValue(document.artwork??null,m),after=nwEncodeCityPaletteValue(state,m);
- return {pack,state,entryMap,summary:{...summary,totalDecodedPixels:result.summary.totalDecodedPixels,combinedRecords:result.summary.combinedRecords,catalogueBytes:after.length,historyBytes:before.length+after.length,work:m.snapshot()}};
+ return {pack,state,entryMap,summary:{...summary,totalDecodedPixels:result.summary.totalDecodedPixels,combinedRecords:nwPresetCombinedSummary({...document,artwork:state},m,result.summary).combinedRecords,catalogueBytes:after.length,historyBytes:before.length+after.length,work:m.snapshot()}};
 }
