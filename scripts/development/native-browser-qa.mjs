@@ -1,3 +1,4 @@
+import {openReplacingCity,clickReplacingCity} from './native-replacement-actions.mjs';
 import {qualifyQuickeningBrowser} from './royal-memory-baseline.mjs';
 import {unitedCityFixture,withUnitedAdmissionGrid,assertUnitedRoadNetwork} from './royal-connected-fixture.mjs';
 import {nwAreaHandleLayout,nwAxisScaleGrip,nwLocalScaleLayout} from '../../src/native/preview-handles.js';
@@ -414,17 +415,17 @@ for(const engine of engines){
   await get('nw-preview').click();assert.equal(await get('nw-status').getAttribute('data-error'),'true');
   assert.equal(await get('nw-apply').isDisabled(),true);assert.equal(await get('nw-revision').textContent(),String(committedDrag.revision+1));
   await page.screenshot({path:new URL(engine.name()+'-transformation.png',dir).pathname});
-  await get('nw-preset').selectOption('large');await get('nw-generate').click();
+  await get('nw-preset').selectOption('large');await clickReplacingCity(get('nw-generate'));
   assert.match(await get('nw-counts').textContent(),/14 roads · 48 buildings/);
   assert.notEqual(await get('nw-identity').textContent(),original);
   assert.equal(await get('nw-selected-id').textContent(),'');assert(await get('nw-undo').isDisabled());assert(await get('nw-redo').isDisabled());
-  await get('nw-open').setInputFiles({name:'native.mappo.json',mimeType:'application/json',buffer:saved});
+  await openReplacingCity(get('nw-open'),{name:'native.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   assert.equal(await get('nw-identity').textContent(),original);
   assert.match(await get('nw-counts').textContent(),/24 buildings/);
   const revision=await get('nw-revision').textContent();
   assert(await page.evaluate(()=>{try{window.Mappo.world.reset({replace:false});return false;}catch(e){return e.diagnostic?.code==='CONSENT_REQUIRED';}}));
-  await get('nw-open').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"format":1,"format":2}')});
+  await openReplacingCity(get('nw-open'),{name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"format":1,"format":2}')});
   await page.waitForFunction(()=>document.getElementById('nw-status').dataset.error==='true');
   assert.equal(await get('nw-revision').textContent(),revision);assert.equal(await get('nw-identity').textContent(),original);
   // Native land lifecycle, real controls and archive with monotone allocation.
@@ -447,7 +448,7 @@ for(const engine of engines){
   assert.equal(landDoc.project.world.entities.filter(e=>e.kind==='parcel').length,26);
   assert.deepEqual(landDoc.project.world.entities.filter(e=>e.kind!=='parcel'),d.project.world.entities.filter(e=>e.kind!=='parcel'));
   await page.screenshot({path:new URL(engine.name()+'-land-liberation.png',dir).pathname});
-  await get('nw-open').setInputFiles({name:'land.mappo.json',mimeType:'application/json',buffer:landBytes});
+  await openReplacingCity(get('nw-open'),{name:'land.mappo.json',mimeType:'application/json',buffer:landBytes});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   assert.match(await get('nw-counts').textContent(),/26 parcels/);assert(await get('nw-undo').isDisabled());
   // Manual parcel demolition and exact restoration, no effect on buildings.
@@ -469,7 +470,7 @@ for(const engine of engines){
   const allocator=cw.allocation.namespaces[0],targetId='e:'+allocator.namespace+':'+(++allocator.highWater);
   const target=structuredClone(obstacle);target.id=targetId;target.origin='authored';
   target.geometry.transform.y+=30;target.payload.functionalClass='decorative';target.payload.ports=[];cw.entities.push(target);
-  await get('nw-open').setInputFiles({name:'clearance.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(collisionDoc))});
+  await openReplacingCity(get('nw-open'),{name:'clearance.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(collisionDoc))});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   await chooseEntity(targetId);await get('nw-dx').fill('0');await get('nw-dy').fill('-30');
   await get('nw-preview').click();assert.equal(await get('nw-status').getAttribute('data-error'),'true');
@@ -490,7 +491,7 @@ for(const engine of engines){
   await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/24 buildings/);
   // A lateral building move normally leaves a diagonal invalid terminal.
   // Freedom of Access keeps its identity and finds a new perpendicular station.
-  await get('nw-open').setInputFiles({name:'access.mappo.json',mimeType:'application/json',buffer:saved});
+  await openReplacingCity(get('nw-open'),{name:'access.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   await chooseEntity(building.id);await get('nw-dx').fill('1');await get('nw-dy').fill('0');
   await get('nw-adaptive').uncheck();await get('nw-preview').click();
@@ -526,7 +527,7 @@ for(const engine of engines){
   assert(policyDoc.project.world.policies.locks.some(l=>l.targetId===building.id&&l.aspect==='pose'));
   await get('nw-undo').click();assert.match(await get('nw-policy-result').textContent(),/Eligible/);
   await get('nw-redo').click();assert.match(await get('nw-policy-result').textContent(),/Denied/);
-  await get('nw-open').setInputFiles({name:'policy.mappo.json',mimeType:'application/json',buffer:policyBytes});
+  await openReplacingCity(get('nw-open'),{name:'policy.mappo.json',mimeType:'application/json',buffer:policyBytes});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   await chooseEntity(building.id);assert.match(await get('nw-policy-result').textContent(),/Denied/);
   await get('nw-policy-enabled').uncheck();await get('nw-policy-lock').click();await get('nw-apply').click();
@@ -534,7 +535,7 @@ for(const engine of engines){
   await page.screenshot({path:new URL(engine.name()+'-royal-authority.png',dir).pathname});
   // Combined case: two occupied buildings on the same side of the same
   // road. Exact move onto the neighbor requires clearance AND station repair.
-  await get('nw-open').setInputFiles({name:'unified.mappo.json',mimeType:'application/json',buffer:saved});
+  await openReplacingCity(get('nw-open'),{name:'unified.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   const uw=d.project.world,ub=uw.entities.filter(e=>e.kind==='building'&&e.geometry.transform.y>0);
   const routeFor=b=>{const binding=uw.relations.find(r=>r.kind==='access-binding'&&r.sourceId===b.id),path=uw.entities.find(e=>e.id===binding.targetId),connection=uw.relations.find(r=>r.kind==='connection'&&r.sourceId===path.id);return {path,connection};};
@@ -558,7 +559,7 @@ for(const engine of engines){
   await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/23 buildings/);
   // Road Liberation: exercise mounted coordinated road move using a fresh
   // small city, with no clearance opt-in. Shared junctions move exactly.
-  await get('nw-preset').selectOption('small');await get('nw-generate').click();
+  await get('nw-preset').selectOption('small');await clickReplacingCity(get('nw-generate'));
   const roadBaseDownload=page.waitForEvent('download');await get('nw-save').click();
   const roadBase=JSON.parse((await readFile(await (await roadBaseDownload).path())).toString()).project;
   const rw=roadBase.world,rc=rw.relations.find(e=>e.kind==='connection'),rr=rw.entities.find(e=>e.id===rc.targetId);
@@ -581,7 +582,7 @@ for(const engine of engines){
   await page.screenshot({path:new URL(engine.name()+'-road-liberation.png',dir).pathname});
   // The shared junction moves along its axis, extending one provider
   // while shrinking the neighboring provider past two fixed entrances.
-  await get('nw-preset').selectOption('small');await get('nw-generate').click();
+  await get('nw-preset').selectOption('small');await clickReplacingCity(get('nw-generate'));
   const reassignBaseDownload=page.waitForEvent('download');await get('nw-save').click();
   const reassignBase=JSON.parse((await readFile(await (await reassignBaseDownload).path())).toString()).project;
   const aw=reassignBase.world,ac=aw.relations.find(e=>e.kind==='connection'),ar=aw.entities.find(e=>e.id===ac.targetId);
@@ -605,7 +606,7 @@ for(const engine of engines){
   const wreck=ww.entities.find(e=>e.kind==='building'&&e.geometry.transform.y>0),wb=ww.relations.find(e=>e.kind==='access-binding'&&e.sourceId===wreck.id);
   const wp=ww.entities.find(e=>e.id===wb.targetId),wc=ww.relations.find(e=>e.kind==='connection'&&e.sourceId===wp.id);
   wreck.geometry.transform.y=4.5;wp.geometry.points[0].y=4.5;
-  await get('nw-open').setInputFiles({name:'road-clearance.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(wreckDoc))});
+  await openReplacingCity(get('nw-open'),{name:'road-clearance.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(wreckDoc))});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   await chooseEntity(wc.targetId);await get('nw-unified').check();await get('nw-adaptive').uncheck();
   await get('nw-dx').fill('0');await get('nw-dy').fill('2');await get('nw-preview').click();
@@ -625,7 +626,7 @@ for(const engine of engines){
   await get('nw-redo').click();assert.equal(await get('nw-status').textContent(),'Native edit redone');
   await page.screenshot({path:new URL(engine.name()+'-road-clearance.png',dir).pathname});
   // Optional replacement uses the same original obstruction fixture.
-  await get('nw-open').setInputFiles({name:'road-reconstruction.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(wreckDoc))});
+  await openReplacingCity(get('nw-open'),{name:'road-reconstruction.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(wreckDoc))});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   await chooseEntity(wc.targetId);await get('nw-unified').check();await get('nw-adaptive').check();await get('nw-reconstruct').check();
   await get('nw-dx').fill('0');await get('nw-dy').fill('2');await get('nw-preview').click();
@@ -666,7 +667,7 @@ for(const engine of engines){
   await get('nw-undo').click();assert.equal(await get('nw-status').textContent(),'Native edit undone');
   await page.screenshot({path:new URL(engine.name()+'-reconstructed-lifecycle.png',dir).pathname});
   // Warm facts are runtime-only; repeated exact previews reuse pure inputs.
-  await get('nw-open').setInputFiles({name:'foreknowledge.mappo.json',mimeType:'application/json',buffer:saved});
+  await openReplacingCity(get('nw-open'),{name:'foreknowledge.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   const fp=d.project.world.entities.find(e=>e.kind==='parcel');
   await chooseEntity(fp.id);await get('nw-unified').check();await get('nw-dx').fill('1');await get('nw-dy').fill('0');
@@ -681,7 +682,7 @@ for(const engine of engines){
   assert.deepEqual(Object.keys(rf.project.world).sort(),Object.keys(d.project.world).sort());
   await page.screenshot({path:new URL(engine.name()+'-royal-foreknowledge.png',dir).pathname});
   // Road Dominion: use two existing far-right junctions of the medium city.
-  await get('nw-open').setInputFiles({name:'road-dominion.mappo.json',mimeType:'application/json',buffer:saved});
+  await openReplacingCity(get('nw-open'),{name:'road-dominion.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   const dominion=d.project.world,ends=dominion.entities.filter(e=>e.kind==='junction'&&e.geometry.position.x===144).sort((a,b)=>a.geometry.position.y-b.geometry.position.y);
   assert.equal(ends.length,2);
@@ -797,7 +798,7 @@ for(const engine of engines){
    await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),base.project);
    await get('nw-redo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),after.project);
    const download=page.waitForEvent('download');await get('nw-save').click();
-   const archive=await readFile(await (await download).path());await get('nw-open').setInputFiles({name:'unification-roundtrip.mappo.json',mimeType:'application/json',buffer:archive});
+   const archive=await readFile(await (await download).path());await openReplacingCity(get('nw-open'),{name:'unification-roundtrip.mappo.json',mimeType:'application/json',buffer:archive});
    await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
    const reopened=await page.evaluate(()=>window.Mappo.world.getSnapshot().project);
    assert.deepEqual(nwCanonicalWorldBytes(reopened),nwCanonicalWorldBytes(after.project));
@@ -852,7 +853,7 @@ for(const engine of engines){
    assert.deepEqual(undone.project.world.entities,old.entities);assert.deepEqual(undone.project.world.relations,old.relations);
    await get('nw-redo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),after.project);
    const download=page.waitForEvent('download');await get('nw-save').click();
-   const archive=await readFile(await (await download).path());await get('nw-open').setInputFiles({name:'crossroads-roundtrip.mappo.json',mimeType:'application/json',buffer:archive});
+   const archive=await readFile(await (await download).path());await openReplacingCity(get('nw-open'),{name:'crossroads-roundtrip.mappo.json',mimeType:'application/json',buffer:archive});
    await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
    // Archive encoding canonicalizes entity/relation inventories; compare
    // complete validated canonical bytes, not insertion-order arrays.
@@ -892,7 +893,7 @@ for(const engine of engines){
    const calibration=await captureCameraFrame(),cr=calibration.rect,px=Math.round(cr.x+cr.width/2),py=Math.round(cr.y+cr.height/2),zoom=8;
    const centered=await readCameraArchive();centered.workspace.view={camera:{x:220-(px-cr.x-cr.width/2)/zoom,y:200+(py-cr.y-cr.height/2)/zoom,zoom},fitOnLoad:false};
    const centeredBytes=nwCanonicalWorldBytes(centered.project);
-   await get('nw-open').setInputFiles({name:'exact-midpoint.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(centered))});
+   await openReplacingCity(get('nw-open'),{name:'exact-midpoint.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(centered))});
    await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
    const straight=await page.evaluate(()=>window.Mappo.world.getSnapshot()),straightHistory=await page.evaluate(()=>window.Mappo.edit.history());
    assert.deepEqual(nwCanonicalWorldBytes(straight.project),centeredBytes);await chooseEntity(targetId);
@@ -999,7 +1000,7 @@ for(const engine of engines){
    await page.mouse.click(p.x,p.y);await get('nw-map').focus();await page.keyboard.press('Delete');assert.equal(await get('nw-effects').textContent(),effectsText(insertReview));await applyKey();
    canonical((await snapshot()).project,dragged.project);
    const save=page.waitForEvent('download');await get('nw-save').click();const archive=await readFile(await (await save).path());
-   await get('nw-open').setInputFiles({name:'c2c-roundtrip.mappo.json',mimeType:'application/json',buffer:archive});
+   await openReplacingCity(get('nw-open'),{name:'c2c-roundtrip.mappo.json',mimeType:'application/json',buffer:archive});
    await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
    canonical((await snapshot()).project,dragged.project);
    // Reopening clears selection and disables the vertex editor. Verify
@@ -1041,7 +1042,7 @@ for(const engine of engines){
    const narrowed=await snapshot();assert.equal(lookup(narrowed,targetId).payload.width,narrow);
    nwValidateRelationships(narrowed.project,nwCreateStructureMeter());
    const saveWidth=page.waitForEvent('download');await get('nw-save').click();const widthArchive=await readFile(await (await saveWidth).path());
-   await get('nw-open').setInputFiles({name:'a3-width-roundtrip.mappo.json',mimeType:'application/json',buffer:widthArchive});
+   await openReplacingCity(get('nw-open'),{name:'a3-width-roundtrip.mappo.json',mimeType:'application/json',buffer:widthArchive});
    await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
    canonical((await snapshot()).project,narrowed.project);
    assert(await get('nw-road-edit-width').isDisabled());assert(await get('nw-road-width-preview').isDisabled());
@@ -1057,7 +1058,7 @@ for(const engine of engines){
   // into the measured callback or animation-frame intervals.
   for(const profile of [{preset:'medium',width:1600,height:900},{preset:'large',width:2560,height:720}]){
    await page.setViewportSize({width:profile.width,height:profile.height});
-   await get('nw-preset').selectOption(profile.preset);await get('nw-generate').click();await get('nw-fit').click();
+   await get('nw-preset').selectOption(profile.preset);await clickReplacingCity(get('nw-generate'));await get('nw-fit').click();
    await get('nw-live-snap').uncheck();
    const savedPerf=page.waitForEvent('download');await get('nw-save').click();
    const perfDoc=JSON.parse((await readFile(await (await savedPerf).path())).toString());
@@ -1165,7 +1166,7 @@ for(const engine of engines){
   await page.screenshot({path:new URL(engine.name()+'-royal-etiquette.png',dir).pathname});
   // RE-7F1: committed group numeric and keyboard translation from
   // actual canvas-selected parcels; no per-root history or publication.
-  await get('nw-preset').selectOption('small');await get('nw-generate').click();await get('nw-fit').click();
+  await get('nw-preset').selectOption('small');await clickReplacingCity(get('nw-generate'));await get('nw-fit').click();
   const groupSave=page.waitForEvent('download');await get('nw-save').click();
   const gd=JSON.parse((await readFile(await (await groupSave).path())).toString()),gc=gd.workspace.view.camera,gb=await get('nw-map').boundingBox();
   const parcels=gd.project.world.entities.filter(e=>e.kind==='parcel').slice(0,2),coords=parcels.map(e=>{
@@ -1619,7 +1620,7 @@ for(const engine of engines){
     const refusal=await page.evaluate(id=>{try{window.Mappo.edit.preview({operation:'frontage',targetId:id,polygonIndex:0,edgeIndex:1},window.Mappo.edit.vertexReference());return null;}catch(e){return e.diagnostic;}},id);
     assert.equal(refusal?.code,'INVALID_INPUT');assert.deepEqual(await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()})),beforeRefusal);
     const pending=page.waitForEvent('download');await get('nw-save').click();const bytes=await readFile(await (await pending).path());
-    await get('nw-open').setInputFiles({name:'integrated-frontage.mappo.json',mimeType:'application/json',buffer:bytes});
+    await openReplacingCity(get('nw-open'),{name:'integrated-frontage.mappo.json',mimeType:'application/json',buffer:bytes});
     await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
     const reopened=await page.evaluate(()=>window.Mappo.world.getSnapshot());
     assert.deepEqual(nwCanonicalWorldBytes(reopened.project),nwCanonicalWorldBytes(final));verifyFrontage(reopened.project);
@@ -1845,10 +1846,10 @@ for(const engine of engines){
      const savedSlot=await page.evaluate(()=>localStorage.getItem('mappo.native.recovery.v1'));assert(savedSlot);
      await page.evaluate(()=>localStorage.setItem('mappo.native.recovery.v1','corrupt'));
      const stable=await page.evaluate(()=>window.Mappo.world.getSnapshot());
-     await get('nw-recovery-consent').check();await get('nw-recovery-restore').click();
+     await get('nw-recovery-consent').check();await clickReplacingCity(get('nw-recovery-restore'));
      assert.match(await get('nw-recovery-status').textContent(),/refused/);assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),stable);
      await page.evaluate(v=>localStorage.setItem('mappo.native.recovery.v1',v),savedSlot);
-     await get('nw-recovery-restore').click();assert.match(await get('nw-status').textContent(),/checkpoint restored/);
+     await clickReplacingCity(get('nw-recovery-restore'));assert.match(await get('nw-status').textContent(),/checkpoint restored/);
      assert.deepEqual(nwCanonicalWorldBytes((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project),nwCanonicalWorldBytes(stable.project));
      await get('nw-recovery-clear').click();await get('nw-recovery-enable').evaluate(el=>{el.closest('details').open=false;});
     }
@@ -1866,7 +1867,7 @@ for(const engine of engines){
     const binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===b.id),path=w.entities.find(e=>e.id===binding.targetId);
     const removed=new Set(w.entities.filter(e=>e.kind==='building'&&e.id!==b.id||e.kind==='accessPath'&&e.id!==path.id).map(e=>e.id));
     w.entities=w.entities.filter(e=>!removed.has(e.id));w.relations=w.relations.filter(r=>!removed.has(r.sourceId)&&!removed.has(r.targetId));
-    await get('nw-open').setInputFiles({name:'royal-replication.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(sparse))});
+    await openReplacingCity(get('nw-open'),{name:'royal-replication.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(sparse))});
     await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
     await chooseEntity(b.id);const base=await page.evaluate(()=>window.Mappo.world.getSnapshot());
     await get('nw-mirror-x').click();assert(await get('nw-apply').isEnabled());await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Royal replication applied');
@@ -1953,7 +1954,7 @@ for(const engine of engines){
   // Royal Playground: mounted toggle, public parity, edits and archive.
   await get('nw-preset').selectOption('medium');await get('nw-playground').check();
   assert.equal(await get('nw-generate').textContent(),'Generate playground');
-  await get('nw-generate').click();
+  await clickReplacingCity(get('nw-generate'));
   const playground=await page.evaluate(()=>{
    const a=window.Mappo,base=a.world.getSnapshot(),roads=a.world.getEntities('road');
    if(a.world.getEntities('building').length||a.world.getEntities('parcel').length||a.world.getEntities('accessPath').length||!roads.some(r=>r.geometry.interior.length)||!roads.some(r=>!r.geometry.interior.length))throw Error('invalid playground inventory');
@@ -1968,7 +1969,7 @@ for(const engine of engines){
   await page.screenshot({path:new URL(engine.name()+'-royal-playground.png',dir).pathname});
   await page.evaluate(()=>window.Mappo.world.generate({preset:'small',seed:42,name:'API Playground',mode:'roads-only',replace:true}));
   assert(await get('nw-playground').isChecked());
-  await get('nw-playground').uncheck();assert.equal(await get('nw-generate').textContent(),'Generate');await get('nw-generate').click();
+  await get('nw-playground').uncheck();assert.equal(await get('nw-generate').textContent(),'Generate');await clickReplacingCity(get('nw-generate'));
   assert((await page.evaluate(()=>window.Mappo.world.getEntities('building').length))>0);
   console.log('ROYAL_PLAYGROUND '+JSON.stringify({browser:engine.name(),toggle:true,roads:playground.base.project.world.entities.filter(e=>e.kind==='road').length,move250:true,archive:true,undoRedo:true,cityRestored:true}));
   // A2 mounted public API dispatch (not yet a pointer welding control).
@@ -2017,7 +2018,7 @@ for(const engine of engines){
    await get('nw-live-snap').uncheck();await get('nw-geometry-snap').selectOption('off');await get('nw-drag-axis').selectOption('free');
    await get('nw-all-controls').click();
    await get('nw-generation').locator('summary').click();await get('nw-preset').selectOption('small');await get('nw-seed').fill('42');await get('nw-generation').locator('summary').click();
-   await get('nw-playground').check();await get('nw-generate').click();
+   await get('nw-playground').check();await clickReplacingCity(get('nw-generate'));
    assert.equal(await get('nw-advanced').getAttribute('open'),null);
    const base=await page.evaluate(()=>window.Mappo.world.getSnapshot());
    assert(!base.project.world.entities.some(e=>['parcel','building','accessPath'].includes(e.kind)));
@@ -2085,7 +2086,7 @@ for(const engine of engines){
   {
    assert(await get('nw-resize').isDisabled());assert.match(await get('nw-tool-availability').textContent(),/scaling unavailable/);
    await get('nw-tool-select').click();assert(await get('nw-angle').isVisible());
-   await get('nw-tool-select').click();await get('nw-playground').uncheck();await get('nw-generate').click();
+   await get('nw-tool-select').click();await get('nw-playground').uncheck();await clickReplacingCity(get('nw-generate'));
    const base=await page.evaluate(()=>window.Mappo.world.getSnapshot());
    const parcel=base.project.world.entities.find(e=>e.kind==='parcel'),pivot={...parcel.geometry.polygons[0].outer[0]};delete pivot.z;
    await chooseKind('parcel');await chooseEntity(parcel.id);await get('nw-tool-select').click();
@@ -2265,7 +2266,7 @@ for(const engine of engines){
    const effects=r=>nwExpectedEffectText(r.effects,{legacyPrefix:true});
    const reviewMatches=async(base,r)=>{assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),effects(r));assert.deepEqual(await snapshot(),base);};
    const applyKey=async()=>{await get('nw-map').focus();await page.keyboard.press('e');assert(await get('nw-apply').isDisabled());};
-   await get('nw-playground').check();await get('nw-generate').click();
+   await get('nw-playground').check();await clickReplacingCity(get('nw-generate'));
    assert.equal(await get('nw-advanced').getAttribute('open'),null);assert(await get('nw-tool-road-shape').isDisabled());
    await get('nw-tool-road-create').click();assert(await get('nw-road-create-panel').isVisible());
    const junction=async(x,y)=>{
@@ -2298,7 +2299,7 @@ for(const engine of engines){
    // archive roundtrip. Keep the strict220,200 geometry expectations.
    const calibration=await captureCameraFrame(),cr=calibration.rect,px=Math.round(cr.x+cr.width/2),py=Math.round(cr.y+cr.height/2),zoom=8,centered=await readCameraArchive();
    centered.workspace.view={camera:{x:220-(px-cr.x-cr.width/2)/zoom,y:200+(py-cr.y-cr.height/2)/zoom,zoom},fitOnLoad:false};
-   await get('nw-open').setInputFiles({name:'compact-exact-midpoint.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(centered))});await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+   await openReplacingCity(get('nw-open'),{name:'compact-exact-midpoint.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(centered))});await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
    await chooseKind('road');await chooseEntity(targetId);await get('nw-inspector-road-shape').click();
    const insertionBase=await snapshot();assert.deepEqual(nwCanonicalWorldBytes(insertionBase.project),nwCanonicalWorldBytes(straight.project));
    await get('nw-vertex-mode').selectOption('insert');await get('nw-vertex-fraction').fill('0.5');
@@ -2941,7 +2942,7 @@ for(const engine of engines){
    for(let i=states.length-2;i>=0;i--){await get('nw-undo').click();assert.deepEqual((await snap()).project,states[i]);}
    for(let i=1;i<states.length;i++){await get('nw-redo').click();assert.deepEqual((await snap()).project,states[i]);}
    const accepted=await snap(),archive=await readCameraArchive();assert.deepEqual(nwCanonicalWorldBytes(archive.project),nwCanonicalWorldBytes(accepted.project));
-   await get('nw-open').setInputFiles({name:'transformer-inspection.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(archive))});
+   await openReplacingCity(get('nw-open'),{name:'transformer-inspection.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(archive))});
    await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
    assert.deepEqual(nwCanonicalWorldBytes((await snap()).project),nwCanonicalWorldBytes(accepted.project));
    await applyApi({operation:'policy',targetId:id,kind:'lock',aspect:'geometry',enabled:true});
@@ -3001,7 +3002,7 @@ for(const engine of engines){
    assert(on.project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===id));assert.match(await get('nw-details').textContent(),/Pedestrian accessConnected/);
    await get('nw-undo').click();assert(!(await snap()).project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===id));
    await get('nw-redo').click();assert.deepEqual((await snap()).project,on.project);
-   await get('nw-open').setInputFiles({name:'disconnected.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(archive))});
+   await openReplacingCity(get('nw-open'),{name:'disconnected.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(archive))});
    await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');assert.deepEqual(nwCanonicalWorldBytes((await snap()).project),nwCanonicalWorldBytes(off.project));
    console.log('ACCESS_LIBERATION '+JSON.stringify({browser:engine.name(),inspector:true,exactEffects:true,disconnect:true,reconnect:true,history:true,archive:true}));
   }
@@ -3024,7 +3025,7 @@ for(const engine of engines){
    const qualifyClipboard=async(input,columns)=>{
     const viewport=columns===1?{width:1920,height:1080}:{width:2560,height:720};await page.setViewportSize(viewport);
     const priorImport=(await snap()).revision;
-    await get('nw-open').setInputFiles({name:'clipboard1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(input.bytes)});
+    await openReplacingCity(get('nw-open'),{name:'clipboard1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(input.bytes)});
     await page.waitForFunction(revision=>window.Mappo.world.getSnapshot().revision>revision&&document.getElementById('nw-status').textContent==='Native archive opened',priorImport);
     await get('nw-tool-select').click();
     if(await get('nw-all-controls').getAttribute('aria-expanded')==='true')await get('nw-all-controls').click();
@@ -3083,7 +3084,7 @@ for(const engine of engines){
     await get('nw-undo').click();assert.deepEqual((await snap()).project,second.project);assert(await get('nw-paste').isEnabled());
     const save=await timed(async()=>{const pending=page.waitForEvent('download');await get('nw-save').click();const download=await pending;assert.equal(download.suggestedFilename(),'new-world.mappo.json');const path=await download.path();assert(path);return JSON.parse(await readFile(path,'utf8'));});assert.deepEqual(canonical(save.value.project),canonical(second.project));
     const beforeReopen=(await snap()).revision;
-    await get('nw-open').setInputFiles({name:'clipboard-copies1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save.value))});await page.waitForFunction(revision=>window.Mappo.world.getSnapshot().revision>revision&&document.getElementById('nw-status').textContent==='Native archive opened',beforeReopen);
+    await openReplacingCity(get('nw-open'),{name:'clipboard-copies1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save.value))});await page.waitForFunction(revision=>window.Mappo.world.getSnapshot().revision>revision&&document.getElementById('nw-status').textContent==='Native archive opened',beforeReopen);
     assert.deepEqual(canonical((await snap()).project),canonical(second.project));await get('nw-tool-groups').click();assert(await get('nw-paste').isDisabled());assert(await get('nw-paste-map').isDisabled());assert.equal(await get('nw-clipboard-status').textContent(),'Clipboard empty');
     const result={version:1,viewport,placements,cancelReview:true,cancelStamp:true,twoCopyHistory:true,sourceChangeInvalidates:true,undoRestoresClipboard:true,saveReopen:true,replacementClears:true,saveMs:save.ms};
     console.log('ROYAL_COPY_CARAVAN_BROWSER '+JSON.stringify({browser:engine.name(),columns,...result}));
@@ -3093,7 +3094,7 @@ for(const engine of engines){
    // API reads observe actual UI actions;they never perform an edit here.
    const qualifyMomentum=async(input,columns)=>{
     const viewport=columns===1?{width:1920,height:1080}:{width:2560,height:720};await page.setViewportSize(viewport);
-    const prior=(await snap()).revision;await get('nw-open').setInputFiles({name:'momentum1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(input.bytes)});
+    const prior=(await snap()).revision;await openReplacingCity(get('nw-open'),{name:'momentum1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(input.bytes)});
     await page.waitForFunction(revision=>window.Mappo.world.getSnapshot().revision>revision&&document.getElementById('nw-status').textContent==='Native archive opened',prior);
     await get('nw-tool-select').click();if(await get('nw-all-controls').getAttribute('aria-expanded')==='true')await get('nw-all-controls').click();
     await chooseKind('building');await chooseEntity(input.requests.copy.targetIds[0]);await get('nw-tool-groups').click();
@@ -3129,7 +3130,7 @@ for(const engine of engines){
     }
     assert(await get('nw-redo').isDisabled());assert.deepEqual((await snap()).project,final.project);
     const save=await timed(async()=>{const pending=page.waitForEvent('download');await get('nw-save').click();const download=await pending;assert.equal(download.suggestedFilename(),'new-world.mappo.json');const path=await download.path();assert(path);return JSON.parse(await readFile(path,'utf8'));});assert.deepEqual(canonical(save.value.project),canonical(final.project));
-    const reopen=(await snap()).revision;await get('nw-open').setInputFiles({name:'momentum32.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save.value))});await page.waitForFunction(revision=>window.Mappo.world.getSnapshot().revision>revision&&document.getElementById('nw-status').textContent==='Native archive opened',reopen);
+    const reopen=(await snap()).revision;await openReplacingCity(get('nw-open'),{name:'momentum32.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save.value))});await page.waitForFunction(revision=>window.Mappo.world.getSnapshot().revision>revision&&document.getElementById('nw-status').textContent==='Native archive opened',reopen);
     assert.deepEqual(canonical((await snap()).project),canonical(final.project));const cleared=await history();assert.equal(cleared.undo,0);assert.equal(cleared.redo,0);assert.equal(cleared.bytes,0);assert.equal(await get('nw-clipboard-status').textContent(),'Clipboard empty');
     const summarize=values=>{const v=[...values].sort((a,b)=>a-b);return {samples:v.length,min:v[0],median:(v[(v.length-1)>>1]+v[v.length>>1])/2,max:v.at(-1)};};
     const timing={review:summarize(copyRows.map(r=>r.reviewMs)),apply:summarize(copyRows.map(r=>r.applyMs)),undo:summarize(replayRows.filter(r=>r.direction==='undo').map(r=>r.ms)),redo:summarize(replayRows.filter(r=>r.direction==='redo').map(r=>r.ms))};
@@ -3144,7 +3145,7 @@ for(const engine of engines){
     const input=unitedCityFixture(128,{columns,admission:'grid'}),times={},operations=[];
     const open=await timed(async()=>{
      const priorImport=(await snap()).revision;
-     await get('nw-open').setInputFiles({name:'ratification1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(input.bytes)});
+     await openReplacingCity(get('nw-open'),{name:'ratification1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(input.bytes)});
      await page.waitForFunction(revision=>window.Mappo.world.getSnapshot().revision>revision&&document.getElementById('nw-status').textContent==='Native archive opened',priorImport);
     });times.open=open.ms;
     const base=await snap();assert.equal(base.project.world.entities.filter(e=>e.kind==='building').length,1024);assert.deepEqual(canonical(base.project),canonical(input.document.project));
@@ -3208,7 +3209,7 @@ for(const engine of engines){
      operations.push({operation:kind,reviewMs:review.ms,applyMs:apply.ms,undoMs:undo.ms,redoMs:redo.ms,roundtrip:true,consumedIds:true});
     }
     const accepted=await snap(),save=await timed(readCameraArchive);times.save=save.ms;assert.deepEqual(canonical(save.value.project),canonical(accepted.project));
-    await get('nw-open').setInputFiles({name:'ratified1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save.value))});await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');assert.deepEqual(canonical((await snap()).project),canonical(accepted.project));
+    await openReplacingCity(get('nw-open'),{name:'ratified1024.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save.value))});await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');assert.deepEqual(canonical((await snap()).project),canonical(accepted.project));
     await page.screenshot({path:new URL(engine.name()+'-ratification1024-'+columns+'.png',dir).pathname});
     const clipboard=await qualifyClipboard(input,columns);
     const momentum=await qualifyMomentum(input,columns);

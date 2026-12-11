@@ -1,3 +1,7 @@
+## Royal Stewardship RS-01 — owner approval 2026-12-11
+
+The owner ratified the balanced contract in docs/plans/0.4x/royal-stewardship/README.md. Implementation and branch CI cover RS-01 only. See docs/development/reports/royal-stewardship-rs01.md and verify qualification on the current PR #165 head. RS-02 awaits separate approval. Preserve the synchronous API 0.72.0 replacement contract, Schema 12 and all earlier qualification controls.
+
 ## Royal Canvas RCV-09C3A — owner approved 2026-12-11
 
 Implemented checkpoint: docs/development/checkpoints/royal-canvas-rcv09c3a.json.109 focused Node cases,24 CT01–CT12 mounted cases and16 retained09B4/09C2 API cases pass on the same final HTML.56 active engine modules and every current observer/reference advance together; frozen09B4 and all earlier seals remain exact.105 Node files/39 workers, every test and limit remain. Royal Stewardship documentation-only parentb241bd44 is carried forward unchanged. Exact published-source full qualification remains pending.

@@ -40,7 +40,7 @@ import { nwFitCamera,nwDrawNative,nwScreenToWorld,nwWorldToScreen } from './prev
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwContextSelection,nwNextOverlap,nwInspectEntity } from './preview-inspection.js';
 import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
 import { nwInteriorSplitPoint,nwGeometryPointLocation } from './world-geometry.js';
-import { NW_ARCHIVE_LIMITS } from './world-archive.js';
+import { NW_ARCHIVE_LIMITS,nwDecodeNativeDocument,nwCanonicalWorldBytes } from './world-archive.js';
 import { nwCreatePublicApi } from './public-api.js';
 import { nwBoundaryHandleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle,nwAxisScaleGrip,nwSampleAxisScale,nwSamplePivotDrag } from './preview-handles.js';
 import { nwFrontageGuide,nwPickFrontageEdge,nwDrawFrontageGuide } from './preview-frontage.js';
@@ -253,7 +253,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   },error,{stage:'command'});
  }
  function finishAccepted(result,reason,presentation){
-  openRequest++;insertionDraft=null;stampDraft=null;review=null;nudge=null;vertexKeys=[];vertexBase=null;
+  if(reason==='open'||reason==='generate'){
+   original=starting||reason==='open'&&!restoringRecovery?{session:result.session,document:result.document}:null;
+  }
+  dismiss();openRequest++;insertionDraft=null;stampDraft=null;review=null;nudge=null;vertexKeys=[];vertexBase=null;
   presenting=true;
   try{return nwFinishAccepted(result,{present:presentation,repair:v=>{clearReview();show(v,true);},notify:()=>{integration.publish(reason);scheduleRecovery();},report:(e,c)=>integration.reportFault(e,c)});}
   finally{presenting=false;}
@@ -1158,6 +1161,67 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>NW_ARCHIVE_LIMITS.bytes)throw new NwDiagnosticError('INVALID_INPUT','Native archive: file byte limit',{},'archive');
   try{return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);}catch{throw new NwDiagnosticError('INVALID_INPUT','Native archive: invalid UTF-8',{},'archive');}
  }
+ // The host publishes immutable views. Camera and layout belong to the workspace.
+ // Compare authored domains only at a replacement boundary, including after Undo.
+ let original=null,starting=true,decision=null;
+ const prompt=doc.createElement('dialog'),question=doc.createElement('h2'),warning=doc.createElement('p');
+ prompt.id='nw-replace';question.id='nw-replace-title';prompt.setAttribute('aria-labelledby',question.id);
+ warning.textContent='Continuing discards this city’s history and pending work. Save a copy downloads the accepted revision and keeps this city open.';
+ prompt.append(question,warning);
+ function choice(id,label){
+  const button=doc.createElement('button');button.type='button';button.id='nw-replace-'+id;button.textContent=label;prompt.append(button);return button;
+ }
+ const stay=choice('cancel','Cancel'),copy=choice('save','Save a copy'),discard=choice('discard','Discard and continue');
+ stay.autofocus=true;doc.body.append(prompt);
+ function dismiss(){decision=null;if(prompt.open)prompt.close();}
+ stay.addEventListener('click',dismiss);
+ prompt.addEventListener('cancel',dismiss);
+ prompt.addEventListener('close',()=>{if(!prompt.open)decision=null;});
+ copy.addEventListener('click',()=>{dismiss();saveCopy();});
+ discard.addEventListener('click',()=>{
+  const run=prompt.open&&decision;dismiss();if(run)run();
+ });
+ function pendingWork(){
+  return !!(review||gesture||roadDraft||landDraft||insertionDraft||stampDraft||bridgePick||weldPick||
+   imagery?.drawing||scatterEditor?.pending||matchingEditor?.dirty||appearanceEditor?.draftActive||
+   artworkEditor?.draftActive||themeEditor?.draftActive||artworkImporter?.draftActive||
+   presetEditor?.draftActive||presetUpdatesEditor?.draftActive||artworkUpdatesEditor?.draftActive||
+   groundPaint?.open||paletteDesk?.open);
+ }
+ function protectedWork(view){
+  if(!view)return false;
+  if(pendingWork()||!original||original.session!==view.session)return true;
+  const current=view.document,prior=original.document;
+  if(current===prior)return false;
+  if(current.project!==prior.project){
+   // A replay may reorder records without changing their content.
+   const a=nwCanonicalWorldBytes(current.project),b=nwCanonicalWorldBytes(prior.project);
+   if(a.length!==b.length||a.some((byte,i)=>byte!==b[i]))return true;
+  }
+  return [...new Set([...Object.keys(current),...Object.keys(prior)])].some(key=>
+   !['project','workspace','savedAt'].includes(key)&&current[key]!==prior[key]&&JSON.stringify(current[key])!==JSON.stringify(prior[key]));
+ }
+ // Invalidate an outstanding read even if a draft is edited and then cancelled.
+ function invalidate(e){if(e.target!==picker&&!prompt.contains(e.target))openRequest++;}
+ for(const type of ['input','change','pointerdown','keydown'])doc.addEventListener(type,invalidate,true);
+ function beginReplacement(){
+  dismiss();
+  const serial=++openRequest,view=host.view(),pending=pendingWork();
+  return ()=>serial===openRequest&&host.view()===view&&!review&&!gesture&&pendingWork()===pending;
+ }
+ function replaceCity(current,action,commit,bytes=null,fail=reportError){
+  if(!current())return;
+  const run=()=>{
+   if(!current()){status('City or request changed. Try again.');return;}
+   openRequest++;
+   try{commit();}catch(error){fail(error);}
+  };
+  if(!protectedWork(host.view()))return run();
+  // Reject malformed inputs before asking for discard. Host admission is still mandatory.
+  if(bytes)nwDecodeNativeDocument(bytes);
+  question.textContent=action+' and replace “'+host.view().document.project.world.name+'”?';
+  decision=run;prompt.showModal();stay.focus();
+ }
  function requestPublicOpen(bytes){
   if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
   const result=host.open(bytes);
@@ -1173,11 +1237,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function syncGenerationMode(){el('nw-generate').textContent=el('nw-playground').checked?'Generate playground':'Generate';}
  function generate(){
   if(review||gesture){blocked();return;}
-  openRequest++;clearReview();
+  const current=beginReplacement();
   try{
    const seedText=el('nw-seed').value.trim();
-   if(!/^\d{1,10}$/.test(seedText))throw new NwDiagnosticError('INVALID_INPUT','Seed must be an unsigned 32-bit integer',{},'editor');
-   integration.api.world.generate({preset:el('nw-preset').value,seed:Number(seedText),name:el('nw-name').value,replace:true,...(el('nw-playground').checked?{mode:'roads-only'}:{})});
+   if(!/^\d{1,10}$/.test(seedText)||Number(seedText)>4294967295)throw new NwDiagnosticError('INVALID_INPUT','Seed must be an unsigned 32-bit integer',{},'editor');
+   const spec={preset:el('nw-preset').value,seed:Number(seedText),name:el('nw-name').value,...(el('nw-playground').checked?{mode:'roads-only'}:{})};
+   replaceCity(current,spec.mode?'Generate playground':'Generate',()=>integration.api.world.generate({...spec,replace:true}));
   }catch(e){reportError(e);}
  }
  function reviewedTranslation(){
@@ -1627,6 +1692,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-clear').addEventListener('click',()=>editorCommands.run('clear'));
  for(const id of ['nw-live-snap','nw-grid-step','nw-drag-axis','nw-geometry-snap','nw-snap-radius','nw-snap-pixel-cap'])el(id).addEventListener('change',()=>cancelGesture());
  function requestPublicReview(request){
+  openRequest++;dismiss();
   scatterEditor?.beforeReview();themeEditor?.beforeReview();artworkImporter?.beforeReview();artworkPacks?.beforeReview();presetEditor?.beforeReview();presetUpdatesEditor?.beforeReview();artworkUpdatesEditor?.beforeReview();
   if(matchingEditor?.dirty&&request.operation!=='artwork-matching-edit')throw new NwDiagnosticError('INVALID_INPUT','Apply or Cancel the matching draft first');
   if(artworkEditor?.draftActive&&request.operation!=='artwork-catalogue-edit')throw new NwDiagnosticError('INVALID_INPUT','Apply or Cancel the catalogue draft first');
@@ -2000,7 +2066,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   try{if(p.widget?.internal){const index=p.intervalIndex,key=p.which==='start'?'fromDistance':'toDistance';previewEditorRequest({operation:'bridge-end-adjust',targetId:p.entity.id,intervalIndex:index,end:p.which,distance:p.preview.geometry.intervals[index][key]});}else previewEditorRequest({operation:'bridge-reshape',targetId:p.entity.id,intervals:p.preview.geometry.intervals,name:p.entity.payload.name,deckWidth:p.preview.payload.deckWidth});}catch(error){reportError(error);paint();}
  },true);
  canvas.addEventListener('pointercancel',cancelBridgePick,true);canvas.addEventListener('lostpointercapture',()=>{if(bridgePick?.dragging)cancelBridgePick();},true);win.addEventListener('blur',()=>{if(bridgePick)cancelBridgePick();});
- doc.addEventListener('keydown',e=>{if(!bridgePick?.dragging&&!(bridgePick&&e.key==='Escape'))return;e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape')cancelBridgePick();},true);
+ doc.addEventListener('keydown',e=>{if(prompt.open)return;if(!bridgePick?.dragging&&!(bridgePick&&e.key==='Escape'))return;e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape')cancelBridgePick();},true);
 
  const compactBridge=doc.createElement('details');compactBridge.id='nw-bridge-inspector';compactBridge.hidden=true;compactBridge.open=true;const compactSummary=doc.createElement('summary');compactSummary.textContent='Bridge';compactBridge.append(compactSummary);doc.querySelector('aside').prepend(compactBridge);
  const compactField=(id,title,tag='input')=>{const l=doc.createElement('label'),f=doc.createElement(tag);l.textContent=title;f.id=id;l.append(f);compactBridge.append(l);return f;};
@@ -2193,6 +2259,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-undo').addEventListener('click',()=>replayFromUI('undo'));
  el('nw-redo').addEventListener('click',()=>replayFromUI('redo'));
  win.addEventListener('keydown',e=>{
+  if(prompt.open)return;
   if(el('nw-api-playground')?.open||paletteDesk?.open||groundPaint?.open||styleExchange?.open||scatterEditor?.open||appearanceEditor?.open||artworkEditor?.open||matchingEditor?.open||artworkImporter?.open||artworkPacks?.open||presetEditor?.open||presetUpdatesEditor?.open||artworkUpdatesEditor?.open||themeEditor?.open)return;
   if(!el('nw-context-menu').hidden){if(e.key==='Escape'){e.preventDefault();adminCloseMenu();canvas.focus({preventScroll:true});}return;}
   if(stampDraft){
@@ -2299,40 +2366,55 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function restoreRecovery(previous){
   if(!el('nw-recovery-consent').checked){recoveryStatus('Confirm replacing the current world first');return;}
   if(review||gesture||roadDraft||landDraft||insertionDraft||stampDraft){blocked();return;}
+  const current=beginReplacement();
+  const refuse=error=>{recoveryStatus('Recovery refused; current city retained');reportError(error);};
   try{
    const chosen=recovery.readInfo(previous);if(!chosen)throw Error('No recovery checkpoint');
-   if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=null;
-   restoringRecovery=true;try{integration.api.world.importArchive({text:archiveText(chosen.bytes),replace:true});}finally{restoringRecovery=false;}
-   el('nw-recovery-consent').checked=false;syncRecovery();
-   if(el('nw-status').textContent==='Native archive opened')status('Local recovery checkpoint restored');
-   recoveryStatus(chosen.source==='fallback'?'Recovered surviving checkpoint · other generation unreadable':chosen.source==='previous'?'Previous checkpoint restored':'Latest checkpoint restored');
-  }catch(error){recoveryStatus('Recovery refused; current city retained');reportError(error);}
+   const text=archiveText(chosen.bytes);
+   replaceCity(current,previous?'Restore previous checkpoint':'Restore latest checkpoint',()=>{
+    const latest=recovery.readInfo(previous);
+    if(!el('nw-recovery-consent').checked||!latest||latest.generation!==chosen.generation||
+       latest.source!==chosen.source||archiveText(latest.bytes)!==text)throw Error('Checkpoint changed. Choose it again.');
+    restoringRecovery=true;try{integration.api.world.importArchive({text,replace:true});}finally{restoringRecovery=false;}
+    if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=null;
+    el('nw-recovery-consent').checked=false;syncRecovery();
+    if(el('nw-status').textContent==='Native archive opened')status('Local recovery checkpoint restored');
+    recoveryStatus(chosen.source==='fallback'?'Recovered surviving checkpoint · other generation unreadable':chosen.source==='previous'?'Previous checkpoint restored':'Latest checkpoint restored');
+   },chosen.bytes,refuse);
+  }catch(error){refuse(error);}
  }
  el('nw-recovery-restore').addEventListener('click',()=>restoreRecovery(false));
  el('nw-recovery-previous').addEventListener('click',()=>restoreRecovery(true));
  el('nw-recovery-clear').addEventListener('click',()=>{try{if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=null;recoveryEnabled=false;el('nw-recovery-enable').checked=false;el('nw-recovery-consent').checked=false;recovery.clear();syncRecovery();recoveryStatus('Local checkpoints cleared');}catch(error){syncRecovery();recoveryStatus('Checkpoint clear incomplete; automatic checkpoints off');reportError(error);}});
  win.addEventListener('pagehide',()=>{if(recoveryTimer!==null)flushRecovery();});
  syncRecovery();
- el('nw-save').addEventListener('click',()=>{
+ el('nw-save').addEventListener('click',saveCopy);
+ function saveCopy(){
+  const revision=host.view().revision,pending=pendingWork();
   try{
    // Layout callbacks queue a refit; an immediate save must never serialize an empty camera.
    if(layoutFitPending||!camera)paint();
    const bytes=integration.api.world.exportArchive({schemaVersion:2,view:{camera:{...camera},fitOnLoad:false}});
    const url=URL.createObjectURL(new Blob([bytes],{type:'application/json'})),a=doc.createElement('a');
-   a.href=url;a.download='new-world.mappo.json';a.click();win.setTimeout(()=>URL.revokeObjectURL(url),1000);status('Native download prepared');
+   a.href=url;a.download='new-world.mappo.json';a.click();win.setTimeout(()=>URL.revokeObjectURL(url),1000);status('Download prepared for revision '+revision+'.'+(pending?' Pending edits were excluded.':''));
   }catch(e){reportError(e);}
- });
- el('nw-open').addEventListener('change',async()=>{
-  const file=el('nw-open').files?.[0],request=++openRequest;el('nw-open').value='';
+ }
+ const picker=el('nw-open');
+ let latestRead=0;
+ picker.addEventListener('cancel',()=>{openRequest++;});
+ picker.addEventListener('change',async()=>{
+  const file=picker.files?.[0],current=beginReplacement();picker.value='';
   if(!file)return;
   if(review||gesture){blocked();return;}
+  const read=++latestRead;picker.setAttribute('aria-busy','true');
   try{
    if(file.size>NW_ARCHIVE_LIMITS.bytes)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Native archive exceeds byte limit',{},'editor');
    const bytes=new Uint8Array(await file.arrayBuffer());
-   if(request!==openRequest)return;
-   if(review||gesture){blocked();return;}
-   cancelGesture();integration.api.world.importArchive({text:archiveText(bytes),replace:true});
-  }catch(e){if(request===openRequest)reportError(e);}
+   if(!current())return;
+   const text=archiveText(bytes);
+   replaceCity(current,'Open '+file.name,()=>integration.api.world.importArchive({text,replace:true}),bytes);
+  }catch(e){if(current())reportError(e);}
+  finally{if(read===latestRead)picker.removeAttribute('aria-busy');}
  });
  win.addEventListener('error',event=>{integration.reportFault(event.error||new Error(event.message||'Unhandled runtime error'),{stage:'runtime'});});
  win.addEventListener('unhandledrejection',event=>{integration.reportFault(event.reason,{stage:'unhandled-rejection'});});
@@ -2436,5 +2518,5 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  artworkUpdatesEditor=nwMountArtworkUpdatesEditor({doc,view:()=>host.view(),busy:()=>paletteBusy()||!!themeEditor?.open||!!appearanceEditor?.open||!!scatterEditor?.open||!!matchingEditor?.open||!!artworkImporter?.open||!!artworkPacks?.open||!!presetEditor?.open||!!presetUpdatesEditor?.open,api:integration.api,repaint:paint,status,onError:reportError,catalogue:artworkEditor});
  presetUpdatesEditor=nwMountPresetUpdatesEditor({doc,view:()=>host.view(),busy:()=>paletteBusy()||!!themeEditor?.open||!!artworkUpdatesEditor?.open||!!artworkEditor?.open||!!matchingEditor?.open||!!artworkImporter?.open||!!artworkPacks?.open||!!scatterEditor?.open||!!presetEditor?.open,api:integration.api,repaint:paint,status,onError:reportError,appearance:appearanceEditor});
  presetEditor=nwMountCanvasPresetEditor({doc,view:()=>host.view(),busy:()=>paletteBusy()||!!themeEditor?.open||!!artworkUpdatesEditor?.open||!!presetUpdatesEditor?.open||!!artworkUpdatesEditor?.open||!!artworkEditor?.open||!!matchingEditor?.open||!!artworkImporter?.open||!!artworkPacks?.open||!!scatterEditor?.open,api:integration.api,repaint:paint,status,onError:reportError,appearance:appearanceEditor});
- generate();
+ generate();starting=false;
 }

@@ -1,3 +1,4 @@
+import {openReplacingCity} from './native-replacement-actions.mjs';
 // Royal Playability cumulative visible-input producer. Test-only; hosted receipts
 // join the unchanged five-worker qualification gate through exact identities.
 // One initial mounted import per session; no reset between accepted edits.
@@ -260,7 +261,7 @@ async function extendedRhythm(h){
  return {cycles:rows,meaningfulActions,extendedUndo:states.length,extendedRedo:states.length};
 }
 async function saveLoad(h){
- const before=await h.snapshot(),downloadPromise=h.page.waitForEvent('download');await h.click('nw-save');const download=await downloadPromise,path=await download.path();assert(path);await h.get('nw-open').setInputFiles(path);await h.page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+ const before=await h.snapshot(),downloadPromise=h.page.waitForEvent('download');await h.click('nw-save');const download=await downloadPromise,path=await download.path();assert(path);await openReplacingCity(h.get('nw-open'),path);await h.page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
  const after=await h.freshSnapshot();
  // The existing format sorts five record rosters. Compare every field
  // exactly after ONLY those specified sorts; geometry arrays stay ordered.

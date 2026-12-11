@@ -1,7 +1,7 @@
 # RS-01 | Protect a city before replacing it
 
-**I. The Keeper’s Promise** · Implementation proposal, no authority to start
-**Entry** — First batch. Confirm O1 and O3.
+**I. The Keeper’s Promise** · Implementation authorized 2026-12-11 · [Evidence](../../../development/reports/royal-stewardship-rs01.md)
+**Entry** — First batch. O1 and O3 ratified.
 **Findings** — D1, E2
 **Qualification scenes** — Q01 Q02 Q12
 

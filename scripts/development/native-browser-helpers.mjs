@@ -132,7 +132,7 @@ export async function nwReadMountedArchive({beforeSave=null,cameraOnly=false}={}
     document.getElementById('nw-save').click();
    }finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}
    const status=document.getElementById('nw-status').textContent;
-   if(!(blob instanceof Blob)||filename!=='new-world.mappo.json'||anchorUrl!==createdUrl||status!=='Native download prepared')throw Error('Camera archive serialization failed: '+status);
+   if(!(blob instanceof Blob)||filename!=='new-world.mappo.json'||anchorUrl!==createdUrl||!/^Download prepared for revision \d+\.( Pending edits were excluded\.)?$/.test(status))throw Error('Camera archive serialization failed: '+status);
    let archive;try{archive=JSON.parse(await blob.text());}finally{if(typeof URL.revokeObjectURL==='function')URL.revokeObjectURL(createdUrl);}
    if(!cameraOnly)return archive;
    return {workspace:{view:{camera:archive.workspace?.view?.camera}},harness:{browserMs:performance.now()-browserStart,archiveBytes:blob.size}};

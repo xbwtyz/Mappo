@@ -1,6 +1,6 @@
 # Royal Stewardship | Implementation guides
 
-**Planning documents for review.** The owner selected the balanced remediation strategy. Publication of these guides is documentation work only. Neither implementation nor acceptance of a batch follows from the presence of a file here. The eight product decisions below are proposed defaults pending owner ratification.
+**Ratified 2026-12-11.** The owner approved the balanced contract, S01–S10, O1–O8 and campaign sequence. Only [RS-01](RS-01-protect-world-replacement.md) is authorized for implementation, a push to the existing PR branch and CI after the prior run finishes. Each later batch requires separate approval.
 
 Use the guide for the authorized batch. The entry points are places to inspect, not a list of files that must change. Prefer the smallest change that passes all of the named controls. Keep every unrelated feature and prior approval intact.
 
@@ -78,9 +78,9 @@ node --import ./scripts/development/native-current-tests.mjs --test tests/native
 
 A direct invocation without the loader can select different code. When the focus is a user-visible action, test the actual generated HTML in both browsers as well. Keep private saves, workstation paths, raw personal information and test-only hooks out of the shipped artifact. The documents themselves require no build.
 
-## Terms carried forward from the proposed contract
+## Ratified contract
 
-| Clause | Binding requirement if ratified |
+| Clause | Binding requirement |
 |---|---|
 | S01 · Authority | One accepted world. Proposals, previews, visual caches and workers have no authority to publish edits. Apply independently checks the current base, intent, consent, affected records and final world. |
 | S02 · Preservation | No automatic clearance, access loss, reconstruction, demolition or conversion to a more permissive edit mode. Preserve identity, ownership, authored work and monotone allocation. |
@@ -95,7 +95,7 @@ A direct invocation without the loader can select different code. When the focus
 
 ## Owner ballot
 
-The following are proposed defaults. A single ratification can accept all eight. An amendment can cite just the decision ID.
+The owner ratified all eight decisions. Cite the decision ID when proposing an amendment.
 
 | ID | Recommended decision | Consequence |
 |---|---|---|

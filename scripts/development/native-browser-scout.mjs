@@ -1,3 +1,4 @@
+import {openReplacingCity,clickReplacingCity} from './native-replacement-actions.mjs';
 import {qualifyRealityBrowser} from './royal-reality-browser.mjs';
 import {qualifyHandsOnBrowser} from './royal-hands-on-browser.mjs';
 import {unitedCityFixture} from './royal-connected-fixture.mjs';
@@ -153,11 +154,11 @@ for(const engine of [chromium,firefox]){
   assert.equal(moved.revision,base.revision+1);assert.notDeepEqual(moved.project,base.project);
   await get('nw-undo').click();assert.deepEqual((await snapshot()).project,base.project);
   await get('nw-redo').click();assert.deepEqual((await snapshot()).project,moved.project);
-  await get('nw-open').setInputFiles({name:'native-scout.mappo.json',mimeType:'application/json',buffer:saved});
+  await openReplacingCity(get('nw-open'),{name:'native-scout.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   const restored=await snapshot();
   assert.deepEqual(nwCanonicalWorldBytes(restored.project),nwCanonicalWorldBytes(base.project));
-  await get('nw-open').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"format":1,"format":2}')});
+  await openReplacingCity(get('nw-open'),{name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"format":1,"format":2}')});
   await page.waitForFunction(()=>document.getElementById('nw-status').dataset.error==='true');
   assert.deepEqual(await snapshot(),restored);
   // RP-2 mounted local Vault: actual storage and explicit restore, with
@@ -182,19 +183,19 @@ for(const engine of [chromium,firefox]){
    const savedAccepted=JSON.parse(two[1].slice(two[1].indexOf('\n')+1));
    assert.deepEqual(nwCanonicalWorldBytes(savedAccepted.project),nwCanonicalWorldBytes(accepted.project));assert.deepEqual(await snapshot(),accepted);
    await get('nw-cancel').click();
-   await get('nw-recovery-previous').click();assert.match(await get('nw-recovery-status').textContent(),/Confirm/);assert.deepEqual(await snapshot(),accepted);
-   await get('nw-recovery-consent').check();await get('nw-recovery-previous').click();
+   await clickReplacingCity(get('nw-recovery-previous'));assert.match(await get('nw-recovery-status').textContent(),/Confirm/);assert.deepEqual(await snapshot(),accepted);
+   await get('nw-recovery-consent').check();await clickReplacingCity(get('nw-recovery-previous'));
    assert.match(await get('nw-recovery-status').textContent(),/Previous checkpoint restored/);assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(vaultBase.project));assert.deepEqual(await slots(),two);
-   await get('nw-recovery-consent').check();await get('nw-recovery-restore').click();
+   await get('nw-recovery-consent').check();await clickReplacingCity(get('nw-recovery-restore'));
    assert.match(await get('nw-recovery-status').textContent(),/Latest checkpoint restored/);assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(accepted.project));assert.deepEqual(await slots(),two);
    await page.evaluate(k=>localStorage.setItem(k,'corrupt newest'),vaultKeys[1]);
-   await get('nw-recovery-consent').check();await get('nw-recovery-restore').click();
+   await get('nw-recovery-consent').check();await clickReplacingCity(get('nw-recovery-restore'));
    assert.match(await get('nw-recovery-status').textContent(),/surviving checkpoint/);assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(vaultBase.project));
    const survivor=await snapshot();await page.evaluate(k=>localStorage.setItem(k,'corrupt previous'),vaultKeys[0]);
-   await get('nw-recovery-consent').check();await get('nw-recovery-restore').click();
+   await get('nw-recovery-consent').check();await clickReplacingCity(get('nw-recovery-restore'));
    assert.match(await get('nw-recovery-status').textContent(),/Recovery refused/);assert.deepEqual(await snapshot(),survivor);
    await get('nw-recovery-clear').click();assert.deepEqual(await slots(),[null,null]);assert(!(await get('nw-recovery-enable').isChecked()));
-   await get('nw-open').setInputFiles({name:'rp2-portable-backup.mappo.json',mimeType:'application/json',buffer:saved});
+   await openReplacingCity(get('nw-open'),{name:'rp2-portable-backup.mappo.json',mimeType:'application/json',buffer:saved});
    await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
    assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(base.project));
    await get('nw-recovery-enable').evaluate(el=>{el.closest('details').open=false;});
@@ -279,7 +280,7 @@ for(const engine of [chromium,firefox]){
   console.log('ROYAL_SURVEYORS_ADMIN '+JSON.stringify({engine:engine.name(),attach:true,detach:true,contentsPreserved:true,apiParity:true}));
   await get('nw-kind').selectOption('auto');
   console.log('ROYAL_BOUNDARIES '+JSON.stringify({engine:engine.name(),concave:true,holes:true,multipart:true,apiParity:true,undoRedo:true}));
-  await get('nw-open').setInputFiles({name:'rl1-restore.mappo.json',mimeType:'application/json',buffer:saved});
+  await openReplacingCity(get('nw-open'),{name:'rl1-restore.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   console.log('ROYAL_NEW_SETTLEMENTS '+JSON.stringify({engine:engine.name(),secondSettlement:true,farBoundary:true,populatedRetirement:true,contentsPreserved:true,undoRedo:true,apiParity:true}));
   // U-09B3: mounted editor policy parity, isolated from the rotation cohort.
@@ -370,7 +371,7 @@ for(const engine of [chromium,firefox]){
   console.log('NATIVE_EDITOR_CONNECTIVITY '+JSON.stringify({engine:engine.name(),numericMove:true,keyboardMove:true,rotation:true,resize:true,strictApi:true,preferenceCancels:true,disconnect:true,regenerateTransfer:true}));
   // B3C: real pointer input in the same bounded offline Scout. Reopen the
   // known accepted seed-42 archive, independent of the lifecycle history.
-  await get('nw-open').setInputFiles({name:'pointer.mappo.json',mimeType:'application/json',buffer:saved});
+  await openReplacingCity(get('nw-open'),{name:'pointer.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   await get('nw-kind').selectOption('building');await get('nw-entity').selectOption(building.id);
   await get('nw-tool-select').click();
@@ -481,7 +482,7 @@ for(const engine of [chromium,firefox]){
   }
   // CW-4: one mounted served bent road with an unequal-width continuation.
   // Use the qualified seed-42 public API fixture, not a random city corpus.
-  await get('nw-preset').selectOption('small');await get('nw-seed').fill('42');await get('nw-generate').click();
+  await get('nw-preset').selectOption('small');await get('nw-seed').fill('42');await clickReplacingCity(get('nw-generate'));
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native city generated');
   const cw=await page.evaluate(()=>{
    const a=window.Mappo,archive=JSON.parse(a.world.exportArchive()),w=archive.project.world;
@@ -526,7 +527,7 @@ for(const engine of [chromium,firefox]){
   assert.deepEqual(entity(cwNarrow,cw.neighbor),entity(cwBase,cw.neighbor));
   const cwDownload=page.waitForEvent('download');await get('nw-save').click();
   const cwArchive=await readFile(await (await cwDownload).path());
-  await get('nw-open').setInputFiles({name:'cw4-width.mappo.json',mimeType:'application/json',buffer:cwArchive});
+  await openReplacingCity(get('nw-open'),{name:'cw4-width.mappo.json',mimeType:'application/json',buffer:cwArchive});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(cwNarrow.project));
   await page.evaluate(id=>{const a=window.Mappo,r=a.edit.preview({operation:'policy',targetId:id,kind:'lock',aspect:'geometry',enabled:true});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));},cw.pathId);
@@ -560,7 +561,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-redo').click();assert.deepEqual((await snapshot()).project,dcAfter.project);
   const dcDownload=page.waitForEvent('download');await get('nw-save').click();
   const dcArchive=await readFile(await (await dcDownload).path());
-  await get('nw-open').setInputFiles({name:'dc5-crossroads.mappo.json',mimeType:'application/json',buffer:dcArchive});
+  await openReplacingCity(get('nw-open'),{name:'dc5-crossroads.mappo.json',mimeType:'application/json',buffer:dcArchive});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(dcAfter.project));
   await page.evaluate(({text,id})=>{const a=window.Mappo;a.world.importArchive({text,replace:true});const r=a.edit.preview({operation:'policy',targetId:id,kind:'lock',aspect:'geometry',enabled:true});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));},{text:JSON.stringify(dc),id:dcIds.pathId});
@@ -639,7 +640,7 @@ for(const engine of [chromium,firefox]){
     save.focus({preventScroll:true});save.click();
    }finally{URL.createObjectURL=make;HTMLAnchorElement.prototype.click=click;}
    const status=document.getElementById('nw-status').textContent;
-   if(deliveries!==1||!(captured instanceof Blob)||captured.type!=='application/json'||status!=='Native download prepared')throw Error('Camera witness: expected one actual Save payload; '+status);
+   if(deliveries!==1||!(captured instanceof Blob)||captured.type!=='application/json'||!/^Download prepared for revision \d+\.( Pending edits were excluded\.)?$/.test(status))throw Error('Camera witness: expected one actual Save payload; '+status);
    return JSON.parse(await captured.text());
   }),()=>get('nw-map').boundingBox());
   const drawPoint=async(world)=>{
@@ -688,7 +689,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-redo').click();assert.deepEqual((await snapshot()).project,drawAfter.project);
   const drawDownload=page.waitForEvent('download');await get('nw-save').click();
   const drawSaved=await readFile(await (await drawDownload).path());
-  await get('nw-open').setInputFiles({name:'rb3-chain.mappo.json',mimeType:'application/json',buffer:drawSaved});
+  await openReplacingCity(get('nw-open'),{name:'rb3-chain.mappo.json',mimeType:'application/json',buffer:drawSaved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(drawAfter.project));
   await setupDraw();
@@ -1040,7 +1041,7 @@ for(const engine of [chromium,firefox]){
      await get('nw-undo').click();assert.deepEqual((await snapshot()).project,edgeBase.project);
      await get('nw-redo').click();assert.deepEqual((await snapshot()).project,expanded.project);
      const download=page.waitForEvent('download');await get('nw-save').click();const bytes=await readFile(await (await download).path());
-     await get('nw-open').setInputFiles({name:'royal-integration-v1.mappo.json',mimeType:'application/json',buffer:bytes});
+     await openReplacingCity(get('nw-open'),{name:'royal-integration-v1.mappo.json',mimeType:'application/json',buffer:bytes});
      await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
      assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(expanded.project));assert(await get('nw-apply').isDisabled());
      await get('nw-auto-commit-gesture').uncheck();await get('nw-transform-guides').uncheck();await get('nw-tool-select').click();
@@ -1321,7 +1322,7 @@ for(const engine of [chromium,firefox]){
   assert.deepEqual(nwCanonicalWorldBytes(royalExpected[0].project),nwCanonicalWorldBytes(royalExpected[1].project));
   const stages=events=>events.filter(e=>e.parent===null).map(({kind,work})=>({kind,work}));
   console.log('ROYAL_RATIFICATION_ORACLE '+JSON.stringify({engine:engine.name(),node:royalNode.map(({review,apply})=>({review,apply})),browser:royalExpected.map(({review,apply,reviewStages,applyStages})=>({review,apply,reviewStages:stages(reviewStages),applyStages:stages(applyStages)}))}));
-  await get('nw-open').setInputFiles({name:'royal-ratification.mappo.json',mimeType:'application/json',buffer:Buffer.from(royalBytes)});
+  await openReplacingCity(get('nw-open'),{name:'royal-ratification.mappo.json',mimeType:'application/json',buffer:Buffer.from(royalBytes)});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   const royalBase=await snapshot(),royalReview=await page.evaluate(q=>window.Mappo.edit.preview(q),royalIntent);
   assert.deepEqual(await snapshot(),royalBase);assert.deepEqual(nwCanonicalWorldBytes(royalBase.project),nwCanonicalWorldBytes(royalExpected[1].base));assert.deepEqual(royalReview.effects,royalExpected[1].effects);assert.equal(royalReview.work,royalExpected[1].review,'mounted Review must equal same-browser optimized oracle');
@@ -1332,7 +1333,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-redo').click();assert.deepEqual((await snapshot()).project,royalAfter.project);
   console.log('ROYAL_RATIFICATION_MOUNTED '+JSON.stringify({engine:engine.name(),review:[royalExpected[0].review,royalReview.work],apply:[royalExpected[0].apply,royalReceipt.work.apply.spent],canonicalParity:true,receiptStable:true,undoRedo:true}));
   // Restore the original city before the existing rotation evidence.
-  await get('nw-open').setInputFiles({name:'cw4-restore.mappo.json',mimeType:'application/json',buffer:saved});
+  await openReplacingCity(get('nw-open'),{name:'cw4-restore.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   await get('nw-all-controls').click();
   if(mode==='vanguard-rotation'){
@@ -1355,6 +1356,7 @@ if(mode==='vanguard-rotation'){
  await writeFile(new URL('browser-vanguard-rotation.json',dir),JSON.stringify({version:1,tier:'vanguard',category:'rotation',manifest,totalTrials,browsers:rotation},null,2)+'\n');
  console.log('NATIVE_BROWSER_VANGUARD_ROTATION '+JSON.stringify({totalTrials,browsers:rotation.map(r=>({engine:r.browser,accepted:r.trials.filter(t=>t.accepted).length,refused:r.trials.filter(t=>!t.accepted).length}))}));
 }
+if(mode==='scout')await import('./royal-stewardship-rs01.mjs');
 assert.deepEqual(await verifyNativePreview(),manifest);
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');
 await writeFile(new URL('browser-scout-evidence.json',dir),JSON.stringify({version:3,tier:'scout',mode,source:manifest.source,runId:process.env.GITHUB_RUN_ID||null,attempt:process.env.GITHUB_RUN_ATTEMPT||null,manifest,results,representativeRotation:representative},null,2)+'\n');
