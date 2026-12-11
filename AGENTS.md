@@ -1,3 +1,7 @@
+## Royal Express RE-01 — owner approval 2026-12-11
+
+Begin with measurement only. Read [the plan](docs/plans/0.4x/royal-express/README.md) and [the baseline](docs/development/reports/royal-express-re01.md). Keep every worker assignment, deadline and product safeguard. The preceding RS-01 test correction and the timer share one branch qualification. Check its result before claiming either is qualified. No merge, release or later batch is approved here.
+
 ## Royal Stewardship RS-01 — owner approval 2026-12-11
 
 The owner ratified the balanced contract in docs/plans/0.4x/royal-stewardship/README.md. Implementation and branch CI cover RS-01 only. See docs/development/reports/royal-stewardship-rs01.md and verify qualification on the current PR #165 head. RS-02 awaits separate approval. Preserve the synchronous API 0.72.0 replacement contract, Schema 12 and all earlier qualification controls.

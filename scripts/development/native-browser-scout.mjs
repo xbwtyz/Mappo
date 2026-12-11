@@ -1,3 +1,4 @@
+import {browserClock} from './royal-express-timing.mjs';
 import {openReplacingCity,clickReplacingCity} from './native-replacement-actions.mjs';
 import {qualifyRealityBrowser} from './royal-reality-browser.mjs';
 import {qualifyHandsOnBrowser} from './royal-hands-on-browser.mjs';
@@ -40,7 +41,12 @@ const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.72.0/manif
 const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
+// Reality overlaps the main browser. Measure each engine's wall time once.
+const timing=mode==='scout'&&process.env.MAPPO_BROWSER_LANE==='scout'?browserClock('scout',manifest):null;
+let timingPassed=false;
+try{
 for(const engine of [chromium,firefox]){
+ const session=async()=>{
  const browser=await engine.launch({headless:true});
  const realityBrowser=mode==='scout'&&process.env.MAPPO_BROWSER_LANE==='scout'?await engine.launch({headless:true}):null;
  // The same retained Reality evidence moves here from the overloaded API lane.
@@ -1348,6 +1354,9 @@ for(const engine of [chromium,firefox]){
   if(mode==='scout'&&process.env.MAPPO_BROWSER_LANE==='scout')await qualifyHandsOnBrowser(browser,engine.name(),new URL('.',dir).pathname,{part:'direct'});
   if(reality){const result=await reality;if(result.error)throw result.error;}
  }finally{await browser.close();if(realityBrowser)await realityBrowser.close();}
+ };
+ if(timing)await timing.measure('scoutSession',engine.name(),session);
+ else await session();
 }
 verifyScoutWitnesses(results);
 verifyRotationWitnesses(representative,'scout');
@@ -1356,8 +1365,11 @@ if(mode==='vanguard-rotation'){
  await writeFile(new URL('browser-vanguard-rotation.json',dir),JSON.stringify({version:1,tier:'vanguard',category:'rotation',manifest,totalTrials,browsers:rotation},null,2)+'\n');
  console.log('NATIVE_BROWSER_VANGUARD_ROTATION '+JSON.stringify({totalTrials,browsers:rotation.map(r=>({engine:r.browser,accepted:r.trials.filter(t=>t.accepted).length,refused:r.trials.filter(t=>!t.accepted).length}))}));
 }
-if(mode==='scout')await import('./royal-stewardship-rs01.mjs');
+if(timing)await timing.measure('royalStewardship01','both',()=>import('./royal-stewardship-rs01.mjs'));
+else if(mode==='scout')await import('./royal-stewardship-rs01.mjs');
 assert.deepEqual(await verifyNativePreview(),manifest);
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');
 await writeFile(new URL('browser-scout-evidence.json',dir),JSON.stringify({version:3,tier:'scout',mode,source:manifest.source,runId:process.env.GITHUB_RUN_ID||null,attempt:process.env.GITHUB_RUN_ATTEMPT||null,manifest,results,representativeRotation:representative},null,2)+'\n');
 console.log('NATIVE_BROWSER_SCOUT '+JSON.stringify(results));
+timingPassed=true;
+}finally{timing?.publish(timingPassed);}

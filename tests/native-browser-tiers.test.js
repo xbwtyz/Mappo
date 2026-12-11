@@ -164,3 +164,32 @@ test('Mounted Scout and full browser harnesses use the current published API con
  assert(scout.includes('apiVersion:apiContract.apiVersion'));assert(scout.includes('assert.deepEqual(surface,'));assert(full.includes("a.apiVersion!=='"+version+"'"));
  const current={apiVersion:manifest.apiVersion,schemaVersion:manifest.schemaVersion,diagnosticVersion:manifest.diagnosticVersion,frozen:true,methods:true,capabilities:true};assert.throws(()=>assert.deepEqual({...current,apiVersion:'0.0.0'},current));
 });
+
+test('Royal Express measures browser work without hiding failures or mixing attempts',async()=>{
+ const {browserClock,timingSummary}=await import('../scripts/development/royal-express-timing.mjs');
+ const manifest={source:'a'.repeat(40),sha256:'b'.repeat(64)},env={GITHUB_RUN_ID:'55',GITHUB_RUN_ATTEMPT:'2'};
+ const identity={...manifest,runId:'55',attempt:'2'};
+ let ms=0;
+ const clock=browserClock('law',manifest,env,()=>ms);
+ ms+=4;
+ assert.equal(await clock.measure('case','chromium',async()=>{ms+=6;return 42;}),42);
+ await clock.measure('case','firefox',()=>{ms+=12;});
+ ms+=3;
+ const row=clock.report(true),lanes=Array.from({length:23},(_,i)=>'lane-'+i);
+ const rows=lanes.map(lane=>({...row,lane}));
+ const summary=timingSummary(rows,lanes,identity);
+ assert.equal(summary.length,23);
+ assert.equal(summary[0].otherMs,7);
+ assert.deepEqual(summary[0].largest,{name:'case',engine:'firefox',durationMs:12,offsetMs:10,passed:true});
+ const check=changed=>timingSummary([changed],['law'],identity);
+ for(const override of [{attempt:'1'},{source:'c'.repeat(40)},{runId:'66'},{sha256:null},{groups:[]},{passed:false},{durationMs:21}])
+  assert.throws(()=>check({...row,...override}));
+ for(const override of [{durationMs:-1},{offsetMs:9},{engine:'chromium'},{engine:'unknown'},{name:null},{passed:false}])
+  assert.throws(()=>check({...row,groups:[row.groups[0],{...row.groups[1],...override}]}));
+ assert.throws(()=>timingSummary(rows.slice(1),lanes,identity));
+ assert.throws(()=>timingSummary([row,row],['law','law'],identity));
+ const error=new Error('original failure');
+ await assert.rejects(clock.measure('negative','both',async()=>{ms++;throw error;}),e=>e===error);
+ assert.equal(clock.report(false).groups.at(-1).passed,false);
+ assert.throws(()=>check(clock.report(true)));
+});

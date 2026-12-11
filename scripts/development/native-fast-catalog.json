@@ -146,7 +146,8 @@
         "Routine test addition proof rejects removals, altered measurements, malformed proposals and unregistered coverage",
         "Appended cases stay focused only when old test bytes and explicit fast registrations are retained",
         "Completed campaigns always escalate even for proven additive test-only pushes",
-        "Mounted Scout and full browser harnesses use the current published API contract and retain version rejection"
+        "Mounted Scout and full browser harnesses use the current published API contract and retain version rejection",
+        "Royal Express measures browser work without hiding failures or mixing attempts"
       ],
       "deferred": []
     },

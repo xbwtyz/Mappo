@@ -1,3 +1,4 @@
+import {browserClock,publishBrowserSummary} from './royal-express-timing.mjs';
 import {qualifyRcv09c3a,verifyRcv09c3a,rcv09c3aIdentity,RCV09C3A_GROUPS} from './royal-canvas-rcv09c3a.mjs';
 import {qualifyRcv09b4,verifyRcv09b4,rcv09b4Identity,RCV09B4_GROUPS} from './royal-canvas-rcv09b4.mjs';
 import {qualifyRcv09b3,verifyRcv09b3,rcv09b3Identity,RCV09B3_GROUPS} from './royal-canvas-rcv09b3.mjs';
@@ -116,30 +117,124 @@ for(const engine of ['chromium','firefox']){
  const scatterPresetIdentity=await rcv09b3Identity();for(const engine of ['chromium','firefox'])for(const group of Object.keys(RCV09B3_GROUPS)){const lane=group==='supplement'?'palette-rp10-'+engine+'-supplement':'current-'+group+'-'+engine,receipt=JSON.parse(await readFile(resolve(directory,prefix+lane,'royal-canvas-rcv09b3-'+engine+'-'+group+'.json')));verifyRcv09b3(receipt,{...manifest,...identity,...scatterPresetIdentity,engine,group});}
  const scatterThemeIdentity=await rcv09b4Identity();for(const engine of ['chromium','firefox'])for(const group of Object.keys(RCV09B4_GROUPS)){const lane=group==='supplement'?'palette-rp10-'+engine+'-supplement':'current-'+group+'-'+engine,receipt=JSON.parse(await readFile(resolve(directory,prefix+lane,'royal-canvas-rcv09b4-'+engine+'-'+group+'.json')));verifyRcv09b4(receipt,{...manifest,...identity,...scatterThemeIdentity,engine,group});}
  const themeUpdateIdentity=await rcv09c3aIdentity();for(const engine of ['chromium','firefox'])for(const group of Object.keys(RCV09C3A_GROUPS)){const lane=group==='supplement'?'palette-rp10-'+engine+'-supplement':'current-'+group+'-'+engine,receipt=JSON.parse(await readFile(resolve(directory,prefix+lane,'royal-canvas-rcv09c3a-'+engine+'-'+group+'.json')));verifyRcv09c3a(receipt,{...manifest,...identity,...themeUpdateIdentity,engine,group});}
+ publishBrowserSummary(directory,prefix,expected,{...identity,sha256:manifest.sha256});
  await writeFile('artifacts/native-preview/browser-scout-evidence.json',JSON.stringify(core,null,2)+'\n');console.log('CURRENT_F_COMBINED '+JSON.stringify({...identity,sha256:manifest.sha256,active:true,workers:expected.length,apiPerEngine:30,mixedPerEngine:2,controlsPerEngine:2,blockersPerEngine:2}));return core;}
 export async function runCurrentWorker(lane){
  assert(currentBrowserLanes().includes(lane)&&lane!=='scout');assert.equal(process.env.MAPPO_BROWSER_LANE,lane);
- const {inspectPushRoute}=await import('./native-push-routing.mjs');assert.equal(inspectPushRoute().mode,'complete');await verifyNativePreview();
+ const {inspectPushRoute}=await import('./native-push-routing.mjs');assert.equal(inspectPushRoute().mode,'complete');
+ const clock=browserClock(lane,await verifyNativePreview());
+ let passed=false;
+ try{
+  const result=await executeCurrentWorker(lane,clock.measure);
+  passed=true;
+  return result;
+ }finally{clock.publish(passed);}
+}
+
+async function executeCurrentWorker(lane,measure){
  // Reconstruct the long deterministic prefix before any browser timer starts.
  const {chromium,firefox}=await import('playwright'),engines={chromium,firefox},dir=new URL('../../artifacts/native-preview/',import.meta.url),directory=fileURLToPath(dir);
- if(lane.startsWith('palette-rp10-')){const row=RP10_LANES.find(r=>r.lane===lane),engine=row?.engine??(lane==='palette-rp10-chromium-supplement'?'chromium':lane==='palette-rp10-firefox-supplement'?'firefox':null);assert(engine,'Unknown RP-10 worker');const browser=await engines[engine].launch({headless:true});try{if(row)return await qualifyRp10Primary(browser,engine,row.scene,directory);const result=await qualifyRp10Supplement(browser,engine,directory);await qualifyRcv08b(browser,engine,'supplement',directory);await qualifyRcv08c(browser,engine,'supplement',directory);await qualifyRcv08d(browser,engine,'supplement',directory);await qualifyRcv08e(browser,engine,'supplement',directory);await qualifyRcv09a(browser,engine,'supplement',directory);await qualifyRcv09b1(browser,engine,'supplement',directory);await qualifyRcv09c1(browser,engine,'supplement',directory);await qualifyRcv09c2(browser,engine,'supplement',directory);await qualifyRcv09b2(browser,engine,'supplement',directory);await qualifyRcv09b3(browser,engine,'supplement',directory);await qualifyRcv09b4(browser,engine,'supplement',directory);await qualifyRcv09c3a(browser,engine,'supplement',directory);return result;}finally{await browser.close();}}
+ if(lane.startsWith('palette-rp10-')){const row=RP10_LANES.find(r=>r.lane===lane),engine=row?.engine??(lane==='palette-rp10-chromium-supplement'?'chromium':lane==='palette-rp10-firefox-supplement'?'firefox':null);assert(engine,'Unknown RP-10 worker');const browser=await engines[engine].launch({headless:true});try{
+   if(row)return await measure('qualifyRp10Primary',engine,()=>qualifyRp10Primary(browser,engine,row.scene,directory));
+   const result=await measure('qualifyRp10Supplement',engine,()=>qualifyRp10Supplement(browser,engine,directory));
+   await measure('qualifyRcv08b',engine,()=>qualifyRcv08b(browser,engine,'supplement',directory));
+   await measure('qualifyRcv08c',engine,()=>qualifyRcv08c(browser,engine,'supplement',directory));
+   await measure('qualifyRcv08d',engine,()=>qualifyRcv08d(browser,engine,'supplement',directory));
+   await measure('qualifyRcv08e',engine,()=>qualifyRcv08e(browser,engine,'supplement',directory));
+   await measure('qualifyRcv09a',engine,()=>qualifyRcv09a(browser,engine,'supplement',directory));
+   await measure('qualifyRcv09b1',engine,()=>qualifyRcv09b1(browser,engine,'supplement',directory));
+   await measure('qualifyRcv09c1',engine,()=>qualifyRcv09c1(browser,engine,'supplement',directory));
+   await measure('qualifyRcv09c2',engine,()=>qualifyRcv09c2(browser,engine,'supplement',directory));
+   await measure('qualifyRcv09b2',engine,()=>qualifyRcv09b2(browser,engine,'supplement',directory));
+   await measure('qualifyRcv09b3',engine,()=>qualifyRcv09b3(browser,engine,'supplement',directory));
+   await measure('qualifyRcv09b4',engine,()=>qualifyRcv09b4(browser,engine,'supplement',directory));
+   await measure('qualifyRcv09c3a',engine,()=>qualifyRcv09c3a(browser,engine,'supplement',directory));
+   return result;
+  }finally{await browser.close();}
+ }
  // Six additive imagery sessions use measured spare capacity in existing lanes.
- const imagery=async()=>{const t=IMAGERY_2K_LANES.find(t=>t.lane===lane);if(!t)return;const b=await engines[t.engine].launch({headless:true});try{await qualifyImagery2kBrowser(b,t.engine,directory,[t.layout]);}finally{await b.close();}};
+ const imagery=async()=>{const t=IMAGERY_2K_LANES.find(t=>t.lane===lane);if(!t)return;const b=await engines[t.engine].launch({headless:true});try{await measure('qualifyImagery2kBrowser',t.engine,()=>qualifyImagery2kBrowser(b,t.engine,directory,[t.layout]));}finally{await b.close();}};
  if(lane.startsWith('current-playability-')){
   const engine=lane.split('-')[2],scene=lane.slice(('current-playability-'+engine+'-').length);
-  assert(PLAYABILITY_SCENES.includes(scene));const result=await runPlayabilityScenes(engines[engine],engine,[scene],directory),browser=await engines[engine].launch({headless:true});try{await qualifyFunctional2kBrowser(browser,engine,directory,[scene==='edited-courtyard'?'irregular':scene]);}finally{await browser.close();}await imagery();return result;
+  assert(PLAYABILITY_SCENES.includes(scene));
+   const result=await measure('runPlayabilityScenes',engine,()=>runPlayabilityScenes(engines[engine],engine,[scene],directory)),browser=await engines[engine].launch({headless:true});try{await measure('qualifyFunctional2kBrowser',engine,()=>qualifyFunctional2kBrowser(browser,engine,directory,[scene==='edited-courtyard'?'irregular':scene]));}finally{await browser.close();}await imagery();return result;
  }
  const engine=lane.endsWith('chromium')?'chromium':'firefox';
  // Prepare the deterministic prefix before launching a browser; each cumulative
  // Playability/Law journey now owns an isolated job with the same timeout.
- const preparedMixed=lane.startsWith('current-api-')?await currentMixedInput():null;
+ const preparedMixed=lane.startsWith('current-api-')?await measure('currentMixedInput',engine,()=>currentMixedInput()):null;
  console.log('CURRENT_WORKER_FIXTURE_READY '+lane);
  const browser=await engines[engine].launch({headless:true});
  try{
   let result;
-  if(lane.startsWith('current-law-')){const r=await qualifyRoyalLawBrowser(browser,engine,directory);await qualifyWatersBrowser(browser,engine,directory);await qualifyBridgesBrowser(browser,engine,directory);await qualifyAutomaticBridgesBrowser(browser,engine,directory);await qualifyWaterMovementBrowser(browser,engine,directory);await qualifyUsefulDiagnosticsBrowser(browser,engine,directory);await qualifyGroupBridgeBrowser(browser,engine,directory);await qualifyWatersLifecycleBrowser(browser,engine,directory);await qualifyWetJunctionBrowser(browser,engine,directory);await qualifyWaters2kBrowser(browser,engine,directory);await qualifyWaterUsabilityBrowser(browser,engine,directory);await qualifyBridgeMatrixBrowser(browser,engine,directory);await qualifyAssetsBrowser(browser,engine,directory);await qualifyImageryBrowser(browser,engine,directory);await qualifyArtworkBrowser(browser,engine,directory);await qualifyIllustratedBrowser(browser,engine,directory);await qualifyPortableBrowser(browser,engine,directory);await qualifyPaletteBrowser(browser,engine,directory);await qualifyPaletteDesk(browser,engine,directory);await qualifyPaletteTapestry(browser,engine,directory);await qualifyPaintedGround(browser,engine,directory);await qualifyLivingBrush(browser,engine,directory);await qualifyDressedHighways(browser,engine,directory);await qualifyPaintedWaters(browser,engine,directory);await qualifyStyleExchange(browser,engine,directory);await qualifyCreatorHandbook(browser,engine,directory);await qualifyRcv08b(browser,engine,'law',directory);await qualifyRcv08c(browser,engine,'law',directory);await qualifyRcv08d(browser,engine,'law',directory);await qualifyRcv08e(browser,engine,'law',directory);await qualifyRcv09a(browser,engine,'law',directory);await qualifyRcv09b1(browser,engine,'law',directory);await qualifyRcv09c1(browser,engine,'law',directory);await qualifyRcv09c2(browser,engine,'law',directory);await qualifyRcv09b2(browser,engine,'law',directory);await qualifyRcv09b3(browser,engine,'law',directory);await qualifyRcv09b4(browser,engine,'law',directory);await qualifyRcv09c3a(browser,engine,'law',directory);result=r;}
-  else if(lane.startsWith('current-api-')){const r=await qualifyCurrentApi(browser,engine,dir,null,preparedMixed);await qualifyResponsivenessBrowser(browser,engine,directory);await rcv02WorkflowWitness(browser,engine,directory);await rcv03GroundWitness(browser,engine,directory);await rcv04WaterWitness(browser,engine,directory);await rcv06RoofWitness(browser,engine,directory);await rcv07ScatterWitness(browser,engine,directory);await rcv05RoadWitness(browser,engine,directory);await qualifyRcv08b(browser,engine,'api',directory);await qualifyRcv08c(browser,engine,'api',directory);await qualifyRcv08d(browser,engine,'api',directory);await qualifyRcv08e(browser,engine,'api',directory);await qualifyRcv09a(browser,engine,'api',directory);await qualifyRcv09b1(browser,engine,'api',directory);await qualifyRcv09c1(browser,engine,'api',directory);await qualifyRcv09c2(browser,engine,'api',directory);await qualifyRcv09b2(browser,engine,'api',directory);await qualifyRcv09b3(browser,engine,'api',directory);await qualifyRcv09b4(browser,engine,'api',directory);await qualifyRcv09c3a(browser,engine,'api',directory);result=r;}
-  else {const r=await qualifyCurrentBlockers(browser,engine,dir);await qualifyHandsOnBrowser(browser,engine,directory,{part:'editing'});result=r;}
+  if(lane.startsWith('current-law-')){
+   const r=await measure('qualifyRoyalLawBrowser',engine,()=>qualifyRoyalLawBrowser(browser,engine,directory));
+   await measure('qualifyWatersBrowser',engine,()=>qualifyWatersBrowser(browser,engine,directory));
+   await measure('qualifyBridgesBrowser',engine,()=>qualifyBridgesBrowser(browser,engine,directory));
+   await measure('qualifyAutomaticBridgesBrowser',engine,()=>qualifyAutomaticBridgesBrowser(browser,engine,directory));
+   await measure('qualifyWaterMovementBrowser',engine,()=>qualifyWaterMovementBrowser(browser,engine,directory));
+   await measure('qualifyUsefulDiagnosticsBrowser',engine,()=>qualifyUsefulDiagnosticsBrowser(browser,engine,directory));
+   await measure('qualifyGroupBridgeBrowser',engine,()=>qualifyGroupBridgeBrowser(browser,engine,directory));
+   await measure('qualifyWatersLifecycleBrowser',engine,()=>qualifyWatersLifecycleBrowser(browser,engine,directory));
+   await measure('qualifyWetJunctionBrowser',engine,()=>qualifyWetJunctionBrowser(browser,engine,directory));
+   await measure('qualifyWaters2kBrowser',engine,()=>qualifyWaters2kBrowser(browser,engine,directory));
+   await measure('qualifyWaterUsabilityBrowser',engine,()=>qualifyWaterUsabilityBrowser(browser,engine,directory));
+   await measure('qualifyBridgeMatrixBrowser',engine,()=>qualifyBridgeMatrixBrowser(browser,engine,directory));
+   await measure('qualifyAssetsBrowser',engine,()=>qualifyAssetsBrowser(browser,engine,directory));
+   await measure('qualifyImageryBrowser',engine,()=>qualifyImageryBrowser(browser,engine,directory));
+   await measure('qualifyArtworkBrowser',engine,()=>qualifyArtworkBrowser(browser,engine,directory));
+   await measure('qualifyIllustratedBrowser',engine,()=>qualifyIllustratedBrowser(browser,engine,directory));
+   await measure('qualifyPortableBrowser',engine,()=>qualifyPortableBrowser(browser,engine,directory));
+   await measure('qualifyPaletteBrowser',engine,()=>qualifyPaletteBrowser(browser,engine,directory));
+   await measure('qualifyPaletteDesk',engine,()=>qualifyPaletteDesk(browser,engine,directory));
+   await measure('qualifyPaletteTapestry',engine,()=>qualifyPaletteTapestry(browser,engine,directory));
+   await measure('qualifyPaintedGround',engine,()=>qualifyPaintedGround(browser,engine,directory));
+   await measure('qualifyLivingBrush',engine,()=>qualifyLivingBrush(browser,engine,directory));
+   await measure('qualifyDressedHighways',engine,()=>qualifyDressedHighways(browser,engine,directory));
+   await measure('qualifyPaintedWaters',engine,()=>qualifyPaintedWaters(browser,engine,directory));
+   await measure('qualifyStyleExchange',engine,()=>qualifyStyleExchange(browser,engine,directory));
+   await measure('qualifyCreatorHandbook',engine,()=>qualifyCreatorHandbook(browser,engine,directory));
+   await measure('qualifyRcv08b',engine,()=>qualifyRcv08b(browser,engine,'law',directory));
+   await measure('qualifyRcv08c',engine,()=>qualifyRcv08c(browser,engine,'law',directory));
+   await measure('qualifyRcv08d',engine,()=>qualifyRcv08d(browser,engine,'law',directory));
+   await measure('qualifyRcv08e',engine,()=>qualifyRcv08e(browser,engine,'law',directory));
+   await measure('qualifyRcv09a',engine,()=>qualifyRcv09a(browser,engine,'law',directory));
+   await measure('qualifyRcv09b1',engine,()=>qualifyRcv09b1(browser,engine,'law',directory));
+   await measure('qualifyRcv09c1',engine,()=>qualifyRcv09c1(browser,engine,'law',directory));
+   await measure('qualifyRcv09c2',engine,()=>qualifyRcv09c2(browser,engine,'law',directory));
+   await measure('qualifyRcv09b2',engine,()=>qualifyRcv09b2(browser,engine,'law',directory));
+   await measure('qualifyRcv09b3',engine,()=>qualifyRcv09b3(browser,engine,'law',directory));
+   await measure('qualifyRcv09b4',engine,()=>qualifyRcv09b4(browser,engine,'law',directory));
+   await measure('qualifyRcv09c3a',engine,()=>qualifyRcv09c3a(browser,engine,'law',directory));
+   result=r;
+  }
+  else if(lane.startsWith('current-api-')){
+   const r=await measure('qualifyCurrentApi',engine,()=>qualifyCurrentApi(browser,engine,dir,null,preparedMixed));
+   await measure('qualifyResponsivenessBrowser',engine,()=>qualifyResponsivenessBrowser(browser,engine,directory));
+   await measure('rcv02WorkflowWitness',engine,()=>rcv02WorkflowWitness(browser,engine,directory));
+   await measure('rcv03GroundWitness',engine,()=>rcv03GroundWitness(browser,engine,directory));
+   await measure('rcv04WaterWitness',engine,()=>rcv04WaterWitness(browser,engine,directory));
+   await measure('rcv06RoofWitness',engine,()=>rcv06RoofWitness(browser,engine,directory));
+   await measure('rcv07ScatterWitness',engine,()=>rcv07ScatterWitness(browser,engine,directory));
+   await measure('rcv05RoadWitness',engine,()=>rcv05RoadWitness(browser,engine,directory));
+   await measure('qualifyRcv08b',engine,()=>qualifyRcv08b(browser,engine,'api',directory));
+   await measure('qualifyRcv08c',engine,()=>qualifyRcv08c(browser,engine,'api',directory));
+   await measure('qualifyRcv08d',engine,()=>qualifyRcv08d(browser,engine,'api',directory));
+   await measure('qualifyRcv08e',engine,()=>qualifyRcv08e(browser,engine,'api',directory));
+   await measure('qualifyRcv09a',engine,()=>qualifyRcv09a(browser,engine,'api',directory));
+   await measure('qualifyRcv09b1',engine,()=>qualifyRcv09b1(browser,engine,'api',directory));
+   await measure('qualifyRcv09c1',engine,()=>qualifyRcv09c1(browser,engine,'api',directory));
+   await measure('qualifyRcv09c2',engine,()=>qualifyRcv09c2(browser,engine,'api',directory));
+   await measure('qualifyRcv09b2',engine,()=>qualifyRcv09b2(browser,engine,'api',directory));
+   await measure('qualifyRcv09b3',engine,()=>qualifyRcv09b3(browser,engine,'api',directory));
+   await measure('qualifyRcv09b4',engine,()=>qualifyRcv09b4(browser,engine,'api',directory));
+   await measure('qualifyRcv09c3a',engine,()=>qualifyRcv09c3a(browser,engine,'api',directory));
+   result=r;
+  }
+  else {const r=await measure('qualifyCurrentBlockers',engine,()=>qualifyCurrentBlockers(browser,engine,dir));
+   await measure('qualifyHandsOnBrowser',engine,()=>qualifyHandsOnBrowser(browser,engine,directory,{part:'editing'}));
+   result=r;
+  }
   await browser.close();await imagery();return result;
  }finally{await browser.close();}
 }
