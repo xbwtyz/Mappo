@@ -8,6 +8,8 @@
     "src/native/preview-appearance-paint.js",
     "src/native/preview-architecture.js",
     "src/native/preview-artwork-editor.js",
+    "src/native/preview-artwork-import.js",
+    "src/native/preview-artwork-importer.js",
     "src/native/preview-artwork.js",
     "src/native/preview-assets.js",
     "src/native/preview-carriers.js",
@@ -386,7 +388,14 @@
         "RCV-08D rule variant and joint record ceilings retain native work and safe archive refusal",
         "RCV-08D public matching paths inspection and explanations preserve pending reviews and refuse stale consent atomically",
         "RCV-08D required matching receipts reject every missing proof foreign identity false work and incomplete scale evidence",
-        "RCV-08D warmed display outcomes never bypass fresh metered admission or independent Apply"
+        "RCV-08D warmed display outcomes never bypass fresh metered admission or independent Apply",
+        "RCV-08E staged32 import retains independent identities and one atomic catalogue history step",
+        "RCV-08E33 refuses before reads and included bad files require explicit exclusion without partial install",
+        "RCV-08E row metadata inclusion and invalid settings persist across the detached queue",
+        "RCV-08E cumulative preflight blocks allocation and counts equal pixels without dedup credit",
+        "RCV-08E cancel and changed accepted revision discard late decoding and release transient ownership",
+        "RCV-08E mandatory bulk receipts reject every missing proof foreign identity unsafe ownership and changed limits",
+        "RCV-08E cancelled bulk decoders serialize with the next session and release real adapter ownership"
       ],
       "deferred": []
     },
