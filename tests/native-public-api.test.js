@@ -705,6 +705,11 @@ test('Royal Library: versioned manifest matches actual public namespace, capabil
  assert.deepEqual(Object.keys(manifest.methods).sort(),names);
  for(const operation of manifest.operations){assert.equal(operation.requestSchema.properties.operation.const,operation.operation);assert(operation.requestSchema.required.includes('operation'));}
  const reference=nwReadApiManifestFile(new URL('../docs/api/0.70.0/reference.md',import.meta.url),'utf8');for(const name of names)assert(reference.includes('`'+name+'`')||reference.includes(name));
+ const versionRoot=new URL('../docs/api/'+api.apiVersion+'/',import.meta.url);
+ for(const name of ['manifest.json','reference.md','quickstart.md','integration.md'])assert.doesNotThrow(()=>nwReadApiManifestFile(new URL(name,versionRoot),'utf8'),'Complete API documentation requires '+name);
+ for(const document of [new URL('../docs/api/README.md',import.meta.url),...['reference.md','quickstart.md','integration.md'].map(name=>new URL(name,versionRoot))]){
+  const text=nwReadApiManifestFile(document,'utf8');for(const match of text.matchAll(/\]\(([^)]+)\)/g)){const target=match[1].split('#')[0];if(!target||/^[a-z][a-z0-9+.-]*:/i.test(target))continue;assert.doesNotThrow(()=>nwReadApiManifestFile(new URL(target,document),'utf8'),'API documentation link must resolve: '+target);}
+ }
 });
 
 test('Royal Handbook: every registered executable tutorial uses the real public API',async t=>{

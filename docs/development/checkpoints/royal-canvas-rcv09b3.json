@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "Implemented; focused local checks passed. Exact published-source full qualification pending.",
+  "status": "Initial09B3 full run failed on omitted API quickstart. Documentation correction implemented; corrective exact-source qualification pending.",
   "baselineSource": "b8a57cd6585d94d306750584d087c6f60aade170",
   "candidate": {
     "sha256": "8b8b4cbb8790e3d48cc025b0efbb2412795bd0eda2bbf5c5f7d00a8c2fab3fd9",
@@ -60,5 +60,26 @@
     "RCV-10+",
     "GPU/optimization",
     "individual scatter movement"
-  ]
+  ],
+  "corrective": {
+    "failedSource": "46d0bda31b20975bbc8b30290518238bfa6e4f42",
+    "failedRun": 48865742487,
+    "jobs": 41,
+    "passed": 39,
+    "failedJobs": [
+      "Node shard9: missing docs/api/0.70.0/quickstart.md",
+      "Required aggregate: correctly blocked by failed Node shard"
+    ],
+    "browserLanesPassed": 23,
+    "nodeShardsPassed": 15,
+    "fix": "Restore quickstart/integration with0.70.0 tutorial version and verify all current API documentation links in the existing manifest test. No runtime/test deletion/limit change.",
+    "runtimeSha256Unchanged": "8b8b4cbb8790e3d48cc025b0efbb2412795bd0eda2bbf5c5f7d00a8c2fab3fd9",
+    "focused": {
+      "affectedApiFilePassed": 60,
+      "affectedApiFileFailed": 0,
+      "handbookAndManifestSelectionPassed": 9,
+      "missingIntegrationNegativeRejected": true,
+      "browserSuitesDuplicatedLocally": false
+    }
+  }
 }

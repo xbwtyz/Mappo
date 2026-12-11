@@ -39,3 +39,13 @@ Later combined scatter-theme exchange,09D/RCV10+, optimization/GPU and individua
 |firefox|16.2s|17.5s|126.3s|
 
 Measured additive groups remain below900s. Qualified prior lane walls plus these groups estimate 569.5–867.3s accumulated time against unchanged1,800s job caps; the smallest estimated headroom is 932.7s. These are planning estimates, not observations of the new hosted run. Exact meters, identities and per-lane values are in the metric. The six receipts are verified against current producer/input/schema identities before publication.
+
+## Corrective documentation pass
+
+Initial published source46d0bda31b20975bbc8b30290518238bfa6e4f42 failed [48865742487](https://github.com/xbwtyz/Mappo/actions/runs/48865742487):39 of41 jobs succeeded, including all23 browser lanes and15 Node shards. Node shard9's Royal Handbook check found missing docs/api/0.70.0/quickstart.md. The required aggregate correctly stopped on that Node failure; there was no second runtime failure. The linked integration guide was also absent. The original local selection exercised the reference/manifest and archive examples but omitted the executable Handbook registration, so it did not catch the incomplete API documentation bundle.
+
+Restored both companion documents from the retained0.69.0 bundle, updated their current API version and kept every registered tutorial, ID, check and explicit-consent path. The current manifest regression additionally requires the complete four-file API bundle and resolves every local Markdown link in the current index/reference/quickstart/integration documents. A deliberate missing-integration trial fails the new check and restores the file in finally. No existing test is removed or weakened; no test file, runtime, schema, contract, lane, worker or limit changes. The standalone HTML remains SHA2568b8b4cbb8790e3d48cc025b0efbb2412795bd0eda2bbf5c5f7d00a8c2fab3fd9,2,037,168 bytes; the delivered09B3 HTML remains valid.
+
+The correction requalifies the completed batch at a new exact source; this is not a routine documentation-only full-CI policy change. Only the affected public API file is rerun locally; hosted full qualification launches without waiting, with the original105 files/39 workers and strict aggregate. Corrective qualification remains pending.
+
+Corrective focused result: the complete affected public API file passed60/60 cases, including all five verbatim tutorials; the narrower manifest/Handbook/archive selection passed9/9. The deliberately missing integration guide was correctly rejected. No browser suite was duplicated locally because neither runtime nor browser evidence producers changed.

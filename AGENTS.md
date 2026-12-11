@@ -1,5 +1,8 @@
 ## Royal Canvas RCV-09B3 — owner approved 2026-12-11
 
+09B3 corrective pass: initial published46d0bda3/run48865742487 finished39/41 successful jobs: all23 browser lanes and15 Node shards passed; shard9 correctly failed because0.70.0/quickstart.md was omitted, and the aggregate correctly blocked. Restore the quickstart and linked integration guide with0.70.0 examples; strengthen existing API documentation closure checks. Runtime HTML remains byte-identical. Preserve all tests/limits39 workers; focused checks and exact-range corrective completed-batch push, launch qualification without waiting. No acceptance until the corrected exact-source run passes.
+
+
 Implemented checkpoint: docs/development/checkpoints/royal-canvas-rcv09b3.json.79 focused Node cases,24 SP01–SP12 browser cases and8 retained09B2 API cases passed on the same final HTML. Exact published-source full qualification remains pending.55 active modules; all historical seals,105 Node files/39 workers, tests and limits remain. Scatter uses fresh combined visual checks after same-operation independent physical canonical admission; no work-limit increase.
 
 
