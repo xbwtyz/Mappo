@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "status": "Implemented;95 focused Node cases,24 new mounted cases and16 retained API cases passed. Exact published-source full qualification pending.",
+  "baselineSource": "48a3f1939fb78e4855a3af012ad06d71d775c685",
+  "candidate": {
+    "sha256": "e3c7c454cdc5aac54c666af52dba2f2a82460b064837a638272e46482e81ab40",
+    "bytes": 2073115
+  },
+  "formats": {
+    "schema": 12,
+    "palette": 1,
+    "scatter": 1,
+    "canvas": 1,
+    "catalogue": 1,
+    "matching": 1,
+    "maxEnvelope": 8,
+    "api": "0.71.0",
+    "artworkPack": 2,
+    "canvasPreset": 2,
+    "presetUpdates": 1,
+    "artworkUpdates": 1,
+    "theme": 2,
+    "scatterPreset": 1
+  },
+  "inventoryModules": 55,
+  "retained": {
+    "nodeFiles": 105,
+    "nodeShards": 16,
+    "browserWorkers": 23,
+    "totalWorkers": 39,
+    "jobWallMinutes": 30,
+    "groupDeadlineSeconds": 900,
+    "actionSeconds": 15
+  },
+  "kind": "royal-canvas-rcv09b4",
+  "baselineRun": 48870309016,
+  "baselineObserved": {
+    "jobs": 41,
+    "passed": 41,
+    "runConclusion": "success"
+  },
+  "scope": "docs/plans/0.4x/royal-canvas-rcv09b4.md",
+  "report": "docs/development/reports/royal-canvas-rcv09b4.md",
+  "contract": "docs/reference/theme/2/schema.json",
+  "local": {
+    "nodeCases": 95,
+    "newNodeCases": 10,
+    "browserMatrixCases": 24,
+    "retainedBrowserCases": 16,
+    "sameBuildSha256": "e3c7c454cdc5aac54c666af52dba2f2a82460b064837a638272e46482e81ab40",
+    "fullSuiteDuplicatedLocally": false
+  },
+  "publication": "Authorized feature-branch completed-batch push; exact range preflight; full hosted qualification launch without waiting. No merge/release/deployment.",
+  "deferred": [
+    "combined-theme update ownership",
+    "persistent scatter preset shelf",
+    "RCV-09D",
+    "RCV-10+",
+    "GPU/optimization",
+    "individual scatter movement"
+  ],
+  "localCheckNotes": "31 workbench and60 API cases,2 gate cases,1 frozen/current graph seal and1 renderer-reference seal passed. A broader local invocation was stopped before completion to avoid duplicating unrelated hosted blocker/pressure coverage; no credit for uncompleted cases. All original cases remain mandatory in hosted CI.",
+  "localNodeCases": 95
+}

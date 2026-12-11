@@ -1,3 +1,10 @@
+## Royal Canvas RCV-09B4 — owner approved 2026-12-11
+
+Implemented checkpoint: docs/development/checkpoints/royal-canvas-rcv09b4.json. All24 BT01–BT12 mounted cases and16 retained09B2/09B3 API cases pass on final HTML; 95 focused Node contract/gate/seal cases pass. Exact published-source full qualification remains pending.55 active modules;105 Node files/39 workers, every test/limit and frozen historical seal remain.
+
+
+Owner approved focused09B4 as written: theme2/API0.71.0, four profiles/eight aggregate prop slots, BT01–BT12 and additive existing API/Law/Supplement placement. Reuse scatter-preset1 with explicit per-profile Skip/Add empty and destination prop mappings; one atomic theme Review/Apply accepts ordinary empty sources, painting stays a later ordinary edit. Preserve theme1, all saved formats/envelopes, independent validation, every test/limit,105 Node files/39 workers and immutable seals. Include hidden dirty-scatter guards, complete API docs/tutorial/link checks and graph-consumer audit. Focused local checks; exact routing preflight; authorized feature-branch push and full hosted qualification launch without waiting.09D/RCV10+, combined update ownership, optimization/GPU, individual scatter movement, merge/release/deployment stay deferred. Entry48a3f193 independently verified41/41 in48870309016.
+
 ## Royal Canvas RCV-09B3 — owner approved 2026-12-11
 
 09B3 corrective pass: initial published46d0bda3/run48865742487 finished39/41 successful jobs: all23 browser lanes and15 Node shards passed; shard9 correctly failed because0.70.0/quickstart.md was omitted, and the aggregate correctly blocked. Restore the quickstart and linked integration guide with0.70.0 examples; strengthen existing API documentation closure checks. Runtime HTML remains byte-identical. Preserve all tests/limits39 workers; focused checks and exact-range corrective completed-batch push, launch qualification without waiting. No acceptance until the corrected exact-source run passes.

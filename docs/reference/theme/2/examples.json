@@ -1,0 +1,241 @@
+{
+  "note": "REVIEW EXAMPLES ONLY. This wrapper is not an importable theme collection. The separate Theme.example.json is a complete proposed theme2 file; current09B3 safely refuses it. Selection objects are temporary API/UI input, never file fields.",
+  "scatterOnlyTheme": {
+    "format": "mappo-theme",
+    "formatVersion": 2,
+    "requiredDomains": [
+      "mappo.theme/2"
+    ],
+    "name": "Woodland workshop theme — review example",
+    "metadata": {
+      "author": "Example creator",
+      "description": "09B4 technical format example; one-pixel roof is a fixture, not finished artwork. Scatter imports no area. Custom slot must be explicitly mapped.",
+      "license": "CC0-1.0"
+    },
+    "materials": null,
+    "appearance": null,
+    "artwork": null,
+    "matching": null,
+    "scatter": {
+      "presets": [
+        {
+          "key": "woodland",
+          "preset": {
+            "format": "mappo-scatter-preset",
+            "formatVersion": 1,
+            "requiredDomains": [
+              "mappo.scatter-preset/1"
+            ],
+            "name": "Mixed woodland",
+            "metadata": {
+              "author": "Example creator",
+              "description": "Settings-only review fixture. Paint a destination area after loading. Built-in pines remain north-up.",
+              "license": "Example settings; no custom asset rights supplied"
+            },
+            "stampSlots": [],
+            "settings": {
+              "algorithm": "grid-jitter-1",
+              "seed": 42,
+              "cellMetres": 8,
+              "density": 0.65,
+              "minSpacingMetres": 1,
+              "variants": [
+                {
+                  "key": "oak",
+                  "weight": 3,
+                  "appearance": {
+                    "kind": "builtin",
+                    "key": "oak"
+                  },
+                  "scale": {
+                    "min": 0.8,
+                    "max": 1.2
+                  },
+                  "rotationDegrees": {
+                    "min": 0,
+                    "max": 360
+                  }
+                },
+                {
+                  "key": "pine",
+                  "weight": 1,
+                  "appearance": {
+                    "kind": "builtin",
+                    "key": "pine"
+                  },
+                  "scale": {
+                    "min": 0.8,
+                    "max": 1.2
+                  },
+                  "rotationDegrees": {
+                    "min": 0,
+                    "max": 360
+                  }
+                }
+              ],
+              "exclusions": {
+                "buildingClearanceMetres": 1,
+                "roadClearanceMetres": 1,
+                "pathClearanceMetres": 0.5,
+                "waterClearanceMetres": 0.5,
+                "protectedAreas": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "defaultSkipSelection": {
+    "libraries": [
+      {
+        "sourceLibraryKey": "surfaces",
+        "include": true
+      }
+    ],
+    "city": [
+      {
+        "slot": "ground.fill",
+        "useIncoming": true
+      },
+      {
+        "slot": "road.surface",
+        "useIncoming": true
+      }
+    ],
+    "appearance": [
+      {
+        "path": [
+          "roof",
+          "profile"
+        ],
+        "useIncoming": true
+      },
+      {
+        "path": [
+          "roof",
+          "color"
+        ],
+        "useIncoming": true
+      },
+      {
+        "path": [
+          "lighting",
+          "intensity"
+        ],
+        "useIncoming": true
+      },
+      {
+        "path": [
+          "lighting",
+          "shadows"
+        ],
+        "useIncoming": true
+      }
+    ],
+    "artwork": [
+      {
+        "sourceEntryKey": "roof",
+        "include": true
+      }
+    ],
+    "matching": [
+      {
+        "sourceRuleKey": "small-roofs",
+        "mode": "skip"
+      }
+    ],
+    "scatter": [
+      {
+        "sourcePresetKey": "woodland",
+        "mode": "skip",
+        "bindings": []
+      },
+      {
+        "sourcePresetKey": "courtyard",
+        "mode": "skip",
+        "bindings": []
+      }
+    ]
+  },
+  "addBothWithExplicitBuiltinReplacement": {
+    "libraries": [
+      {
+        "sourceLibraryKey": "surfaces",
+        "include": true
+      }
+    ],
+    "city": [
+      {
+        "slot": "ground.fill",
+        "useIncoming": true
+      },
+      {
+        "slot": "road.surface",
+        "useIncoming": true
+      }
+    ],
+    "appearance": [
+      {
+        "path": [
+          "roof",
+          "profile"
+        ],
+        "useIncoming": true
+      },
+      {
+        "path": [
+          "roof",
+          "color"
+        ],
+        "useIncoming": true
+      },
+      {
+        "path": [
+          "lighting",
+          "intensity"
+        ],
+        "useIncoming": true
+      },
+      {
+        "path": [
+          "lighting",
+          "shadows"
+        ],
+        "useIncoming": true
+      }
+    ],
+    "artwork": [
+      {
+        "sourceEntryKey": "roof",
+        "include": true
+      }
+    ],
+    "matching": [
+      {
+        "sourceRuleKey": "small-roofs",
+        "mode": "skip"
+      }
+    ],
+    "scatter": [
+      {
+        "sourcePresetKey": "woodland",
+        "mode": "add-empty",
+        "bindings": []
+      },
+      {
+        "sourcePresetKey": "courtyard",
+        "mode": "add-empty",
+        "bindings": [
+          {
+            "slotKey": "courtyard-prop",
+            "appearance": {
+              "kind": "builtin",
+              "key": "rock"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

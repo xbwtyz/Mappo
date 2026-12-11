@@ -1,5 +1,10 @@
 # API 0.67.0 — RCV-09C1
 
+## 0.71.0 — RCV-09B4 combined themes with scatter settings
+
+Existing theme methods support theme1 and theme2. `getThemeContract` retains its v1 top-level fields and adds supportedFormatVersions/versions. Theme2 inspection adds profile rows, explicit Skip selections and eligible decorative definitions. Versioned theme selection adds scoped bindings and Add empty source; Review exposes additive themeImpact.scatter. Export selects theme2 only when accepted source settings are selected. One atomic theme history event adds empty ordinary sources; painting remains a separate edit. No new method, generic operation, saved root/domain, tracker, envelope or capacity change. Complete reference, manifest, quickstart and integration guides are retained for this version.
+
+
 ## 0.70.0 — RCV-09B3 scatter settings presets
 
 Adds only `world.getScatterPresetContract()` and `world.inspectScatterPreset({text})`. Settings-only scatter-preset1 files have a64KiB UTF8 limit and explicit temporary prop slots. The editor creates fresh unpainted ordinary scatter drafts; existing scatter Review/Apply and physical conversion remain the only edit routes. Inspection is observational and preserves pending Review. No new city root/domain, theme1 change, envelope or tracker. Scatter Review exposes additive `jointSummary` accounting for every visual domain and both trackers without changing existing scatter summary meanings.

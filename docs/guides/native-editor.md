@@ -5,6 +5,16 @@ Baseline: qualified Royal Lexicon 61e56e739c3d00b592b8cae4d00b0a6b1cb8c3ad, Nati
 
 [Manual inspection checklist](native-inspection.md) · [Developer API](../api/0.43.0/reference.md) · [Campaign](../plans/0.4x/royal-renovations.md)
 
+## Combined themes with scatter settings (RCV-09B4)
+
+Open **Palette → Themes → Export theme**. Select up to four accepted vegetation/prop sources to include their settings. Selecting none exports the existing theme1 file; selecting sources exports theme2. Painted areas, custom masks, suppressions, city identities and prop images stay out of those profiles. Their nested author/description/license fields are empty because the city does not retain those claims.
+
+In **Import theme**, each profile starts at **Skip**. Choose **Add empty source** for the profiles you want. For each custom prop slot, use the shared slot picker and destination list to choose an existing decorative stamp or a built-in prop; install custom props separately first. Switching a profile to Skip clears its mappings. The single preview can show an appearance sample, which does not predict placement.
+
+**Review → Apply** accepts all selected theme parts and new empty sources together, with one Undo. Existing groves and the physical city stay intact. The result lists the added source names. **Open Vegetation and props** selects the first new source and leaves drawing off. Paint, draw polygons (E finishes drawing), erase or exclude areas, then Review and Apply that distribution as a separate edit. Undo paint returns to empty sources; Undo theme removes those sources and reverses the other theme changes.
+
+Apply or Reload any pending scatter draft before opening Themes, even if its panel is closed. Close retains that draft. Ordinary theme exchange does not update a tracked combined theme or replace existing groves. All saved formats and limits remain unchanged; applied cities still open in09B3, which safely refuses the detached theme2 file itself.
+
 ## Scatter settings presets (RCV-09B3)
 
 Open **Visual detail → Vegetation and props**. **Export selected source preset** copies the selected accepted source's seed, density, cell size, spacing, complete variant weights/ranges and ordinary clearance settings. Apply or Reload any pending draft first. The file excludes painted areas, custom exclusion masks, hidden identities, city coordinates, physical stamps and image pixels. Name and supplied author/description/license are file-only claims. Keep original artwork and stamp files separately.
@@ -15,7 +25,7 @@ Click **Add as new draft source**, then **Paint → Review distribution → Appl
 
 Cancel before Add releases the file and mappings without changing the painter. After Add, **Reload saved sources** or **Cancel review** discards the ordinary draft; **Close** hides it and retains its work. Save includes accepted state only. Apply or Reload the draft before another preset exchange. Changed/replaced cities invalidate an open import, and an already staged stale draft requires explicit Reload. Built-in pines still point north without rewriting stored rotation ranges; filled live polygons, E to finish drawing only, persistent pending areas and separate Review/Apply remain.
 
-The file is an independent whole profile for a new source. There is no preset shelf, tracked family, update operation, existing-source replacement or combined-theme scatter section. Schema12/scatter1 and portable envelopes1–8 stay unchanged. Applied cities open in the preceding09B2 build; that build safely refuses detached preset files. Schema11 migration remains excluded.
+The file is an independent whole profile for a new source. There is no preset shelf, tracked family, update operation, existing-source replacement or tracked combined-theme ownership. Combined theme2 exchange is described above. Schema12/scatter1 and portable envelopes1–8 stay unchanged. Applied cities open in the preceding09B2 build; that build safely refuses detached preset files. Schema11 migration remains excluded.
 
 ## Combined theme snapshots (RCV-09B2)
 

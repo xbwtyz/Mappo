@@ -291,7 +291,7 @@
     },
     {
       "name": "world-matching.js",
-      "sha256": "26bb35d8e798f5ed62d517343fe58f5fecc4c033748301f33befc283d7929eca",
+      "sha256": "92f641b1801e8f698134a13fe7de057dd178dc55f98347319e7d8cc1215f5946",
       "bytes": 14186
     },
     {
@@ -316,13 +316,13 @@
     },
     {
       "name": "world-theme.js",
-      "sha256": "6ffdff8349d5446b9451316466e6e293f0dce578f0f4bd5aac01c57fb781e363",
-      "bytes": 33981
+      "sha256": "8825c41c43d2d9a61e40c00a8b02ffb36d743c3e59fd2235e3b0e1b82a3f4e35",
+      "bytes": 61014
     },
     {
       "name": "world-scatter-preset.js",
-      "sha256": "c05b1d8a44e7753468c96e92f26ec28f97157402ce6644a21fadb86a2c8e2c2a",
-      "bytes": 12936
+      "sha256": "24d804eded729c67c3fc6c3c3327ce533c99f598c8234fa3c03147e07e67cc96",
+      "bytes": 13719
     }
   ],
   "fluency": {

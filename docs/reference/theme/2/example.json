@@ -1,0 +1,295 @@
+{
+  "format": "mappo-theme",
+  "formatVersion": 2,
+  "requiredDomains": [
+    "mappo.theme/2"
+  ],
+  "name": "Woodland workshop theme — review example",
+  "metadata": {
+    "author": "Example creator",
+    "description": "09B4 technical format example; one-pixel roof is a fixture, not finished artwork. Scatter imports no area. Custom slot must be explicitly mapped.",
+    "license": "CC0-1.0"
+  },
+  "materials": {
+    "libraries": [
+      {
+        "key": "surfaces",
+        "pack": {
+          "format": "mappo-style-pack",
+          "formatVersion": 1,
+          "requiredDomains": [
+            "mappo.palette/1"
+          ],
+          "lineage": "33333333333333333333333333333333",
+          "revision": 1,
+          "name": "Example material snapshot",
+          "metadata": {
+            "author": "Example creator",
+            "description": "Technical review fixture; not a finished artwork theme",
+            "license": "CC0-1.0"
+          },
+          "recipes": [
+            {
+              "key": "ground",
+              "name": "Neutral ground",
+              "slot": "ground.fill",
+              "material": {
+                "kind": "solid",
+                "color": "#d8decfff"
+              },
+              "opacity": 1,
+              "edge": null
+            },
+            {
+              "key": "road",
+              "name": "Worn stone color",
+              "slot": "road.surface",
+              "material": {
+                "kind": "solid",
+                "color": "#68675fff"
+              },
+              "opacity": 1,
+              "edge": null
+            }
+          ],
+          "resources": []
+        }
+      }
+    ],
+    "city": [
+      {
+        "slot": "ground.fill",
+        "libraryKey": "surfaces",
+        "recipeKey": "ground"
+      },
+      {
+        "slot": "road.surface",
+        "libraryKey": "surfaces",
+        "recipeKey": "road"
+      }
+    ]
+  },
+  "appearance": {
+    "format": "mappo-canvas-preset",
+    "formatVersion": 1,
+    "requiredDomains": [
+      "mappo.canvas-preset/1",
+      "mappo.canvas-appearance/1"
+    ],
+    "name": "Example procedural defaults",
+    "metadata": {
+      "author": "Example creator",
+      "description": "Technical review fixture; not a finished artwork theme",
+      "license": "CC0-1.0"
+    },
+    "defaults": {
+      "roof": {
+        "profile": "gabled",
+        "color": "#68765fff"
+      },
+      "lighting": {
+        "intensity": 0.65,
+        "shadows": false
+      }
+    }
+  },
+  "artwork": {
+    "format": "mappo-artwork-pack",
+    "formatVersion": 1,
+    "requiredDomains": [
+      "mappo.artwork-pack/1",
+      "mappo.canvas-artwork/1"
+    ],
+    "name": "Example artwork snapshot",
+    "metadata": {
+      "author": "Example creator",
+      "description": "Technical review fixture; not a finished artwork theme",
+      "license": "CC0-1.0"
+    },
+    "resources": [
+      {
+        "key": "roof-pixels",
+        "imagery": {
+          "format": "rgba8",
+          "width": 1,
+          "height": 1,
+          "rgba": [
+            "/wAA/w=="
+          ]
+        }
+      }
+    ],
+    "entries": [
+      {
+        "key": "roof",
+        "name": "Example roof",
+        "resourceKey": "roof-pixels",
+        "nativeWidthMetres": 8,
+        "nativeDepthMetres": 8,
+        "anchor": {
+          "u": 0.5,
+          "v": 0.5
+        },
+        "quarterTurns": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "attribution": {
+          "author": "Example creator",
+          "license": "CC0-1.0"
+        }
+      }
+    ]
+  },
+  "matching": {
+    "rules": [
+      {
+        "key": "small-roofs",
+        "name": "Example eight-metre roofs",
+        "enabled": true,
+        "priority": 100,
+        "seed": 42,
+        "criteria": {
+          "shape": "rectangle",
+          "minWidthMetres": 7,
+          "maxWidthMetres": 9,
+          "minDepthMetres": 7,
+          "maxDepthMetres": 9,
+          "functionalClass": "any"
+        },
+        "sizeTolerance": 0.125,
+        "variants": [
+          {
+            "entryKey": "roof",
+            "weight": 1
+          }
+        ]
+      }
+    ]
+  },
+  "scatter": {
+    "presets": [
+      {
+        "key": "woodland",
+        "preset": {
+          "format": "mappo-scatter-preset",
+          "formatVersion": 1,
+          "requiredDomains": [
+            "mappo.scatter-preset/1"
+          ],
+          "name": "Mixed woodland",
+          "metadata": {
+            "author": "Example creator",
+            "description": "Settings-only review fixture. Paint a destination area after loading. Built-in pines remain north-up.",
+            "license": "Example settings; no custom asset rights supplied"
+          },
+          "stampSlots": [],
+          "settings": {
+            "algorithm": "grid-jitter-1",
+            "seed": 42,
+            "cellMetres": 8,
+            "density": 0.65,
+            "minSpacingMetres": 1,
+            "variants": [
+              {
+                "key": "oak",
+                "weight": 3,
+                "appearance": {
+                  "kind": "builtin",
+                  "key": "oak"
+                },
+                "scale": {
+                  "min": 0.8,
+                  "max": 1.2
+                },
+                "rotationDegrees": {
+                  "min": 0,
+                  "max": 360
+                }
+              },
+              {
+                "key": "pine",
+                "weight": 1,
+                "appearance": {
+                  "kind": "builtin",
+                  "key": "pine"
+                },
+                "scale": {
+                  "min": 0.8,
+                  "max": 1.2
+                },
+                "rotationDegrees": {
+                  "min": 0,
+                  "max": 360
+                }
+              }
+            ],
+            "exclusions": {
+              "buildingClearanceMetres": 1,
+              "roadClearanceMetres": 1,
+              "pathClearanceMetres": 0.5,
+              "waterClearanceMetres": 0.5,
+              "protectedAreas": true
+            }
+          }
+        }
+      },
+      {
+        "key": "courtyard",
+        "preset": {
+          "format": "mappo-scatter-preset",
+          "formatVersion": 1,
+          "requiredDomains": [
+            "mappo.scatter-preset/1"
+          ],
+          "name": "Courtyard props",
+          "metadata": {
+            "author": "",
+            "description": "Explicit destination prop slot; contains no stamp or image.",
+            "license": ""
+          },
+          "stampSlots": [
+            {
+              "key": "courtyard-prop",
+              "name": "Choose an existing decorative prop"
+            }
+          ],
+          "settings": {
+            "algorithm": "grid-jitter-1",
+            "seed": 42,
+            "cellMetres": 8,
+            "density": 0.65,
+            "minSpacingMetres": 1,
+            "variants": [
+              {
+                "key": "prop",
+                "weight": 1,
+                "appearance": {
+                  "kind": "stamp-slot",
+                  "slotKey": "courtyard-prop"
+                },
+                "scale": {
+                  "min": 0.8,
+                  "max": 1.2
+                },
+                "rotationDegrees": {
+                  "min": 0,
+                  "max": 360
+                }
+              }
+            ],
+            "exclusions": {
+              "buildingClearanceMetres": 1,
+              "roadClearanceMetres": 1,
+              "pathClearanceMetres": 0.5,
+              "waterClearanceMetres": 0.5,
+              "protectedAreas": true
+            }
+          }
+        }
+      }
+    ]
+  }
+}
