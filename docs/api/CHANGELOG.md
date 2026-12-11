@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.64.0 — Saved procedural appearance (candidate)
+
+Adds canvas1/envelope4 and the three approved contract/inspection/preview methods. City/region/object appearance is independent of physical Schema12. Existing Palette1/scatter1/illustrated packs and supported envelopes1/2/3 remain; older builds refuse4 atomically. Current limits and existing Apply/history/consent remain. Exact-source qualification pending; no catalogue, automatic matching or bulk import.
+
 ## 0.63.0 — Persistent visual distributions (candidate)
 
 Adds world.getScatterContract, world.inspectScatter, edit.previewScatter and edit.previewScatterConversion. Portable envelope3 adds scatter1/mappo.canvas-scatter/1 in the same save, preserving physical Schema12 and Palette1. Distributions store seeds, ordered masks, bounded variants/exclusions and stable suppression identities. Explicit conversion uses existing decorative stamps and normal physical validation, atomically coupled to suppression and history. Existing resource/work/history limits unchanged. Earlier builds refuse3 without replacing their city. Exact-source qualification pending.

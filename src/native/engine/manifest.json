@@ -56,8 +56,8 @@
     },
     {
       "name": "preview-host.js",
-      "sha256": "81b9aa6f2bc5d9138d06f9410c69d1c67dc24a2bf69f96d21997edeba647b6ef",
-      "bytes": 78991
+      "sha256": "5ee9d0b55f5d5b973108e3e906be1f98eeedc45b7fb3a82dfbd2ac173875e64b",
+      "bytes": 87338
     },
     {
       "name": "preview-renderer.js",
@@ -101,8 +101,8 @@
     },
     {
       "name": "world-archive.js",
-      "sha256": "f519c65809d9cfe9c85662e8f5c78ede8b8de958b4db632d08fb6ff0134cf5eb",
-      "bytes": 32679
+      "sha256": "c44868e886a81e54b22f66dc20bff2cb441d8f71339942c4862928bf8dd8a19a",
+      "bytes": 33835
     },
     {
       "name": "world-authority.js",
@@ -171,8 +171,8 @@
     },
     {
       "name": "world-history-bytes.js",
-      "sha256": "fd4880c51e9826e22c76fbab4b6a11f51642fd559008f4e4384256588bfbddf7",
-      "bytes": 8385
+      "sha256": "6a932fda4ce8493ed83a8f909e447337132092e6f6f52358ae7638b0fa432788",
+      "bytes": 8709
     },
     {
       "name": "world-land.js",
@@ -278,6 +278,11 @@
       "name": "world-water.js",
       "sha256": "d42be0cd629a8cc1000f1dae17c76b2b303104003ab502fa3042a08555c08d4d",
       "bytes": 64080
+    },
+    {
+      "name": "world-canvas.js",
+      "sha256": "c2409fc08743e4e660a0d7a3b3caf9a7440c64ecc97c71a884136eef1db482ee",
+      "bytes": 19222
     }
   ],
   "fluency": {

@@ -1,3 +1,4 @@
+import {nwMountAppearanceEditor} from './preview-appearance-editor.js';
 import {nwMountScatterEditor} from './preview-scatter-editor.js';
 import {nwCreatePresentation,nwComposePresentation,nwRenderPresentation} from './preview-scene.js';
 import {nwMountStyleExchange} from './preview-style-exchange.js';
@@ -167,7 +168,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
  let inspectorInfo=null,inspectorRoots=[],disconnectedIds=[],presentedConnectivity=null;
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
- let scatterEditor=null;
+ let scatterEditor=null,appearanceEditor=null;
  const integration=nwCreatePublicApi({requestAuthorityAudit:host.authorityAudit?(id=>host.authorityAudit(id)):null,requestAdministrativeImpact:host.administrativeImpact?(q=>host.administrativeImpact(q)):null,normalizeLawIntent:host.normalizeLawIntent?(q=>host.normalizeLawIntent(q)):null,view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>nwEditorHostWork(host),requestGenerate:requestPublicGenerate,requestOpen:requestPublicOpen,requestSave:workspace=>host.save(workspace),onError:reportError,onFault:showRuntimeFault});
  function previewEditorRequest(request,reference){
   if(request.preserveAuthority===true||request.policyLineage==='preserve'||request.kind==='recovery-preset')return integration.api.edit.previewLaw(request);
@@ -537,9 +538,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   // A moving object is drawn exactly once, on the frozen visual scene
   // captured at pointerdown. Neither the accepted pose nor the previous
   // reviewed pose is drawn underneath its live replacement.
-  scatterEditor?.sync();
- const scene=presentation.scene({plan:layerPlan(live?gesture.background:vertexLive||review?.plan||view.plan),palette:review?.intent.operation==='city-palette'?review.palette:view.document.palette,entities:view.document.project.world.entities,revision:view.revision,worldId:view.document.project.world.id,scatter:review?.scatterState??view.document.scatter??null,project:review?.scatterProject??view.document.project,draft:!!(live||vertexLive||review)});
-  nwRenderPresentation(ctx,nwComposePresentation(scene,{camera,width,height,dpr,mode:el('nw-display-mode').value,groundDetail:el('nw-ground-detail').checked,waterDetail:el('nw-water-detail').checked,roadDetail:el('nw-road-detail').checked,scatterDetail:el('nw-scatter-detail').checked,architecture:{roofDetail:el('nw-roof-detail').checked,roofProfile:el('nw-roof-profile').value,roofMaterial:el('nw-roof-material').value,roofHeight:Number(el('nw-roof-height').value),lightAngle:Number(el('nw-light-angle').value),lightIntensity:Number(el('nw-light-intensity').value),lightColor:el('nw-light-color').value,roofShadows:el('nw-roof-shadows').checked}}),{selected:live?null:selectedIds,live,hover:gesture?null:hoverId,marquee:gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null});
+  scatterEditor?.sync();appearanceEditor?.sync();
+ const scene=presentation.scene({plan:layerPlan(live?gesture.background:vertexLive||review?.plan||view.plan),palette:review?.intent.operation==='city-palette'?review.palette:view.document.palette,entities:view.document.project.world.entities,revision:view.revision,worldId:view.document.project.world.id,scatter:review?.scatterState??view.document.scatter??null,project:review?.scatterProject??view.document.project,appearance:appearanceEditor?.draftActive?appearanceEditor.draft:Object.hasOwn(review??{},'canvasState')?review.canvasState:view.document.canvas??null,draft:!!(live||vertexLive||review)});
+  nwRenderPresentation(ctx,nwComposePresentation(scene,{camera,width,height,dpr,mode:el('nw-display-mode').value,groundDetail:el('nw-ground-detail').checked,waterDetail:el('nw-water-detail').checked,roadDetail:el('nw-road-detail').checked,previewArchitecture:el('nw-preview-architecture')?.checked??false,scatterDetail:el('nw-scatter-detail').checked,architecture:{roofDetail:el('nw-roof-detail').checked,roofProfile:el('nw-roof-profile').value,roofMaterial:el('nw-roof-material').value,roofHeight:Number(el('nw-roof-height').value),lightAngle:Number(el('nw-light-angle').value),lightIntensity:Number(el('nw-light-intensity').value),lightColor:el('nw-light-color').value,roofShadows:el('nw-roof-shadows').checked}}),{selected:live?null:selectedIds,live,hover:gesture?null:hoverId,marquee:gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null});
   scatterEditor?.draw(ctx,{camera,width,height});
   const followerIds=new Set(shownStubFollowers.map(f=>f.roadId));
   if(followerIds.size){ctx.save();ctx.strokeStyle='#a76612';ctx.lineWidth=3;ctx.setLineDash([5,3]);for(const row of (live?.roads??review?.plan.roads??[])){if(!followerIds.has(row.id))continue;ctx.beginPath();const a=nwWorldToScreen(row.points[0],camera,width,height);ctx.moveTo(a.x,a.y);for(const p of row.points.slice(1)){const q=nwWorldToScreen(p,camera,width,height);ctx.lineTo(q.x,q.y);}ctx.stroke();for(const p of [row.points[0],row.points.at(-1)]){const q=nwWorldToScreen(p,camera,width,height);ctx.beginPath();ctx.arc(q.x,q.y,8,0,2*Math.PI);ctx.stroke();}}ctx.restore();}
@@ -552,7 +553,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(guidesVisible())
    nwDrawAreaHandles(ctx,visibleAreaHandles(view,width,height,live||vertexLive),!!review||!!gesture?.edit||!!gesture?.vertex,workbench.handleMode());
   if(surveyMode==='off'&&vertexMode()==='off'&&!gesture&&frontageGuide&&(!review||review.intent.operation==='frontage'))nwDrawFrontageGuide(ctx,frontageGuide,review?.intent.operation==='frontage'||el('nw-frontage-pick').checked?selectedFrontageEdge():null,camera,width,height,el('nw-frontage-pick').checked);
-  vertexControls();el('nw-apply').disabled=!review||!!gesture;collection?.sync();imagery?.sync();
+  vertexControls();el('nw-apply').disabled=!review||!!gesture||!!(appearanceEditor&&!appearanceEditor.reviewAcknowledged(review));collection?.sync();imagery?.sync();
   const weldButton=el('nw-junction-weld');weldButton.disabled=!!review||!!gesture||!selectedId||!view.plan.junctions.some(j=>j.id===selectedId);
   weldButton.textContent=weldPick?'Cancel weld':'Weld to junction';weldButton.setAttribute('aria-pressed',String(!!weldPick));
   el('nw-weld-hint').textContent=weldPick?'Source junction '+weldPick.sourceId.split(':').at(-1)+' · choose a distinct destination on map · Esc cancels':review?.intent.operation==='junction-weld'?'Review weld · E applies · Esc cancels':'';
@@ -1512,7 +1513,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-water-detail').addEventListener('change',()=>{paint();});
  el('nw-road-detail').addEventListener('change',()=>{paint();});
  el('nw-scatter-detail').addEventListener('change',()=>{paint();});
- for(const id of ['nw-roof-detail','nw-roof-profile','nw-roof-material','nw-roof-height','nw-light-angle','nw-light-intensity','nw-light-color','nw-roof-shadows'])el(id).addEventListener('change',()=>{const input=el(id);if(input.type==='number'&&!input.checkValidity()){input.value=input.defaultValue||({ 'nw-roof-height':'3','nw-light-angle':'135','nw-light-intensity':'0.6'}[id]);}paint();});
+ for(const id of ['nw-roof-detail','nw-roof-profile','nw-roof-material','nw-roof-height','nw-light-angle','nw-light-intensity','nw-light-color','nw-roof-shadows'])el(id).addEventListener('change',()=>{const input=el(id);if(id!=='nw-roof-detail'&&el('nw-preview-architecture'))el('nw-preview-architecture').checked=true;if(input.type==='number'&&!input.checkValidity()){input.value=input.defaultValue||({ 'nw-roof-height':'3','nw-light-angle':'135','nw-light-intensity':'0.6'}[id]);}paint();});
  for(const kind of NW_ADMIN_LAYERS)el('nw-layer-'+kind).addEventListener('change',()=>{
   const field=el('nw-layer-'+kind);
   if(!adminIdle()||vertexMode()!=='off'&&inspectorInfo?.kind===kind&&!field.checked){field.checked=!hiddenLayers.has(kind);return;}
@@ -1617,10 +1618,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-clear').addEventListener('click',()=>editorCommands.run('clear'));
  for(const id of ['nw-live-snap','nw-grid-step','nw-drag-axis','nw-geometry-snap','nw-snap-radius','nw-snap-pixel-cap'])el(id).addEventListener('change',()=>cancelGesture());
  function requestPublicReview(request){
+  if(appearanceEditor?.draftActive&&request.operation!=='canvas-appearance-edit')throw new NwDiagnosticError('INVALID_INPUT','Apply or Cancel the appearance draft first');
   if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
   if(selectedIds.length>1&&!['group-translate','group-retire'].includes(request.operation))inspect(null);
   clearReview();
   try{
+   if(request.operation==='canvas-appearance-edit'){const {operation,...q}=request;review=host.previewCanvasAppearance(q);el('nw-apply').disabled=false;el('nw-cancel').disabled=false;el('nw-preview-label').textContent='REVIEW — saved appearance; physical city unchanged';paint();status('Review appearance, then Apply or Cancel');return review;}
    if(['scatter-edit','scatter-convert'].includes(request.operation)){
     const {operation,...q}=request;review=operation==='scatter-edit'?host.previewScatter(q):host.previewScatterConversion(q);el('nw-apply').disabled=false;el('nw-cancel').disabled=false;el('nw-preview-label').textContent=operation==='scatter-edit'?'REVIEW — visual distribution; physical city unchanged':'REVIEW — physical stamp conversion and visual suppression';paint();status('Review visual detail, then Apply or Cancel');return review;
    }
@@ -2106,7 +2109,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const result=host.applyMove(review,approvedIds);
    return finishAccepted(result,'apply',()=>{
    clearReview();
-   if(reviewIntentOperation==='scatter-edit'){show(result,true);status('Visual detail applied');}
+   if(reviewIntentOperation==='canvas-appearance-edit'){show(result,true);status('Saved appearance applied');}
+   else if(reviewIntentOperation==='scatter-edit'){show(result,true);status('Visual detail applied');}
    else if(service){show(result,true);status('Native access service applied');}
    else if(replication){show(result,true,replicationCopies.length?replicationCopies:null);status('Royal replication applied');}
    else if(formation){show(result,true);status('Royal formation applied');}
@@ -2167,7 +2171,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-undo').addEventListener('click',()=>replayFromUI('undo'));
  el('nw-redo').addEventListener('click',()=>replayFromUI('redo'));
  win.addEventListener('keydown',e=>{
-  if(el('nw-api-playground')?.open||paletteDesk?.open||groundPaint?.open||styleExchange?.open||scatterEditor?.open)return;
+  if(el('nw-api-playground')?.open||paletteDesk?.open||groundPaint?.open||styleExchange?.open||scatterEditor?.open||appearanceEditor?.open)return;
   if(!el('nw-context-menu').hidden){if(e.key==='Escape'){e.preventDefault();adminCloseMenu();canvas.focus({preventScroll:true});}return;}
   if(stampDraft){
    if(e.key==='Escape'){e.preventDefault();clearReview();paint();status('Paste canceled');}
@@ -2401,5 +2405,6 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  styleExchange=nwMountStyleExchange({doc,view:()=>host.view(),busy:paletteBusy,identity:nwSecureNamespace,
   review:showPaletteReview,onError:reportError});
  scatterEditor=nwMountScatterEditor({doc,canvas,view:()=>host.view(),camera:()=>camera,busy:paletteBusy,api:integration.api,cancel:cancelReviewedFromUI,repaint:paint,status,onError:reportError});
+ appearanceEditor=nwMountAppearanceEditor({doc,view:()=>host.view(),selection:()=>selectedIds.length===1?selectedId:null,busy:paletteBusy,api:integration.api,repaint:paint,status,onError:reportError});
  generate();
 }

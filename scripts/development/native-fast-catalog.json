@@ -4,6 +4,8 @@
     "src/native/preview-administration.js",
     "src/native/preview-api-playground.js",
     "src/native/preview-app.js",
+    "src/native/preview-appearance-editor.js",
+    "src/native/preview-appearance-paint.js",
     "src/native/preview-architecture.js",
     "src/native/preview-assets.js",
     "src/native/preview-carriers.js",
@@ -355,7 +357,15 @@
         "RCV-05 carrier samples are deterministic periodic distinct and bounded without a world raster",
         "RCV-05 admitted ten-scene fixtures preserve13 buildings illustrated resources protected grammar and repeatable inputs",
         "RCV-05 custom carrier styles including zero opacity suppress built-in decoration while unstyled carriers remain eligible",
-        "RCV-05 mandatory road receipts reject missing scenes actions scales custom parity budgets and foreign identities"
+        "RCV-05 mandatory road receipts reject missing scenes actions scales custom parity budgets and foreign identities",
+        "RCV-08B canvas grammar closes fields and preserves canonical explicit inheritance values",
+        "RCV-08B accepted appearance is atomic physical-free reversible and portable with exact format4 domains",
+        "RCV-08B archive rejects mismatched canvas envelopes and keeps supported1/2/3 admission intact",
+        "RCV-08B canvas defaults and existing scatter share one format4 save and preserve source identities",
+        "RCV-08B scoped settings follow copied identities and physical moves through exact history",
+        "RCV-08B priority resolution and partition cells retain per-field overlap inheritance and holes",
+        "RCV-08B canonical appearance bytes preserve the ratified key order and reject substituted physical bounds",
+        "RCV-08B mandatory six-lane receipts reject omitted semantic checks and false success substitutions"
       ],
       "deferred": []
     },

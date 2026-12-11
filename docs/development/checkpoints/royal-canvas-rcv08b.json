@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv08b",
+  "status": "Implemented; focused local qualification passed. Authorized branch publication and exact published-source hosted qualification pending.",
+  "baselineSource": "43b00ff4cbfeb17abe0eb19dc24e3a0d25e580a2",
+  "baselineRun": 48687301409,
+  "baselineJobs": 41,
+  "approval": "Owner explicitly approved08A contract and08B scope/matrix B01\u2013B14 and additive API/Law/Supplement placement; preserve all tests/limits39 workers; no later batches; do not wait hosted CI.",
+  "completed": [
+    "closed metered canvas1 validator/canonical encoder and context resolver",
+    "envelope4 old-save admission, shared record accounting",
+    "host appearance Review/Apply/history and metadata lifecycle",
+    "API0.64.0 additive facade/manifests",
+    "Palette appearance editor live draft, inherited reset, session separation",
+    "procedural material/roof/water rendering hooks and metered regional slab cells",
+    "physical metadata positives/refusals including region copy, split/equal merge/conflict and bridge-family refusal",
+    "visible stamp omission acknowledgement and mounted Q-drag/E apply",
+    "mandatory six existing lane producers and aggregate consumers; no worker schedule changes",
+    "frozenRCV05 builders and separate08B candidate/reference seal"
+  ],
+  "localObserved": {
+    "foundation": {
+      "tests": 6,
+      "passed": 6
+    },
+    "workbench": {
+      "tests": 34,
+      "passed": 34
+    },
+    "publicApi": {
+      "tests": 60,
+      "passed": 60
+    },
+    "browserSmoke": "All B01-B14 pass in both browsers on identical480130062c8dc657f0f8def16377e54c902f7243efa0575af86b95f5c09529fa standalone bytes; these are local preparation receipts, not hosted qualification.",
+    "focusedContracts": {
+      "tests": 335,
+      "passed": 335
+    },
+    "historyArchive": {
+      "tests": 58,
+      "passed": 58
+    },
+    "formerBlockers": "Both former blockers passed the complete producer protocol; long local check retained.",
+    "browserMatrix": [
+      {
+        "engine": "chromium",
+        "group": "api",
+        "elapsedMs": 23899.000945,
+        "sha256": "480130062c8dc657f0f8def16377e54c902f7243efa0575af86b95f5c09529fa",
+        "producerSha256": "ccbd2ba3ad73bb2dbb0ec57a657d24349e30a2981abb1cd2c604c79f4b2965c6",
+        "inputSha256": "216772869132921a56e28723d6f64fa2f694c8b43db0721338f9dca66799c74f",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "B01",
+          "B02",
+          "B03",
+          "B04",
+          "B05",
+          "B06",
+          "B07"
+        ]
+      },
+      {
+        "engine": "chromium",
+        "group": "law",
+        "elapsedMs": 11660.362302,
+        "sha256": "480130062c8dc657f0f8def16377e54c902f7243efa0575af86b95f5c09529fa",
+        "producerSha256": "ccbd2ba3ad73bb2dbb0ec57a657d24349e30a2981abb1cd2c604c79f4b2965c6",
+        "inputSha256": "216772869132921a56e28723d6f64fa2f694c8b43db0721338f9dca66799c74f",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "B08",
+          "B09",
+          "B10",
+          "B11"
+        ]
+      },
+      {
+        "engine": "chromium",
+        "group": "supplement",
+        "elapsedMs": 62356.407732,
+        "sha256": "480130062c8dc657f0f8def16377e54c902f7243efa0575af86b95f5c09529fa",
+        "producerSha256": "ccbd2ba3ad73bb2dbb0ec57a657d24349e30a2981abb1cd2c604c79f4b2965c6",
+        "inputSha256": "216772869132921a56e28723d6f64fa2f694c8b43db0721338f9dca66799c74f",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "B12",
+          "B13",
+          "B14"
+        ]
+      },
+      {
+        "engine": "firefox",
+        "group": "api",
+        "elapsedMs": 27660.810943,
+        "sha256": "480130062c8dc657f0f8def16377e54c902f7243efa0575af86b95f5c09529fa",
+        "producerSha256": "ccbd2ba3ad73bb2dbb0ec57a657d24349e30a2981abb1cd2c604c79f4b2965c6",
+        "inputSha256": "216772869132921a56e28723d6f64fa2f694c8b43db0721338f9dca66799c74f",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "B01",
+          "B02",
+          "B03",
+          "B04",
+          "B05",
+          "B06",
+          "B07"
+        ]
+      },
+      {
+        "engine": "firefox",
+        "group": "law",
+        "elapsedMs": 14210.893698,
+        "sha256": "480130062c8dc657f0f8def16377e54c902f7243efa0575af86b95f5c09529fa",
+        "producerSha256": "ccbd2ba3ad73bb2dbb0ec57a657d24349e30a2981abb1cd2c604c79f4b2965c6",
+        "inputSha256": "216772869132921a56e28723d6f64fa2f694c8b43db0721338f9dca66799c74f",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "B08",
+          "B09",
+          "B10",
+          "B11"
+        ]
+      },
+      {
+        "engine": "firefox",
+        "group": "supplement",
+        "elapsedMs": 242475.52506100002,
+        "sha256": "480130062c8dc657f0f8def16377e54c902f7243efa0575af86b95f5c09529fa",
+        "producerSha256": "ccbd2ba3ad73bb2dbb0ec57a657d24349e30a2981abb1cd2c604c79f4b2965c6",
+        "inputSha256": "216772869132921a56e28723d6f64fa2f694c8b43db0721338f9dca66799c74f",
+        "scaleInputSha256": "a0607406ed58ca5971ce9083710cae157cf5c3373ec2a3bbf187752d41bb102c",
+        "rows": [
+          "B12",
+          "B13",
+          "B14"
+        ]
+      }
+    ],
+    "uiWorkbench": {
+      "tests": 87,
+      "passed": 87,
+      "overlapsOtherCohorts": true
+    },
+    "historicalSeals": "Current candidate and immutable reference targeted checks passed after final byte seal.",
+    "retainedBrowser": "Canvas02/03/04/06 and affected07/05 plus all original renderer DPR cases passed in Chromium and Firefox; no historical seal was rewritten."
+  },
+  "remaining": [
+    "authorized branch push and required exact-source hosted qualification",
+    "owner visual acceptance; no later batch approval inferred"
+  ],
+  "limitsChanged": false,
+  "workers": 39,
+  "laterBatches": "deferred",
+  "report": "../reports/royal-canvas-rcv08b.md",
+  "planner": "Ordinary sensitive range routes complete; completed range retains16 shards105 unique Node files,23 browser workers and all deadlines. Recheck canonical publication commit before ref update.",
+  "candidate": {
+    "sha256": "480130062c8dc657f0f8def16377e54c902f7243efa0575af86b95f5c09529fa",
+    "bytes": 1703890
+  }
+}

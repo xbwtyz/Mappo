@@ -1,21 +1,22 @@
+import {nwAppearanceRGB} from './preview-appearance-paint.js';
 import {nwGroundSeed} from './preview-ground.js';
 // Bounded, read-only appearance. Physical carrier geometry is borrowed only.
 export const NW_CARRIER_TILE_PIXELS=128,NW_CARRIER_REPEAT_METRES=8,NW_CARRIER_CACHE_ENTRIES=4;
 const NW_CARRIER_CACHES=new WeakMap(),COLORS={stone:[187,174,151],earth:[172,151,113],wood:[168,128,79],iron:[113,133,138]};
 const mod=(v,n)=>(v%n+n)%n;
 function noise(seed,x,y){let n=seed^Math.imul(x,374761393)^Math.imul(y,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;}
-export function nwCarrierPixel(seed,kind,x,y){
- if(!COLORS[kind]||!Number.isSafeInteger(seed)||!Number.isFinite(x)||!Number.isFinite(y))throw Error('Invalid carrier sample');x=mod(Math.floor(x),128);y=mod(Math.floor(y),128);let shade=(noise(seed,x,y)-.5)*5,base=COLORS[kind];
- if(kind==='stone'){const row=Math.floor(y/8),u=mod(x+(row%2)*8,128),cx=Math.floor(u/16),lx=u%16,ly=y%8;shade+=(noise(seed^93,cx,row)-.5)*14;if(lx<1||lx>14||ly<1||ly>6||((lx<2||lx>13)&&(ly<2||ly>5)))shade-=28;else if(ly===1)shade+=10;}
- else if(kind==='earth'){shade+=(noise(seed^31,Math.floor(x/4),Math.floor(y/4))-.5)*10;if(noise(seed^71,x,y)>.985)shade-=18;}
- else if(kind==='wood')shade+=(noise(seed^51,x,Math.floor(y/3))-.5)*12;
- else{shade+=(noise(seed^17,Math.floor(x/16),Math.floor(y/16))-.5)*9;if(x%32===0||y%32===0)shade-=12;}
+export function nwCarrierPixel(seed,kind,x,y,options={}){
+ if(!COLORS[kind]||!Number.isSafeInteger(seed)||!Number.isFinite(x)||!Number.isFinite(y))throw Error('Invalid carrier sample');x=mod(Math.floor(x),128);y=mod(Math.floor(y),128);const variation=options.variation??1;let shade=(noise(seed,x,y)-.5)*5*variation,base=nwAppearanceRGB(options.color)??COLORS[kind];
+ if(kind==='stone'){const row=Math.floor(y/8),u=mod(x+(row%2)*8,128),cx=Math.floor(u/16),lx=u%16,ly=y%8;shade+=(noise(seed^93,cx,row)-.5)*14*variation;if(lx<1||lx>14||ly<1||ly>6||((lx<2||lx>13)&&(ly<2||ly>5)))shade-=28;else if(ly===1)shade+=10;}
+ else if(kind==='earth'){shade+=(noise(seed^31,Math.floor(x/4),Math.floor(y/4))-.5)*10*variation;if(noise(seed^71,x,y)>.985)shade-=18*variation;}
+ else if(kind==='wood')shade+=(noise(seed^51,x,Math.floor(y/3))-.5)*12*variation;
+ else{shade+=(noise(seed^17,Math.floor(x/16),Math.floor(y/16))-.5)*9*variation;if(x%32===0||y%32===0)shade-=12;}
  return [...base.map(v=>Math.max(0,Math.min(255,Math.round(v+shade)))),255];
 }
 export function nwCarrierCacheInfo(ctx){const entries=NW_CARRIER_CACHES.get(ctx)?.size??0;return {entries,tileBytes:entries*128*128*4,entryLimit:4};}
-function pattern(ctx,worldId,kind,view){
- const doc=ctx.canvas?.ownerDocument;if(!doc?.createElement)return COLORS[kind]?`rgb(${COLORS[kind]})`:null;let cache=NW_CARRIER_CACHES.get(ctx);if(!cache){cache=new Map();NW_CARRIER_CACHES.set(ctx,cache);}const seed=nwGroundSeed(worldId),key=seed+':'+kind;let row=cache.get(key);
- if(!row){const tile=doc.createElement('canvas');tile.width=tile.height=128;const target=tile.getContext('2d'),pixels=target.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++)pixels.data.set(nwCarrierPixel(seed,kind,x,y),(y*128+x)*4);target.putImageData(pixels,0,0);const paint=ctx.createPattern(tile,'repeat');if(!paint)return `rgb(${COLORS[kind]})`;row={tile,paint};}else cache.delete(key);cache.set(key,row);while(cache.size>4)cache.delete(cache.keys().next().value);
+function pattern(ctx,worldId,kind,view,options={}){
+ const doc=ctx.canvas?.ownerDocument;if(!doc?.createElement)return COLORS[kind]?`rgb(${COLORS[kind]})`:null;let cache=NW_CARRIER_CACHES.get(ctx);if(!cache){cache=new Map();NW_CARRIER_CACHES.set(ctx,cache);}const seed=nwGroundSeed(worldId),key=seed+':'+kind+':'+JSON.stringify(options);let row=cache.get(key);
+ if(!row){const tile=doc.createElement('canvas');tile.width=tile.height=128;const target=tile.getContext('2d'),pixels=target.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++)pixels.data.set(nwCarrierPixel(seed,kind,x,y,options),(y*128+x)*4);target.putImageData(pixels,0,0);const paint=ctx.createPattern(tile,'repeat');if(!paint)return `rgb(${COLORS[kind]})`;row={tile,paint};}else cache.delete(key);cache.set(key,row);while(cache.size>4)cache.delete(cache.keys().next().value);
  const {camera,width,height}=view,s=8*camera.zoom/128;row.paint.setTransform({a:s,b:0,c:0,d:-s,e:width/2-camera.x*camera.zoom,f:height/2+camera.y*camera.zoom});return row.paint;
 }
 const xy=(p,v)=>({x:v.width/2+(p.x-v.camera.x)*v.camera.zoom,y:v.height/2-(p.y-v.camera.y)*v.camera.zoom});
@@ -28,10 +29,10 @@ function bridgeMarks(ctx,record,kind,view){
   distance+=len;
  }
 }
-export function nwDrawCarrier(ctx,record,kind,view,worldId,incident=[]){
+export function nwDrawCarrier(ctx,record,kind,view,worldId,incident=[],options={}){
  if(kind==='junction'){
-  if(!incident.length)return false;ctx.save();try{corridor(ctx,incident,view);ctx.clip();const p=xy(record.position,view),radius=Math.max(...incident.map(r=>r.width/2))*view.camera.zoom;ctx.fillStyle=pattern(ctx,worldId,'stone',view);ctx.beginPath();ctx.arc(p.x,p.y,radius,0,2*Math.PI);ctx.fill();}finally{ctx.restore();}return true;
+  if(!incident.length)return false;ctx.save();try{corridor(ctx,incident,view);ctx.clip();const p=xy(record.position,view),radius=Math.max(...incident.map(r=>r.width/2))*view.camera.zoom;ctx.fillStyle=pattern(ctx,worldId,options.material==='packed-earth'?'earth':'stone',view,options);ctx.beginPath();ctx.arc(p.x,p.y,radius,0,2*Math.PI);ctx.fill();}finally{ctx.restore();}return true;
  }
- if(!record.points?.length||!Number.isFinite(record.width)||record.width<=0)return false;const screen=record.points.map(p=>xy(p,view)),pad=record.width*view.camera.zoom/2;if(Math.max(...screen.map(p=>p.x))+pad<0||Math.min(...screen.map(p=>p.x))-pad>view.width||Math.max(...screen.map(p=>p.y))+pad<0||Math.min(...screen.map(p=>p.y))-pad>view.height)return true;const material=kind==='road'?'stone':kind==='path'?'earth':record.appearance??'wood',paint=pattern(ctx,worldId,material,view),rim=material==='stone'?'#817965':material==='earth'?'#8b795c':material==='wood'?'#684b32':'#3e535c',inset=Math.min(record.width*.2,kind==='bridge'?.3:.18);
+ if(!record.points?.length||!Number.isFinite(record.width)||record.width<=0)return false;const screen=record.points.map(p=>xy(p,view)),pad=record.width*view.camera.zoom/2;if(Math.max(...screen.map(p=>p.x))+pad<0||Math.min(...screen.map(p=>p.x))-pad>view.width||Math.max(...screen.map(p=>p.y))+pad<0||Math.min(...screen.map(p=>p.y))-pad>view.height)return true;const material=kind==='road'||kind==='path'?(options.material?options.material==='worn-stone'?'stone':'earth':kind==='road'?'stone':'earth'):record.appearance??'wood',paint=pattern(ctx,worldId,material,view,options),rim=options.rimColor??(material==='stone'?'#817965':material==='earth'?'#8b795c':material==='wood'?'#684b32':'#3e535c'),inset=Math.min(record.width*.2,options.rimInsetMetres??(kind==='bridge'?.3:.18));
  ctx.save();try{corridor(ctx,[record],view);ctx.clip();ctx.lineJoin=ctx.lineCap='round';trace(ctx,record,view);ctx.lineWidth=record.width*view.camera.zoom;ctx.strokeStyle=rim;ctx.stroke();trace(ctx,record,view);ctx.lineWidth=Math.max(.01,record.width-2*inset)*view.camera.zoom;ctx.strokeStyle=paint;ctx.stroke();if(kind==='bridge'&&material!=='stone')bridgeMarks(ctx,record,material,view);}finally{ctx.restore();}return true;
 }

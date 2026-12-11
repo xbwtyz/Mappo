@@ -1,3 +1,4 @@
+import {nwAppearanceRGB} from './preview-appearance-paint.js';
 // Derived Royal Canvas ground. Nothing here is accepted, serialized, picked,
 // allocated as a physical entity, or allowed to alter an imported material.
 export const NW_GROUND_TILE_PIXELS=128,NW_GROUND_REPEAT_METRES=64,NW_GROUND_CACHE_ENTRIES=8;
@@ -19,16 +20,16 @@ export function nwGroundPixel(seed,kind,x,y){
  return [Math.round(color[0]+variation),Math.round(color[1]+variation),Math.round(color[2]+variation),255];
 }
 export function nwGroundCacheInfo(ctx){const cache=NW_GROUND_CONTEXTS.get(ctx);return Object.freeze({entries:cache?.size??0,rgbaBytes:(cache?.size??0)*NW_GROUND_TILE_PIXELS**2*4,entryLimit:NW_GROUND_CACHE_ENTRIES});}
-function nwGroundPattern(ctx,seed,kind){
+function nwGroundPattern(ctx,seed,kind,options={}){
  const doc=ctx.canvas?.ownerDocument;if(!doc?.createElement)return null;
- let cache=NW_GROUND_CONTEXTS.get(ctx);if(!cache){cache=new Map();NW_GROUND_CONTEXTS.set(ctx,cache);}const key=seed+':'+kind;
+ let cache=NW_GROUND_CONTEXTS.get(ctx);if(!cache){cache=new Map();NW_GROUND_CONTEXTS.set(ctx,cache);}const key=seed+':'+kind+':'+JSON.stringify(options);
  if(cache.has(key)){const entry=cache.get(key);cache.delete(key);cache.set(key,entry);return entry.pattern;}
  const tile=doc.createElement('canvas');tile.width=tile.height=NW_GROUND_TILE_PIXELS;const target=tile.getContext('2d'),pixels=target.createImageData(tile.width,tile.height);
- for(let y=0;y<tile.height;y++)for(let x=0;x<tile.width;x++)pixels.data.set(nwGroundPixel(seed,kind,x,y),(y*tile.width+x)*4);
+ for(let y=0;y<tile.height;y++)for(let x=0;x<tile.width;x++){const p=nwGroundPixel(seed,kind,x,y),base=NW_GROUND_COLORS[kind],color=nwAppearanceRGB(options.color)??base,variation=options.variation??1;pixels.data.set(p.map((v,i)=>i===3?255:Math.max(0,Math.min(255,Math.round(color[i]+(v-base[i])*variation)))),(y*tile.width+x)*4);}
  target.putImageData(pixels,0,0);const pattern=ctx.createPattern(tile,'repeat');if(!pattern)return null;cache.set(key,{tile,pattern});while(cache.size>NW_GROUND_CACHE_ENTRIES)cache.delete(cache.keys().next().value);return pattern;
 }
-export function nwDrawGroundSurface(ctx,surface,{camera,width,height},worldId){
- const kind=surface.kind;if(!NW_GROUND_COLORS[kind])return false;const pattern=nwGroundPattern(ctx,nwGroundSeed(worldId),kind);if(!pattern)return false;
+export function nwDrawGroundSurface(ctx,surface,{camera,width,height},worldId,options={}){
+ const kind=surface.kind;if(!NW_GROUND_COLORS[kind])return false;const pattern=nwGroundPattern(ctx,nwGroundSeed(worldId),kind,options);if(!pattern)return false;
  const scale=NW_GROUND_REPEAT_METRES*camera.zoom/NW_GROUND_TILE_PIXELS,xy=p=>({x:width/2+(p.x-camera.x)*camera.zoom,y:height/2-(p.y-camera.y)*camera.zoom});
  const origin=xy({x:0,y:0});pattern.setTransform({a:scale,b:0,c:0,d:-scale,e:origin.x,f:origin.y});ctx.fillStyle=pattern;ctx.fillRect(0,0,width,height);
  // Inward-only transitions: the caller's exact even-odd mask remains active.

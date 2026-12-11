@@ -1,0 +1,91 @@
+{
+  "status": "review-draft; detached states, not complete city saves",
+  "cases": [
+    {
+      "id": "clear",
+      "state": {
+        "format": "mappo-canvas-state",
+        "formatVersion": 1,
+        "requiredDomains": [
+          "mappo.canvas-appearance/1"
+        ],
+        "defaults": {},
+        "regions": [],
+        "objects": []
+      }
+    },
+    {
+      "id": "city-customization",
+      "state": {
+        "format": "mappo-canvas-state",
+        "formatVersion": 1,
+        "requiredDomains": [
+          "mappo.canvas-appearance/1"
+        ],
+        "defaults": {
+          "surfaces": {
+            "road": {
+              "material": "worn-stone",
+              "color": "#bbae97ff",
+              "variation": 1,
+              "rimColor": "#817965ff",
+              "rimInsetMetres": 0.18
+            },
+            "path": {
+              "material": "packed-earth"
+            },
+            "water.lake": {
+              "color": "#3e8499ff",
+              "bankStrength": 1
+            }
+          },
+          "roof": {
+            "profile": "auto",
+            "material": "slate",
+            "visualHeightMetres": 3
+          },
+          "lighting": {
+            "directionDegrees": 135,
+            "intensity": 0.6,
+            "color": "#fff1d0ff",
+            "shadows": true
+          }
+        },
+        "regions": [],
+        "objects": []
+      }
+    },
+    {
+      "id": "scoped-reference-required",
+      "state": {
+        "format": "mappo-canvas-state",
+        "formatVersion": 1,
+        "requiredDomains": [
+          "mappo.canvas-appearance/1"
+        ],
+        "defaults": {},
+        "regions": [
+          {
+            "regionId": "e:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:1",
+            "settings": {
+              "roof": {
+                "material": "thatch"
+              }
+            }
+          }
+        ],
+        "objects": [
+          {
+            "targetId": "e:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:2",
+            "settings": {
+              "roof": {
+                "profile": "hipped",
+                "color": "#765e45ff"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

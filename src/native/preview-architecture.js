@@ -1,3 +1,4 @@
+import {nwAppearanceRGB} from './preview-appearance-paint.js';
 import {nwGroundSeed} from './preview-ground.js';
 // Derived roofs only: no accepted fields, physical elevation or editable geometry.
 const NW_ROOF_GEOMETRY=new WeakMap(),NW_ROOF_PALETTES=[[151,77,53],[110,125,126],[169,130,69],[112,105,124]];
@@ -29,7 +30,7 @@ export function nwDrawArchitecture(ctx,areas,view,worldId,phase){
   ctx.save();ctx.fillStyle='rgba(38,35,40,'+(o.lightIntensity*.24)+')';
   for(const a of areas){if(a.imagery||!visible(a))continue;ctx.beginPath();for(const polygon of a.polygons)for(const ring of [polygon.outer,...polygon.holes]){ring.forEach((v,i)=>{const p=xy({x:v.x-light[0]*o.roofHeight*.7,y:v.y-light[1]*o.roofHeight*.7});if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.closePath();}ctx.fill('evenodd');}ctx.restore();return true;
  }
- const a=areas[0];if(a.imagery||!visible(a))return false;const g=nwRoofGeometry(a),seed=nwGroundSeed((worldId??'')+':'+a.id),profile=!g.supported?'flat':o.roofProfile==='auto'?['gabled','hipped','flat'][seed%3]:o.roofProfile,base=NW_ROOF_PALETTES[o.roofMaterial==='auto'?seed%4:['tile','slate','thatch','stone'].indexOf(o.roofMaterial)];
+ const a=areas[0];if(a.imagery||!visible(a))return false;const g=nwRoofGeometry(a),seed=nwGroundSeed((worldId??'')+':'+a.id),profile=!g.supported?'flat':o.roofProfile==='auto'?['gabled','hipped','flat'][seed%3]:o.roofProfile,base=view.roofColor?nwAppearanceRGB(view.roofColor):NW_ROOF_PALETTES[o.roofMaterial==='auto'?seed%4:['tile','slate','thatch','stone'].indexOf(o.roofMaterial)];
  const color=shade=>'rgb('+base.map((n,i)=>Math.round(Math.min(255,Math.max(0,n*(.75+shade*o.lightIntensity*.4)*(1-o.lightIntensity*.16+o.lightIntensity*.16*tint[i]))))).join(',')+')';
  ctx.fillStyle=color(1);ctx.fillRect(0,0,width,height); // Caller clips the exact physical rings, including holes.
  if(profile!=='flat'){

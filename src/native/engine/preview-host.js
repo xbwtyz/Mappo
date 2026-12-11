@@ -1,3 +1,4 @@
+import {NW_CANVAS_DOMAIN,nwValidateCanvas,nwCanvasEmpty,nwCanvasChanges,nwCanvasSyncOrder,nwCanvasAfterPhysical} from './world-canvas.js';
 import {NW_SCATTER_DOMAIN,nwEvaluateScatter,nwValidateScatterState,nwScatterValidateRequest} from './world-scatter.js';
 import {nwValidateCityPalette,nwHasPaletteScopes,nwHasPalettePaint,nwHasPaletteBrush,nwHasPaletteUpdates} from './world-palette.js';
 import {nwBeginOwnedStructure,nwBeginInfrastructureStructure,nwOwnedRetainAllocation,nwOwnedStructureKnown} from './world-structure.js';
@@ -44,10 +45,17 @@ function nwHostFreeze(v,known=null){
  // invocation, or authenticated by this meter's owned structure traversal.
  if(v&&typeof v==='object'){if(v===known)return v;for(const x of Object.values(v))nwHostFreeze(x,known);Object.freeze(v);}return v;
 }
-function nwHostWaterDocument(document,project,m){
+function nwHostLegacyWaterDocument(document,project,m){
  const {requiredDomains,...base}=document;
  let water=false,bridge=false,appearance=false,assets=false,functionalAssets=false,scaledAssets=false,frontageAssets=false,imagery=false,imagePlacement=false,sharedImagery=false,imageWarp=false;for(const e of project.world.entities){m.spend();if(e.kind==='assetDefinition'||Object.hasOwn(e.payload,'assetDefinitionId'))assets=true;if(e.kind==='assetDefinition'&&e.payload.assetKind==='functional-building')functionalAssets=true;if(Object.hasOwn(e.payload,'assetScale'))scaledAssets=true;if(Object.hasOwn(e.payload,'assetFrontage'))frontageAssets=true;if(e.payload.imagery)imagery=true;if(e.payload.imagePlacement)imagePlacement=true;if(e.payload.imagePlacement?.warp)imageWarp=true;if(e.kind==='imageResource'||e.payload.imageResourceId)sharedImagery=true;if(e.kind==='waterBody')water=true;if(e.kind==='bridgeSpan'){bridge=true;if(Object.hasOwn(e.payload,'appearance'))appearance=true;}}
  return {...base,project,...(water||bridge||assets||imagery||base.palette?{formatVersion:2,requiredDomains:[...(water||bridge?['mappo.waters/1']:[]),...(bridge?['mappo.bridges/1']:[]),...(appearance?['mappo.bridge-appearance/1']:[]),...(assets?['mappo.assets/1']:[]),...(functionalAssets?['mappo.functional-assets/1']:[]),...(scaledAssets?['mappo.asset-scale/1']:[]),...(frontageAssets?['mappo.asset-frontage/1']:[]),...(imagery?['mappo.imagery/1']:[]),...(imagePlacement?['mappo.image-placement/1']:[]),...(sharedImagery?['mappo.shared-imagery/1']:[]),...(base.palette?['mappo.palette-city/1']:[]),...(nwHasPaletteScopes(base.palette)?['mappo.palette-scopes/1']:[]),...(nwHasPalettePaint(base.palette)?['mappo.palette-paint/1']:[]),...(nwHasPaletteBrush(base.palette,m)?['mappo.palette-brush/1']:[]),...(nwHasPaletteUpdates(base.palette,m)?['mappo.palette-updates/1']:[]),...(imageWarp?['mappo.image-warp/1']:[]),...(base.scatter?[NW_SCATTER_DOMAIN]:[])]}:{formatVersion:1}),...(base.scatter?{formatVersion:3,requiredDomains:[...(water||bridge?['mappo.waters/1']:[]),...(bridge?['mappo.bridges/1']:[]),...(appearance?['mappo.bridge-appearance/1']:[]),...(assets?['mappo.assets/1']:[]),...(functionalAssets?['mappo.functional-assets/1']:[]),...(scaledAssets?['mappo.asset-scale/1']:[]),...(frontageAssets?['mappo.asset-frontage/1']:[]),...(imagery?['mappo.imagery/1']:[]),...(imagePlacement?['mappo.image-placement/1']:[]),...(sharedImagery?['mappo.shared-imagery/1']:[]),...(base.palette?['mappo.palette-city/1']:[]),...(nwHasPaletteScopes(base.palette)?['mappo.palette-scopes/1']:[]),...(nwHasPalettePaint(base.palette)?['mappo.palette-paint/1']:[]),...(nwHasPaletteBrush(base.palette,m)?['mappo.palette-brush/1']:[]),...(nwHasPaletteUpdates(base.palette,m)?['mappo.palette-updates/1']:[]),...(imageWarp?['mappo.image-warp/1']:[]),NW_SCATTER_DOMAIN]}:{})};
+}
+function nwHostWaterDocument(document,project,m){const d=nwHostLegacyWaterDocument(document,project,m);return document.canvas?{...d,formatVersion:4,requiredDomains:[...(d.requiredDomains??[]),NW_CANVAS_DOMAIN]}:d;}
+function nwCanvasArchiveDelta(document,state,m){
+ const {canvas,...base}=document,candidate=nwHostWaterDocument({...base,...(state?{canvas:state}:{})},document.project,m);
+ // The physical project and timestamps are unchanged by this visual edit.
+ // Measure only the complete differing envelope metadata, under this meter.
+ return nwEncodeCityPaletteValue({...candidate,project:null},m).length-nwEncodeCityPaletteValue({...document,project:null},m).length;
 }
 export function nwSecureNamespace(){
  const crypto=globalThis.crypto;
@@ -206,8 +214,15 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   nwAssertMonotoneAllocation(project.world.allocation,allocation,m);
   return nwOwnedRetainAllocation(project,allocation,m)??(project.world.allocation===allocation?project:{...project,world:{...project.world,allocation}});
  }
- function paletteDocument(base,palette,m){
-  const {palette:prior,...rest}=base;
+ function canvasDocument(base,state,m,palette=base.palette){
+  const {canvas:prior,palette:oldPalette,...rest}=base;const checked=state?nwValidateCanvas(state,base.project,m,palette??null,base.scatter??null):null;const candidate=nwHostWaterDocument({...rest,...(palette?{palette}:{}),...(checked&&!checked.summary.empty?{canvas:checked.state}:{})},base.project,m);admissionProof(m,()=>nwEncodeNativeDocument(candidate,m));return nwHostFreeze(candidate,base.project);
+ }
+ function applyCanvasReview(review,approvedIds){
+  const p=pending;pending=null;if(!p?.canvasEdit||p.review!==review||p.base!==accepted)throw new NwDiagnosticError('STALE_REVIEW','Appearance review changed');if(!Array.isArray(approvedIds)||approvedIds.length)throw new NwDiagnosticError('CONSENT_REQUIRED','Appearance requires exact empty effect consent');const m=editMeter(APPLY_WORK);let success=false;try{const parsed=nwPaletteParseText(p.text,m),document=canvasDocument(p.base.document,parsed,m);if(!sameBytes(nwEncodeCityPaletteValue(document.canvas??null,m),p.bytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed appearance changed');const entry={canvasEdit:true,beforeCanvas:p.base.document.canvas,afterCanvas:document.canvas,beforePalette:p.base.document.palette,afterPalette:document.palette,session:p.base.session,bytes:p.beforeBytes.length+p.bytes.length},h=appendHistory(entry,m),next=Object.freeze({...p.base,document,revision:revision+1});undoStack=h.history;redoStack=[];compactHistoryBytes=h.total;revision++;accepted=next;jurisdiction=null;lastPreparationBase=null;preparationBudget=null;success=true;return next;}finally{lastApplyWork=Object.freeze({success,limit:APPLY_WORK,...m.snapshot()});}
+ }
+ function paletteDocument(base,palette,m,canvas=base.canvas){
+  const {palette:prior,canvas:oldCanvas,...rest}=base;
+  const synced=canvas?nwValidateCanvas(nwCanvasSyncOrder(canvas,palette),base.project,m,palette??null,base.scatter??null).state:null;if(synced)rest.canvas=synced;
   const candidate=nwHostWaterDocument(palette===undefined?rest:{...rest,palette},base.project,m);
   admissionProof(m,()=>nwEncodeNativeDocument(candidate,m));
   if(palette!==undefined)nwHostFreeze(palette);
@@ -239,6 +254,9 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const from=direction==='undo'?undoStack:redoStack,to=direction==='undo'?redoStack:undoStack;
   if(!accepted||!from.length)throw new NwDiagnosticError('INVALID_INPUT','No '+direction+' history');
   const base=accepted,entry=from.at(-1),m=editMeter(APPLY_WORK);
+  if(entry.canvasEdit){
+   const expected=direction==='undo'?entry.afterCanvas:entry.beforeCanvas,paletteExpected=direction==='undo'?entry.afterPalette:entry.beforePalette,target=direction==='undo'?entry.beforeCanvas:entry.afterCanvas,targetPalette=direction==='undo'?entry.beforePalette:entry.afterPalette;if(entry.session!==base.session||!historyExact(base.document.canvas,expected,m)||base.document.palette!==paletteExpected)throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Appearance history base differs');const document=canvasDocument(base.document,target,m,targetPalette),next=Object.freeze({...base,document,revision:revision+1}),remaining=from.slice(0,-1),destination=[...to,entry];if(direction==='undo'){undoStack=remaining;redoStack=destination;}else{redoStack=remaining;undoStack=destination;}revision++;accepted=next;jurisdiction=null;lastPreparationBase=null;preparationBudget=null;lastHistoryWork=null;return next;
+  }
   if(entry.scatterEdit){
    let success=false;try{
    const expected=direction==='undo'?entry.afterProject:entry.beforeProject,target=direction==='undo'?entry.beforeProject:entry.afterProject,state=direction==='undo'?entry.beforeScatter:entry.afterScatter,expectedScatter=direction==='undo'?entry.afterScatter:entry.beforeScatter;
@@ -249,8 +267,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   }
   if(entry.paletteEdit){
    const expected=direction==='undo'?entry.after:entry.before,target=direction==='undo'?entry.before:entry.after;
-   if(entry.session!==base.session||base.document.palette!==expected)throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Palette history base differs');
-   const document=paletteDocument(base.document,target,m);
+   if(entry.session!==base.session||base.document.palette!==expected||entry.canvasBeforeAfter&&!historyExact(base.document.canvas,direction==='undo'?entry.afterCanvas:entry.beforeCanvas,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Palette history base differs');
+   const document=paletteDocument(base.document,target,m,entry.canvasBeforeAfter?(direction==='undo'?entry.beforeCanvas:entry.afterCanvas):base.document.canvas);
    const next=Object.freeze({...base,document,revision:revision+1});
    const remaining=from.slice(0,-1),destination=[...to,entry];
    if(direction==='undo'){undoStack=remaining;redoStack=destination;}else{redoStack=remaining;undoStack=destination;}
@@ -283,7 +301,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const historyScribe=researchHistoryScribe?entry.scribe:null;
   const scribeStats={calls:0,reused:0,bytes:0};
   const canonical=(kind,project)=>historyProof(kind,()=>{
-   const run=()=>nwCanonicalWorldBytes(project,m,!!base.document.palette&&kind==='stored-target');
+   const run=()=>nwCanonicalWorldBytes(project,m,!!(base.document.palette||base.document.canvas||entry.canvasBeforeAfter)&&kind==='stored-target');
    const bytes=historyScribe?nwWithResearchCanonicalScribe(m,historyScribe,scribeStats,run):run();
    if(researchHistoryProofReuse&&(kind==='stored-expected'||kind==='stored-target')){
     m.spend();freshHistoryProofs.push({project,bytes});proofReuseStats.fresh++;
@@ -343,8 +361,9 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   if(!exact&&!sameBytes(liveBytes,canonical('expected-live',expectedLive),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
   }
   historyLaw('target-law',targetLive);
-  const document=nwHostWaterDocument(base.document,targetLive,m);
-  if(document.palette)nwCheckCombinedPaletteArchive(document,targetCanonical,m);
+  let replayBase=base.document;if(entry.canvasBeforeAfter){const expectedCanvas=direction==='undo'?entry.afterCanvas:entry.beforeCanvas;if(!historyExact(base.document.canvas,expectedCanvas,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Physical appearance history base differs');const {canvas,...rest}=base.document,targetCanvas=direction==='undo'?entry.beforeCanvas:entry.afterCanvas;replayBase={...rest,...(targetCanvas?{canvas:targetCanvas}:{})};}
+  const document=nwHostWaterDocument(replayBase,targetLive,m);
+  if(document.palette||document.canvas)nwCheckCombinedPaletteArchive(document,targetCanonical,m);
   if(document.scatter)nwEncodeNativeDocument(document,m);
   return {document:nwHostFreeze(document,nwOwnedStructureKnown(targetLive,m)?targetLive:null),plan:nwHostFreeze(nwRenderPlan(targetLive,m))};
   });
@@ -457,7 +476,9 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
   if(researchThousand)lastSealReview=sealed.used;
   const connectivity=sealed.proof,{plan,bytes}=sealed.encoded;
   if(base.document.scatter){m.spend(proposal.project.world.entities.length);nwEvaluateScatter(scatterConversion?.after??base.document.scatter,proposal.project,m,base.document.palette??null);}
-  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,connectivity,...(base.document.scatter?{scatterProject:proposal.project}:{}),...(scatterConversion?{scatterState:scatterConversion.after,scatter:{operation:'convert',sourceKey:scatterConversion.request.sourceKey,instanceId:scatterConversion.request.instanceId}}:{}),...(proposal.policyTransfers?{policyTransfers:proposal.policyTransfers}:{}),...(proposal.authorityImpact?{authorityImpact:proposal.authorityImpact}:{}),plan,baseRevision:base.revision,work:m.snapshot().spent,...(rotation?{strategy:reservation.strategy,allowClearance:allowGroupClearance}:{}),...(scale?{strategy:reservation.strategy,scaleReassignments:reservation.reassignments||[]}:{}),...(frontage?{frontageStation:reservation}:{}),...(formation||replication?{strategy:reservation.strategy}:{}),...(vertex?{vertexPlan:reservation}:{}),...(roadLifecycle?{strategy:reservation.strategy||'road-reshape-preservation'}:{}),...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})},plan);
+  const canvasNext=base.document.canvas?nwValidateCanvas(nwCanvasAfterPhysical(base.document.canvas,project,proposal.project,proposal.intent,proposal.effects,m,reservation?.reservation?.addresses??reservation?.addresses??[]),proposal.project,m,base.document.palette??null,base.document.scatter??null).state:null;
+  const appearanceImpact=base.document.canvas?{changedScopes:nwCanvasChanges(base.document.canvas,canvasNext),omittedForStamp:proposal.intent.operation==='asset-capture'&&base.document.canvas.objects.some(r=>r.targetId===proposal.intent.targetId)}:null;
+  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,connectivity,...(canvasNext?{canvasState:canvasNext,appearanceImpact}:{}),...(base.document.scatter?{scatterProject:proposal.project}:{}),...(scatterConversion?{scatterState:scatterConversion.after,scatter:{operation:'convert',sourceKey:scatterConversion.request.sourceKey,instanceId:scatterConversion.request.instanceId}}:{}),...(proposal.policyTransfers?{policyTransfers:proposal.policyTransfers}:{}),...(proposal.authorityImpact?{authorityImpact:proposal.authorityImpact}:{}),plan,baseRevision:base.revision,work:m.snapshot().spent,...(rotation?{strategy:reservation.strategy,allowClearance:allowGroupClearance}:{}),...(scale?{strategy:reservation.strategy,scaleReassignments:reservation.reassignments||[]}:{}),...(frontage?{frontageStation:reservation}:{}),...(formation||replication?{strategy:reservation.strategy}:{}),...(vertex?{vertexPlan:reservation}:{}),...(roadLifecycle?{strategy:reservation.strategy||'road-reshape-preservation'}:{}),...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})},plan);
   pending={base,review,bytes,...(scatterConversion?{scatterConversion}:{}),infrastructureMove:infrastructureMove,construction,movementProof,copyProof,gridSeal,localityEligible:!!localityBase,indexEligible:!!indexReview,service,vertex,frontage,scale,rotation,formation,replication,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:construction||service||vertex||frontage||scale||rotation||formation||replication||access||coordinated||group||roadLifecycle?nwHostFreeze(reservation):reservation};success=true;return review;
   };
   return reuseReviewLaw?nwWithResearchTransactionLaw(m,construct,completeReview,reviewLawStats):completeReview(construct());
@@ -489,11 +510,15 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
    pending=null;const m=editMeter(REVIEW_WORK);let success=false;try{nwScatterValidateRequest(request,true,m);if(!accepted||accepted.revision!==request.expectedRevision||!accepted.document.scatter)throw new NwDiagnosticError('STALE_REVIEW','Scatter revision changed');const base=accepted,definition=base.document.project.world.entities.find(e=>{m.spend();return e.id===request.definitionId;});if(definition?.kind!=='assetDefinition'||definition.payload.assetKind!=='decorative-building')throw new NwDiagnosticError('INVALID_INPUT','Choose an existing decorative stamp');const derived=nwEvaluateScatter(base.document.scatter,base.document.project,m,base.document.palette??null),instance=derived.instances.find(i=>i.id===request.instanceId&&i.sourceKey===request.sourceKey);if(!instance)throw new NwDiagnosticError('INVALID_INPUT','Scatter instance absent or suppressed');const after=nwPaletteParseText(JSON.stringify(base.document.scatter),m),source=after.sources.find(s=>s.key===request.sourceKey);source.suppressed.push(instance.id);nwValidateScatterState(after,base.document.project,m,base.document.palette??null);const intent={operation:'asset-instantiate',definitionId:request.definitionId,x:instance.x,y:instance.y,angleDegrees:instance.rotationDegrees,scale:instance.scale},conversion=nwHostFreeze({request:{...request},after,instance,debt:m.snapshot().spent});success=true;return prepare(intent,'land',false,false,conversion);
    }finally{if(!success)lastReviewWork=Object.freeze({success:false,limit:REVIEW_WORK,...m.snapshot()});}
   },
+  previewCanvasAppearance(request){
+   pending=null;const m=editMeter(REVIEW_WORK);let success=false;try{if(!request||Reflect.ownKeys(request).length!==2||typeof request.text!=='string'||!Number.isSafeInteger(request.expectedRevision)||Object.is(request.expectedRevision,-0)||request.expectedRevision<0)throw new NwDiagnosticError('INVALID_INPUT','Appearance request fields');if(!accepted||accepted.revision!==request.expectedRevision)throw new NwDiagnosticError('STALE_REVIEW','Appearance revision changed');const base=accepted,checked=nwValidateCanvas(nwPaletteParseText(request.text,m),base.document.project,m,base.document.palette??null,base.document.scatter??null),state=checked.summary.empty?undefined:checked.state,bytes=nwEncodeCityPaletteValue(state??null,m),beforeBytes=nwEncodeCityPaletteValue(base.document.canvas??null,m);if(sameBytes(bytes,beforeBytes,m))throw new NwDiagnosticError('INVALID_INPUT','No appearance change');const review=nwHostFreeze({intent:{operation:'canvas-appearance-edit'},effects:[],canvasState:state??null,appearance:{operation:state?'edit':'clear',changedScopes:nwCanvasChanges(base.document.canvas,state),canonicalBytes:bytes.length,archiveDeltaBytes:nwCanvasArchiveDelta(base.document,state,m)},baseRevision:base.revision,plan:base.plan,work:m.snapshot().spent});pending={base,review,canvasEdit:true,text:request.text,bytes,beforeBytes};success=true;return review;}finally{lastReviewWork=Object.freeze({success,limit:REVIEW_WORK,...m.snapshot()});lastApplyWork=null;}
+  },
   previewScatter(request){
    pending=null;const m=editMeter(REVIEW_WORK);nwScatterValidateRequest(request,false,m);const {text,expectedRevision}=request;if(!accepted||accepted.revision!==expectedRevision)throw new NwDiagnosticError('STALE_REVIEW','Scatter revision changed');const base=accepted;let success=false;try{
     const state=nwPaletteParseText(text,m),derived=nwEvaluateScatter(state,base.document.project,m,base.document.palette??null),beforeBytes=nwEncodeCityPaletteValue(base.document.scatter??null,m),bytes=nwEncodeCityPaletteValue(state.sources.length?state:null,m);if(sameBytes(beforeBytes,bytes,m))throw new NwDiagnosticError('INVALID_INPUT','No visual detail change');
     for(const old of base.document.scatter?.sources??[]){const next=state.sources.find(s=>s.key===old.key);if(next&&(old.seed!==next.seed||old.cellMetres!==next.cellMetres)&&old.suppressed.length)throw new NwDiagnosticError('CONSENT_REQUIRED','Remove or reset suppression in a separate reviewed edit before reseeding');}
     const portable=nwHostWaterDocument(state.sources.length?{...base.document,scatter:state}:Object.fromEntries(Object.entries(base.document).filter(([k])=>k!=='scatter')),base.document.project,m),shell=d=>({formatVersion:d.formatVersion,requiredDomains:d.requiredDomains??[],...(d.scatter?{scatter:d.scatter}:{})}),archiveDeltaBytes=nwEncodeCityPaletteValue(shell(portable),m).length-nwEncodeCityPaletteValue(shell(base.document),m).length;
+    if(base.document.canvas)nwValidateCanvas(base.document.canvas,base.document.project,m,base.document.palette??null,state.sources.length?state:null);
     const review=nwHostFreeze({intent:{operation:'scatter-edit'},effects:[],scatterState:state,scatter:{operation:'edit',...derived.summary,sourceBytes:bytes.length,historyBytes:beforeBytes.length+bytes.length,archiveDeltaBytes},plan:base.plan,baseRevision:base.revision,work:m.snapshot().spent});pending={base,review,scatterEdit:true,text,bytes};success=true;return review;
    }finally{lastReviewWork=Object.freeze({success,limit:REVIEW_WORK,...m.snapshot()});lastApplyWork=null;}
   },
@@ -507,7 +532,7 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
    const bytes=nwEncodeCityPaletteValue(palette??null,m);
    const beforeBytes=nwEncodeCityPaletteValue(base.document.palette??null,m);
    if(sameBytes(beforeBytes,bytes,m))throw new NwDiagnosticError('INVALID_INPUT','No city style change');
-   const review=Object.freeze({intent:Object.freeze({operation:'city-palette'}),effects:Object.freeze([]),palette:nwHostFreeze(palette),plan:base.plan});
+   const canvas=base.document.canvas?nwValidateCanvas(nwCanvasSyncOrder(base.document.canvas,palette),base.document.project,m,palette??null,base.document.scatter??null).state:undefined;const review=Object.freeze({intent:Object.freeze({operation:'city-palette'}),effects:Object.freeze([]),palette:nwHostFreeze(palette),...(canvas?{canvasState:canvas,appearanceImpact:{changedScopes:nwCanvasChanges(base.document.canvas,canvas)}}:{}),plan:base.plan});
    pending={base,review,text,bytes,beforeBytes,paletteEdit:true};return review;
   },
   applyPalette(review){
@@ -515,7 +540,7 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
    if(!p?.paletteEdit||p.review!==review||p.base!==accepted)throw new NwDiagnosticError('STALE_REVIEW','Stale city style review');
    const m=editMeter(APPLY_WORK),document=paletteCandidate(p.base,p.text,m);
    if(!sameBytes(nwEncodeCityPaletteValue(document.palette??null,m),p.bytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed city style differs');
-   const entry={paletteEdit:true,before:p.base.document.palette,after:document.palette,session:p.base.session,bytes:p.beforeBytes.length+p.bytes.length};
+   const canvasBytes=p.base.document.canvas?nwEncodeCityPaletteValue(p.base.document.canvas,m).length+nwEncodeCityPaletteValue(document.canvas,m).length:0;const entry={paletteEdit:true,before:p.base.document.palette,after:document.palette,...(p.base.document.canvas?{canvasBeforeAfter:true,beforeCanvas:p.base.document.canvas,afterCanvas:document.canvas}:{}),session:p.base.session,bytes:p.beforeBytes.length+p.bytes.length+canvasBytes};
    const {history,total}=appendHistory(entry,m);
    const next=Object.freeze({...p.base,document,revision:revision+1});
    undoStack=history;redoStack=[];revision++;accepted=next;compactHistoryBytes=total;jurisdiction=null;lastPreparationBase=null;preparationBudget=null;
@@ -547,6 +572,7 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
   isReviewCurrent(review){return !!pending&&pending.review===review&&pending.base===accepted;},
   cancelMove(){pending=null;resetIndex();},
   applyMove(review,approvedIds){
+   if(pending?.canvasEdit)return applyCanvasReview(review,approvedIds);
    if(pending?.scatterEdit)return applyScatterReview(review,approvedIds);
    const p=pending;pending=null;lastApplyWork=null;lastIndexApply=null;lastSealApply=null;
    if(!p||p.paletteEdit||p.review!==review||p.base!==accepted)throw new NwDiagnosticError('STALE_REVIEW','Stale or absent move review');
@@ -612,7 +638,7 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
    else nwVerifyTranslationDelta(project,next.project,review.intent,next.effects,m);
    nwAssertMonotoneAllocation(project.world.allocation,next.project.world.allocation,m);
    })));
-   const encodeApply=()=>nwRequireIndependentVerification(()=>canonicalApply(next.project,!!p.base.document.palette));
+   const encodeApply=()=>nwRequireIndependentVerification(()=>canonicalApply(next.project,!!(p.base.document.palette||p.base.document.canvas)));
    const sealEligible=(!highwayProof||p.gridSeal)&&eligible&&next.project.world.entities.length>=64&&(p.gridSeal||sealMode&&(p.road||p.group||p.coordinated&&p.reservation.strategy==='access')||researchThousand&&p.replication&&review.intent.mode==='copy');
    const sealed=sealEligible?nwWithCanonicalSeal(nwHostFreeze(next.project,nwOwnedStructureKnown(next.project,m)?next.project:null),m,verifyApply,encodeApply,{researchGrid:p.gridSeal}):{proof:verifyApply(),encoded:encodeApply(),used:false};
    if(researchThousand)lastSealApply=sealed.used;
@@ -627,14 +653,16 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
    m.spend(packedHistory?1:Math.ceil((bytes.length+beforeBytes.length)/64));
    if(!packedHistory&&beforeBytes.length+bytes.length+historyCacheBytes>HISTORY_BYTES)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','History capacity exceeded');
    let scatterBase=p.base.document;if(p.scatterConversion){const q=p.scatterConversion.request,derived=nwEvaluateScatter(p.base.document.scatter,p.base.document.project,m,p.base.document.palette??null),instance=derived.instances.find(i=>i.id===q.instanceId&&i.sourceKey===q.sourceKey);if(!instance||JSON.stringify(instance)!==JSON.stringify(p.scatterConversion.instance))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Converted instance changed');const after=nwPaletteParseText(JSON.stringify(p.base.document.scatter),m);after.sources.find(s=>s.key===q.sourceKey).suppressed.push(q.instanceId);if(!sameBytes(nwEncodeCityPaletteValue(after,m),nwEncodeCityPaletteValue(p.scatterConversion.after,m),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Converted suppression changed');scatterBase={...p.base.document,scatter:nwHostFreeze(after)};}
+   if(p.base.document.canvas){const checked=nwValidateCanvas(nwCanvasAfterPhysical(p.base.document.canvas,p.base.document.project,next.project,review.intent,next.effects,m,p.reservation?.reservation?.addresses??p.reservation?.addresses??[]),next.project,m,scatterBase.palette??null,scatterBase.scatter??null);if(!sameBytes(nwEncodeCityPaletteValue(checked.state,m),nwEncodeCityPaletteValue(review.canvasState,m),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Physical appearance result differs');const {canvas,...rest}=scatterBase;scatterBase={...rest,...(!checked.summary.empty?{canvas:checked.state}:{})};}
    const document=nwHostFreeze(nwHostWaterDocument(scatterBase,next.project,m),nwOwnedStructureKnown(next.project,m)||sealEligible?next.project:null),plan=nwRequireIndependentVerification(()=>nwHostFreeze(nwRenderPlan(document.project,m)));
-   if(document.palette)nwCheckCombinedPaletteArchive(document,bytes,m);
+   if(document.palette||document.canvas)nwCheckCombinedPaletteArchive(document,bytes,m);
    if(document.scatter)nwEncodeNativeDocument(document,m);
    const staged=Object.freeze({document,plan,session:p.base.session,revision:revision+1});
    // Private immutable snapshots and exact bytes; discard redo only after
    // successful new commit. Evict oldest undo entries at explicit limits.
    const packed=packedHistory&&!p.scatterConversion?accelerationClock('history-packing',m,()=>nwPackFluentHistoryBytes(beforeBytes,bytes,[...undoStack,...redoStack].filter(e=>e.packed).map(e=>e.packed),m)):null;
-   const entry=p.scatterConversion?scatterHistoryEntry(p.base.document,document,m):Object.freeze({before:p.base.document.project,after:document.project,...(packed?{packed}:{beforeBytes,afterBytes:bytes,bytes:beforeBytes.length+bytes.length+historyCacheBytes}),session:p.base.session,effects:review.effects,...(historyScribe?{scribe:historyScribe}:{})});
+   const canvasBytes=p.base.document.canvas?nwEncodeCityPaletteValue(p.base.document.canvas,m).length+nwEncodeCityPaletteValue(document.canvas??null,m).length:0;
+   const entry=p.scatterConversion?scatterHistoryEntry(p.base.document,document,m):Object.freeze({before:p.base.document.project,after:document.project,...(packed?{packed}:{beforeBytes,afterBytes:bytes,bytes:beforeBytes.length+bytes.length+historyCacheBytes+canvasBytes}),session:p.base.session,effects:review.effects,...(p.base.document.canvas?{canvasBeforeAfter:true,beforeCanvas:p.base.document.canvas,afterCanvas:document.canvas,canvasBytes}:{}),...(historyScribe?{scribe:historyScribe}:{})});
    const {history,total}=appendHistory(entry,m);
    if(accepted!==p.base)throw new NwDiagnosticError('STALE_REVIEW','Stale accepted world');
    if(facts){const before=m.snapshot().spent;facts.registerWorld(document.project,m);maintenanceWork+=m.snapshot().spent-before;}

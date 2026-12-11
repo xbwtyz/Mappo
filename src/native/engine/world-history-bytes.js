@@ -83,6 +83,8 @@ export function nwHistoryStorage(entries,m,exhaustive=false){
  nwHistoryBytesCheck(m);const chunks=new Set(),buffers=new Set(),scribes=new Set(),manifests=new Set(),storageKeys=new Set();let total=0,manifestBytes=0,chunkBytes=0,rawBytes=0,scribeBytes=0;
  for(const entry of entries){
   m.spend();
+  if(entry.canvasBytes){m.spend();if(!Number.isSafeInteger(entry.canvasBytes)||entry.canvasBytes<0)nwHistoryBytesFail();rawBytes+=entry.canvasBytes;total+=entry.canvasBytes;}
+  if(entry.canvasEdit){if(!Number.isSafeInteger(entry.bytes)||entry.bytes<0)nwHistoryBytesFail();rawBytes+=entry.bytes;total+=entry.bytes;continue;}
   if(entry.scatterEdit){if(!Number.isSafeInteger(entry.bytes)||entry.bytes<0)nwHistoryBytesFail();rawBytes+=entry.bytes;total+=entry.bytes;continue;}
   if(entry.paletteEdit){rawBytes+=entry.bytes;total+=entry.bytes;continue;}
   if(entry.packed){total+=32;manifestBytes+=32;for(const manifest of nwHistoryBytesData(entry.packed).manifests){m.spend();if(manifests.has(manifest))continue;manifests.add(manifest);const link=NW_HISTORY_MANIFEST_LINKS.get(manifest),header=32+8*manifest.chunks.length+(link?96+8*(link.additions?.length??0):0);total+=header;manifestBytes+=header;const visit=!exhaustive&&link?.base&&storageKeys.has(link.base)?link.additions:manifest.chunks;if(link)storageKeys.add(link.key);for(const chunk of visit){m.spend();if(!chunks.has(chunk)){chunks.add(chunk);const n=32+chunk.bytes.byteLength;chunkBytes+=n;total+=n;}}}}

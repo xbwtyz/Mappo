@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "kind": "royal-canvas-rcv08b-prepared-candidate",
+  "status": "Implemented; same-build B01-B14 local receipts passed in both browsers. Exact published-source hosted qualification and owner visual review pending.",
+  "baselineSource": "43b00ff4cbfeb17abe0eb19dc24e3a0d25e580a2",
+  "baselineSha256": "0b2f39aa559801dab361d92e50e8af76303a349022240a8d97dcbce2e249c3ff",
+  "candidate": {
+    "sha256": "480130062c8dc657f0f8def16377e54c902f7243efa0575af86b95f5c09529fa",
+    "bytes": 1703890
+  },
+  "reference": {
+    "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv08b/seal/rp10-render-reference.html",
+    "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+    "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+    "htmlSha256": "c5d6a0b20833da67f742f05af572dea80a6cf2aae51a68f8e3ed00eac7558a50",
+    "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+  },
+  "workers": 39,
+  "limitsChanged": false,
+  "formats": {
+    "physicalSchema": 12,
+    "palette": 1,
+    "scatter": 1,
+    "canvas": 1,
+    "envelope": 4,
+    "api": "0.64.0"
+  }
+}
