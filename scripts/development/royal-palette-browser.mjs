@@ -187,8 +187,8 @@ export async function qualifyPaletteTapestry(browser,engine,directory='artifacts
  try{
   await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);
   await status('Native city generated');
-  // Retain exact pre-Canvas water pixels; RCV-04 owns separate default-water witnesses.
-  await control('all-controls').click();if(!await control('administration').evaluate(e=>e.open))await page.locator('#nw-administration > summary').click();await control('water-detail').uncheck();
+  // Retain exact pre-Canvas water/road pixels; RCV-04/05 own separate default-detail witnesses.
+  await control('all-controls').click();if(!await control('administration').evaluate(e=>e.open))await page.locator('#nw-administration > summary').click();await control('water-detail').uncheck();await control('road-detail').uncheck();
   await control('open').setInputFiles({name:'districts.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
   await status('Native archive opened');
   const baseline=await snapshot();
@@ -292,8 +292,8 @@ export async function qualifyPaintedGround(browser,engine,directory='artifacts/n
  const green=[51,119,68,255],gold=[187,153,51,255];
  try{
   await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);await status('Native city generated');
-  // Retain exact pre-Canvas water pixels; RCV-04 owns separate default-water witnesses.
-  await control('all-controls').click();if(!await control('administration').evaluate(e=>e.open))await page.locator('#nw-administration > summary').click();await control('water-detail').uncheck();
+  // Retain exact pre-Canvas water/road pixels; RCV-04/05 own separate default-detail witnesses.
+  await control('all-controls').click();if(!await control('administration').evaluate(e=>e.open))await page.locator('#nw-administration > summary').click();await control('water-detail').uncheck();await control('road-detail').uncheck();
   await control('open').setInputFiles(stateFixture);await status('Native archive opened');
   const baseline=await snapshot(),outside=await pixel(-15,5);
   await field('open').click();await field('color').fill('#337744');
@@ -407,8 +407,8 @@ export async function qualifyLivingBrush(browser,engine,directory='artifacts/nat
  const under=[51,119,68,255],top=[187,153,51,255],purple=[115,78,160,255];
  try{
   await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);await status('Native city generated');
-  // Retain exact pre-Canvas water pixels; RCV-04 owns separate default-water witnesses.
-  await control('all-controls').click();if(!await control('administration').evaluate(e=>e.open))await page.locator('#nw-administration > summary').click();await control('water-detail').uncheck();
+  // Retain exact pre-Canvas water/road pixels; RCV-04/05 own separate default-detail witnesses.
+  await control('all-controls').click();if(!await control('administration').evaluate(e=>e.open))await page.locator('#nw-administration > summary').click();await control('water-detail').uncheck();await control('road-detail').uncheck();
   await control('open').setInputFiles({name:'brush-scene.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
   await status('Native archive opened');const baseline=await snapshot();
 
@@ -612,6 +612,8 @@ export async function qualifyPaintedWaters(browser,engine,directory='artifacts/n
  const blue=[34,102,136,255],gold=[221,170,51,255],green=[51,119,68,255];
  try{
   await page.goto(pathToFileURL(resolve(directory,'mappo-new-world.html')).href);await status('Native city generated');
+  // Retain the original deck-over-shore compositor pixels; RCV-05 covers detailed decks.
+  await get('all-controls').click();if(!await get('administration').evaluate(e=>e.open))await page.locator('#nw-administration > summary').click();await get('road-detail').uncheck();
   // A separate water-free control preserves the exact world, camera and ground seed.
   // Procedural ground varies by coordinate: a nearby dry pixel is not an oracle.
   const groundDocument=structuredClone(document);groundDocument.project.world.entities=groundDocument.project.world.entities.filter(entity=>entity.kind!=='waterBody');

@@ -12,10 +12,10 @@
     "conclusion": "success"
   },
   "candidate": {
-    "sha256": "044f4edfbb32537ee9074dbfaf4ed228a9f068f824d3278f6ba07409a58c570f",
-    "bytes": 1652439
+    "sha256": "0b2f39aa559801dab361d92e50e8af76303a349022240a8d97dcbce2e249c3ff",
+    "bytes": 1652699
   },
-  "status": "Implemented; focused local qualification passed. Exact published-source hosted qualification and owner artistic review pending.",
+  "status": "Correction implemented;81 focused Node cases, both9-journey Palette chains, both10-scene road witnesses and both full RP10 supplements pass locally. Exact-source hosted qualification pending.",
   "scope": [
     "Deterministic bounded stone roads and packed-earth paths",
     "Inward rims, round bends and built-in junction continuity",
@@ -275,5 +275,75 @@
   ],
   "plan": "../../plans/0.4x/royal-canvas-rcv05.md",
   "report": "../reports/royal-canvas-rcv05.md",
-  "rollback": "Revert this bounded presentation batch or disable session Road detail. Preserve every historical candidate/reference seal; saves require no conversion."
+  "rollback": "Revert this bounded presentation batch or disable session Road detail. Preserve every historical candidate/reference seal; saves require no conversion.",
+  "qualificationHistory": [
+    {
+      "source": "1210d8cbb9786d7c2cb785ba05fb12131186b486",
+      "run": 48681105080,
+      "conclusion": "failure",
+      "totalJobs": 41,
+      "failedWorkers": [
+        "current-law-firefox",
+        "current-law-chromium",
+        "palette-rp10-firefox-supplement",
+        "palette-rp10-chromium-supplement"
+      ],
+      "wallSeconds": 778,
+      "causes": [
+        "Legacy exact-pixel road/deck witnesses did not disable new Road detail",
+        "First-frame Canvas miter/butt strokes differed from inherited round strokes on repaint under imported translucent water"
+      ],
+      "correction": "Reset stroke shape at the mounted frame boundary; use public Road detail-off in retained Palette pixel witnesses; preserve every assertion and test/limit."
+    }
+  ],
+  "correctionLocal": {
+    "distinctFocusedNode": 81,
+    "failures": 0,
+    "skips": 0,
+    "todos": 0,
+    "paletteJourneysPerBrowser": 9,
+    "roads": {
+      "chromium": {
+        "sha256": "0b2f39aa559801dab361d92e50e8af76303a349022240a8d97dcbce2e249c3ff",
+        "elapsedMs": 21539.335076,
+        "scenes": 10,
+        "edits": 8,
+        "customExact": true,
+        "producerSha256": "604aecf10a97c44eca9c758e57dd7c99e7b858ad2a0fddef4976d8821455ab21"
+      },
+      "firefox": {
+        "sha256": "0b2f39aa559801dab361d92e50e8af76303a349022240a8d97dcbce2e249c3ff",
+        "elapsedMs": 115163.032379,
+        "scenes": 10,
+        "edits": 8,
+        "customExact": true,
+        "producerSha256": "604aecf10a97c44eca9c758e57dd7c99e7b858ad2a0fddef4976d8821455ab21"
+      }
+    },
+    "rp10Supplement": {
+      "chromium": {
+        "sha256": "0b2f39aa559801dab361d92e50e8af76303a349022240a8d97dcbce2e249c3ff",
+        "elapsedMs": 270691.325759,
+        "pressure": 4,
+        "negatives": 13,
+        "visualRows": 6,
+        "slotChecks": 96,
+        "physical": 2,
+        "renderParity": 16
+      },
+      "firefox": {
+        "sha256": "0b2f39aa559801dab361d92e50e8af76303a349022240a8d97dcbce2e249c3ff",
+        "elapsedMs": 298762.538894,
+        "pressure": 4,
+        "negatives": 13,
+        "visualRows": 6,
+        "slotChecks": 96,
+        "physical": 2,
+        "renderParity": 16
+      }
+    },
+    "attemptNotes": "Earlier local attempts included fixture-open timeout/browser closure and an interrupted overlapping run. Final successful supplements used separate artifact directories; no failed-run qualification credit, timeout changes or added retries.",
+    "preflight": "Ordinary and batch exact-range planners exercised; completed route is complete,16 shards,105 files exactly once, existing23 browser lanes unchanged."
+  },
+  "localEvidenceSource": "1210d8cbb9786d7c2cb785ba05fb12131186b486"
 }

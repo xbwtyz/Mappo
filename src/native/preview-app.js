@@ -510,6 +510,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const cw=Math.max(1,Math.round(width*dpr)),ch=Math.max(1,Math.round(height*dpr));
   if(canvas.width!==cw)canvas.width=cw;if(canvas.height!==ch)canvas.height=ch;
   ctx.setTransform(dpr,0,0,dpr,0,0);
+  // Each frame starts with Canvas's default stroke shape. Carrier painters
+  // preserve state; previous-frame roads must not change territory strokes
+  // beneath translucent imported materials on the next repaint.
+  ctx.lineJoin='miter';ctx.lineCap='butt';
   const rect=canvas.getBoundingClientRect(),center={x:rect.left+rect.width/2,y:rect.top+rect.height/2};
   if(!camera||layoutFitPending){camera=workbench.fit(view.plan.bounds,nwFitCamera);layoutFitPending=false;}
   else if(canvasCenter&&(center.x!==canvasCenter.x||center.y!==canvasCenter.y))camera=nwPanCamera(camera,canvasCenter.x-center.x,canvasCenter.y-center.y);

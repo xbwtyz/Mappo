@@ -5,19 +5,40 @@
   "baselineSource": "ec85357c7a770c1205ecebd1e4e690b1303c72d5",
   "baselineSha256": "7779ae78e0e62943c299d03863cbdabe8faffc5440c63fb51ea382f35277bcbb",
   "candidate": {
-    "sha256": "044f4edfbb32537ee9074dbfaf4ed228a9f068f824d3278f6ba07409a58c570f",
-    "bytes": 1652439
+    "sha256": "0b2f39aa559801dab361d92e50e8af76303a349022240a8d97dcbce2e249c3ff",
+    "bytes": 1652699
   },
   "reference": {
-    "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv05/rp10-render-reference-rcv05-seal.html",
+    "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv05-fire/rp10-render-reference-rcv05-correction-seal.html",
     "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
     "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
-    "htmlSha256": "47153434f11be3f0b7b02c2d4d693fbb91da9fc35af7939345ce3fbcf75c9681",
+    "htmlSha256": "6b7d3cededce24766697acfba309e11b28d9d4c30aa1038f2e278468e63ca0e9",
     "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
   },
   "technicalReference": "Ground, Water, Building and Road detail off; immutable original renderer, all retained DPR cases",
   "physicalRulesChanged": false,
   "formatsChanged": false,
   "limitsChanged": false,
-  "sequence": "Deferred RCV05 implemented after separately qualified RCV07 controls"
+  "sequence": "Deferred RCV05 implemented after separately qualified RCV07 controls",
+  "uiHistory": [
+    {
+      "source": "1210d8cbb9786d7c2cb785ba05fb12131186b486",
+      "candidate": {
+        "sha256": "044f4edfbb32537ee9074dbfaf4ed228a9f068f824d3278f6ba07409a58c570f",
+        "bytes": 1652439
+      },
+      "reference": {
+        "path": "/workspace/scratch/5f1329d249f4/Mappo/artifacts/royal-canvas-rcv05/rp10-render-reference-rcv05-seal.html",
+        "rendererSource": "2493d16126f29530fa44fead640d2d33c9b80fc4",
+        "rendererSha256": "8676e13df387c7a1c9914d587338f2fe095f88149064c1e2ed0abbfe3285691b",
+        "htmlSha256": "47153434f11be3f0b7b02c2d4d693fbb91da9fc35af7939345ce3fbcf75c9681",
+        "scope": "current UI and engine graph with only the renderer replaced by immutable pre-repair source"
+      },
+      "qualification": {
+        "run": 48681105080,
+        "conclusion": "failure",
+        "cause": "Legacy road/deck witnesses omitted detail-off; initial stroke-state mismatch beneath imported translucent water"
+      }
+    }
+  ]
 }
