@@ -12,6 +12,8 @@
     "src/native/preview-artwork-importer.js",
     "src/native/preview-artwork-pack-editor.js",
     "src/native/preview-artwork-pack.js",
+    "src/native/preview-artwork-updates-editor.js",
+    "src/native/preview-artwork-updates.js",
     "src/native/preview-artwork.js",
     "src/native/preview-assets.js",
     "src/native/preview-canvas-preset-editor.js",
@@ -420,7 +422,17 @@
         "RCV-09C1 hostile grammar, lineage, revision, consent and stale state refuse atomically",
         "RCV-09C1 schemas, exact coupled history charge and literal ownership closure match the approved contracts",
         "RCV-09C1 mandatory receipts reject missing false reordered foreign and fabricated budget evidence",
-        "RCV-09C1 untracking derives every remaining envelope capability after local absence"
+        "RCV-09C1 untracking derives every remaining envelope capability after local absence",
+        "RCV-09C2 incremental image fingerprints match independent SHA256 and preserve original native work limits",
+        "RCV-09C2 subset install records exact compact baseline without extra pixels and replays one history entry",
+        "RCV-09C2 whole-entry updates preserve equal local pins and explicitly unpin incoming selections",
+        "RCV-09C2 shared-resource updates preserve unrelated users and only explicitly clean eligible superseded resources",
+        "RCV-09C2 local deletion stays a pinned tombstone and removed or re-added source keys never silently adopt artwork",
+        "RCV-09C2 referenced deletions preserve disabled rules and manual bindings while safe detached entries remain usable",
+        "RCV-09C2 grammar family ownership census schemas and coupled history accounting reject hostile state atomically",
+        "RCV-09C2 untrack derives envelopes one through seven and couples local pin history bytes exactly",
+        "RCV-09C2 mandatory receipts reject omitted proofs and fabricated budgets or scale evidence",
+        "RCV-09C2 accepts the full64-row comparison union without adopting removed entries"
       ],
       "deferred": []
     },

@@ -1,0 +1,13 @@
+import {nwValidateArtworkPackV2,nwPlanArtworkUpdate,nwPlanArtworkUntrack,nwPinArtworkChanges} from './engine/world-artwork-updates.js';
+import {nwPresetCombinedSummary} from './engine/world-preset-updates.js';
+import {nwEmptyArtwork,nwArtworkEmpty,nwValidateArtwork} from './engine/world-artwork.js';
+import {nwPaletteParseText,nwEncodeCityPaletteValue} from './engine/world-archive.js';
+import {nwCreateStructureMeter} from './engine/world-structure.js';
+import {nwExportArtworkPack} from './preview-artwork-pack.js';
+export function nwArtworkUpdateDocument(base,artwork,artworkUpdates){const {artwork:old,artworkUpdates:tracking,requiredDomains,...rest}=base,d={...rest,...(artwork&&!nwArtworkEmpty(artwork)?{artwork}:{}),...(artworkUpdates?{artworkUpdates}:{})},domains=(requiredDomains??[]).filter(x=>!['mappo.canvas-artwork/1','mappo.canvas-matching/1','mappo.canvas-preset-updates/1','mappo.canvas-artwork-updates/1'].includes(x));if(d.artwork)domains.push('mappo.canvas-artwork/1');if(d.matching)domains.push('mappo.canvas-matching/1');if(d.presetUpdates)domains.push('mappo.canvas-preset-updates/1');if(d.artworkUpdates)domains.push('mappo.canvas-artwork-updates/1');d.formatVersion=d.artworkUpdates?8:d.presetUpdates?7:d.matching?6:d.artwork?5:d.canvas?4:d.scatter?3:domains.length?2:1;if(domains.length)d.requiredDomains=domains;return d;}
+export function nwPrepareArtworkUpdate(text,document,action,choices,cleanupResourceKeys,m=nwCreateStructureMeter()){
+ const plan=action==='untrack'?nwPlanArtworkUntrack(document,m):nwPlanArtworkUpdate(document,nwPaletteParseText(text,m),action,choices,cleanupResourceKeys,m),candidate=nwArtworkUpdateDocument(document,plan.artwork,plan.artworkUpdates),summary=nwPresetCombinedSummary(candidate,m,candidate.artwork||candidate.matching?null:nwValidateArtwork(nwEmptyArtwork(),candidate.project,m,candidate.palette??null,candidate.scatter??null,candidate.canvas??null).summary),bytes=nwEncodeCityPaletteValue({artwork:candidate.artwork??null,artworkUpdates:candidate.artworkUpdates??null},m),before=nwEncodeCityPaletteValue({artwork:document.artwork??null,artworkUpdates:document.artworkUpdates??null},m),archiveBytes=nwEncodeCityPaletteValue(candidate,m).length;return {...plan,summary:{...summary,canonicalBytes:bytes.length,historyBytes:bytes.length+before.length,archiveBytes},changed:bytes.length!==before.length||bytes.some((v,i)=>v!==before[i])};
+}
+export function nwExportUpdateableArtwork(artwork,keys,metadata,lineage,m=nwCreateStructureMeter()){
+ const p=nwPaletteParseText(nwExportArtworkPack(artwork,keys,metadata,m),m),pack=nwValidateArtworkPackV2({...p,formatVersion:2,requiredDomains:['mappo.artwork-pack/2','mappo.canvas-artwork/1'],lineage,revision:1},m);return nwEncodeCityPaletteValue(pack,m);
+}

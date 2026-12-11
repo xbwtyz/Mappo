@@ -5,6 +5,17 @@ Baseline: qualified Royal Lexicon 61e56e739c3d00b592b8cae4d00b0a6b1cb8c3ad, Nati
 
 [Manual inspection checklist](native-inspection.md) · [Developer API](../api/0.43.0/reference.md) · [Campaign](../plans/0.4x/royal-renovations.md)
 
+## Tracked artwork updates (RCV-09C2)
+
+Current development API is0.68.0; the older baseline above documents the original handbook. Open **Palette → Artwork catalogue** for **Install tracked artwork**, **Update tracked artwork**, **Manage tracked artwork** and **Export updateable artwork**.
+
+1. Export selected accepted catalogue entries as a new artwork family at revision1, or choose an externally authored artwork-pack2 file to install. Installation adds unassigned entries; existing assignments and rules do not change.
+2. For an update, choose a strictly newer revision of the same family. Compare installed base, current and incoming entry definitions. Local edits, local deletion and explicit Keep choices stay pinned; Use incoming explicitly replaces the complete entry and clears its pin. New entries require explicit selection. Removed source entries are kept as ordinary local artwork unless explicitly deleted; referenced entries cannot be deleted.
+3. Preview current/incoming swatches and the map. Superseded unused images stay by default; optionally select eligible images for removal to save capacity. Shared images still used elsewhere are protected. Read affected manual/automatic users and fallback counts, then Review and Apply one reversible edit.
+4. Save the city normally to retain tracking, current images, assignments and rules in the same file. Manage → Untrack removes only comparison metadata. Undo/Redo uses the existing bounded session history.
+
+One family may track32 entries/32 resources. Keep the original pack: the saved comparison baseline contains image fingerprints and definitions, **no historical pixels**. There is no Reset to old artwork or complete historical-pack export. Exporting current artwork creates a new family, not a new release attributed to the original author. Author/license text is a supplied claim. Ordinary artwork-pack1 imports/exports remain available without acquiring tracking ownership. Envelope8 saves require this build; older builds safely refuse them. There is still one portable city save. Later combined themes and scatter settings remain deferred.
+
 ## Start safely
 
 Download the standalone HTML from the exact successful Native Qualification browser artifact, extract it and open in Firefox or Chromium. It runs offline. Use a disposable city or a backup for experiments. Generate a seeded city or enable the roads-only playground. Generate and Open native replace the current world; save important work first. Use Save native to export the accepted project as JSON. Open native accepts only Schema 12; no older-save migration. Undo/redo is bounded session history, not a substitute for portable backups.

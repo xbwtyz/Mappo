@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "status": "Implemented; focused local checks passed. Exact published-source hosted qualification pending.",
+  "baselineSource": "a4fecae3e884f0be29fda68a40ae79b54a806b17",
+  "candidate": {
+    "sha256": "8313d8bff97f7e809b559b9b1cb8bc83a8061dbc99f8067a49388a54cfb0521e",
+    "bytes": 1954342
+  },
+  "formats": {
+    "schema": 12,
+    "palette": 1,
+    "scatter": 1,
+    "canvas": 1,
+    "catalogue": 1,
+    "matching": 1,
+    "maxEnvelope": 8,
+    "api": "0.68.0",
+    "artworkPack": 2,
+    "canvasPreset": 2,
+    "presetUpdates": 1,
+    "artworkUpdates": 1
+  },
+  "retained": {
+    "nodeFiles": 105,
+    "nodeShards": 16,
+    "browserWorkers": 23,
+    "totalWorkers": 39,
+    "jobWallMinutes": 30,
+    "groupDeadlineSeconds": 900,
+    "actionSeconds": 15
+  },
+  "kind": "royal-canvas-rcv09c2",
+  "baselineRun": 48837417213,
+  "baselineObserved": {
+    "jobs": 41,
+    "passed": 41,
+    "pending": 0,
+    "failed": 0,
+    "fullQualification": true
+  },
+  "scope": "docs/plans/0.4x/royal-canvas-rcv09c2.md",
+  "report": "docs/development/reports/royal-canvas-rcv09c2.md",
+  "contract": "docs/reference/artwork-pack/2/schema.json",
+  "savedContract": "docs/reference/artwork-updates/1/schema.json",
+  "local": {
+    "nodeCases": 46,
+    "browserMatrixCases": 24,
+    "retained09C1BrowserCases": 8,
+    "sameBuildSha256": "8313d8bff97f7e809b559b9b1cb8bc83a8061dbc99f8067a49388a54cfb0521e",
+    "fullSuiteDuplicatedLocally": false
+  },
+  "publication": "Authorized feature-branch [native-batch] push; exact routing preflight required; launch full hosted qualification without waiting; no merge/release/deployment.",
+  "deferred": [
+    "combined themes",
+    "scatter preset persistence",
+    "RCV-09D",
+    "RCV-10+",
+    "GPU/optimization",
+    "individual scatter movement"
+  ]
+}

@@ -1,3 +1,9 @@
+## Royal Canvas RCV-09C2 — owner approved 2026-12-11
+
+Implemented checkpoint: docs/development/checkpoints/royal-canvas-rcv09c2.json.46 focused Node cases, all24 AU01–AU12 browser cases and8 retained09C1 API cases passed on the same HTML. Exact published-source full qualification remains pending; do not claim acceptance until that run passes. All105 Node files/39 workers, tests, limits and historical seals remain.
+
+Owner explicitly approved the focused09C2 proposal: artwork-pack2, compact SHA256 baseline/no old-pixel reset or complete historical-pack export, artwork-updates1/root artworkUpdates, envelope8/API0.68.0, one32-entry/32-resource family, whole-entry pins/tombstones, explicit orphan cleanup and2+E+R+O accounting; AU01–AU12 in existing lanes. Preserve every test/limit,105 Node files/39 workers and all historical seals. Verify all active graph observers and current-UI seal consumers. Focused local checks; exact routing preflight, authorized feature-branch push and full qualification launch without waiting. Later themes/09D/RCV10+, GPU/optimization, scatter movement, merge/release/deployment remain deferred. Baselinea4fecae3 independently passed41/41 in48837417213.
+
 ## Royal Canvas RCV-09C1 — owner approved 2026-12-11
 
 Implemented checkpoint: docs/development/checkpoints/royal-canvas-rcv09c1.json. Initial run48832503546 failed on missed RP-10 observer inventory/current-UI seal references; corrective qualification is required. Runtime HTML is unchanged by that correction. Same-build U01–U12 passed in both browsers plus35 focused Node cases and retained09B1 API groups. Full published-source qualification remains pending; check the exact [native-batch] run before claiming acceptance. Active graph now50 modules; all prior frozen graphs/seals and105 Node files/39 workers remain.

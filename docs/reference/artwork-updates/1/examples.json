@@ -1,0 +1,498 @@
+{
+  "kind": "rcv09c2-review-examples-not-a-city-save",
+  "baseFileV2": {
+    "format": "mappo-artwork-pack",
+    "formatVersion": 2,
+    "requiredDomains": [
+      "mappo.artwork-pack/2",
+      "mappo.canvas-artwork/1"
+    ],
+    "name": "Tower artwork",
+    "metadata": {
+      "author": "Example creator",
+      "description": "Review fixture; not a qualified pack.",
+      "license": "Example only"
+    },
+    "lineage": "22222222222222222222222222222222",
+    "revision": 1,
+    "resources": [
+      {
+        "key": "roof-pixels",
+        "imagery": {
+          "format": "rgba8",
+          "width": 1,
+          "height": 1,
+          "rgba": [
+            "/wAA/w=="
+          ]
+        }
+      }
+    ],
+    "entries": [
+      {
+        "key": "tower",
+        "name": "Tower",
+        "resourceKey": "roof-pixels",
+        "nativeWidthMetres": 8,
+        "nativeDepthMetres": 8,
+        "anchor": {
+          "u": 0.5,
+          "v": 0.5
+        },
+        "quarterTurns": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "attribution": {
+          "author": "Example creator",
+          "license": "Example only"
+        }
+      }
+    ]
+  },
+  "incomingFileV2": {
+    "format": "mappo-artwork-pack",
+    "formatVersion": 2,
+    "requiredDomains": [
+      "mappo.artwork-pack/2",
+      "mappo.canvas-artwork/1"
+    ],
+    "name": "Tower artwork",
+    "metadata": {
+      "author": "Example creator",
+      "description": "Review fixture; not a qualified pack.",
+      "license": "Example only"
+    },
+    "lineage": "22222222222222222222222222222222",
+    "revision": 2,
+    "resources": [
+      {
+        "key": "roof-pixels",
+        "imagery": {
+          "format": "rgba8",
+          "width": 1,
+          "height": 1,
+          "rgba": [
+            "AAD//w=="
+          ]
+        }
+      }
+    ],
+    "entries": [
+      {
+        "key": "tower",
+        "name": "Tower",
+        "resourceKey": "roof-pixels",
+        "nativeWidthMetres": 9,
+        "nativeDepthMetres": 8,
+        "anchor": {
+          "u": 0.5,
+          "v": 0.5
+        },
+        "quarterTurns": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "attribution": {
+          "author": "Example creator",
+          "license": "Example only"
+        }
+      }
+    ]
+  },
+  "savedTrackingState": {
+    "format": "mappo-artwork-updates",
+    "formatVersion": 1,
+    "requiredDomains": [
+      "mappo.canvas-artwork-updates/1"
+    ],
+    "installation": {
+      "base": {
+        "lineage": "22222222222222222222222222222222",
+        "revision": 1,
+        "name": "Tower artwork",
+        "metadata": {
+          "author": "Example creator",
+          "description": "Review fixture; not a qualified pack.",
+          "license": "Example only"
+        },
+        "resources": [
+          {
+            "key": "roof-pixels",
+            "width": 1,
+            "height": 1,
+            "sha256": "1273051d685f3a087d7c925ac7ef026bb1f54b2cf9c73da24c1462653e6fe128"
+          }
+        ],
+        "entries": [
+          {
+            "key": "tower",
+            "name": "Tower",
+            "resourceKey": "roof-pixels",
+            "nativeWidthMetres": 8,
+            "nativeDepthMetres": 8,
+            "anchor": {
+              "u": 0.5,
+              "v": 0.5
+            },
+            "quarterTurns": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "attribution": {
+              "author": "Example creator",
+              "license": "Example only"
+            }
+          }
+        ]
+      },
+      "entries": [
+        {
+          "sourceEntryKey": "tower",
+          "entryKey": "artwork-17",
+          "pinned": true
+        }
+      ]
+    }
+  },
+  "currentLocalChange": "Destination artwork-17 has a local name; its sourceEntryKey remains tower.",
+  "expectedDefaultChoices": [
+    {
+      "sourceEntryKey": "tower",
+      "decision": "keep-local"
+    }
+  ],
+  "expectedTrackingAfterKeep": {
+    "format": "mappo-artwork-updates",
+    "formatVersion": 1,
+    "requiredDomains": [
+      "mappo.canvas-artwork-updates/1"
+    ],
+    "installation": {
+      "base": {
+        "lineage": "22222222222222222222222222222222",
+        "revision": 2,
+        "name": "Tower artwork",
+        "metadata": {
+          "author": "Example creator",
+          "description": "Review fixture; not a qualified pack.",
+          "license": "Example only"
+        },
+        "resources": [
+          {
+            "key": "roof-pixels",
+            "width": 1,
+            "height": 1,
+            "sha256": "23a71b87a9d754d35c6d816a424655eb27df7e1c392acc4b32e0f440789d656d"
+          }
+        ],
+        "entries": [
+          {
+            "key": "tower",
+            "name": "Tower",
+            "resourceKey": "roof-pixels",
+            "nativeWidthMetres": 9,
+            "nativeDepthMetres": 8,
+            "anchor": {
+              "u": 0.5,
+              "v": 0.5
+            },
+            "quarterTurns": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "attribution": {
+              "author": "Example creator",
+              "license": "Example only"
+            }
+          }
+        ]
+      },
+      "entries": [
+        {
+          "sourceEntryKey": "tower",
+          "entryKey": "artwork-17",
+          "pinned": true
+        }
+      ]
+    }
+  },
+  "explicitIncomingChoice": {
+    "sourceEntryKey": "tower",
+    "decision": "use-incoming"
+  },
+  "expectedIncomingEffect": "Keep destination entry key artwork-17, use incoming definition/pixels, clear its pin; preserve unrelated users of old resource.",
+  "digestDefinition": "SHA256(UTF8(\"rgba8\\n\"+decimalWidth+\"\\n\"+decimalHeight+\"\\n\") || decoded row-major RGBA bytes)",
+  "accounting": {
+    "baseEntries": 1,
+    "baseResourceHeaders": 1,
+    "ownedRows": 1,
+    "trackingRecords": 5,
+    "baselinePixelCopies": 0
+  },
+  "currentCatalogue": {
+    "format": "mappo-artwork-catalogue",
+    "formatVersion": 1,
+    "requiredDomains": [
+      "mappo.canvas-artwork/1"
+    ],
+    "entries": [
+      {
+        "key": "artwork-17",
+        "name": "My local tower",
+        "resourceKey": "resource-23",
+        "nativeWidthMetres": 8,
+        "nativeDepthMetres": 8,
+        "anchor": {
+          "u": 0.5,
+          "v": 0.5
+        },
+        "quarterTurns": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "attribution": {
+          "author": "Example creator",
+          "license": "Example only"
+        }
+      }
+    ],
+    "resources": [
+      {
+        "key": "resource-23",
+        "imagery": {
+          "format": "rgba8",
+          "width": 1,
+          "height": 1,
+          "rgba": [
+            "/wAA/w=="
+          ]
+        }
+      }
+    ],
+    "objects": []
+  },
+  "expectedCatalogueAfterKeep": {
+    "format": "mappo-artwork-catalogue",
+    "formatVersion": 1,
+    "requiredDomains": [
+      "mappo.canvas-artwork/1"
+    ],
+    "entries": [
+      {
+        "key": "artwork-17",
+        "name": "My local tower",
+        "resourceKey": "resource-23",
+        "nativeWidthMetres": 8,
+        "nativeDepthMetres": 8,
+        "anchor": {
+          "u": 0.5,
+          "v": 0.5
+        },
+        "quarterTurns": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "attribution": {
+          "author": "Example creator",
+          "license": "Example only"
+        }
+      }
+    ],
+    "resources": [
+      {
+        "key": "resource-23",
+        "imagery": {
+          "format": "rgba8",
+          "width": 1,
+          "height": 1,
+          "rgba": [
+            "/wAA/w=="
+          ]
+        }
+      }
+    ],
+    "objects": []
+  },
+  "expectedCatalogueAfterUseIncomingWithoutCleanup": {
+    "format": "mappo-artwork-catalogue",
+    "formatVersion": 1,
+    "requiredDomains": [
+      "mappo.canvas-artwork/1"
+    ],
+    "entries": [
+      {
+        "key": "artwork-17",
+        "name": "Tower",
+        "resourceKey": "resource-24",
+        "nativeWidthMetres": 9,
+        "nativeDepthMetres": 8,
+        "anchor": {
+          "u": 0.5,
+          "v": 0.5
+        },
+        "quarterTurns": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "attribution": {
+          "author": "Example creator",
+          "license": "Example only"
+        }
+      }
+    ],
+    "resources": [
+      {
+        "key": "resource-23",
+        "imagery": {
+          "format": "rgba8",
+          "width": 1,
+          "height": 1,
+          "rgba": [
+            "/wAA/w=="
+          ]
+        }
+      },
+      {
+        "key": "resource-24",
+        "imagery": {
+          "format": "rgba8",
+          "width": 1,
+          "height": 1,
+          "rgba": [
+            "AAD//w=="
+          ]
+        }
+      }
+    ],
+    "objects": []
+  },
+  "expectedTrackingAfterUseIncoming": {
+    "format": "mappo-artwork-updates",
+    "formatVersion": 1,
+    "requiredDomains": [
+      "mappo.canvas-artwork-updates/1"
+    ],
+    "installation": {
+      "base": {
+        "lineage": "22222222222222222222222222222222",
+        "revision": 2,
+        "name": "Tower artwork",
+        "metadata": {
+          "author": "Example creator",
+          "description": "Review fixture; not a qualified pack.",
+          "license": "Example only"
+        },
+        "resources": [
+          {
+            "key": "roof-pixels",
+            "width": 1,
+            "height": 1,
+            "sha256": "23a71b87a9d754d35c6d816a424655eb27df7e1c392acc4b32e0f440789d656d"
+          }
+        ],
+        "entries": [
+          {
+            "key": "tower",
+            "name": "Tower",
+            "resourceKey": "roof-pixels",
+            "nativeWidthMetres": 9,
+            "nativeDepthMetres": 8,
+            "anchor": {
+              "u": 0.5,
+              "v": 0.5
+            },
+            "quarterTurns": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "attribution": {
+              "author": "Example creator",
+              "license": "Example only"
+            }
+          }
+        ]
+      },
+      "entries": [
+        {
+          "sourceEntryKey": "tower",
+          "entryKey": "artwork-17",
+          "pinned": false
+        }
+      ]
+    }
+  },
+  "deletedOwnedEntryState": {
+    "format": "mappo-artwork-updates",
+    "formatVersion": 1,
+    "requiredDomains": [
+      "mappo.canvas-artwork-updates/1"
+    ],
+    "installation": {
+      "base": {
+        "lineage": "22222222222222222222222222222222",
+        "revision": 1,
+        "name": "Tower artwork",
+        "metadata": {
+          "author": "Example creator",
+          "description": "Review fixture; not a qualified pack.",
+          "license": "Example only"
+        },
+        "resources": [
+          {
+            "key": "roof-pixels",
+            "width": 1,
+            "height": 1,
+            "sha256": "1273051d685f3a087d7c925ac7ef026bb1f54b2cf9c73da24c1462653e6fe128"
+          }
+        ],
+        "entries": [
+          {
+            "key": "tower",
+            "name": "Tower",
+            "resourceKey": "roof-pixels",
+            "nativeWidthMetres": 8,
+            "nativeDepthMetres": 8,
+            "anchor": {
+              "u": 0.5,
+              "v": 0.5
+            },
+            "quarterTurns": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "attribution": {
+              "author": "Example creator",
+              "license": "Example only"
+            }
+          }
+        ]
+      },
+      "entries": [
+        {
+          "sourceEntryKey": "tower",
+          "entryKey": null,
+          "pinned": true
+        }
+      ]
+    }
+  }
+}

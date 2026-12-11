@@ -2,7 +2,11 @@
 
 **Published GitHub Release:** [v0.2.0](https://github.com/xbwtyz/Mappo/releases/tag/v0.2.0) · [Agent instructions](../../AGENTS.md) · [Development rules](development-rules.md) · [Project format](../reference/PROJECT_FORMAT.md)
 
-## Current source organization (v0.2.0)
+## Native development branch
+
+The active Schema12 development application lives under `src/native/`, with Engine F in `src/native/engine/`; build through `npm run build`. Current API0.68.0 adds tracked artwork-pack2 updates and envelope8, alongside retained preset updates, catalogue, matching, Palette and scatter domains. See the [09C2 report](../development/reports/royal-canvas-rcv09c2.md), [API](../api/0.68.0/reference.md) and [editor handbook](../guides/native-editor.md). All105 Node files remain on16 shards with23 browser lanes/39 workers. Use focused local checks; completed saved-data/history batches require exact-source hosted qualification. No merge/release/deployment is implied.
+
+## Historical source organization (v0.2.0)
 
 Mappo's runtime is dependency-free and the accepted 2D city is the single source of truth. The canonical desktop workspaces are **Generation / Add / Roads** with a property-first Inspector. The older four-section shell remains an internal compact/fallback, with domain controllers reused rather than reimplemented.
 

@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mappostudio:artwork-updates:1",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "mappo-artwork-updates"
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "requiredDomains": {
+      "const": [
+        "mappo.canvas-artwork-updates/1"
+      ]
+    },
+    "installation": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/base"
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/owned"
+          }
+        }
+      },
+      "required": [
+        "base",
+        "entries"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "requiredDomains",
+    "installation"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9:._-]+$"
+    },
+    "metres": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 100000
+    },
+    "unit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "entry": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "\\S"
+        },
+        "resourceKey": {
+          "$ref": "#/$defs/key"
+        },
+        "nativeWidthMetres": {
+          "$ref": "#/$defs/metres"
+        },
+        "nativeDepthMetres": {
+          "$ref": "#/$defs/metres"
+        },
+        "anchor": {
+          "type": "object",
+          "properties": {
+            "u": {
+              "$ref": "#/$defs/unit"
+            },
+            "v": {
+              "$ref": "#/$defs/unit"
+            }
+          },
+          "required": [
+            "u",
+            "v"
+          ],
+          "additionalProperties": false
+        },
+        "quarterTurns": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        "attribution": {
+          "type": "object",
+          "properties": {
+            "author": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "license": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          "required": [
+            "author",
+            "license"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "resourceKey",
+        "nativeWidthMetres",
+        "nativeDepthMetres",
+        "anchor",
+        "quarterTurns",
+        "attribution"
+      ],
+      "additionalProperties": false
+    },
+    "resourceDigest": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "key",
+        "width",
+        "height",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "base": {
+      "type": "object",
+      "properties": {
+        "lineage": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "\\S"
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "author": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "license": {
+              "type": "string",
+              "maxLength": 1024
+            }
+          },
+          "required": [
+            "author",
+            "description",
+            "license"
+          ],
+          "additionalProperties": false
+        },
+        "resources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/resourceDigest"
+          }
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/entry"
+          }
+        }
+      },
+      "required": [
+        "lineage",
+        "revision",
+        "name",
+        "metadata",
+        "resources",
+        "entries"
+      ],
+      "additionalProperties": false
+    },
+    "owned": {
+      "type": "object",
+      "properties": {
+        "sourceEntryKey": {
+          "$ref": "#/$defs/key"
+        },
+        "entryKey": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/key"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pinned": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sourceEntryKey",
+        "entryKey",
+        "pinned"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
