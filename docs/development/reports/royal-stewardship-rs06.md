@@ -44,3 +44,7 @@ node scripts/development/royal-stewardship-rs06.mjs
 ```
 
 Local automated checks passed 111 road and diagnostic tests, 60 imagery tests, seven capacity and handbook tests and ten routing, contract and reference checks with no skips. A duplicate binding in the new rollback test was corrected and the frozen chain passed on rerun. Chromium 141.0.7390.37 and Firefox 153.0 passed the offline browser journey and 16 retained RP-10 rendering comparisons each at DPR 1 and 2. The local run used the installed Chromium executable.
+
+## Nested test inventory correction
+
+[The first qualification](https://github.com/Onyxiadust/Mappo/actions/runs/48939636201/job/150521295949) at c547c284fe5f65da05e549668d2e772e5eb040fa reported 61 tests, 61 passes, zero failures and zero skips inside shard 2. Its outer assertion still expected the 59 cases preceding the two RS-06 structure checks. Shard 12 passed separately, including the new road and boundary cases. The corrected outer check requires exactly 61 tests and 61 passes with zero failures or skips. Reproduce with `node --test tests/native-current-laws.test.js`. The correction changes only that assertion and this record. The application digest and the 31 worker assignments are unchanged.
