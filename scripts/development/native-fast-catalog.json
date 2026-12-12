@@ -148,7 +148,10 @@
         "Completed campaigns always escalate even for proven additive test-only pushes",
         "Mounted Scout and full browser harnesses use the current published API contract and retain version rejection",
         "Royal Express measures browser work without hiding failures or mixing attempts",
-        "Royal Express keeps every browser group and rejects missing duplicate or misplaced evidence"
+        "Royal Express keeps every browser group and rejects missing duplicate or misplaced evidence",
+        "Swift Messenger scopes reviewed browser changes and preserves broad and completed checks",
+        "Swift Messenger rejects incomplete cross-run or substituted offline evidence",
+        "Swift Messenger reports portable test paths without accepting a foreign file of the same name"
       ],
       "deferred": []
     },

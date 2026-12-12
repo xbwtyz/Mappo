@@ -231,3 +231,81 @@ test('Royal Express keeps every browser group and rejects missing duplicate or m
  assert.throws(()=>canvasLane('09b1','firefox','unknown'));
  assert.throws(()=>canvasLane('05','firefox','supplement'));
 });
+
+test('Swift Messenger scopes reviewed browser changes and preserves broad and completed checks',async()=>{
+ const {derivePushRoute}=await import('../scripts/development/native-push-routing.mjs');
+ const {fastBrowserScope}=await import('../scripts/development/native-fast-scope.mjs');
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ const catalog=JSON.parse(read('scripts/development/native-fast-catalog.json'));
+ const route=(paths,message='ordinary')=>derivePushRoute({source:'a'.repeat(40),before:'b'.repeat(40),
+  runId:'12',attempt:'1',message,paths,read,catalog});
+ const ui=id=>'src/native/preview-'+id+'.js';
+ const paths=['docs/note.md',ui('water'),ui('preferences'),ui('tools'),ui('palette')];
+ const p=route(paths);
+ assert.equal(p.mode,'fast');
+ assert.equal(p.browser,true);
+ assert.equal(p.qualification,false);
+ assert.deepEqual(p.browserScope,{mode:'focused',profiles:['controls','palette','water']});
+ assert.deepEqual(route([...paths].reverse()).browserScope,p.browserScope);
+ assert.deepEqual(route([ui('theme-update-editor')]).browserScope.profiles,['09c3a']);
+ assert.deepEqual(route([ui('assets')]).browserScope.profiles,['stamps']);
+ for(const extra of [ui('app'),ui('assets'),'src/native/world-geometry.js']){
+  assert.deepEqual(route([...paths,extra]).browserScope,{mode:'scout',profiles:[]});
+ }
+ assert.equal(route(['docs/note.md']).browserScope,null);
+ assert.equal(route([ui('unknown')]).mode,'complete');
+ assert.equal(route([...paths,'src/native/engine/preview-host.js']).mode,'complete');
+ assert.equal(route([...paths,'.github/workflows/native-fast.yml']).mode,'complete');
+ for(const marker of ['[native-batch]','[native-activation]','[native-release]','[native-successor-full]'])
+  assert.equal(route(paths,marker).mode,'complete');
+ const workflow=read('.github/workflows/native-fast.yml');
+ assert(workflow.includes('native-fast.mjs browser fast-route/native-fast-plan.json'));
+ assert(!workflow.includes('run: node scripts/development/native-browser-scout.mjs'));
+ assert(read('scripts/development/native-fast-browser.mjs').includes("new URL('../../docs/api/0.72.0/manifest.json',import.meta.url)"));
+ assert.equal(fastBrowserScope(['tests/one.test.js']),null);
+});
+
+test('Swift Messenger rejects incomplete cross-run or substituted offline evidence',async()=>{
+ const {prepareFastFeatures}=await import('../scripts/development/native-fast-features.mjs');
+ const {verifyFastEvidence}=await import('../scripts/development/native-fast.mjs');
+ const {resolve}=await import('node:path');
+ const file='tests/native-browser-tiers.test.js',source='a'.repeat(40),manifest={source,sha256:'b'.repeat(64)};
+ const identity={source,runId:'42',attempt:'1'},plan={...identity,mode:'fast',qualification:false,browser:true,
+  paths:['src/native/preview-preferences.js'],browserScope:{mode:'focused',profiles:['controls']},
+  selections:[{file,titles:['selected']}]};
+ const node={...identity,version:1,kind:'native-fast-checks',qualification:false,manifest,plan,passed:1,
+  events:[{event:'test:pass',file:resolve(file),name:'selected',nesting:0,skip:false,todo:false}]};
+ const engines=['chromium','firefox'],browser={...identity,version:1,mode:'focused',tier:'fast',qualification:false,
+  paths:plan.paths,manifest,results:engines.map(engine=>({engine,...Object.fromEntries(SCOUT_WITNESSES.map(k=>[k,true]))})),
+  representativeRotation:engines.map(browser=>({browser,trials:rotationCases('scout').map(t=>({...t,accepted:true}))})),
+  features:engines.map(engine=>({engine,profile:'controls',receipt:{selection:true,staleRejected:true,shortcut:true,rebound:true}}))};
+ const checks=await prepareFastFeatures(plan);
+ const verify=b=>verifyFastEvidence(plan,node,b,manifest,checks);
+ assert.equal(verify(browser).qualification,false);
+ for(const mutate of [b=>b.features.pop(),b=>b.features.reverse(),b=>b.features.push(b.features[0]),
+  b=>b.features[0].receipt.rebound=false,b=>b.features[1].profile='water',b=>b.results[0].offline=false,
+  b=>b.results.pop(),b=>b.representativeRotation[0].trials[0].accepted=false,b=>b.qualification=true,
+  b=>b.mode='scout',b=>b.source='c'.repeat(40),b=>b.runId='99',b=>b.attempt='2',
+  b=>b.manifest.sha256='0'.repeat(64),b=>b.paths=[]]){
+  const changed=structuredClone(browser);
+  mutate(changed);
+  assert.throws(()=>verify(changed));
+ }
+ await assert.rejects(prepareFastFeatures({...plan,paths:['src/native/preview-app.js']}));
+ const broad={...plan,paths:['src/native/preview-app.js'],browserScope:{mode:'scout',profiles:[]}};
+ assert.throws(()=>verifyFastEvidence(broad,{...node,plan:broad},browser,manifest,new Map()));
+});
+
+test('Swift Messenger reports portable test paths without accepting a foreign file of the same name',async()=>{
+ const {default:report}=await import('../scripts/development/native-fast-reporter.mjs');
+ const {verifyFastTestEvents}=await import('../scripts/development/native-fast.mjs');
+ const {resolve}=await import('node:path');
+ const file='tests/native-browser-tiers.test.js',plan={mode:'fast',qualification:false,selections:[{file,titles:['selected']}]};
+ const rows=[];
+ for await(const line of report([resolve(file),resolve('../elsewhere',file)].map(path=>({
+  type:'test:pass',data:{file:path,name:'selected'}
+ }))))rows.push(JSON.parse(line));
+ assert.equal(rows[0].file,file);
+ assert.equal(verifyFastTestEvents(plan,[rows[0]]),1);
+ assert.throws(()=>verifyFastTestEvents(plan,[rows[1]]),/Foreign fast test file/);
+});

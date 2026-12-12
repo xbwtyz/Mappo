@@ -1,3 +1,4 @@
+import {fastBrowserScope} from './native-fast-scope.mjs';
 // Draft scheduling only. Fast evidence never earns native qualification credit.
 import assert from 'node:assert/strict';
 import {readFileSync,lstatSync,realpathSync} from 'node:fs';
@@ -95,7 +96,7 @@ export function derivePushRoute({source,before,runId,attempt,message,paths,range
   }
   return complete('unclassified changed path: '+p);
  }
- assert([...selected].every(p=>byFile.has(p)));const selections=[...selected].sort().map(file=>{const s=byFile.get(file);return {file,sha256:s.sha256,titles:s.fast};});assert(selections.length&&selections.every(s=>s.titles.length));return {...base,mode:'fast',currentProfiles:false,reason:routine?.kind==='stamp-ui'?'reviewed stamp UI and exact evidence cohorts':routine?'additive registered tests with unchanged retained cases and scheduling evidence':'reviewed change-relevant unit cohorts',browser:runtime.length>0,selections,catalogSha256:hash(JSON.stringify(catalog)),qualification:false};
+ assert([...selected].every(p=>byFile.has(p)));const selections=[...selected].sort().map(file=>{const s=byFile.get(file);return {file,sha256:s.sha256,titles:s.fast};});assert(selections.length&&selections.every(s=>s.titles.length));return {...base,mode:'fast',currentProfiles:false,reason:routine?.kind==='stamp-ui'?'reviewed stamp UI and exact evidence cohorts':routine?'additive registered tests with unchanged retained cases and scheduling evidence':'reviewed change-relevant unit cohorts',browser:runtime.length>0,browserScope:fastBrowserScope(runtime),selections,catalogSha256:hash(JSON.stringify(catalog)),qualification:false};
 }
 export function inspectPushRoute(env=process.env,root=process.cwd()){
  assert.equal(env.GITHUB_EVENT_NAME,'push');assert.equal(env.GITHUB_REF_NAME,'feature/new-world-native-foundation');const event=JSON.parse(readFileSync(env.GITHUB_EVENT_PATH,'utf8')),git=args=>execFileSync('git',['-c','safe.directory='+resolve(root),...args],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();assert.equal(event.after,env.GITHUB_SHA);assert.equal(event.ref,'refs/heads/feature/new-world-native-foundation');assert.equal(git(['rev-parse','HEAD']),env.GITHUB_SHA);assert.equal(event.head_commit.id,env.GITHUB_SHA);const message=git(['show','-s','--format=%B','HEAD']);assert.equal(message.trim(),event.head_commit.message.trim());let rangeComplete=sha(event.before),paths=[];

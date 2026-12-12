@@ -20,3 +20,5 @@ Measure the current schedule before changing assignments. Test the timer with de
 [RE-01 baseline, measurement guide and decision criteria](../../../development/reports/royal-express-re01.md)
 
 [RE-02 assignments, model, evidence checks and rollback](../../../development/reports/royal-express-re02.md)
+
+[RE-03 draft browser scope, verification and rollback](../../../development/reports/royal-express-re03.md)
