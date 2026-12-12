@@ -63,11 +63,15 @@ const message=execFileSync('git',['show','-s','--format=%B',id],{encoding:'utf8'
 writeFileSync(path,JSON.stringify({before,after:id,ref:'refs/heads/'+branch,head_commit:{id,message}}))
 JS
   node scripts/development/native-fast.mjs plan "$work/route.json"
-  node scripts/development/native-successor-regression.mjs plan "$work/full.json"
+  case "$(node -p 'require(process.argv[1]).mode' "$work/route.json")" in
+    complete) node scripts/development/native-successor-regression.mjs plan "$work/full.json" ;;
+    fast) echo "Fast route confirmed. Full planner does not apply." ;;
+    *) exit 1 ;;
+  esac
 )
 ```
 
-Inspect the route reason, paths, selected tests and browser scope. The second command checks full inventory independently even for a fast route. Investigate unexpected omissions or escalation. Never trim the comparison range to get a faster result.
+Inspect the route reason, paths, selected tests and browser scope. The full planner checks inventory only on the complete route. It rejects fast pushes by design. Investigate unexpected omissions or escalation. Never trim the comparison range to get a faster result.
 
 ## Hand off to GitHub
 
