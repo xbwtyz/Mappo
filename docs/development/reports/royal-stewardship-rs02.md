@@ -8,12 +8,27 @@ Parent `e49e70b76d34927b493a446c301351546b08568b` passed [qualification](https:/
 
 Check Q02 replacement races, Q03 recovery and Q11 byte boundaries, storage faults and retained controls. Principal risks are stale queued writes, misleading protection after storage loss, and confusing a generation with an editor revision. Revert this batch as a unit to restore the old display and writer. Neither direction requires conversion or clearing browser storage.
 
-## Implementation and handoff
+## Correction after the first qualification
 
-Use the commit introducing this report as the candidate. To recover its exact SHA and [hosted checks](https://github.com/Onyxiadust/Mappo/pull/165/checks), run the following command on the PR branch.
+The first RS-02 commit [4eb3abe](https://github.com/Onyxiadust/Mappo/commit/4eb3abed579b7537c163749c7123e02c2e1c1191) failed [run 48923086023](https://github.com/Onyxiadust/Mappo/actions/runs/48923086023). Of 33 jobs, 23 passed, two Node jobs and seven browser jobs failed, and combined evidence correctly failed. The correction changes verification only. The executable is byte-identical.
+
+- **Build identity.** The current-build and renderer-parity checks still compared the RS-02 UI against the RS-01 reopen hashes. Rebuild the last qualified RS-01 UI and its renderer reference directly from e49e70b and check both historical digests. Check the current UI and reference against their separate RS-02 digests. The reference still uses unmodified renderer 2493d16. Both failing Node tests passed locally.
+- **Restore timing.** The old test waited for the active revision number anywhere in the status. That number appears immediately while a write is queued. Unchecking recovery then cancels the pending save. TB09 reproduced the wrong restored lighting intensity (0 instead of 0.37) and roof profile (auto instead of gabled) in Chromium. Six Canvas journeys now capture the intended revision then require a confirmed save for that exact revision and generation before proceeding. Every latest and previous comparison remains in place. There is no fixed sleep or longer deadline.
+
+Local replays passed the six affected recovery cases in both Chromium and Firefox (12 of 12). U08, AU09 and TB09 ran in their normal groups. SP09, BT09 and CT09 also ran as isolated recovery cases, including their original comparisons and frozen-reader checks. These results cover the changed cases only. The hosted run still has to qualify every group. A separate check rejected queued, stale, wrong-generation, numeric-prefix and unconfirmed status messages.
+
+Reproduce the build checks with the following command.
 
 ```sh
-git log -1 --diff-filter=A --format=%H -- docs/development/reports/royal-stewardship-rs02.md
+node --test --test-name-pattern='^Default F is the exact qualified candidate|^RP-10 renderer parity requires immutable reference' tests/native-current-engine.test.js tests/native-palette-rp10.test.js
+```
+
+## Implementation and handoff
+
+The first commit introduced the runtime. The corrective commit adds the [RS-02 hashes](../metrics/royal-stewardship-rs02-candidate.json) and fixes verification. To identify the corrected candidate for [hosted checks](https://github.com/Onyxiadust/Mappo/pull/165/checks), run the following command on the PR branch.
+
+```sh
+git log -1 --diff-filter=A --format=%H -- docs/development/metrics/royal-stewardship-rs02-candidate.json
 ```
 
 The MappoStudio 0.4.0-dev offline build is 2,132,459 bytes with SHA-256 `a47a4012e65b6af3dbc610ab25aeac2ed96588140d23ceae6e1fd5f3b02d8901`. Schema 12, API 0.72.0, the legacy recovery record and the prefixed two-slot format are unchanged.
