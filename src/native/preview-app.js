@@ -2271,8 +2271,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const weldedTarget=review.intent.operation==='junction-weld'?review.intent.targetId:null;
    const replicationCopies=replication?review.effects.filter(e=>e.action==='create'&&['parcel','building','region','settlement'].includes(e.kind)).map(e=>e.id):[];
    const automaticCreated=review.intent.operation==='automatic-crossing'?review.effects.find(e=>e.action==='create'&&['waterBody','road','accessPath'].includes(e.kind))?.id:null;
-   const result=host.applyMove(review,approvedIds);
+   const applied=review,result=host.applyMove(applied,approvedIds);
    return finishAccepted(result,'apply',()=>{
+   scatterEditor?.accepted(applied,result);
    clearReview();
    if(reviewIntentOperation==='artwork-matching-edit'){show(result,true);status('Automatic matching applied');}
    else if(reviewIntentOperation==='artwork-catalogue-edit'){show(result,true);status('Artwork catalogue applied');}
@@ -2625,7 +2626,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   begin:startGroundDraft,beginBrush:startGroundBrush,review:showPaletteReview,onError:reportError});
  styleExchange=nwMountStyleExchange({doc,view:()=>host.view(),busy:paletteBusy,identity:nwSecureNamespace,
   review:showPaletteReview,onError:reportError});
- scatterEditor=nwMountScatterEditor({doc,canvas,view:()=>host.view(),camera:()=>camera,busy:paletteBusy,api:integration.api,cancel:cancelReviewedFromUI,repaint:paint,status,onError:reportError});
+ scatterEditor=nwMountScatterEditor({doc,canvas,view:()=>host.view(),camera:()=>camera,busy:paletteBusy,api:integration.api,currentReview:()=>review,cancel:cancelReviewedFromUI,repaint:paint,status,onError:reportError});
  themeEditor=nwMountThemeEditor({doc,view:()=>host.view(),busy:()=>paletteBusy()||!!appearanceEditor?.open||!!artworkEditor?.open||!!matchingEditor?.open||!!scatterEditor?.open||!!scatterEditor?.dirty||!!artworkImporter?.open||!!artworkPacks?.open||!!presetEditor?.open||!!presetUpdatesEditor?.open||!!artworkUpdatesEditor?.open,api:integration.api,repaint:paint,status,onError:reportError,openScatter:key=>scatterEditor.openSource(key)});
  appearanceEditor=nwMountAppearanceEditor({doc,view:()=>host.view(),selection:()=>selectedIds.length===1?selectedId:null,busy:()=>paletteBusy()||!!themeEditor?.open||!!presetEditor?.open||!!presetUpdatesEditor?.open||!!artworkUpdatesEditor?.open,api:integration.api,repaint:paint,status,onError:reportError});
  artworkEditor=nwMountArtworkEditor({doc,view:()=>host.view(),selection:()=>selectedIds.length===1?selectedId:null,busy:()=>paletteBusy()||!!themeEditor?.open||!!appearanceEditor?.open||!!scatterEditor?.open||!!matchingEditor?.open||!!artworkImporter?.open||!!artworkPacks?.open||!!presetEditor?.open||!!presetUpdatesEditor?.open||!!artworkUpdatesEditor?.open,api:integration.api,repaint:paint,status,onError:reportError});

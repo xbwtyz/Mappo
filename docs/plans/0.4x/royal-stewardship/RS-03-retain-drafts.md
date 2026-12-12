@@ -1,6 +1,6 @@
 # RS-03 | Retain scatter drawings when the city changes
 
-**I. The Keeper’s Promise** · Implementation proposal, no authority to start
+**I. The Keeper’s Promise** · Implementation authorized 2026-12-11 · [Evidence](../../../development/reports/royal-stewardship-rs03.md)
 **Entry** — RS-01 decision model defined. Preserve RCV-09B4.
 **Findings** — E1, E2
 **Qualification scenes** — Q01 Q04 Q12

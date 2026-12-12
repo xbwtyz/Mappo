@@ -1,3 +1,7 @@
+## Royal Stewardship RS-03 — owner approval 2026-12-11
+
+The owner approved [RS-03](docs/development/reports/royal-stewardship-rs03.md) on PR #165 after b734daf passed 33/33. Preserve unfinished Visual detail work across reviews and same-city revisions. Check full qualification against the published commit. RS-04, merge and release need separate approval. Royal Express remains paused.
+
 ## Royal Stewardship RS-02 — owner approval 2026-12-11
 
 The owner resumed Stewardship for [RS-02](docs/development/reports/royal-stewardship-rs02.md) after the green RE-08 rerun at e49e70b. Keep local recovery opt-in, both existing generations and the 1 MiB payload limit. Verify full qualification on the published PR #165 commit. Royal Express is paused. RS-03, merge and release require separate approval.

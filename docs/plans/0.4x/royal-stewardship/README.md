@@ -1,6 +1,6 @@
 # Royal Stewardship | Implementation guides
 
-**Ratified 2026-12-11.** The owner approved the balanced contract, S01–S10, O1–O8 and campaign sequence. Following [RS-01](RS-01-protect-world-replacement.md), the owner authorized [RS-02](RS-02-recovery-status.md) for implementation, publication on the existing PR branch and CI. See the [RS-02 record](../../../development/reports/royal-stewardship-rs02.md). Each later batch requires separate approval.
+**Ratified 2026-12-11.** The owner approved the balanced contract, S01–S10, O1–O8 and campaign sequence. [RS-01](RS-01-protect-world-replacement.md) and [RS-02](RS-02-recovery-status.md) qualified. The owner authorized [RS-03](RS-03-retain-drafts.md) for implementation, publication on the existing PR branch and CI. See the [RS-03 record](../../../development/reports/royal-stewardship-rs03.md). Each later batch requires separate approval.
 
 Use the guide for the authorized batch. The entry points are places to inspect, not a list of files that must change. Prefer the smallest change that passes all of the named controls. Keep every unrelated feature and prior approval intact.
 
