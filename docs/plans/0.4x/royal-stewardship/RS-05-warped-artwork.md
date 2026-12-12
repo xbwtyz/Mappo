@@ -1,6 +1,6 @@
 # RS-05 | Keep warped stamps visible and out of exclusions
 
-**II. The Honest Map** · Implementation proposal, no authority to start
+**II. The Honest Map** · [Approved 2026-12-11](../../../development/reports/royal-stewardship-rs05.md)
 **Entry** — O4 and a preserved set of existing scatter saves.
 **Findings** — R1
 **Qualification scenes** — Q05 Q06 Q10

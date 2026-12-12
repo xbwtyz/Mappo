@@ -56,13 +56,13 @@
     },
     {
       "name": "preview-host.js",
-      "sha256": "8fed1bc05daffe076997db8f1f600b533a16aa4e15ce8799c3605aa13fe2b21c",
-      "bytes": 125214
+      "sha256": "cdd4efa5f750d40ab0204c463876beea7dba90153b272a8974013dd42db2c759",
+      "bytes": 126053
     },
     {
       "name": "preview-renderer.js",
-      "sha256": "e5a77d4f60a9a5ab5ea39e11613591c2c468aed499a6d1e71ece160a81ec781d",
-      "bytes": 40506
+      "sha256": "fda373bc195ca70189fe21c79e6c201e87cdacbee38cd8d03b283c20a4088f40",
+      "bytes": 40646
     },
     {
       "name": "town-generator.js",
@@ -281,18 +281,18 @@
     },
     {
       "name": "world-scatter-preset.js",
-      "sha256": "24d804eded729c67c3fc6c3c3327ce533c99f598c8234fa3c03147e07e67cc96",
-      "bytes": 13719
+      "sha256": "417b6c5d133f0adf04a4b1d9076eb4abacb934ef9ca6629ca1e82257f5a92a94",
+      "bytes": 13920
     },
     {
       "name": "world-scatter.js",
-      "sha256": "840eecd8c73f7c40b4f81dfe09d6e4bf7236a6553dec4754510f155518e9b743",
-      "bytes": 15336
+      "sha256": "b4c87aad154f0217471f5d39d5b0481f5475e551f70156db3c051240f8d5deb5",
+      "bytes": 16434
     },
     {
       "name": "world-structure.js",
-      "sha256": "8e5e3da70b63c92fddbd52f499aaca5a68a8dfa793a189ae2c1eef0a315354ca",
-      "bytes": 34502
+      "sha256": "74d129e0e37999894014e970e8a52495a3768f5833541e36f8857fe388fbc2df",
+      "bytes": 34686
     },
     {
       "name": "world-theme-updates.js",

@@ -607,6 +607,10 @@ See [the exact Palette data contract](../../reference/PALETTE_FORMAT.md). Existi
 
 `world.getScatterContract()` returns the read-only scatter1/envelope3 contract. `world.inspectScatter({sourceKey})` returns bounded admitted instances/summary and work without physical or edit authority.
 
+RS-05 preserves the grid sampler and cell identifiers. The source's `algorithm` field in the saved city determines spacing and exclusions. Existing `grid-jitter-1` sources keep their original rules, including the historical bound for warped artwork. `grid-jitter-2` uses the full projected image. Both display the visible overhang. Inspection returns the placement radius.
+
+Keep the algorithm on every existing key when submitting a complete state. Review and Apply assign `grid-jitter-2` to newly introduced keys, including new sources submitted with the original sampler name. An in-place algorithm switch or unknown name refuses. Read back the accepted state before the next edit. Settings-only preset 1 and theme 2 files keep the `grid-jitter-1` sampler field and contain no placements. Importing their settings creates new sources under the corrected rules. Older readers can reject a city containing a new source. Keep a separate copy for older builds.
+
 `edit.previewScatter({text,expectedRevision})` reviews complete scatter-state JSON. `edit.previewScatterConversion({sourceKey,instanceId,definitionId,expectedRevision})` reviews one instance converted using an existing decorative stamp. Fields are exact; unknown/accessor fields refuse. Both use `edit.apply(reviewId,approvedIds)` or `edit.cancel(reviewId)`. Source-only edits have no physical effects and use an empty consent list. Conversion requires exactly listed physical effects and atomically suppresses the visual instance. Undo/Redo covers both halves. No clearance or reconstruction authority is inferred.
 
 Single portable save: envelope3 adds scatter state/domain while Schema12/Palette1 remain unchanged. Existing current-schema envelope1/2 saves remain supported; older builds refuse3. See the ratified RCV-07 format proposal for exact source grammar, bounds, identity/hash vectors and refusals.

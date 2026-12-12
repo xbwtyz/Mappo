@@ -1,3 +1,7 @@
+## Royal Stewardship RS-05 — owner approval 2026-12-11
+
+The owner approved [RS-05](docs/development/reports/royal-stewardship-rs05.md) after b6be529 passed 33/33. Fix warped stamp visibility on all sources. Use corrected placement only on new sources and preserve existing sources through edits. Older builds may reject new sources. Check full qualification on PR #165. RS-06, merge and release remain separate. Royal Express remains paused.
+
 ## Royal Stewardship RS-04 — owner approval 2026-12-11
 
 The owner approved [RS-04](docs/development/reports/royal-stewardship-rs04.md) on PR #165 after ae7cb4b passed 33/33. Preserve supported Schema 12 archives and report the missing water declaration on Open. Check full qualification against the published commit. RS-05, merge and release need separate approval. Royal Express remains paused.

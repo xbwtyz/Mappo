@@ -1,4 +1,4 @@
-import {nwEvaluateScatter} from './engine/world-scatter.js';
+import {nwEvaluateScatter,nwScatterStampBounds} from './engine/world-scatter.js';
 import {nwCreateStructureMeter,nwResolveImagery,nwImagePlacement} from './engine/world-structure.js';
 import {nwGeometryWorldPolygons} from './engine/world-geometry.js';
 import {nwDrawImageFacade} from './engine/preview-renderer.js';
@@ -12,13 +12,31 @@ export function nwScatterDrawRotation(instance){return instance.appearance.kind=
 export function nwDrawScatter(ctx,state,project,palette,view){
  const data=nwScatterPresentation(state,project,palette);nwDrawScatterInstances(ctx,data.instances,project,view);return data.summary;
 }
+// Keep placement evidence untouched. Draw and inspect with the actual extent
+// even when a v1 stamp would have been culled. Resolve each warp once per pass.
+function nwScatterDisplay(project,meter){
+ let entities=null;
+ const bounds=new Map();
+ return i=>{
+  if(i.appearance.kind!=='stamp')return {radius:i.radius};
+  entities??=new Map(project.world.entities.map(e=>[e.id,e]));
+  const def=entities.get(i.appearance.definitionId);
+  if(!def.payload.imagePlacement?.warp)return {radius:i.radius,def,entities};
+  if(!bounds.has(def))bounds.set(def,nwScatterStampBounds(def,entities,meter));
+  const {radius,mesh}=bounds.get(def);
+  return {radius:Math.ceil(radius*i.scale*1000)/1000,def,entities,mesh};
+ };
+}
+export function nwScatterPick(instances,project,key,p){
+ const display=nwScatterDisplay(project,nwCreateStructureMeter()),distance=i=>Math.hypot(i.x-p.x,i.y-p.y);
+ return instances.filter(i=>i.sourceKey===key&&distance(i)<=display(i).radius).sort((a,b)=>distance(a)-distance(b))[0]??null;
+}
 export function nwDrawScatterInstances(ctx,instances,project,view){
- const {camera,width,height}=view,meter=nwCreateStructureMeter(),zoom=camera.zoom;let entities=null;
- for(const i of instances){const x=width/2+(i.x-camera.x)*zoom,y=height/2-(i.y-camera.y)*zoom,r=i.radius*zoom;if(x+r<0||x-r>width||y+r<0||y-r>height)continue;
+ const {camera,width,height}=view,meter=nwCreateStructureMeter(),zoom=camera.zoom,display=nwScatterDisplay(project,meter);
+ for(const i of instances){const {radius,def,entities,mesh}=display(i),x=width/2+(i.x-camera.x)*zoom,y=height/2-(i.y-camera.y)*zoom,r=radius*zoom;if(x+r<0||x-r>width||y+r<0||y-r>height)continue;
   if(i.appearance.kind==='stamp'){
-   entities??=new Map(project.world.entities.map(e=>[e.id,e]));
-   const def=entities.get(i.appearance.definitionId),local=def.geometry.polygons.map(p=>({outer:p.outer.map(v=>({x:v.x*i.scale,y:v.y*i.scale})),holes:p.holes.map(ring=>ring.map(v=>({x:v.x*i.scale,y:v.y*i.scale})))})),pose={x:i.x,y:i.y,z:0,rotation:i.rotationDegrees*Math.PI/180},visual={geometry:{kind:'localArea',polygons:local,transform:pose}},polygons=nwGeometryWorldPolygons(visual,meter),image=nwResolveImagery(def,entities,meter);
-   if(image){const original=nwImagePlacement(def,meter,image),placement={...original,...Object.fromEntries(['x','y','ux','uy','vx','vy'].map(k=>[k,original[k]*i.scale]))};nwDrawImageFacade(ctx,{polygons,imagery:image,imagePlacement:placement,imageAngle:pose.rotation,imagePose:pose},camera,width,height);}else{ctx.save();ctx.beginPath();for(const p of polygons)for(const ring of [p.outer,...p.holes]){ring.forEach((v,k)=>{const px=width/2+(v.x-camera.x)*zoom,py=height/2-(v.y-camera.y)*zoom;k?ctx.lineTo(px,py):ctx.moveTo(px,py);});ctx.closePath();}ctx.fillStyle='#7f8263';ctx.fill('evenodd');ctx.restore();}continue;
+   const local=def.geometry.polygons.map(p=>({outer:p.outer.map(v=>({x:v.x*i.scale,y:v.y*i.scale})),holes:p.holes.map(ring=>ring.map(v=>({x:v.x*i.scale,y:v.y*i.scale})))})),pose={x:i.x,y:i.y,z:0,rotation:i.rotationDegrees*Math.PI/180},visual={geometry:{kind:'localArea',polygons:local,transform:pose}},polygons=nwGeometryWorldPolygons(visual,meter),image=nwResolveImagery(def,entities,meter);
+   if(image){const original=nwImagePlacement(def,meter,image),placement={...original,...Object.fromEntries(['x','y','ux','uy','vx','vy'].map(k=>[k,original[k]*i.scale]))};nwDrawImageFacade(ctx,{polygons,imagery:image,imagePlacement:placement,imageWarpMesh:mesh,imageAngle:pose.rotation,imagePose:pose},camera,width,height);}else{ctx.save();ctx.beginPath();for(const p of polygons)for(const ring of [p.outer,...p.holes]){ring.forEach((v,k)=>{const px=width/2+(v.x-camera.x)*zoom,py=height/2-(v.y-camera.y)*zoom;k?ctx.lineTo(px,py):ctx.moveTo(px,py);});ctx.closePath();}ctx.fillStyle='#7f8263';ctx.fill('evenodd');ctx.restore();}continue;
   }
   ctx.save();ctx.translate(x,y);ctx.rotate(nwScatterDrawRotation(i));ctx.scale(r,r);const circle=(x,y,r,color)=>{ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();};
   circle(.1,.1,.8,'rgba(43,51,35,.14)');const key=i.appearance.key;

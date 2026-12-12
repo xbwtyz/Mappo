@@ -4,7 +4,7 @@ import {nwGeometryPointLocation} from './world-geometry.js';
 import {nwBridgeDecks} from './world-water.js';
 import {nwLedgerMeasure} from './world-ledger.js';
 // Native first mounted renderer. One read-only derived render view.
-import { nwCreateStructureMeter,NW_LIMITS,nwImageFramePoint,nwImagePlacement,nwResolveImagery } from './world-structure.js';
+import { nwCreateStructureMeter,NW_LIMITS,nwImageFramePoint,nwProjectImageFrame,nwImagePlacement,nwResolveImagery } from './world-structure.js';
 import { nwGeometryWorldPolygons,nwRoadCentreline } from './world-geometry.js';
 export function nwRenderPlan(project,m=nwCreateStructureMeter()){
  return nwLedgerMeasure(m,'render-plan',()=>{
@@ -612,7 +612,9 @@ export function nwDrawImageFacade(ctx,a,camera,width,height){
    if(mesh){
     // Rasterize opaque premultiplied colour and alpha separately. Shared
     // triangle edges can overlap without multiplying source transparency.
-    const matrix=ctx.getTransform(),screen=mesh.targets.map(v=>({x:matrix.a*v.x-matrix.c*v.y+matrix.e,y:matrix.b*v.x-matrix.d*v.y+matrix.f}));
+    // The painter negates mesh Y for Canvas. Include that sign exactly once.
+    const matrix=ctx.getTransform(),frame={x:matrix.e,y:matrix.f,ux:matrix.a,uy:matrix.b,vx:-matrix.c,vy:-matrix.d};
+    const screen=mesh.targets.map(v=>nwProjectImageFrame(frame,v));
     const left=Math.max(0,Math.floor(Math.min(...screen.map(v=>v.x)))-2),top=Math.max(0,Math.floor(Math.min(...screen.map(v=>v.y)))-2),right=Math.min(ctx.canvas.width,Math.ceil(Math.max(...screen.map(v=>v.x)))+2),bottom=Math.min(ctx.canvas.height,Math.ceil(Math.max(...screen.map(v=>v.y)))+2);
     if(right>left&&bottom>top){
      let buffers=nwWarpBuffers.get(ctx.canvas);if(!buffers){buffers={color:ctx.canvas.ownerDocument.createElement('canvas'),alpha:ctx.canvas.ownerDocument.createElement('canvas')};nwWarpBuffers.set(ctx.canvas,buffers);}

@@ -6,7 +6,7 @@ import {NW_PRESET_UPDATES_DOMAIN,nwCanonicalPresetUpdates,nwPresetCombinedSummar
 import {NW_MATCHING_DOMAIN,nwValidateMatching,nwMatchingImpact,nwMatchingAfterPhysical,nwMatchingEmpty,nwResolveMatching,nwCanonicalMatching} from './world-matching.js';
 import {NW_ARTWORK_DOMAIN,nwValidateArtwork,nwEmptyArtwork,nwArtworkEmpty,nwArtworkStructural,nwArtworkChanges,nwArtworkAfterPhysical} from './world-artwork.js';
 import {NW_CANVAS_DOMAIN,nwValidateCanvas,nwCanvasEmpty,nwCanvasChanges,nwCanvasSyncOrder,nwCanvasAfterPhysical} from './world-canvas.js';
-import {NW_SCATTER_DOMAIN,nwEvaluateScatter,nwValidateScatterState,nwScatterValidateRequest} from './world-scatter.js';
+import {NW_SCATTER_DOMAIN,NW_SCATTER_CURRENT,nwEvaluateScatter,nwValidateScatterState,nwScatterValidateRequest} from './world-scatter.js';
 import {nwValidateCityPalette,nwHasPaletteScopes,nwHasPalettePaint,nwHasPaletteBrush,nwHasPaletteUpdates} from './world-palette.js';
 import {nwBeginOwnedStructure,nwBeginInfrastructureStructure,nwOwnedRetainAllocation,nwOwnedStructureKnown} from './world-structure.js';
 import {nwTwoKBeginFrozen,accelerationClock} from './acceleration-clock.js';
@@ -288,8 +288,24 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const beforeBytes=nwEncodeCityPaletteValue(before.scatter??null,m),afterBytes=nwEncodeCityPaletteValue(after.scatter??null,m),physical=before.project!==after.project?nwCanonicalWorldBytes(before.project,m).length+nwCanonicalWorldBytes(after.project,m).length:0;
   return Object.freeze({scatterEdit:true,beforeScatter:before.scatter,afterScatter:after.scatter,beforeProject:before.project,afterProject:after.project,session:accepted.session,bytes:beforeBytes.length+afterBytes.length+physical});
  }
+ // Only an edit can introduce a new source. Open, history replay and existing
+ // keys retain their placement version even in a mixed document.
+ function scatterEditState(text,base,m){
+  const state=nwPaletteParseText(text,m);
+  if(!Array.isArray(state?.sources)||state.sources.length>64)return state;
+  const prior=new Map();
+  for(const s of base.scatter?.sources??[]){m.spend();prior.set(s.key,s.algorithm);}
+  for(const s of state.sources){
+   m.spend();
+   if(s?.algorithm!=='grid-jitter-1'&&s?.algorithm!==NW_SCATTER_CURRENT)continue;
+   const algorithm=prior.get(s.key);
+   if(algorithm&&algorithm!==s.algorithm)throw new NwDiagnosticError('INVALID_INPUT','Existing scatter source placement rules cannot change');
+   if(!algorithm)s.algorithm=NW_SCATTER_CURRENT;
+  }
+  return state;
+ }
  function applyScatterReview(review,approvedIds){
-   const p=pending;pending=null;if(!p?.scatterEdit||p.review!==review||p.base!==accepted)throw new NwDiagnosticError('STALE_REVIEW','Scatter review changed');if(!Array.isArray(approvedIds)||approvedIds.length)throw new NwDiagnosticError('INVALID_INPUT','Unexpected scatter effect consent');const m=editMeter(APPLY_WORK);let success=false;try{const state=nwPaletteParseText(p.text,m),document=scatterDocument(p.base.document,state,p.base.document.project,m);if(!sameBytes(nwEncodeCityPaletteValue(state.sources.length?state:null,m),p.bytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Scatter changed after review');const entry=scatterHistoryEntry(p.base.document,document,m),{history,total}=appendHistory(entry,m),next=Object.freeze({...p.base,document,revision:revision+1});undoStack=history;redoStack=[];revision++;accepted=next;compactHistoryBytes=total;jurisdiction=null;lastPreparationBase=null;preparationBudget=null;success=true;return next;}finally{lastApplyWork=Object.freeze({success,limit:APPLY_WORK,...m.snapshot()});}
+   const p=pending;pending=null;if(!p?.scatterEdit||p.review!==review||p.base!==accepted)throw new NwDiagnosticError('STALE_REVIEW','Scatter review changed');if(!Array.isArray(approvedIds)||approvedIds.length)throw new NwDiagnosticError('INVALID_INPUT','Unexpected scatter effect consent');const m=editMeter(APPLY_WORK);let success=false;try{const state=scatterEditState(p.text,p.base.document,m),document=scatterDocument(p.base.document,state,p.base.document.project,m);if(!sameBytes(nwEncodeCityPaletteValue(state.sources.length?state:null,m),p.bytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Scatter changed after review');const entry=scatterHistoryEntry(p.base.document,document,m),{history,total}=appendHistory(entry,m),next=Object.freeze({...p.base,document,revision:revision+1});undoStack=history;redoStack=[];revision++;accepted=next;compactHistoryBytes=total;jurisdiction=null;lastPreparationBase=null;preparationBudget=null;success=true;return next;}finally{lastApplyWork=Object.freeze({success,limit:APPLY_WORK,...m.snapshot()});}
   }
  function appendHistory(entry,m){
   const history=[...undoStack,entry];
@@ -609,7 +625,7 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
   },
   previewScatter(request){
    pending=null;const m=editMeter(REVIEW_WORK);nwScatterValidateRequest(request,false,m);const {text,expectedRevision}=request;if(!accepted||accepted.revision!==expectedRevision)throw new NwDiagnosticError('STALE_REVIEW','Scatter revision changed');const base=accepted;let success=false;try{
-    const state=nwPaletteParseText(text,m),derived=nwEvaluateScatter(state,base.document.project,m,base.document.palette??null),beforeBytes=nwEncodeCityPaletteValue(base.document.scatter??null,m),bytes=nwEncodeCityPaletteValue(state.sources.length?state:null,m);if(sameBytes(beforeBytes,bytes,m))throw new NwDiagnosticError('INVALID_INPUT','No visual detail change');
+    const state=scatterEditState(text,base.document,m),derived=nwEvaluateScatter(state,base.document.project,m,base.document.palette??null),beforeBytes=nwEncodeCityPaletteValue(base.document.scatter??null,m),bytes=nwEncodeCityPaletteValue(state.sources.length?state:null,m);if(sameBytes(beforeBytes,bytes,m))throw new NwDiagnosticError('INVALID_INPUT','No visual detail change');
     for(const old of base.document.scatter?.sources??[]){const next=state.sources.find(s=>s.key===old.key);if(next&&(old.seed!==next.seed||old.cellMetres!==next.cellMetres)&&old.suppressed.length)throw new NwDiagnosticError('CONSENT_REQUIRED','Remove or reset suppression in a separate reviewed edit before reseeding');}
     const portable=nwHostWaterDocument(state.sources.length?{...base.document,scatter:state}:Object.fromEntries(Object.entries(base.document).filter(([k])=>k!=='scatter')),base.document.project,m),shell=d=>({formatVersion:d.formatVersion,requiredDomains:d.requiredDomains??[],...(d.scatter?{scatter:d.scatter}:{})}),archiveDeltaBytes=nwEncodeCityPaletteValue(shell(portable),m).length-nwEncodeCityPaletteValue(shell(base.document),m).length;
     const jointSummary=nwScatterPresetSummary(portable,m);

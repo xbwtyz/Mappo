@@ -456,3 +456,98 @@ test('RCV-07 stamp variants retain reference closure across ordinary edits and p
 test('RCV-07 source inspection and edit requests are read-only or use existing public review consent',async()=>{
  const {rcv07Fixture}=await import('../scripts/development/royal-canvas-rcv07.mjs'),f=rcv07Fixture(),h=nwCreateEditorHost();h.open(new TextEncoder().encode(JSON.stringify(f.base)));const integration=nwCreatePublicApi({view:()=>h.view(),getHistory:()=>h.history(),getWork:()=>h.attemptWork(),requestSave:()=>h.save(),requestReview:q=>{const {operation,...fields}=q;return operation==='scatter-edit'?h.previewScatter(fields):h.previewScatterConversion(fields);},isReviewCurrent:r=>h.isReviewCurrent(r),requestApply:(r,ids)=>h.applyMove(r,ids),requestCancel:()=>h.cancelMove(),requestHistory:d=>h[d]()}),api=integration.api,before=h.view();assert.equal(api.apiVersion,'0.72.0');assert.equal(api.world.getScatterContract().portableFormat,3);assert(Object.isFrozen(api.world.getScatterContract().limits));assert.throws(()=>api.edit.previewScatter({text:JSON.stringify(f.state),expectedRevision:before.revision,extra:true}));const r=api.edit.previewScatter({text:JSON.stringify(f.state),expectedRevision:before.revision});assert.equal(h.view(),before);assert.equal(r.scatter.operation,'edit');api.edit.apply(r.reviewId,[]);const accepted=h.view(),history=h.history(),inspection=api.world.inspectScatter({sourceKey:'forest-west'});assert(inspection.instances.length>0);assert(Object.isFrozen(inspection.instances));assert.equal(inspection.physical,false);assert.equal(h.view(),accepted);assert.deepEqual(h.history(),history);assert.throws(()=>api.world.inspectScatter({sourceKey:'forest-west',extra:true}));assert.throws(()=>api.edit.previewScatterConversion({sourceKey:'forest-west',instanceId:'missing',definitionId:f.definitionId,expectedRevision:accepted.revision}));assert.equal(h.view(),accepted);
 });
+
+// RS-05. Saved by b6be529 before introducing versioned placement. RS-12 must
+// preserve the frame conventions and the legacy vectors through extraction.
+const rs05File=name=>readFile(new URL('./fixtures/royal-stewardship/rs05-'+name+'.json',import.meta.url));
+test('RS-05 projected targets use signed axes and bound asymmetric overhang about the stamp pivot',async()=>{
+ const {nwProjectImageFrame,nwImageFramePoint,nwValidateImagePlacement}=await import('../src/native/engine/world-structure.js');
+ const {nwScatterStampRadius,nwScatterStampBounds}=await import('../src/native/engine/world-scatter.js');
+ const {project}=JSON.parse(await rs05File('original')),entities=new Map(project.world.entities.map(e=>[e.id,e]));
+ const def=project.world.entities.find(e=>e.kind==='assetDefinition'),p=def.payload.imagePlacement;
+ const {mesh,radius,legacy}=nwScatterStampBounds(def,entities,nwCreateStructureMeter());
+ const close=(a,b)=>assert(Math.abs(a-b)<1e-9,a+' differs from '+b);
+ close(radius,Math.sqrt(168.25));close(legacy,Math.sqrt(78.25));
+ for(const [index,x,y] of [[0,-6,-.5],[8,6,-.5],[72,-6,11.5],[80,6,11.5]]){
+  const q=nwProjectImageFrame(p,mesh.targets[index]);close(q.x,x);close(q.y,y);
+ }
+ for(const [ux,uy,vx,vy,x,y] of [[0,12,-12,0,3,5.5],[-12,0,0,12,-3,-.5],[12,-4,3,8,2.25,-.5],[100000,0,0,-100000,25000,25002.5]]){
+  const frame={...p,ux,uy,vx,vy};nwValidateImagePlacement(frame);
+  const v=nwProjectImageFrame(frame,{x:.25,y:-.25});close(v.x,x);close(v.y,y);
+  const uv=nwImageFramePoint(frame,{x,y});close(uv.x,.25);close(uv.y,-.25);
+ }
+ assert.throws(()=>nwValidateImagePlacement({...p,vx:1,vy:0}),/nondegenerate/);
+ delete p.warp;close(nwScatterStampRadius(def,entities,nwCreateStructureMeter()),Math.sqrt(108.25));
+});
+test('RS-05 pre-change saves retain exact IDs, positions, spacing, exclusions and suppression in a mixed city',async()=>{
+ const {nwEvaluateScatter}=await import('../src/native/engine/world-scatter.js');
+ const {nwScatterPick}=await import('../src/native/preview-scatter.js');
+ const {createHash}=await import('node:crypto');
+ for(const name of ['original','masked']){
+  const bytes=await rs05File(name),d=JSON.parse(bytes),h=nwCreateEditorHost({now:()=>d.savedAt});
+  h.open(new Uint8Array(bytes));assert.deepEqual(Buffer.from(h.save()),bytes);
+  const rows=()=>nwEvaluateScatter(h.view().document.scatter,h.view().document.project).instances;
+  const original=rows(),first=original[0],old=d.scatter.sources[0];
+  assert.equal(original.length,12);
+  assert.equal(createHash('sha256').update(JSON.stringify(original)).digest('hex'),'44cc413abd9d24aaffaf6c01ea270f8e07e7a3d8ee50f56db66415eccfd723c5');
+  assert.equal(nwScatterPick(original,d.project,old.key,{x:first.x,y:first.y+10}).id,first.id);
+  const review=()=>h.previewScatter({text:JSON.stringify(d.scatter),expectedRevision:h.view().revision});
+  const before=h.view();old.algorithm='grid-jitter-2';assert.throws(review,/cannot change/);assert.equal(h.view(),before);
+  old.algorithm='grid-jitter-1';old.name='Retained grove';old.suppressed=[first.id];
+  const added={...structuredClone(old),key:'new-source',suppressed:[]};
+  d.scatter.sources.push(added);
+  h.applyMove(review(),[]);
+  const accepted=h.view().document.scatter.sources;
+  assert.deepEqual(accepted[0],old);assert.equal(accepted[1].algorithm,'grid-jitter-2');
+  const mixed=rows();
+  assert.deepEqual(mixed.filter(i=>i.sourceKey===old.key),original.slice(1));
+  assert(mixed.some(i=>i.sourceKey===added.key&&i.radius===12.972));
+  h.undo();assert.deepEqual(rows(),original);h.redo();assert.deepEqual(rows(),mixed);
+  h.open(h.save());assert.deepEqual(rows(),mixed);assert.deepEqual(h.view().document.scatter.sources[0],old);
+  const unknown=structuredClone(h.view().document);unknown.scatter.sources[0].algorithm='grid-jitter-99';
+  assert.throws(()=>h.open(new TextEncoder().encode(JSON.stringify(unknown))),/unsupported algorithm/);
+  assert.deepEqual(rows(),mixed);
+ }
+});
+test('RS-05 fresh masks exclude a real surviving stamp after rotation, save, undo and redo',async()=>{
+ const {nwEvaluateScatter}=await import('../src/native/engine/world-scatter.js');
+ const {nwCreateScatterSource}=await import('../src/native/preview-scatter-editor.js');
+ const {scatter,...d}=JSON.parse(await rs05File('original'));
+ d.formatVersion=2;d.requiredDomains.pop();
+ const s=scatter.sources[0],h=nwCreateEditorHost();s.algorithm=nwCreateScatterSource('new').algorithm;
+ assert.equal(s.algorithm,'grid-jitter-2');
+ h.open(new TextEncoder().encode(JSON.stringify(d)));
+ const rows=()=>nwEvaluateScatter(h.view().document.scatter,h.view().document.project).instances;
+ const edit=()=>h.applyMove(h.previewScatter({text:JSON.stringify(scatter),expectedRevision:h.view().revision}),[]);
+ s.variants[0].rotationDegrees={min:90,max:90};edit();
+ const fresh=rows();
+ assert.deepEqual(fresh.map(i=>i.id),['-2:1','-1:2','2:0','3:3'].map(cell=>'forest-west:42:'+cell));
+ for(const a of fresh)for(const b of fresh)if(a!==b)assert(Math.hypot(a.x-b.x,a.y-b.y)>=2*12.972+s.minSpacingMetres);
+ const target=fresh[0],point={x:target.x-10,y:target.y};
+ s.exclusions.custom.push({kind:'stroke',points:[point],radius:.5});edit();
+ const masked=rows();assert(!masked.some(i=>i.id===target.id));assert(masked.length>0);
+ assert(masked.every(i=>Math.hypot(i.x-point.x,i.y-point.y)>Math.sqrt(168.25)+.5));
+ h.undo();assert.deepEqual(rows(),fresh);h.redo();assert.deepEqual(rows(),masked);
+ h.open(h.save());assert.deepEqual(rows(),masked);
+});
+test('RS-05 mixed sources test illustrated building obstacles with their own placement rules',async()=>{
+ const {nwEvaluateScatter}=await import('../src/native/engine/world-scatter.js');
+ const {scatter,project}=JSON.parse(await rs05File('original')),es=project.world.entities;
+ const def=es.find(e=>e.kind==='assetDefinition'),building=es.find(e=>e.kind==='building');
+ building.geometry.polygons=structuredClone(def.geometry.polygons);
+ building.geometry.transform={x:-60.4,y:8.359,z:0,rotation:0};
+ building.payload.imagePlacement=structuredClone(def.payload.imagePlacement);
+ building.payload.imageResourceId=def.payload.imageResourceId;
+ const s=scatter.sources[0];
+ s.exclusions.buildingClearanceMetres=0;
+ s.variants[0].appearance={kind:'builtin',key:'shrub'};
+ s.variants[0].scale={min:.25,max:.25};
+ const present=()=>nwEvaluateScatter(scatter,project).instances.some(i=>i.id==='forest-west:42:-3:0');
+ // The same shrub is outside the 8.846 m placement circle and inside the
+ // actual overhang, ten metres north of the building pivot.
+ assert(present());
+ const other={...structuredClone(s),key:'other',algorithm:'grid-jitter-2'};
+ scatter.sources.push(other);assert(present());
+ s.algorithm='grid-jitter-2';other.algorithm='grid-jitter-1';assert(!present());
+ scatter.sources.pop();assert(!present());
+});

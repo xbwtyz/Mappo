@@ -347,6 +347,10 @@ function nwImageWarpRings(polygons,m){
   }
  }
 }
+// Inverse pair in the same signed U,V basis. Canvas Y is handled by the caller.
+export function nwProjectImageFrame(p,v){
+ return {x:p.x+p.ux*v.x+p.vx*v.y,y:p.y+p.uy*v.x+p.vy*v.y};
+}
 export function nwImageFramePoint(p,v){
  const x=v.x-p.x,y=v.y-p.y,d=p.ux*p.vy-p.uy*p.vx;
  return {x:(x*p.vy-y*p.vx)/d||0,y:(y*p.ux-x*p.uy)/d||0};
