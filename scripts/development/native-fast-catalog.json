@@ -1142,7 +1142,11 @@
         "RCV-07 valid64 sources4096 suppressions and8 variants respect exact new boundaries",
         "RCV-07 scatter metadata shares the unchanged9216 record budget and preserves accepted state on refusal",
         "RCV-07 stamp variants retain reference closure across ordinary edits and palette history",
-        "RCV-07 source inspection and edit requests are read-only or use existing public review consent"
+        "RCV-07 source inspection and edit requests are read-only or use existing public review consent",
+        "RS-05 projected targets use signed axes and bound asymmetric overhang about the stamp pivot",
+        "RS-05 pre-change saves retain exact IDs, positions, spacing, exclusions and suppression in a mixed city",
+        "RS-05 fresh masks exclude a real surviving stamp after rotation, save, undo and redo",
+        "RS-05 mixed sources test illustrated building obstacles with their own placement rules"
       ],
       "deferred": [
         "RP-02 a styled actual 2048-building city still supports physical Apply and history"
