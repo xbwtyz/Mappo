@@ -61,6 +61,22 @@ test('Royal Guard Sentinel checks active workflows and fails closed on malformed
  for(const bad of [null,{}, {...report,error:{}},{...report,metadata:{vulnerabilities:{...v,total:0}}}])assert.throws(()=>auditCounts(bad));
 });
 
+test('PR 165 checks and manual gates follow the transferred repository',()=>{
+ const workflow=name=>readFileSync(new URL('../.github/workflows/'+name+'.yml',import.meta.url),'utf8');
+ const repo='Onyxiadust/Mappo';
+ for(const name of ['native-fast','native-successor']){
+  const text=workflow(name);
+  assert(text.includes('gh api repos/'+repo+'/pulls/165 '));
+  assert(text.includes('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"'));
+  assert(text.includes('open\\ttrue\\tfeature/new-world-native-foundation\\t%s'));
+ }
+ const guard="github.repository == '"+repo+"'";
+ assert(workflow('native-successor').includes('if: '+guard));
+ const gates=workflow('royal-inquisition').split('\n').filter(line=>line.includes('github.repository'));
+ assert.equal(gates.length,4);
+ for(const gate of gates)for(const check of [guard,"github.actor == 'xbwtyz'","github.triggering_actor == 'xbwtyz'","github.run_attempt == 1","inputs.approval == true"])assert(gate.includes(check),check);
+});
+
 test('Royal Inquisition remains owner-dispatched and fail closed before checkout',()=>{
  const text=readFileSync(new URL('../.github/workflows/royal-inquisition.yml',import.meta.url),'utf8');
  const triggers=text.slice(text.indexOf('\non:\n'),text.indexOf('\npermissions:\n'));

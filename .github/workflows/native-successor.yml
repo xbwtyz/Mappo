@@ -12,7 +12,7 @@ concurrency:
 jobs:
   plan:
     name: Plan exact native qualification
-    if: github.repository == 'xbwtyz/Mappo'
+    if: github.repository == 'Onyxiadust/Mappo'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
@@ -40,7 +40,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          gh api repos/xbwtyz/Mappo/pulls/165 --jq '[.state,.draft,.head.ref,.head.sha] | @tsv' > candidate.tsv
+          gh api repos/Onyxiadust/Mappo/pulls/165 --jq '[.state,.draft,.head.ref,.head.sha] | @tsv' > candidate.tsv
           test "$(cat candidate.tsv)" = "$(printf 'open\ttrue\tfeature/new-world-native-foundation\t%s' "$GITHUB_SHA")"
       - name: Route exact push scope
         id: pushroute
@@ -59,16 +59,17 @@ jobs:
   node:
     if: needs.plan.outputs.qualification == 'complete'
     needs: plan
-    name: Successor ${{ needs.plan.outputs.tier }} Node (shard ${{ matrix.shard }})
+    name: Successor ${{ needs.plan.outputs.tier }} Node (shard ${{ matrix.shard }}${{ matrix.second && format(' + {0}', matrix.second) || '' }})
     env:
       MAPPO_SUCCESSOR_TIER: ${{ needs.plan.outputs.tier }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      # Scout emits eight pairs. Grand retains all sixteen single jobs.
       max-parallel: 16
       matrix:
-        shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (reviewed immutable commit)
         with:
@@ -88,10 +89,21 @@ jobs:
           path: successor-plan
       - name: Reconstruct exact successor build lane
         id: lane
-        run: node scripts/development/native-successor-regression.mjs lane successor-plan/successor-plan.json ${{ matrix.shard }}
+        run: node scripts/development/native-successor-regression.mjs lane successor-plan/successor-plan.json ${{ matrix.shard }} ${{ matrix.second }}
       - name: Compile and verify exact native standalone
         run: |
           node scripts/development/native-standalone.mjs
+          node scripts/development/native-standalone.mjs --verify
+      - name: Isolate the second shard before running either test process
+        id: isolate
+        if: matrix.second != 0
+        run: |
+          other="$RUNNER_TEMP/second-shard"
+          git worktree add --quiet --detach "$other" "$GITHUB_SHA"
+          mkdir -p "$other/artifacts"
+          cp -R successor-plan "$other/"
+          cp -R artifacts/native-preview "$other/artifacts/"
+          cd "$other"
           node scripts/development/native-standalone.mjs --verify
       - name: Execute exact assigned successor tests
         run: node scripts/development/native-successor-regression.mjs run successor-plan/successor-plan.json ${{ matrix.shard }} successor-${{ matrix.shard }}.json
@@ -99,6 +111,21 @@ jobs:
         with:
           name: successor-report-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
           path: successor-${{ matrix.shard }}.json
+          if-no-files-found: error
+          retention-days: 14
+      # A failed first test or upload still fails the job. Always give the
+      # independently prepared second shard its own test and upload opportunity.
+      - name: Execute second successor shard
+        id: paired
+        if: ${{ !cancelled() && steps.isolate.outcome == 'success' }}
+        run: |
+          cd "$RUNNER_TEMP/second-shard"
+          node scripts/development/native-successor-regression.mjs run successor-plan/successor-plan.json ${{ matrix.second }} successor-${{ matrix.second }}.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (reviewed immutable commit)
+        if: ${{ !cancelled() && steps.paired.outcome == 'success' }}
+        with:
+          name: successor-report-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.second }}
+          path: ${{ runner.temp }}/second-shard/successor-${{ matrix.second }}.json
           if-no-files-found: error
           retention-days: 14
   browser:

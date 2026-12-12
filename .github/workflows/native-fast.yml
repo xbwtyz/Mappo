@@ -35,7 +35,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          gh api repos/xbwtyz/Mappo/pulls/165 --jq '[.state,.draft,.head.ref,.head.sha] | @tsv' > candidate.tsv
+          gh api repos/Onyxiadust/Mappo/pulls/165 --jq '[.state,.draft,.head.ref,.head.sha] | @tsv' > candidate.tsv
           test "$(cat candidate.tsv)" = "$(printf 'open\ttrue\tfeature/new-world-native-foundation\t%s' "$GITHUB_SHA")"
       - name: Reconstruct exact push scope
         id: route

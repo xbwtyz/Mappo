@@ -25,6 +25,6 @@ Historical material remains available, but legacy schema, UI and build instructi
 | Legacy development | [Developer guide](contributing/developer-guide.md) · [Technical references](reference/README.md) |
 | Earlier plans | [0.2.x index](plans/0.2x/README.md) · [0.2.x status](plans/0.2x/ROADMAP_0_2X.md) |
 | Research and archives | [History](history/README.md) · [Build retention](maintenance/BUILD_RETENTION_POLICY.md) · [Historical repository atlas](architecture/Mappo_Repository_Atlas.md) |
-| Published builds | [v0.2.0](releases/v0.2.0.md) · [v0.1.0](releases/v0.1.0.md) · [GitHub releases](https://github.com/xbwtyz/Mappo/releases) |
+| Published builds | [v0.2.0](releases/v0.2.0.md) · [v0.1.0](releases/v0.1.0.md) · [GitHub releases](https://github.com/Onyxiadust/Mappo/releases) |
 
 New World is development-only until its complete release gate is authorized. Git history and legacy main remain preserved.

@@ -1,5 +1,5 @@
 import {startCurrentReferences,currentBlockerInput,currentBlockerIdentity} from './native-current-references.mjs';
-import {canvasAssignments,canvasLane,verifyScheduledFiles} from './royal-express-schedule.mjs';
+import {canvasAssignments,canvasLane,canvasTimingName,verifyScheduledFiles} from './royal-express-schedule.mjs';
 import {browserClock,publishBrowserSummary} from './royal-express-timing.mjs';
 import {qualifyRcv09c3a,verifyRcv09c3a,rcv09c3aIdentity,RCV09C3A_GROUPS} from './royal-canvas-rcv09c3a.mjs';
 import {qualifyRcv09b4,verifyRcv09b4,rcv09b4Identity,RCV09B4_GROUPS} from './royal-canvas-rcv09b4.mjs';
@@ -158,11 +158,11 @@ async function runCanvasGroups(lane,browser,engine,directory,measure){
  for(const task of canvasAssignments().filter(t=>t.lane===lane)){
   assert.equal(task.engine,engine);
   if(task.id==='05'){
-   await measure('rcv05RoadWitness',engine,()=>rcv05RoadWitness(browser,engine,directory));
+   await measure(canvasTimingName(task),engine,()=>rcv05RoadWitness(browser,engine,directory));
   }else{
    const check=canvasChecks[task.id];
    assert.equal(check.name,'qualifyRcv'+task.id);
-   await measure(check.name,engine,()=>check(browser,engine,task.group,directory));
+   await measure(canvasTimingName(task),engine,()=>check(browser,engine,task.group,directory));
   }
  }
 }

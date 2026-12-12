@@ -6,15 +6,15 @@ Native Schema 12 city generation and editing, version 0.4.0-dev. This is a devel
 
 - `npm run build` produces `artifacts/native-preview/mappo-new-world.html`.
 - `npm run verify` verifies the exact deterministic offline artifact.
-- Open the HTML in Firefox or Chromium. The hosted [native qualification](https://github.com/xbwtyz/Mappo/actions/workflows/native-successor.yml) provides the exact-head playable artifact and combined Node/browser evidence.
+- Open the HTML in Firefox or Chromium. The hosted [native qualification](https://github.com/Onyxiadust/Mappo/actions/workflows/native-successor.yml) provides the exact-head playable artifact and combined Node/browser evidence.
 - [Creator’s Handbook](docs/reference/palette/1/creator/README.md) · [Palette specification](docs/reference/PALETTE_FORMAT.md)
 - [Native source](src/native/) · [Native editor handbook](docs/guides/native-editor.md) · [Manual QA](docs/guides/native-inspection.md) · [Public API 0.72.0](docs/api/0.72.0/reference.md) · [Renaissance](docs/plans/0.4x/royal-renaissance.md) · [Housekeeping](docs/plans/0.4x/operation-housekeeping.md)
 
-Routine pushes use change-relevant Fast Change Checks and Security Sentinel, with automatic full escalation for sensitive or unaccounted changes. Completed authorized campaigns use `[native-batch]` for all16 Node shards, all23 browser lanes (the13 retained lanes plus10 dedicated RP-10 lanes) and the exact same-run aggregate. Browser max-parallel is23 under the approved39-worker schedule; per-job timeouts remain unchanged. Grand remains separately opt-in.
+Routine pushes use change-relevant Fast Change Checks and Security Sentinel, with automatic full escalation for sensitive or unaccounted changes. Completed batches use `[native-batch]` for [RE-08 Scout](docs/development/reports/royal-express-re08.md). Eight jobs run all 16 logical Node shards in pairs alongside 23 browser jobs. The final verifier requires all 16 reports and every browser lane from the same run and attempt. Per-job timeouts remain unchanged. Grand remains separately opt-in. The [capacity study](docs/development/reports/royal-express-scale.md) is a proposal.
 
 ## Archive and release boundaries
 
-The legacy 0.3.0 engine, builds, tests, fixtures and research are archived at [archive/mappo-0.3.0](https://github.com/xbwtyz/Mappo/tree/66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9). [Pre-cutover development history](https://github.com/xbwtyz/Mappo/tree/18870b60646b8e50bd46416c8da13737544b3904) preserves later work as well. Schema 11 and older saves are not migrated. Main, releases and Pages are untouched. No merge or release is authorized; new native release and publishing contracts must be qualified separately. Draft routing fails closed on review-ready promotion.
+The legacy 0.3.0 engine, builds, tests, fixtures and research are archived at [archive/mappo-0.3.0](https://github.com/Onyxiadust/Mappo/tree/66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9). [Pre-cutover development history](https://github.com/Onyxiadust/Mappo/tree/18870b60646b8e50bd46416c8da13737544b3904) preserves later work as well. Schema 11 and older saves are not migrated. Main, releases and Pages are untouched. No merge or release is authorized; new native release and publishing contracts must be qualified separately. Draft routing fails closed on review-ready promotion.
 
 Internal shorthand: Mappo.
 

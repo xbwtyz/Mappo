@@ -52,7 +52,7 @@ test('successor rejects narrowed plans, stale reports, wrong lanes and substitut
 
 test('native Scout is the routine draft gate; deeper qualification remains explicit',()=>{
  const workflow=readFileSync(new URL('../.github/workflows/native-successor.yml',import.meta.url),'utf8');
- for(const part of ["branches: ['feature/new-world-native-foundation']","'[native-successor-full]'","MAPPO_SUCCESSOR_TIER: ${{ needs.plan.outputs.tier }}","gh api repos/xbwtyz/Mappo/pulls/165","fetch-depth: 0","native-successor-regression.mjs plan","native-successor-regression.mjs lane","native-successor-regression.mjs run","native-successor-regression.mjs combined","needs: [plan, node, browser]","test \"$NODE_RESULT\" = success","github.run_attempt"])assert(workflow.includes(part),part);
+ for(const part of ["branches: ['feature/new-world-native-foundation']","'[native-successor-full]'","MAPPO_SUCCESSOR_TIER: ${{ needs.plan.outputs.tier }}","gh api repos/Onyxiadust/Mappo/pulls/165","fetch-depth: 0","native-successor-regression.mjs plan","native-successor-regression.mjs lane","native-successor-regression.mjs run","native-successor-regression.mjs combined","needs: [plan, node, browser]","test \"$NODE_RESULT\" = success","github.run_attempt"])assert(workflow.includes(part),part);
  assert(!workflow.includes('workflow_dispatch:'));assert(!workflow.includes('merge_group:'));assert(!workflow.includes('MAPPO_SUCCESSOR_TIER: grand'));assert(workflow.includes("if: needs.plan.outputs.tier == 'grand'"));
  const script=readFileSync(new URL('../scripts/development/native-successor-regression.mjs',import.meta.url),'utf8');
  assert(script.includes("appendFileSync(env.GITHUB_OUTPUT,'matrix='"));
@@ -261,4 +261,38 @@ test('Exact inactive F HTML completes both former blockers through the full brow
  const {mkdtemp,readFile,rm}=await import('node:fs/promises'),{tmpdir}=await import('node:os'),{join}=await import('node:path'),{pathToFileURL}=await import('node:url'),{Script}=await import('node:vm'),{writeNativePreview}=await import('../scripts/development/native-standalone.mjs'),{buildInactiveFPreview,qualifyInactiveFBlockers}=await import('../scripts/development/native-inactive-f.mjs'),dir=await mkdtemp(join(tmpdir(),'native-f-blockers-protocol-')),envKeys=['GITHUB_SHA','GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT'],savedEnv=new Map(envKeys.map(k=>[k,process.env[k]])),savedGlobals=new Map(['window','__nativeFProtocol','__nwInactiveFOracle'].map(k=>[k,globalThis[k]]));let closed=false;
  try{process.env.GITHUB_SHA=source;process.env.GITHUB_RUN_ID='42';process.env.GITHUB_RUN_ATTEMPT='1';await writeNativePreview(dir,source);const html=await buildInactiveFPreview(),script=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));new Script(script.replace('\nnwMountPreview();\n})();','\nglobalThis.__nativeFProtocol={create:nwCreateEditorHost,api:nwCreatePublicApi};\n})();')).runInThisContext();let n=990000;const h=globalThis.__nativeFProtocol.create({entropy:()=>String(++n).padStart(32,'0')});h.generate({preset:'small',seed:42,name:'Native F blocker protocol'});const a=globalThis.__nativeFProtocol.api({view:()=>h.view(),isReviewCurrent:r=>h.isReviewCurrent(r),requestReview:q=>q.operation==='replicate'?h.previewReplication(q):h.previewRoad(q),requestApply:(r,ids)=>h.applyMove(r,ids),requestCancel:()=>h.cancelMove(),requestHistory:direction=>h[direction](),getHistory:()=>h.history(),getWork:()=>({review:h.attemptWork().review,apply:h.attemptWork().apply}),requestOpen:b=>h.open(b),requestSave:w=>h.save(w)}).api;globalThis.window={Mappo:a};const page={on(){},async goto(url){assert(url.endsWith('/inactive-f.html'));},async waitForFunction(){},async addScriptTag({content}){new Script(content).runInThisContext();window.__nwInactiveFOracle=globalThis.__nwInactiveFOracle;},async evaluate(fn,args){return fn(args);},async close(){closed=true;}},browser={async newPage(){return page;}},r=await qualifyInactiveFBlockers(browser,'chromium',pathToFileURL(dir+'/'));assert(closed);assert.equal(r.profile,'royal-budget-f-inactive');assert.deepEqual(r.rows.map(x=>x.status),['passed','passed']);assert.deepEqual(r.rows.map(x=>x.buildings),[2048,2049]);assert.equal(r.rows[1].counts.entities,8201);assert.equal(r.rows[1].inputSha256,'27879e370b46de602b4ed956fc6093b0766012d4b3942b90f764aecb911a0ada');for(const x of r.rows){assert.equal(x.exactReplay,true);assert.equal(x.independent.status,'passed');assert.equal(x.work.review.limit,2000000);assert.equal(x.work.apply.limit,4000000);}assert.equal(await readFile(join(dir,'inactive-f.html'),'utf8'),html);assert.deepEqual(JSON.parse(await readFile(join(dir,'native-f-blockers-chromium.json'),'utf8')),r);
  }finally{for(const [k,v]of savedEnv)if(v===undefined)delete process.env[k];else process.env[k]=v;for(const [k,v]of savedGlobals)if(v===undefined)delete globalThis[k];else globalThis[k]=v;await rm(dir,{recursive:true,force:true});}
+});
+
+test('RE-08 Scout pairs preserve independent logical reports, isolated outputs and failure propagation',async()=>{
+ const {successorNodeJobs}=await import('../scripts/development/native-successor-regression.mjs');
+ const pairs=successorNodeJobs(plan);
+ assert.deepEqual(pairs.map(({shard,second})=>[shard,second]),
+  [[1,9],[14,5],[11,13],[6,16],[8,10],[2,12],[3,4],[15,7]]);
+ const singles=plan.execution.groups.map(({shard})=>({shard,second:0}));
+ for(const tier of ['grand','vanguard'])assert.deepEqual(successorNodeJobs({...plan,tier}),singles);
+ for(const change of [p=>p.execution.groups.pop(),p=>p.execution.groups.reverse(),
+  p=>p.execution.groups[0].shard=2,p=>p.execution.shards=8,p=>p.tier='unknown']){
+  const broken=structuredClone(plan);change(broken);assert.throws(()=>successorNodeJobs(broken));
+ }
+ const reports=pairs.flatMap(({shard,second})=>[envelopes[shard-1],envelopes[second-1]]);
+ const check=rows=>verifySuccessorReports(plan,rows,manifest,inventory,weights,identity);
+ assert.equal(check(reports).node.tests,plan.tests.length);
+ for(let i=0;i<reports.length;i++){
+  assert.throws(()=>check(reports.filter((_,index)=>index!==i)));
+  assert.throws(()=>check(reports.map((r,index)=>index===i?reports[i^1]:r)));
+ }
+ const workflow=readFileSync(new URL('../.github/workflows/native-successor.yml',import.meta.url),'utf8');
+ const job=workflow.slice(workflow.indexOf('\n  node:\n'),workflow.indexOf('\n  browser:\n'));
+ assert(job.includes('include: ${{ fromJSON(needs.plan.outputs.matrix) }}'));
+ assert(job.includes('fail-fast: false'));
+ assert(!job.includes('continue-on-error'));
+ assert(job.includes('git worktree add --quiet --detach "$other" "$GITHUB_SHA"'));
+ assert(job.includes("if: ${{ !cancelled() && steps.isolate.outcome == 'success' }}"));
+ assert(job.includes("if: ${{ !cancelled() && steps.paired.outcome == 'success' }}"));
+ for(const field of ['shard','second']){
+  const id='${{ matrix.'+field+' }}';
+  assert(job.includes('mjs run successor-plan/successor-plan.json '+id+' successor-'+id+'.json'));
+  assert(job.includes('name: successor-report-${{ github.run_id }}-${{ github.run_attempt }}-'+id));
+ }
+ assert(job.includes('path: ${{ runner.temp }}/second-shard/successor-${{ matrix.second }}.json'));
 });

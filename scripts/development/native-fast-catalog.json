@@ -322,6 +322,7 @@
         "Royal Guard every active CI setup-node step pins and verifies the exact toolchain",
         "Royal Guard Sentinel recognizes credential patterns without emitting token values",
         "Royal Guard Sentinel checks active workflows and fails closed on malformed audit responses",
+        "PR 165 checks and manual gates follow the transferred repository",
         "Royal Inquisition remains owner-dispatched and fail closed before checkout",
         "Royal Inquisition exact deterministic independent lane plans",
         "Royal Heresy mutation manifest is unique and anchored to current production source"

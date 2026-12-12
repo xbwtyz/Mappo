@@ -9,11 +9,11 @@ export const canvasIds=Object.freeze([
 const supplementDestinations={
  chromium:{
   '08b':'village','08c':'village','08d':'village','08e':'village',
-  '09a':'sparse','09b1':'connected','09c1':'sparse'
+  '09a':'sparse','09b1':'connected','09c1':'sparse','09b2':'sparse'
  },
  firefox:{
-  '08b':'village','08c':'irregular','08d':'irregular','08e':'connected',
-  '09a':'irregular','09b1':'irregular','09c1':'irregular','09c2':'irregular'
+  '08b':'village','08c':'irregular','08e':'sparse',
+  '09a':'irregular','09b1':'irregular','09c1':'irregular','09c2':'irregular','09b2':'sparse'
  }
 };
 
@@ -29,6 +29,13 @@ export function canvasLane(id,engine,group){
   case 'supplement':return 'palette-rp10-'+engine+'-'+(supplementDestinations[engine][id]??'supplement');
   default:throw Error('Unknown Canvas group '+group);
  }
+}
+
+// Sparse now runs both API and supplement checks for the same Canvas IDs.
+// Preserve the engine/name uniqueness required by the timing verifier.
+export function canvasTimingName({id,group}){
+ if(id==='05')return 'rcv05RoadWitness';
+ return 'qualifyRcv'+id+(group==='supplement'?'-supplement':'');
 }
 
 export function canvasAssignments(){

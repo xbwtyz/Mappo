@@ -195,7 +195,7 @@ test('Royal Express measures browser work without hiding failures or mixing atte
 });
 
 test('Royal Express keeps every browser group and rejects missing duplicate or misplaced evidence',async()=>{
- const {canvasAssignments,canvasLane,scheduledReceipts,verifyScheduledFiles}=await import('../scripts/development/royal-express-schedule.mjs');
+ const {canvasAssignments,canvasLane,canvasTimingName,scheduledReceipts,verifyScheduledFiles}=await import('../scripts/development/royal-express-schedule.mjs');
  const {currentBrowserLanes}=await import('../scripts/development/native-current-evidence.mjs');
  const {IMAGERY_2K_LANES:imagery}=await import('../scripts/development/royal-imagery-browser.mjs');
  const lanes=currentBrowserLanes(),tasks=scheduledReceipts(imagery);
@@ -215,6 +215,23 @@ test('Royal Express keeps every browser group and rejects missing duplicate or m
  // the imagery session whose engine differs from its receiving worker.
  const reference=rows.filter(r=>r[3]).map(([,engine,group,file,,lane])=>({engine,group,file,lane}));
  assert.equal(reference.length,80);
+ // Keep the RE-02 ledger frozen. Exactly four supplement locations change.
+ for(const [engine,id,from,to] of [
+  ['firefox','08d','irregular','supplement'],['firefox','08e','connected','sparse'],
+  ['firefox','09b2','supplement','sparse'],['chromium','09b2','supplement','sparse']
+ ]){
+  const row=reference.find(r=>r.file==='royal-canvas-rcv'+id+'-'+engine+'-supplement.json');
+  const prefix='palette-rp10-'+engine+'-';
+  assert.equal(row.lane,prefix+from);
+  row.lane=prefix+to;
+ }
+ const updated=rows.map(r=>{
+  const task=tasks.find(t=>t.file===r[3]);
+  const name=task?.id?canvasTimingName(task):r[2];
+  assert.equal(name,r[2]+(r[3].endsWith('-supplement.json')?'-supplement':''));
+  return [task?.lane??r[5],r[1],name].join('/');
+ });
+ assert.equal(new Set(updated).size,177);
  for(const t of tasks){
   const group=t.layout?'qualifyImagery2kBrowser':t.id==='05'?'rcv05RoadWitness':'qualifyRcv'+t.id;
   assert.deepEqual(reference.find(r=>r.file===t.file),{engine:t.engine,group,file:t.file,lane:t.lane});

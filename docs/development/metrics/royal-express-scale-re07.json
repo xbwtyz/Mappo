@@ -1,0 +1,1264 @@
+{
+ "run": 48911113734,
+ "source": "258151f5430f8b080091c73b76d2e606675c1460",
+ "attempt": 1,
+ "html": "affbf279d2959077d7bd6dbf9cc11439fcbedbc3eaf757915846b6b5368c194b",
+ "created": "2026-12-12T01:11:24Z",
+ "jobs": {
+  "plan": {
+   "job": 150426449679,
+   "start": "2026-12-12T01:11:30Z",
+   "finish": "2026-12-12T01:11:43Z",
+   "elapsedS": 13
+  },
+  "shard 5": {
+   "job": 150426551313,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:13:32Z",
+   "elapsedS": 107,
+   "testS": 84,
+   "uploadS": 1
+  },
+  "shard 15": {
+   "job": 150426551333,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:14:15Z",
+   "elapsedS": 150,
+   "testS": 135,
+   "uploadS": 1
+  },
+  "shard 14": {
+   "job": 150426551335,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:14:26Z",
+   "elapsedS": 160,
+   "testS": 136,
+   "uploadS": 1
+  },
+  "shard 2": {
+   "job": 150426551343,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:14:55Z",
+   "elapsedS": 190,
+   "testS": 176,
+   "uploadS": 1
+  },
+  "shard 3": {
+   "job": 150426551353,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:14:47Z",
+   "elapsedS": 182,
+   "testS": 169,
+   "uploadS": 1
+  },
+  "shard 13": {
+   "job": 150426551354,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:13:30Z",
+   "elapsedS": 104,
+   "testS": 80,
+   "uploadS": 1
+  },
+  "shard 8": {
+   "job": 150426551361,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:13:35Z",
+   "elapsedS": 110,
+   "testS": 99,
+   "uploadS": 1
+  },
+  "shard 1": {
+   "job": 150426551362,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:14:53Z",
+   "elapsedS": 187,
+   "testS": 162,
+   "uploadS": 1
+  },
+  "shard 10": {
+   "job": 150426551377,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:13:51Z",
+   "elapsedS": 126,
+   "testS": 111,
+   "uploadS": 1
+  },
+  "shard 7": {
+   "job": 150426551388,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:13:43Z",
+   "elapsedS": 118,
+   "testS": 104,
+   "uploadS": 2
+  },
+  "shard 16": {
+   "job": 150426551389,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:13:25Z",
+   "elapsedS": 100,
+   "testS": 81,
+   "uploadS": 0
+  },
+  "shard 9": {
+   "job": 150426551402,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:13:30Z",
+   "elapsedS": 104,
+   "testS": 81,
+   "uploadS": 1
+  },
+  "current-api-firefox": {
+   "job": 150426551404,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:17:53Z",
+   "elapsedS": 367,
+   "testS": 320,
+   "uploadS": 2,
+   "groups": [
+    [
+     "firefox",
+     "currentMixedInput",
+     15159.337
+    ],
+    [
+     "firefox",
+     "qualifyCurrentApi",
+     257412.864
+    ],
+    [
+     "firefox",
+     "qualifyResponsivenessBrowser",
+     29800.918
+    ],
+    [
+     "firefox",
+     "rcv02WorkflowWitness",
+     3890.692
+    ],
+    [
+     "firefox",
+     "rcv03GroundWitness",
+     1822.226
+    ],
+    [
+     "firefox",
+     "rcv04WaterWitness",
+     2714.38
+    ],
+    [
+     "firefox",
+     "rcv06RoofWitness",
+     1994.759
+    ],
+    [
+     "firefox",
+     "rcv07ScatterWitness",
+     6367.779
+    ]
+   ]
+  },
+  "shard 6": {
+   "job": 150426551412,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:14:16Z",
+   "elapsedS": 151,
+   "testS": 135,
+   "uploadS": 2
+  },
+  "current-playability-chromium-sparse": {
+   "job": 150426551431,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:19:16Z",
+   "elapsedS": 451,
+   "testS": 409,
+   "uploadS": 2,
+   "groups": [
+    [
+     "chromium",
+     "runPlayabilityScenes",
+     268751.074
+    ],
+    [
+     "chromium",
+     "qualifyFunctional2kBrowser",
+     139922.103
+    ]
+   ]
+  },
+  "shard 11": {
+   "job": 150426551433,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:14:09Z",
+   "elapsedS": 144,
+   "testS": 131,
+   "uploadS": 1
+  },
+  "current-playability-firefox-edited-courtyard": {
+   "job": 150426551435,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:17:58Z",
+   "elapsedS": 373,
+   "testS": 329,
+   "uploadS": 2,
+   "groups": [
+    [
+     "firefox",
+     "runPlayabilityScenes",
+     235328.787
+    ],
+    [
+     "firefox",
+     "qualifyFunctional2kBrowser",
+     92849.208
+    ]
+   ]
+  },
+  "shard 4": {
+   "job": 150426551438,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:14:17Z",
+   "elapsedS": 152,
+   "testS": 140,
+   "uploadS": 1
+  },
+  "current-law-chromium": {
+   "job": 150426551443,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:18:24Z",
+   "elapsedS": 398,
+   "testS": 358,
+   "uploadS": 3,
+   "groups": [
+    [
+     "chromium",
+     "qualifyRoyalLawBrowser",
+     3137.049
+    ],
+    [
+     "chromium",
+     "qualifyWatersBrowser",
+     2214.579
+    ],
+    [
+     "chromium",
+     "qualifyBridgesBrowser",
+     2641.592
+    ],
+    [
+     "chromium",
+     "qualifyAutomaticBridgesBrowser",
+     6113.032
+    ],
+    [
+     "chromium",
+     "qualifyWaterMovementBrowser",
+     2377.288
+    ],
+    [
+     "chromium",
+     "qualifyUsefulDiagnosticsBrowser",
+     2524.528
+    ],
+    [
+     "chromium",
+     "qualifyGroupBridgeBrowser",
+     2611.755
+    ],
+    [
+     "chromium",
+     "qualifyWatersLifecycleBrowser",
+     2346.581
+    ],
+    [
+     "chromium",
+     "qualifyWetJunctionBrowser",
+     1921.967
+    ],
+    [
+     "chromium",
+     "qualifyWaters2kBrowser",
+     80646.61
+    ],
+    [
+     "chromium",
+     "qualifyWaterUsabilityBrowser",
+     5149.885
+    ],
+    [
+     "chromium",
+     "qualifyBridgeMatrixBrowser",
+     89013.49
+    ],
+    [
+     "chromium",
+     "qualifyAssetsBrowser",
+     12603.299
+    ],
+    [
+     "chromium",
+     "qualifyImageryBrowser",
+     4091.722
+    ],
+    [
+     "chromium",
+     "qualifyArtworkBrowser",
+     4536.535
+    ],
+    [
+     "chromium",
+     "qualifyIllustratedBrowser",
+     4281.501
+    ],
+    [
+     "chromium",
+     "qualifyPortableBrowser",
+     3669.112
+    ],
+    [
+     "chromium",
+     "qualifyPaletteBrowser",
+     391.63
+    ],
+    [
+     "chromium",
+     "qualifyPaletteDesk",
+     1362.916
+    ],
+    [
+     "chromium",
+     "qualifyPaletteTapestry",
+     2507.5
+    ],
+    [
+     "chromium",
+     "qualifyPaintedGround",
+     3118.046
+    ],
+    [
+     "chromium",
+     "qualifyLivingBrush",
+     3227.545
+    ],
+    [
+     "chromium",
+     "qualifyDressedHighways",
+     1998.837
+    ],
+    [
+     "chromium",
+     "qualifyPaintedWaters",
+     3043.149
+    ],
+    [
+     "chromium",
+     "qualifyStyleExchange",
+     2839.933
+    ],
+    [
+     "chromium",
+     "qualifyCreatorHandbook",
+     6086.099
+    ],
+    [
+     "chromium",
+     "qualifyRcv08b",
+     8636.352
+    ],
+    [
+     "chromium",
+     "qualifyRcv08c",
+     5183.65
+    ],
+    [
+     "chromium",
+     "qualifyRcv08d",
+     4697.102
+    ],
+    [
+     "chromium",
+     "qualifyRcv08e",
+     13805.748
+    ],
+    [
+     "chromium",
+     "qualifyRcv09a",
+     14553.041
+    ],
+    [
+     "chromium",
+     "qualifyRcv09b1",
+     14368.435
+    ],
+    [
+     "chromium",
+     "qualifyRcv09c1",
+     10991.053
+    ],
+    [
+     "chromium",
+     "qualifyRcv09c2",
+     6507.151
+    ],
+    [
+     "chromium",
+     "qualifyRcv09b2",
+     4425.483
+    ],
+    [
+     "chromium",
+     "qualifyRcv09b3",
+     4503.959
+    ],
+    [
+     "chromium",
+     "qualifyRcv09b4",
+     8161.662
+    ],
+    [
+     "chromium",
+     "qualifyRcv09c3a",
+     7108.182
+    ]
+   ]
+  },
+  "current-playability-firefox-connected": {
+   "job": 150426551456,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:20:19Z",
+   "elapsedS": 513,
+   "testS": 465,
+   "uploadS": 2,
+   "groups": [
+    [
+     "firefox",
+     "runPlayabilityScenes",
+     338990.972
+    ],
+    [
+     "firefox",
+     "qualifyFunctional2kBrowser",
+     125029.473
+    ]
+   ]
+  },
+  "palette-rp10-chromium-sparse": {
+   "job": 150426551464,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:19:31Z",
+   "elapsedS": 466,
+   "testS": 425,
+   "uploadS": 3,
+   "groups": [
+    [
+     "chromium",
+     "qualifyRp10Primary",
+     155054.283
+    ],
+    [
+     "chromium",
+     "qualifyRcv09a",
+     44291.256
+    ],
+    [
+     "chromium",
+     "qualifyRcv09c1",
+     43511.647
+    ],
+    [
+     "chromium",
+     "qualifyImagery2kBrowser",
+     181260.603
+    ]
+   ]
+  },
+  "palette-rp10-firefox-sparse": {
+   "job": 150426551471,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:16:58Z",
+   "elapsedS": 312,
+   "testS": 272,
+   "uploadS": 3,
+   "groups": [
+    [
+     "firefox",
+     "qualifyRp10Primary",
+     155240.83
+    ],
+    [
+     "firefox",
+     "rcv05RoadWitness",
+     24491.283
+    ],
+    [
+     "firefox",
+     "qualifyRcv08b",
+     14791.557
+    ],
+    [
+     "firefox",
+     "qualifyRcv08c",
+     11579.422
+    ],
+    [
+     "firefox",
+     "qualifyRcv08d",
+     7843.915
+    ],
+    [
+     "firefox",
+     "qualifyRcv08e",
+     6934.757
+    ],
+    [
+     "firefox",
+     "qualifyRcv09a",
+     4257.676
+    ],
+    [
+     "firefox",
+     "qualifyRcv09b1",
+     7512.691
+    ],
+    [
+     "firefox",
+     "qualifyRcv09c1",
+     7159.61
+    ],
+    [
+     "firefox",
+     "qualifyRcv09c2",
+     6139.972
+    ],
+    [
+     "firefox",
+     "qualifyRcv09b2",
+     8312.445
+    ],
+    [
+     "firefox",
+     "qualifyRcv09b3",
+     4876.981
+    ],
+    [
+     "firefox",
+     "qualifyRcv09b4",
+     6020.088
+    ],
+    [
+     "firefox",
+     "qualifyRcv09c3a",
+     5696.734
+    ]
+   ]
+  },
+  "current-playability-chromium-connected": {
+   "job": 150426551476,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:18:27Z",
+   "elapsedS": 401,
+   "testS": 355,
+   "uploadS": 3,
+   "groups": [
+    [
+     "chromium",
+     "runPlayabilityScenes",
+     259307.213
+    ],
+    [
+     "chromium",
+     "qualifyFunctional2kBrowser",
+     95227.928
+    ]
+   ]
+  },
+  "shard 12": {
+   "job": 150426551478,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:13:49Z",
+   "elapsedS": 124,
+   "testS": 114,
+   "uploadS": 1
+  },
+  "current-api-chromium": {
+   "job": 150426551494,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:18:22Z",
+   "elapsedS": 396,
+   "testS": 348,
+   "uploadS": 4,
+   "groups": [
+    [
+     "chromium",
+     "currentMixedInput",
+     14149.853
+    ],
+    [
+     "chromium",
+     "qualifyCurrentApi",
+     200121.228
+    ],
+    [
+     "chromium",
+     "qualifyResponsivenessBrowser",
+     25664.091
+    ],
+    [
+     "chromium",
+     "rcv02WorkflowWitness",
+     3318.765
+    ],
+    [
+     "chromium",
+     "rcv03GroundWitness",
+     1461.214
+    ],
+    [
+     "chromium",
+     "rcv04WaterWitness",
+     2692.693
+    ],
+    [
+     "chromium",
+     "rcv06RoofWitness",
+     1542.454
+    ],
+    [
+     "chromium",
+     "rcv07ScatterWitness",
+     5337.737
+    ],
+    [
+     "chromium",
+     "rcv05RoadWitness",
+     11117.436
+    ],
+    [
+     "chromium",
+     "qualifyRcv08b",
+     13652.881
+    ],
+    [
+     "chromium",
+     "qualifyRcv08c",
+     9672.471
+    ],
+    [
+     "chromium",
+     "qualifyRcv08d",
+     7203.696
+    ],
+    [
+     "chromium",
+     "qualifyRcv08e",
+     5602.064
+    ],
+    [
+     "chromium",
+     "qualifyRcv09a",
+     3753.231
+    ],
+    [
+     "chromium",
+     "qualifyRcv09b1",
+     7090.89
+    ],
+    [
+     "chromium",
+     "qualifyRcv09c1",
+     6797.443
+    ],
+    [
+     "chromium",
+     "qualifyRcv09c2",
+     6111.917
+    ],
+    [
+     "chromium",
+     "qualifyRcv09b2",
+     7766.798
+    ],
+    [
+     "chromium",
+     "qualifyRcv09b3",
+     3652.667
+    ],
+    [
+     "chromium",
+     "qualifyRcv09b4",
+     5018.362
+    ],
+    [
+     "chromium",
+     "qualifyRcv09c3a",
+     5450.51
+    ]
+   ]
+  },
+  "palette-rp10-firefox-irregular": {
+   "job": 150426551495,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:20:25Z",
+   "elapsedS": 519,
+   "testS": 476,
+   "uploadS": 3,
+   "groups": [
+    [
+     "firefox",
+     "qualifyRp10Primary",
+     160455.108
+    ],
+    [
+     "firefox",
+     "qualifyRcv08c",
+     51156.827
+    ],
+    [
+     "firefox",
+     "qualifyRcv08d",
+     49627.022
+    ],
+    [
+     "firefox",
+     "qualifyRcv09a",
+     45489.585
+    ],
+    [
+     "firefox",
+     "qualifyRcv09b1",
+     69260.79
+    ],
+    [
+     "firefox",
+     "qualifyRcv09c1",
+     45950.009
+    ],
+    [
+     "firefox",
+     "qualifyRcv09c2",
+     52993.555
+    ]
+   ]
+  },
+  "palette-rp10-chromium-connected": {
+   "job": 150426551499,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:22:15Z",
+   "elapsedS": 630,
+   "testS": 590,
+   "uploadS": 1,
+   "groups": [
+    [
+     "chromium",
+     "qualifyRp10Primary",
+     222289.944
+    ],
+    [
+     "chromium",
+     "qualifyRcv09b1",
+     87881.682
+    ],
+    [
+     "chromium",
+     "qualifyImagery2kBrowser",
+     278693.555
+    ]
+   ]
+  },
+  "palette-rp10-chromium-supplement": {
+   "job": 150426551504,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:22:29Z",
+   "elapsedS": 643,
+   "testS": 596,
+   "uploadS": 3,
+   "groups": [
+    [
+     "chromium",
+     "qualifyRp10Supplement",
+     224949.519
+    ],
+    [
+     "chromium",
+     "qualifyRcv09c2",
+     67521.377
+    ],
+    [
+     "chromium",
+     "qualifyRcv09b2",
+     67938.381
+    ],
+    [
+     "chromium",
+     "qualifyRcv09b3",
+     67724.282
+    ],
+    [
+     "chromium",
+     "qualifyRcv09b4",
+     85404.161
+    ],
+    [
+     "chromium",
+     "qualifyRcv09c3a",
+     81045.853
+    ]
+   ]
+  },
+  "palette-rp10-chromium-village": {
+   "job": 150426551507,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:21:10Z",
+   "elapsedS": 565,
+   "testS": 522,
+   "uploadS": 2,
+   "groups": [
+    [
+     "chromium",
+     "qualifyRp10Primary",
+     39606.883
+    ],
+    [
+     "chromium",
+     "qualifyRcv08b",
+     46227.23
+    ],
+    [
+     "chromium",
+     "qualifyRcv08c",
+     38647.912
+    ],
+    [
+     "chromium",
+     "qualifyRcv08d",
+     59070.722
+    ],
+    [
+     "chromium",
+     "qualifyRcv08e",
+     74610.298
+    ],
+    [
+     "chromium",
+     "qualifyImagery2kBrowser",
+     262610.858
+    ]
+   ]
+  },
+  "current-playability-firefox-sparse": {
+   "job": 150426551508,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:17:49Z",
+   "elapsedS": 364,
+   "testS": 323,
+   "uploadS": 1,
+   "groups": [
+    [
+     "firefox",
+     "runPlayabilityScenes",
+     213697.794
+    ],
+    [
+     "firefox",
+     "qualifyFunctional2kBrowser",
+     108307.177
+    ]
+   ]
+  },
+  "palette-rp10-firefox-connected": {
+   "job": 150426551519,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:19:34Z",
+   "elapsedS": 468,
+   "testS": 421,
+   "uploadS": 3,
+   "groups": [
+    [
+     "firefox",
+     "qualifyRp10Primary",
+     161272.562
+    ],
+    [
+     "firefox",
+     "qualifyRcv08e",
+     66270.725
+    ],
+    [
+     "firefox",
+     "qualifyImagery2kBrowser",
+     191738.992
+    ]
+   ]
+  },
+  "palette-rp10-firefox-village": {
+   "job": 150426551528,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:17:15Z",
+   "elapsedS": 329,
+   "testS": 275,
+   "uploadS": 2,
+   "groups": [
+    [
+     "firefox",
+     "qualifyRp10Primary",
+     25749.784
+    ],
+    [
+     "firefox",
+     "qualifyRcv08b",
+     48978.414
+    ],
+    [
+     "firefox",
+     "qualifyImagery2kBrowser",
+     199756.401
+    ]
+   ]
+  },
+  "current-playability-chromium-edited-courtyard": {
+   "job": 150426551539,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:20:26Z",
+   "elapsedS": 521,
+   "testS": 480,
+   "uploadS": 2,
+   "groups": [
+    [
+     "chromium",
+     "runPlayabilityScenes",
+     340361.379
+    ],
+    [
+     "chromium",
+     "qualifyFunctional2kBrowser",
+     138984.121
+    ]
+   ]
+  },
+  "current-blockers-firefox": {
+   "job": 150426551540,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:19:41Z",
+   "elapsedS": 475,
+   "testS": 430,
+   "uploadS": 3,
+   "groups": [
+    [
+     "firefox",
+     "qualifyCurrentBlockers",
+     199631.879
+    ],
+    [
+     "firefox",
+     "qualifyHandsOnBrowser",
+     169609.478
+    ],
+    [
+     "firefox",
+     "qualifyRcv09b1",
+     17415.276
+    ],
+    [
+     "firefox",
+     "qualifyRcv09c1",
+     11349.536
+    ],
+    [
+     "firefox",
+     "qualifyRcv09c2",
+     6314.002
+    ],
+    [
+     "firefox",
+     "qualifyRcv09b2",
+     4286.416
+    ],
+    [
+     "firefox",
+     "qualifyRcv09b3",
+     5664.747
+    ],
+    [
+     "firefox",
+     "qualifyRcv09b4",
+     7741.965
+    ],
+    [
+     "firefox",
+     "qualifyRcv09c3a",
+     7021.698
+    ]
+   ]
+  },
+  "palette-rp10-chromium-irregular": {
+   "job": 150426551557,
+   "start": "2026-12-12T01:11:58Z",
+   "finish": "2026-12-12T01:20:09Z",
+   "elapsedS": 491,
+   "testS": 442,
+   "uploadS": 2,
+   "groups": [
+    [
+     "chromium",
+     "qualifyRp10Primary",
+     195586.737
+    ],
+    [
+     "firefox",
+     "qualifyImagery2kBrowser",
+     245649.009
+    ]
+   ]
+  },
+  "current-law-firefox": {
+   "job": 150426551565,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:18:46Z",
+   "elapsedS": 421,
+   "testS": 381,
+   "uploadS": 2,
+   "groups": [
+    [
+     "firefox",
+     "qualifyRoyalLawBrowser",
+     4552.019
+    ],
+    [
+     "firefox",
+     "qualifyWatersBrowser",
+     3255.347
+    ],
+    [
+     "firefox",
+     "qualifyBridgesBrowser",
+     3856.26
+    ],
+    [
+     "firefox",
+     "qualifyAutomaticBridgesBrowser",
+     8061.995
+    ],
+    [
+     "firefox",
+     "qualifyWaterMovementBrowser",
+     3091.005
+    ],
+    [
+     "firefox",
+     "qualifyUsefulDiagnosticsBrowser",
+     3069.679
+    ],
+    [
+     "firefox",
+     "qualifyGroupBridgeBrowser",
+     3345.394
+    ],
+    [
+     "firefox",
+     "qualifyWatersLifecycleBrowser",
+     3320.897
+    ],
+    [
+     "firefox",
+     "qualifyWetJunctionBrowser",
+     2801.379
+    ],
+    [
+     "firefox",
+     "qualifyWaters2kBrowser",
+     88235.809
+    ],
+    [
+     "firefox",
+     "qualifyWaterUsabilityBrowser",
+     6769.899
+    ],
+    [
+     "firefox",
+     "qualifyBridgeMatrixBrowser",
+     115852.344
+    ],
+    [
+     "firefox",
+     "qualifyAssetsBrowser",
+     19859.841
+    ],
+    [
+     "firefox",
+     "qualifyImageryBrowser",
+     5865.722
+    ],
+    [
+     "firefox",
+     "qualifyArtworkBrowser",
+     7036.649
+    ],
+    [
+     "firefox",
+     "qualifyIllustratedBrowser",
+     6755.543
+    ],
+    [
+     "firefox",
+     "qualifyPortableBrowser",
+     5619.91
+    ],
+    [
+     "firefox",
+     "qualifyPaletteBrowser",
+     686.483
+    ],
+    [
+     "firefox",
+     "qualifyPaletteDesk",
+     2149.285
+    ],
+    [
+     "firefox",
+     "qualifyPaletteTapestry",
+     4067.031
+    ],
+    [
+     "firefox",
+     "qualifyPaintedGround",
+     5035.454
+    ],
+    [
+     "firefox",
+     "qualifyLivingBrush",
+     4330.378
+    ],
+    [
+     "firefox",
+     "qualifyDressedHighways",
+     2826.228
+    ],
+    [
+     "firefox",
+     "qualifyPaintedWaters",
+     4380.096
+    ],
+    [
+     "firefox",
+     "qualifyStyleExchange",
+     4462.94
+    ],
+    [
+     "firefox",
+     "qualifyCreatorHandbook",
+     8426.841
+    ],
+    [
+     "firefox",
+     "qualifyRcv08b",
+     8132.851
+    ],
+    [
+     "firefox",
+     "qualifyRcv08c",
+     4647.407
+    ],
+    [
+     "firefox",
+     "qualifyRcv08d",
+     3923.818
+    ],
+    [
+     "firefox",
+     "qualifyRcv08e",
+     17531.391
+    ],
+    [
+     "firefox",
+     "qualifyRcv09a",
+     18146.194
+    ]
+   ]
+  },
+  "scout": {
+   "job": 150426551571,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:18:17Z",
+   "elapsedS": 391,
+   "testS": 343,
+   "uploadS": 2,
+   "groups": [
+    [
+     "chromium",
+     "scoutSession",
+     155295.767
+    ],
+    [
+     "firefox",
+     "scoutSession",
+     169459.494
+    ],
+    [
+     "both",
+     "royalStewardship01",
+     17569.51
+    ]
+   ]
+  },
+  "palette-rp10-firefox-supplement": {
+   "job": 150426551572,
+   "start": "2026-12-12T01:11:45Z",
+   "finish": "2026-12-12T01:22:12Z",
+   "elapsedS": 627,
+   "testS": 585,
+   "uploadS": 2,
+   "groups": [
+    [
+     "firefox",
+     "qualifyRp10Supplement",
+     248001.142
+    ],
+    [
+     "firefox",
+     "qualifyRcv09b2",
+     71712.628
+    ],
+    [
+     "firefox",
+     "qualifyRcv09b3",
+     80577.779
+    ],
+    [
+     "firefox",
+     "qualifyRcv09b4",
+     94361.91
+    ],
+    [
+     "firefox",
+     "qualifyRcv09c3a",
+     89185.863
+    ]
+   ]
+  },
+  "current-blockers-chromium": {
+   "job": 150426551605,
+   "start": "2026-12-12T01:11:46Z",
+   "finish": "2026-12-12T01:18:07Z",
+   "elapsedS": 381,
+   "testS": 338,
+   "uploadS": 1,
+   "groups": [
+    [
+     "chromium",
+     "qualifyCurrentBlockers",
+     180917.707
+    ],
+    [
+     "chromium",
+     "qualifyHandsOnBrowser",
+     155939.601
+    ]
+   ]
+  },
+  "aggregate": {
+   "job": 150430707368,
+   "start": "2026-12-12T01:22:31Z",
+   "finish": "2026-12-12T01:23:13Z",
+   "elapsedS": 42
+  }
+ }
+}

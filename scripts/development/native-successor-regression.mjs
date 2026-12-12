@@ -20,6 +20,20 @@ const tiers=Object.freeze(['scout','vanguard','grand']);
 const same=(a,b)=>isDeepStrictEqual(a,b);
 const exactKeys=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&same(Object.keys(value).sort(),[...keys].sort());
 const integerWithin=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
+// RE-08 packs physical Scout jobs only. Logical assignments, artifact IDs and
+// the independent sixteen-report verifier are shared with the other tiers.
+export function successorNodeJobs(plan){
+ const shards=plan.execution.groups.map(g=>g.shard);
+ if(plan.execution.shards!==16||!same(shards,Array.from({length:16},(_,i)=>i+1)))
+  throw Error('Expected the complete ordered Node inventory');
+ if(!tiers.includes(plan.tier))throw Error('Unknown Node tier');
+ const pairs=plan.tier==='scout'
+  ?[[1,9],[14,5],[11,13],[6,16],[8,10],[2,12],[3,4],[15,7]]
+  :shards.map(shard=>[shard]);
+ if(!same(pairs.flat().sort((a,b)=>a-b),shards))throw Error('Invalid Node partition');
+ return pairs.map(([shard,second=0])=>({shard,second}));
+}
+
 export function deriveSuccessorPlan(inventory,weights,{source,runId,attempt,tier}){
  if(!sha(source)||!positive(runId)||!positive(attempt)||!tiers.includes(tier)||
     inventory?.version!==1||inventory.head!==source||inventory.legacyAnchor!==LEGACY_ANCHOR||inventory.legacyTree!==LEGACY_TREE||
@@ -335,14 +349,15 @@ async function cli(mode,args,env=process.env){
  if(mode==='plan'&&args.length===1){
   const plan=deriveSuccessorPlan(inventory,weights,identity);
   writeFileSync(args[0],JSON.stringify(plan,null,2)+'\n');
-  if(env.GITHUB_OUTPUT)appendFileSync(env.GITHUB_OUTPUT,'matrix='+JSON.stringify(plan.execution.groups.map(g=>g.shard))+'\n'+'tier='+identity.tier+'\n'+'browser_matrix='+JSON.stringify(currentBrowserLanes(identity.tier))+'\n');
+  if(env.GITHUB_OUTPUT)appendFileSync(env.GITHUB_OUTPUT,'matrix='+JSON.stringify(successorNodeJobs(plan))+'\n'+'tier='+identity.tier+'\n'+'browser_matrix='+JSON.stringify(currentBrowserLanes(identity.tier))+'\n');
   console.log('NATIVE_SUCCESSOR_PLAN '+JSON.stringify({source:plan.source,tier:plan.tier,files:plan.tests.length,shards:plan.execution.shards}));
   return;
  }
- if(mode==='lane'&&args.length===2){
+ if(mode==='lane'&&args.length===3){
   const plan=verifySuccessorPlan(json(args[0]),inventory,weights,identity);
   const shard=Number(args[1]),group=plan.execution.groups[shard-1];
   if(!Number.isSafeInteger(shard)||!group||group.shard!==shard||!env.GITHUB_OUTPUT)throw Error('Invalid successor lane context');
+  if(!successorNodeJobs(plan).some(job=>job.shard===shard&&String(job.second)===args[2]))throw Error('Unexpected Node job assignment');
   appendFileSync(env.GITHUB_OUTPUT,'lane='+group.lane+'\n');
   console.log('NATIVE_SUCCESSOR_LANE '+JSON.stringify({source:identity.source,shard,lane:group.lane}));
   return;

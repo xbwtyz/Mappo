@@ -22,7 +22,7 @@ concurrency:
 jobs:
   plan:
     name: Owner-authorized investigation plan
-    if: github.repository == 'xbwtyz/Mappo' && github.ref == 'refs/heads/feature/new-world-native-foundation' && github.event_name == 'workflow_dispatch' && github.actor == 'xbwtyz' && github.triggering_actor == 'xbwtyz' && github.run_attempt == 1 && inputs.approval == true
+    if: github.repository == 'Onyxiadust/Mappo' && github.ref == 'refs/heads/feature/new-world-native-foundation' && github.event_name == 'workflow_dispatch' && github.actor == 'xbwtyz' && github.triggering_actor == 'xbwtyz' && github.run_attempt == 1 && inputs.approval == true
     environment: royal-inquisition-owner
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -59,7 +59,7 @@ jobs:
   engine:
     name: Inquisition engine lane ${{ matrix.lane }}
     needs: plan
-    if: needs.plan.result == 'success' && github.repository == 'xbwtyz/Mappo' && github.ref == 'refs/heads/feature/new-world-native-foundation' && github.event_name == 'workflow_dispatch' && github.actor == 'xbwtyz' && github.triggering_actor == 'xbwtyz' && github.run_attempt == 1 && inputs.approval == true
+    if: needs.plan.result == 'success' && github.repository == 'Onyxiadust/Mappo' && github.ref == 'refs/heads/feature/new-world-native-foundation' && github.event_name == 'workflow_dispatch' && github.actor == 'xbwtyz' && github.triggering_actor == 'xbwtyz' && github.run_attempt == 1 && inputs.approval == true
     runs-on: ubuntu-24.04
     # Deep research lanes 3/4 have additional bounded serial tournaments.
     # Their core lane cap remains 480s; allow enough job headroom for evidence upload.
@@ -122,7 +122,7 @@ jobs:
   browser:
     name: Inquisition browser lane ${{ matrix.lane }}
     needs: plan
-    if: needs.plan.result == 'success' && github.repository == 'xbwtyz/Mappo' && github.ref == 'refs/heads/feature/new-world-native-foundation' && github.event_name == 'workflow_dispatch' && github.actor == 'xbwtyz' && github.triggering_actor == 'xbwtyz' && github.run_attempt == 1 && inputs.approval == true
+    if: needs.plan.result == 'success' && github.repository == 'Onyxiadust/Mappo' && github.ref == 'refs/heads/feature/new-world-native-foundation' && github.event_name == 'workflow_dispatch' && github.actor == 'xbwtyz' && github.triggering_actor == 'xbwtyz' && github.run_attempt == 1 && inputs.approval == true
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     container:
@@ -182,7 +182,7 @@ jobs:
   complete:
     name: Royal Evidence Chamber and Error Atlas
     needs: [plan, engine, browser]
-    if: ${{ always() && needs.plan.result == 'success' && github.repository == 'xbwtyz/Mappo' && github.ref == 'refs/heads/feature/new-world-native-foundation' && github.event_name == 'workflow_dispatch' && github.actor == 'xbwtyz' && github.triggering_actor == 'xbwtyz' && github.run_attempt == 1 && inputs.approval == true }}
+    if: ${{ always() && needs.plan.result == 'success' && github.repository == 'Onyxiadust/Mappo' && github.ref == 'refs/heads/feature/new-world-native-foundation' && github.event_name == 'workflow_dispatch' && github.actor == 'xbwtyz' && github.triggering_actor == 'xbwtyz' && github.run_attempt == 1 && inputs.approval == true }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     container:
