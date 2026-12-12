@@ -803,3 +803,42 @@ test('Royal Coronation complex2K lifecycle evidence retains original budgets and
  assert.equal(r.status,'passed');for(const x of r.rows){assert.equal(x.status,'passed');assert.equal(x.independent.status,'passed');assert.equal(x.work.review.limit,2000000);assert.equal(x.work.apply.limit,4000000);assert(x.undoWork.success&&x.redoWork.success);assert.equal(x.undoWork.limit,4000000);assert.equal(x.redoWork.limit,4000000);}
  console.log('ROYAL_CORONATION_NODE '+JSON.stringify(r));
 });
+
+test('RS-06 road contact is advisory across movement, tangent, junction, split, reopening and width refusal',async()=>{
+ const {rs06City}=await import('../scripts/development/royal-stewardship-rs06-city.mjs');
+ const {nwCreateEditorHost}=await import('../src/native/engine/preview-host.js');
+ const {nwDiagnosticExplanation}=await import('../src/native/preview-diagnostics.js');
+ const city=rs06City(),host=nwCreateEditorHost(),ids=city.project.world.entities.map(e=>e.id),targetId=ids[5];
+ const open=d=>host.open(new TextEncoder().encode(JSON.stringify(d)));
+ const move=dy=>host.previewCoordinated({targetId,dx:0,dy,allowClearance:false,allowReconstruction:false});
+ const apply=r=>host.applyMove(r,r.effects.map(e=>e.id));
+ open(city);
+ const base=host.view(),before=host.history();
+ const {nwRoadReviewContact}=await import('../src/native/engine/world-road-edit.js');
+ const {nwCreateStructureMeter}=await import('../src/native/engine/world-structure.js');
+ const meter=nwCreateStructureMeter(4);meter.spend(3);
+ const partial=nwRoadReviewContact({project:city.project,effects:[{kind:'road',id:targetId}]},meter);
+ assert.deepEqual(partial,{incomplete:true,work:1});assert.equal(meter.snapshot().remaining,0);
+ for(const [dy,contact] of [[-5,false],[-6+1e-12,false],[-6,true],[-6-1e-12,true],[-9,true]]){
+  const r=move(dy);
+  assert.deepEqual(r.roadContact?.ids,contact?[targetId,ids[2]]:undefined);
+  assert.deepEqual(r.effects.map(e=>e.id),ids.slice(3));
+  assert.equal(host.view(),base);host.cancelMove();assert.deepEqual(host.history(),before);
+ }
+ const cross=rs06City();
+ cross.project.world.entities[5].geometry.interior=[{x:50,y:6,z:0}];
+ open(cross);assert.deepEqual(move(-3).roadContact.ids,[targetId,ids[2]]);host.cancelMove();
+ const safe=host.view();assert.throws(()=>move(-7),e=>e.diagnostic.code==='NO_VERIFIED_CANDIDATE'&&e.diagnosticCauses.some(d=>d.code==='GEOMETRIC_CONFLICT'&&d.message.includes('road intersection')));assert.equal(host.view(),safe);
+ open(city);apply(move(-9));const shifted=host.view().document.project;
+ host.undo();assert.deepEqual(host.view().document.project,base.document.project);host.redo();assert.deepEqual(host.view().document.project,shifted);
+ host.open(host.save());const reopened=host.view(),history=host.history();assert.deepEqual(reopened.document.project,shifted);
+ assert.throws(()=>host.previewRoad({operation:'road-width',targetId,width:4.01}),e=>{
+  assert.equal(e.diagnostic.code,'GEOMETRIC_CONFLICT');assert.deepEqual(e.diagnostic.affectedRecordIds,[targetId,ids[2]]);
+  const issue=nwDiagnosticExplanation(e.diagnostic);assert.match(issue.title,/Road #6.*Road #3/);assert.match(issue.fix,/apart/);return true;
+ });
+ assert.equal(host.view(),reopened);assert.deepEqual(host.history(),history);
+ open(city);const split=host.previewRoad({operation:'road-split',targetId,distance:50});
+ assert.equal(split.roadContact,undefined);apply(split);
+ const widen=host.previewRoad({operation:'road-width',targetId,width:4.01});
+ assert.equal(widen.roadContact,undefined);apply(widen);
+});

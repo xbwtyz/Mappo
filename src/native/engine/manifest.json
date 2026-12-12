@@ -56,8 +56,8 @@
     },
     {
       "name": "preview-host.js",
-      "sha256": "cdd4efa5f750d40ab0204c463876beea7dba90153b272a8974013dd42db2c759",
-      "bytes": 126053
+      "sha256": "10052735f96b9938810d6cf6e2eefef7f1b9b4177ace6091d95ab52bdace8821",
+      "bytes": 126160
     },
     {
       "name": "preview-renderer.js",
@@ -256,8 +256,8 @@
     },
     {
       "name": "world-road-edit.js",
-      "sha256": "ec54b9e6477081548516d93b7af5e5b54f4392e5bbc6a70df843c9b4f9348fab",
-      "bytes": 70383
+      "sha256": "91250b1b6a2c66aa6bce216c8377ee668e41495ab743c3953145556a244b1733",
+      "bytes": 71860
     },
     {
       "name": "world-rotation-edit.js",

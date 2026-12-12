@@ -407,6 +407,45 @@ function nwVerifyRoadReshape(base,after,plan,reported,m){
 }
 
 // CW-2: independent width with bounded junction contact and strict access.
+// Read-only advice after a successful proposal. Use the same candidate and
+// exact width predicate, including local terminal exceptions. Stop at the
+// first example. No later admission/consent step depends on this result.
+export function nwRoadReviewContact(proposal,m){
+ if(!proposal.effects.some(e=>e.kind==='road'||e.kind==='junction'))return;
+ const budget=Math.min(100000,m.snapshot().remaining),stop=Symbol();
+ let work=0;
+ const meter={spend(n=1){
+  if(work+n>budget)throw stop;
+  m.spend(n);work+=n;
+ }};
+ try{
+  const changed=new Set(),entities=new Map(),roads=[],targets=[];
+  for(const e of proposal.effects){meter.spend();if(e.kind==='road'||e.kind==='junction')changed.add(e.id);}
+  for(const e of proposal.project.world.entities){
+   meter.spend();entities.set(e.id,e);
+   if(e.kind!=='road')continue;
+   roads.push(e);
+   if(changed.has(e.id)||changed.has(e.payload.startId)||changed.has(e.payload.endId))targets.push(e);
+  }
+  if(!targets.length||roads.length<2)return;
+  const degrees=nwRoadTerminalDegrees(entities,meter),done=new Set();
+  for(const a of targets){
+   done.add(a.id);
+   for(const b of roads){
+    meter.spend();
+    if(done.has(b.id))continue;
+    try{nwValidateRoadCorridorContact(a,b,entities,meter,degrees);}
+    catch(error){
+     if(nwGetDiagnostic(error)?.code!=='GEOMETRIC_CONFLICT')throw error;
+     return {ids:[a.id,b.id],work};
+    }
+   }
+  }
+ }catch(error){
+  if(error!==stop)throw error;
+  return {incomplete:true,work};
+ }
+}
 function nwRoadWidthPlan(base,i,m){
  const w=base.world,es=new Map();let waters=false;
  for(const e of w.entities){m.spend();es.set(e.id,e);if(e.kind==='waterBody'||e.kind==='bridgeSpan')waters=true;}

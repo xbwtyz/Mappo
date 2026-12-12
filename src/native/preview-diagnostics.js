@@ -83,8 +83,18 @@ export function nwDrawDiagnosticOverlay(ctx,overlay,camera,width,height){
 
 // Explanations summarize one genuine refusal. Suggested edits are not verified
 // replacement candidates and never grant mutation, consent or recovery rights.
+function nwRoadPairLabel(ids){
+ const [a,b]=ids.map(id=>'Road #'+id.split(':').at(-1));
+ return a===b?'Road '+ids[0]+' and Road '+ids[1]:a+' and '+b;
+}
+export function nwRoadReviewMessage(contact){
+ if(!contact)return '';
+ if(contact.incomplete)return 'Road width check incomplete. Inspect nearby road edges before applying. Widening needs extra clearance.';
+ return nwRoadPairLabel(contact.ids)+' touch or overlap at their current widths. This edit is allowed because the centerlines can stay separate. Widening needs more space. Move the roads farther apart first.';
+}
 export function nwDiagnosticExplanation(d){
  const message=d?.message??'',issue=(title,detail,fix)=>Object.freeze({title,detail,fix});
+ if(message.includes('widened road corridor conflicts with another road')&&d.affectedRecordIds?.length===2)return issue(nwRoadPairLabel(d.affectedRecordIds)+' need more space to widen','Moving a road can leave the centerlines separate even when the road edges touch or overlap. Widening checks the full proposed widths.','Move the roads farther apart or keep the current width.');
  if(/wet junction unsupported/.test(message))return issue('Check bridge coverage at this junction or endpoint','Every wet connected arm needs its own complete bridge coverage.','Draw or reconnect the intended road with automatic bridges, or move an isolated junction onto dry land.');
  if(/wet junction requires/.test(message))return issue('This wet junction has no supporting road','A standalone junction cannot provide a bridge deck.','Draw a road to this junction so the editor can generate its bridge, or move or delete the isolated junction.');
  if(/wet bridge abutment|no supported dry bridge approaches/.test(message))return issue('The bridge ends before its wet road or path does','A bridge may end in water only at its actual carrier endpoint.','Extend the bridge to the road or path endpoint, or to a dry approach. Keep every wet section covered, then review again.');

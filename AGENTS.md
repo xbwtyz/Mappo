@@ -1,3 +1,7 @@
+## Royal Stewardship RS-06 — owner approval 2026-12-11
+
+The owner approved [RS-06](docs/development/reports/royal-stewardship-rs06.md) on PR #165 after f494662 passed 33/33. Explain road width contact without changing admission. Keep current limits and historical guides intact. Verify full qualification on the published commit. RS-07, merge and release require separate approval. Royal Express remains paused.
+
 ## Royal Stewardship RS-05 — owner approval 2026-12-11
 
 The owner approved [RS-05](docs/development/reports/royal-stewardship-rs05.md) after b6be529 passed 33/33. Fix warped stamp visibility on all sources. Use corrected placement only on new sources and preserve existing sources through edits. Older builds may reject new sources. Check full qualification on PR #165. RS-06, merge and release remain separate. Royal Express remains paused.

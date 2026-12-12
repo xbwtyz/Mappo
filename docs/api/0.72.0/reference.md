@@ -47,13 +47,13 @@ Pass the operation record to `edit.preview(request, reference?)`. Flags and opti
 | `scale` | mode: "resize" / "group" / "spacing"; targetIds: string[]; factor: number; pivot?: { x: number, y: number } | No | Resize one area, group-scale or scale spacing. Resize requires one parcel/building/region/settlement; group and spacing require at least two eligible areas. |
 | `scale` (independent) | mode: "resize" / "group"; targetIds: string[]; factorX: number; factorY: number; pivot?: { x: number, y: number } | No | Positive factors 0.01–100, at least one different from 1. Supply both instead of factor. Optional `axisSpace: "local"` for single-building resize derives axes from its accepted pose; otherwise world axes. Reshape footprint and ports, retain rotation/height/IDs; geometry and access recovery may refuse. |
 | `formation` | mode: "left" / "center-x" / "right" / "bottom" / "center-y" / "top" / "centers-x" / "centers-y" / "gaps-x" / "gaps-y"; targetIds: string[] | No | Align or distribute areas. Distributions require at least 3 areas; 12 maximum. |
-| `replicate` | mode: "copy" / "copy-mirror-x" / "copy-mirror-y" / "mirror-x" / "mirror-y"; targetIds: string[]; dx: number; dy: number | No | Copy or mirror parcels/buildings, including already disconnected single-entrance functional buildings. Regions and settlements support copy and reflected copy. Only explicitly selected roots are copied: outgoing administrative links between selected roots are remapped to their fresh copies, links to unselected parents retain their original targets, and unselected incoming members remain unchanged. No automatic recursive expansion; in-place territorial mirror is not supported. Disconnected copies retain function and port, create no access path, and expose `connectivity.createdDisconnectedIds` as exact new reviewed building IDs (strict mode, no existing access loss). Connected copies still require validated access. In-place mirror requires zero offsets; ordinary copy requires nonzero offset. Selection is bounded by native entity capacity (4608); actual replication is governed by remaining entity/relation capacity and shared review/apply work budgets, not a separate eight-root limit. |
+| `replicate` | mode: "copy" / "copy-mirror-x" / "copy-mirror-y" / "mirror-x" / "mirror-y"; targetIds: string[]; dx: number; dy: number | No | Copy or mirror parcels/buildings, including already disconnected single-entrance functional buildings. Regions and settlements support copy and reflected copy. Only explicitly selected roots are copied: outgoing administrative links between selected roots are remapped to their fresh copies, links to unselected parents retain their original targets, and unselected incoming members remain unchanged. No automatic recursive expansion; in-place territorial mirror is not supported. Disconnected copies retain function and port, create no access path, and expose `connectivity.createdDisconnectedIds` as exact new reviewed building IDs (strict mode, no existing access loss). Connected copies still require validated access. In-place mirror requires zero offsets; ordinary copy requires nonzero offset. Selection is bounded by native entity capacity (9,216); actual replication is governed by remaining entity/relation capacity and shared review/apply work budgets, not a separate eight-root limit. |
 | `frontage` | targetId: string; polygonIndex: integer; edgeIndex: integer | Required | Relocate functional entrance to exterior edge.  |
 | `land-create` | minX: number; minY: number; maxX: number; maxY: number | No | Create independent rectangular parcel.  |
 | `land-reshape` | targetId: string; minX: number; minY: number; maxX: number; maxY: number | No | Reshape supported rectangular parcel.  |
 | `land-split` | targetId: string; axis: "x" / "y"; cut: number | No | Split rectangular parcel at interior coordinate.  |
 | `retire` | targetId: string | No | Review demolition of parcel/building.  |
-| `group-retire` | targetIds: string[] | No | Atomic retirement of 2–4608 distinct parcel/building/road/junction roots. Exclusive procedural access companions retire automatically; surviving required dependencies, incident roads, locks or explicit policies refuse the entire request. No implied additional demolition roots. Exact consent and one-step undo/redo. |
+| `group-retire` | targetIds: string[] | No | Atomic retirement of 2–9,216 distinct parcel/building/road/junction roots. Exclusive procedural access companions retire automatically; surviving required dependencies, incident roads, locks or explicit policies refuse the entire request. No implied additional demolition roots. Exact consent and one-step undo/redo. |
 | `junction-create` | x: number; y: number | No | Create junction.  |
 | `junction-retire` | targetId: string | No | Review junction retirement.  |
 | `road-create` | startId: string; endId: string; width: number | No | Create road between existing distinct junctions.  |
@@ -214,9 +214,9 @@ Errors are thrown; native diagnostic details are available when `error.diagnosti
 - `coordinateMeters`: 100,000
 - `displacementMetersPerAxis`: 200,000 (translation/formation; destination envelope still applies)
 - `vertexDisplacementMetersPerAxis`: 100
-- `replicationDisplacementMetersPerAxis`: 200000
-- `entities`: 4,096
-- `relations`: 8,192
+- `replicationDisplacementMetersPerAxis`: 200,000
+- `entities`: 9,216
+- `relations`: 10,240
 - `verticesPerRing`: 128
 - `ringsPerPolygon`: 16
 - `polygonsPerEntity`: 8
@@ -232,6 +232,16 @@ Errors are thrown; native diagnostic details are available when `error.diagnosti
 - `localRecoveryBytes`: 1,048,576
 
 See the native validators for dependent geometry and policy limits. A capability is not permission or a promise of successful recovery. See the [Royal Handbook](quickstart.md) for executable examples and the [Royal Workshop](integration.md) for integration guidance. Release publication remains separately authorized.
+
+### Record capacity and edit budgets
+
+A Schema 12 project can contain up to **9,216 entities** and **10,240 relationships**. Physical entities and counted visual records share a **9,216-record** ceiling. A project with 9,000 entities has room for at most 216 additional counted visual records, subject to individual artwork, image and format limits. The archive ceiling is 20 MiB.
+
+Structural admission allows 6,000,000 work units. Review allows 2,000,000 and Apply or replay allows 4,000,000. History holds up to 32 entries within 16 MiB of accounted storage. Fitting the record limits does not guarantee that a particular edit will finish. For example, copying 1,024 connected buildings can exhaust the access-route search budget. Try a smaller selection.
+
+### Moving and widening roads
+
+A move may leave independent centerlines separate while the road surfaces touch or overlap. Review identifies an affected pair when it detects contact. For example, two 4 m roads can move to 1 m apart. Widening one to 4.01 m then fails with `GEOMETRIC_CONFLICT` because widening checks the full proposed widths. Move the roads farther apart first. Shared junctions allow local contact. A warning neither permits a crossing nor changes the effects submitted for consent.
 
 Single-road translation moves all interior controls and both junctions rigidly; single-junction translation keeps incident road interiors fixed. Bent-road direct remapping requires a unique continuing station, and coordinated translation/rotation can attempt eligible same-provider access repair. Bent-road alternate-provider translation, clearance and group network translation remain deferred.
 
@@ -372,8 +382,6 @@ Development addition (Royal Engraver): `building-ring-add` accepts exactly `oper
 
 ### Royal Courtyard (qualified)
 Normal side and corner grips on a single holed building now submit the existing independent scale request (opposite side/corner anchor; local axes when rotated), transforming all rings and entrance points. Direct `corner-move` and vertex edits retain boundary-only semantics. No new scale operation or changed access-loss default.
-
-Development-editor Ratification raises only the entity ceiling from 4096 to 4608. Review (2M), Apply/replay (4M), structural/admission (6M), archive and history bounds remain unchanged. Entity headroom does not guarantee operation completion: at 1,024 connected buildings, copying may still exhaust access-route search. Earlier builds can safely refuse larger Schema 12 saves.
 
 ## Royal Law II (0.72.0)
 `world.getAdministrativeImpact(request)` accepts admin-attach, admin-detach or admin-reassign with the existing fields. Returns accepted revision, affected surviving records/scopes, changed effective decisions, authorityPreserved, work and authorization:false. Both actor types, both default-allowance scenarios and hard-lock guard modes are compared. This read-only report neither changes a pending review nor grants permission; failures return no partial report. Existing2M read meter.

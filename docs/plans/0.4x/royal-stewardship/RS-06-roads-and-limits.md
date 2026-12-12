@@ -1,6 +1,6 @@
 # RS-06 | Explain road overlaps and publish real limits
 
-**II. The Honest Map** · Implementation proposal, no authority to start
+**II. The Honest Map** · [Approved 2026-12-11](../../../development/reports/royal-stewardship-rs06.md)
 **Entry** — O5 confirmed. Existing road permissions remain unchanged.
 **Findings** — G2, G4
 **Qualification scenes** — Q07 Q11

@@ -114,3 +114,41 @@ test('Royal Two Thousand: approved9216 entity and10240 relation boundaries prese
  // separate full-law gate; these duplicate logical links grant no authority.
  const q=nwEmptyProject(world,ns,'Approved2K relation headroom');q.world.allocation.namespaces[0].highWater=10243;q.world.entities=[entity(1,'junction',{kind:'point',position:point(0,0)},{}),entity(2,'junction',{kind:'point',position:point(1,0)}, {})];q.world.relations=Array.from({length:10240},(_,i)=>({id:id(i+3),kind:'admin-owner',sourceId:id(1),targetId:id(2),payload:{}}));assert.equal(nwValidateStructure(q).relationCount,10240);q.world.relations.push({id:id(10243),kind:'admin-owner',sourceId:id(1),targetId:id(2),payload:{}});before=structuredClone(q);assert.throws(()=>nwValidateStructure(q),/relations length/);assert.deepEqual(q,before);
 });
+
+test('RS-06 active record boundaries admit unique memberships and reject the first excess independently',async()=>{
+ const {nwValidateStructure,nwEmptyProject,NW_LIMITS}=await import('../src/native/engine/world-structure.js');
+ const {nwValidateRelationships}=await import('../src/native/engine/world-relationships.js');
+ const junction=n=>entity(n,'junction',{kind:'point',position:point(n,0)},{});
+ const p=nwEmptyProject(world,ns,'Physical count');
+ p.world.entities=Array.from({length:9216},(_,i)=>junction(i+1));
+ p.world.allocation.namespaces[0].highWater=9217;
+ assert.equal(nwValidateStructure(p).entityCount,NW_LIMITS.entities);
+ p.world.entities.push(junction(9217));assert.throws(()=>nwValidateStructure(p),/entities length/);
+ const q=nwEmptyProject(world,ns,'Distinct memberships'),w=q.world;
+ w.entities=Array.from({length:161},(_,i)=>junction(i+1));
+ for(let i=0;i<64;i++){
+  const x=i*4;
+  w.entities.push(entity(162+i,'region',{kind:'area',z:0,polygons:[{outer:[{x,y:3},{x:x+3,y:3},{x:x+3,y:6},{x,y:6}],holes:[]}]},{role:'conceptual'}));
+ }
+ const link=i=>({id:id(226+i),kind:'member-of',sourceId:id(1+Math.floor(i/64)),targetId:id(162+i%64),payload:{role:'member'}});
+ w.relations=Array.from({length:10240},(_,i)=>link(i));w.allocation.namespaces[0].highWater=10466;
+ assert.equal(nwValidateStructure(q).relationCount,NW_LIMITS.relations);
+ nwValidateRelationships(q);
+ w.relations.push(link(10240));assert.throws(()=>nwValidateStructure(q),/relations length/);
+});
+
+test('RS-06 exact archive byte boundary reopens a valid city and refuses one extra byte atomically',async()=>{
+ const {rs06City}=await import('../scripts/development/royal-stewardship-rs06-city.mjs');
+ const {nwCreateEditorHost}=await import('../src/native/engine/preview-host.js');
+ const {NW_ARCHIVE_LIMITS}=await import('../src/native/engine/world-archive.js');
+ const city=rs06City(),host=nwCreateEditorHost(),max=20*1024*1024;
+ assert.equal(NW_ARCHIVE_LIMITS.bytes,max);
+ const bytes=new Uint8Array(max+1).fill(32);
+ bytes.set(new TextEncoder().encode(JSON.stringify(city)));
+ host.open(bytes.subarray(0,max));assert.deepEqual(host.view().document.project,city.project);
+ const r=host.previewRoad({operation:'road-width',targetId:city.project.world.entities[5].id,width:5});
+ host.applyMove(r,r.effects.map(e=>e.id));
+ const view=host.view(),history=host.history();
+ assert.throws(()=>host.open(bytes),/byte limit/);
+ assert.equal(host.view(),view);assert.deepEqual(host.history(),history);
+});

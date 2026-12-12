@@ -33,7 +33,7 @@ import {NW_PREF_KEYS,NW_PREF_FIELDS,nwPreferenceDefaults,nwValidatePreferences,n
 import { nwFinishAccepted,nwObserveFailure } from './preview-failure.js';
 import { nwVertexGuide,nwVertexPick,nwVertexInsertionHit,nwVertexMovementPoints,nwVertexVisual,nwDrawVertexGuide,nwBoundarySide,nwPhysicalBoundarySide,nwExteriorGripLayout,nwBoundaryDisplacement,nwBoundaryIntent,nwBoundaryCorner,nwCornerIntent,nwCornerVisual } from './preview-vertices.js';
 import { NW_VERTEX_OPERATIONS,nwVertexOperation,nwVertexTarget } from './world-vertex-edit.js';
-import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay,nwDiagnosticAdvice,nwDiagnosticIssues,nwDiagnosticRecordLabel,nwDiagnosticRecordBounds } from './preview-diagnostics.js';
+import { nwRoadReviewMessage,nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay,nwDiagnosticAdvice,nwDiagnosticIssues,nwDiagnosticRecordLabel,nwDiagnosticRecordBounds } from './preview-diagnostics.js';
 import { NwDiagnosticError,nwGetDiagnostic } from './world-diagnostic.js';
 import { nwCreateEditorHost,nwEditorHostWork } from './preview-host.js';
 import { nwFitCamera,nwDrawNative,nwScreenToWorld,nwWorldToScreen } from './preview-renderer.js';
@@ -191,6 +191,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').title=s;el('nw-status').dataset.error=String(error);};
  const blocked=()=>status('Apply or cancel this edit first',true);
  const workbench=nwCreateWorkbench(doc,win,{busy:()=>!!gesture||!!roadDraft||!!landDraft||!!insertionDraft||!!stampDraft,onBlocked:blocked,onLayout:(preserve=false)=>{cancelGesture();if(bridgePick)cancelBridgePick();if(!preserve)layoutFitPending=true;queuePaint();},onToolChange:()=>{moveKey=false;clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();paint();}});
+ const roadNotice=doc.createElement('p');
+ roadNotice.id='nw-road-contact';roadNotice.hidden=true;roadNotice.setAttribute('role','status');
+ roadNotice.style.cssText='border-left:3px solid #a76612;padding:5px 8px;background:#fff7e8;color:#543009;overflow-wrap:anywhere';
+ el('nw-connectivity-review').after(roadNotice);
  const stubPanel=doc.createElement('section'),stubSummary=doc.createElement('strong'),stubFocus=doc.createElement('button');stubPanel.id='nw-stub-followers';stubPanel.hidden=true;stubPanel.style.cssText='border-left:3px solid #a76612;padding:6px 8px;margin:6px 0';stubSummary.id='nw-stub-followers-summary';stubFocus.id='nw-stub-followers-focus';stubFocus.type='button';stubFocus.textContent='Show on map';stubPanel.append(stubSummary,doc.createTextNode(' '),stubFocus);el('nw-live-feedback').after(stubPanel);let stubCache=null,shownStubFollowers=[];
 
  const blockedBanner=doc.createElement('section'),blockedText=doc.createElement('span'),blockedFocus=doc.createElement('button');blockedBanner.id='nw-blocked-banner';blockedBanner.setAttribute('role','alert');blockedBanner.hidden=true;blockedBanner.style.cssText='position:absolute;left:12px;top:12px;right:12px;z-index:4;padding:10px;background:#fff7e8;border:2px solid #a32620;border-radius:5px;max-width:680px';blockedFocus.type='button';blockedFocus.textContent='Show blockers';blockedFocus.addEventListener('click',()=>focusDiagnostic());blockedBanner.append(blockedText,doc.createTextNode(' '),blockedFocus);canvas.parentElement.append(blockedBanner);
@@ -346,7 +350,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const overlay=nwBuildDiagnosticOverlay(view,diagnosticError,review);
   diagnosticCache={view,error:diagnosticError,review,overlay};
   const panel=el('nw-diagnostic');panel.hidden=!overlay;blockedBanner.hidden=!overlay?.diagnostic;
-  if(overlay?.diagnostic){const issue=nwDiagnosticIssues(overlay)[0];blockedText.textContent='Move blocked · city unchanged. '+issue.title+'. '+issue.fix;blockedFocus.disabled=!overlay.bounds;}
+  if(overlay?.diagnostic){const issue=nwDiagnosticIssues(overlay)[0];blockedText.textContent=(overlay.diagnostic.message.includes('widened road corridor')?'Width change':'Move')+' blocked · city unchanged. '+issue.title+'. '+issue.fix;blockedFocus.disabled=!overlay.bounds;}
   if(overlay){
    const d=overlay.diagnostic;
    panel.dataset.code=d?.code||'REVIEW_RETIREMENT';
@@ -533,7 +537,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  function paint(){
   syncWaterControls();
-  try{if(presentedConnectivity!==review){const panel=el('nw-connectivity-review'),message=nwEditorConnectivityText(review);panel.textContent=message;panel.hidden=!message;panel.dataset.loss=String(!!review?.connectivity?.authorizedLossIds?.length);presentedConnectivity=review;}paintScene();}catch(error){if(presenting)throw error;integration.reportFault(error,{stage:'render'});}
+  try{if(presentedConnectivity!==review){
+   const notice=nwRoadReviewMessage(review?.roadContact);
+   roadNotice.textContent=notice;roadNotice.hidden=!notice;
+   const panel=el('nw-connectivity-review'),message=nwEditorConnectivityText(review);panel.textContent=message;panel.hidden=!message;panel.dataset.loss=String(!!review?.connectivity?.authorizedLossIds?.length);presentedConnectivity=review;}paintScene();}catch(error){if(presenting)throw error;integration.reportFault(error,{stage:'render'});}
  }
  function layerPlan(plan){
   if(!hiddenLayers.size)return plan;

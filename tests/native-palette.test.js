@@ -551,3 +551,28 @@ test('RS-05 mixed sources test illustrated building obstacles with their own pla
  s.algorithm='grid-jitter-2';other.algorithm='grid-jitter-1';assert(!present());
  scatter.sources.pop();assert(!present());
 });
+
+test('RS-06 current Creator handbook and API examples match structural and visual limits',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const {NW_LIMITS,NW_IMAGE_LIMITS}=await import('../src/native/engine/world-structure.js');
+ const {NW_CANVAS_LIMITS}=await import('../src/native/engine/world-canvas.js');
+ const {NW_PUBLIC_API_VERSION}=await import('../src/native/version.js');
+ const {nwCreatorHandbookText}=await import('../src/native/preview-creator-handbook.js');
+ const read=name=>readFile(new URL('../docs/api/'+NW_PUBLIC_API_VERSION+'/'+name,import.meta.url),'utf8');
+ const {limits}=JSON.parse(await read('manifest.json')),guide=await read('reference.md'),book=nwCreatorHandbookText();
+ for(const key of ['entities','relations'])assert.equal(limits[key],NW_LIMITS[key]);
+ for(const key of ['archiveBytes','historyBytes','historyEntries','reviewWork','applyWork','relations'])assert.equal(limits[key],NW_CANVAS_LIMITS[key]);
+ assert.equal(limits.entities,NW_CANVAS_LIMITS.combinedRecords);
+ for(const text of [book,guide]){
+  for(const n of [limits.entities,limits.relations,limits.reviewWork,limits.applyWork])assert(text.includes(n.toLocaleString('en-US')),String(n));
+  assert.doesNotMatch(text,/4,?608/);
+ }
+ const table=guide.split('## Resource ceilings\n')[1].split('\n\n').find(block=>block.trim().startsWith('- '));
+ const entries=[...table.matchAll(/^- `(\w+)`: ([\d,]+)/gm)].map(([,k,v])=>[k,Number(v.replaceAll(',',''))]);
+ const expected=Object.entries(limits).filter(([,v])=>typeof v==='number');
+ assert.equal(entries.length,expected.length);assert.deepEqual(Object.fromEntries(entries),Object.fromEntries(expected));
+ assert(book.includes('API '+NW_PUBLIC_API_VERSION));
+ for(const n of [NW_IMAGE_LIMITS.pixels,NW_IMAGE_LIMITS.worldPixels])assert(book.includes(n.toLocaleString('en-US')));
+ assert(book.includes(NW_IMAGE_LIMITS.dimension+' px'));assert(book.includes(NW_IMAGE_LIMITS.inputBytes/1048576+' MiB'));
+ for(const op of ['replicate','group-retire'])assert(guide.split('\n').find(line=>line.startsWith('| `'+op+'`')).includes(limits.entities.toLocaleString('en-US')));
+});
