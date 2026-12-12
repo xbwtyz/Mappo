@@ -55,7 +55,8 @@ export function nwCreateRecoverySlot(storage){
   }else if(key!==NW_CHECKPOINT_KEY)throw Error('Invalid alternate checkpoint');
   const bytes=encoder.encode(text);
   if(bytes.length>NW_CHECKPOINT_LIMIT)throw Error('Recovery checkpoint exceeds local limit');
-  nwDecodeNativeDocument(bytes);return {key,generation,bytes};
+  const {document}=nwDecodeNativeDocument(bytes);
+  return {key,generation,bytes,name:document.project.world.name,text};
  }
  function inventory(store){
   const valid=[];let present=0,damaged=0;
@@ -79,6 +80,12 @@ export function nwCreateRecoverySlot(storage){
  }
  return Object.freeze({
   present(){const store=storage();return NW_CHECKPOINT_KEYS.some(key=>store.getItem(key)!==null);},
+  // Detached and validated. The exact payload identifies a generation even
+  // after a clear or a different tab reuses the same generation number.
+  checkpoints(){
+   const {valid,present,damaged}=inventory(storage());
+   return {present,damaged,rows:valid.map(({generation,name,text})=>({generation,name,text}))};
+  },
   inspect(){const {valid,present,damaged}=inventory(storage());return {present,valid:valid.length,damaged};},
   write(bytes){
    if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>NW_CHECKPOINT_LIMIT)throw Error('Recovery checkpoint exceeds local limit');
@@ -90,7 +97,9 @@ export function nwCreateRecoverySlot(storage){
    const key=latest?NW_CHECKPOINT_KEYS.find(k=>k!==latest.key):NW_CHECKPOINT_KEY;
    // The only publication write. If it throws, both prior records remain
    // unchanged under the Storage API's atomic failure semantics.
-   store.setItem(key,NW_CHECKPOINT_PREFIX+generation+'\n'+text);
+   const raw=NW_CHECKPOINT_PREFIX+generation+'\n'+text;
+   store.setItem(key,raw);
+   if(store.getItem(key)!==raw)throw Error('Recovery verification failed');
    return {generation,valid:latest?2:1};
   },
   read(){return readInfo()?.bytes??null;},

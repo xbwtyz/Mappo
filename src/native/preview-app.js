@@ -28,7 +28,7 @@ import {nwPlacementAngle,nwBuildingPlacementPose,nwPosePoint,nwPoseBasis} from '
 import {NW_SURVEY_LIMIT,nwSurveyMeasure,nwSurveySelection,nwSurveyText,nwDrawSurvey} from './preview-survey.js';
 import {NW_ADMIN_LAYERS,nwAdminLayerPlan,nwAdminFilter,nwAdminBulk,nwAdminRelated,nwAdminFocus,nwCreateSavedGroups} from './preview-administration.js';
 import { nwSnapInventory,nwSnapAnchor,nwSnapMovingAnchor,nwSnapDisplacement,nwDrawSnap,nwAngularReference,nwAngularSnap,nwWeldSnapInventory,nwWeldSnap } from './preview-snap.js';
-import { nwCreateRecoverySlot } from './preview-intelligence.js';
+import { nwCreateRecoverySlot,NW_CHECKPOINT_KEY,NW_CHECKPOINT_ALTERNATE_KEY } from './preview-intelligence.js';
 import {NW_PREF_KEYS,NW_PREF_FIELDS,nwPreferenceDefaults,nwValidatePreferences,nwPreferenceDirection,nwPreferenceLabel,nwLoadPreferences,nwSavePreferences} from './preview-preferences.js';
 import { nwFinishAccepted,nwObserveFailure } from './preview-failure.js';
 import { nwVertexGuide,nwVertexPick,nwVertexInsertionHit,nwVertexMovementPoints,nwVertexVisual,nwDrawVertexGuide,nwBoundarySide,nwPhysicalBoundarySide,nwExteriorGripLayout,nwBoundaryDisplacement,nwBoundaryIntent,nwBoundaryCorner,nwCornerIntent,nwCornerVisual } from './preview-vertices.js';
@@ -195,7 +195,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
 
  const blockedBanner=doc.createElement('section'),blockedText=doc.createElement('span'),blockedFocus=doc.createElement('button');blockedBanner.id='nw-blocked-banner';blockedBanner.setAttribute('role','alert');blockedBanner.hidden=true;blockedBanner.style.cssText='position:absolute;left:12px;top:12px;right:12px;z-index:4;padding:10px;background:#fff7e8;border:2px solid #a32620;border-radius:5px;max-width:680px';blockedFocus.type='button';blockedFocus.textContent='Show blockers';blockedFocus.addEventListener('click',()=>focusDiagnostic());blockedBanner.append(blockedText,doc.createTextNode(' '),blockedFocus);canvas.parentElement.append(blockedBanner);
  function clearDiagnostic(){blockedBanner.hidden=true;diagnosticError=null;diagnosticCache=null;const panel=el('nw-diagnostic');panel.hidden=true;delete panel.dataset.code;el('nw-failed-request').value='';el('nw-failed-request-panel').hidden=true;}
- let presenting=false,recoveryTimer=null,recoveryEnabled=false,restoringRecovery=false;
+ let presenting=false,recoveryEnabled=false,restoringRecovery=false;
  const recovery=nwCreateRecoverySlot(()=>win.localStorage);
  const preferenceStorage=()=>win.localStorage,loadedPreferences=nwLoadPreferences(preferenceStorage);
  let editorPreferences=loadedPreferences.value;
@@ -222,20 +222,100 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-pref-save').addEventListener('click',()=>updatePreferences(false));
  el('nw-pref-reset').addEventListener('click',()=>updatePreferences(true));
  syncPreferences();preferenceStatus(loadedPreferences.message||'Defaults active; save changes explicitly');
- function recoveryStatus(message){el('nw-recovery-status').textContent=message;}
+ // Recovery describes accepted revisions only. No time or revision is stored
+ // in either archive format. Keep those facts only for exact matches in this tab.
+ let queued=null,inventory=null,knownRows=[],protectedRow=null,storageIssue='',lastFailure='',notice='';
+ const recoveryPanel=el('nw-recovery-status');
+ recoveryPanel.setAttribute('role','status');
+ recoveryPanel.style.cssText='white-space:pre-line;overflow-wrap:anywhere';
+ const backupWarning=doc.createElement('div'),backupText=doc.createElement('span'),backupSave=doc.createElement('button');
+ backupWarning.id='nw-recovery-warning';backupWarning.setAttribute('role','alert');backupWarning.hidden=true;
+ backupWarning.style.cssText='flex-basis:100%;color:#762912;overflow-wrap:anywhere';
+ backupSave.type='button';backupSave.textContent='Save current city';
+ // Editing panels let the normal Save command pass their outside-click guards.
+ win.addEventListener('click',event=>{
+  if(event.target!==backupSave||backupWarning.hidden)return;
+  event.stopPropagation();el('nw-save').click();
+ },true);
+ backupWarning.append(backupText,doc.createTextNode(' '),backupSave);
+ el('nw-save').closest('header').append(backupWarning);
+ function describeCheckpoint(row){
+  return '“'+row.name+'” · generation '+row.generation+' · revision '+(row.revision??'unknown')+' · '+(row.time?'saved '+row.time:'time unknown');
+ }
+ function recoveryStatus(message=notice){
+  notice=message;
+  const view=host.view(),rows=inventory?.rows??[],[latest,previous]=rows;
+  const protectedNow=protectedRow&&rows.includes(protectedRow);
+  const active=view?'“'+view.document.project.world.name+'” · revision '+view.revision:'Current city';
+  const lines=[recoveryEnabled?'Automatic checkpoints on':'Automatic checkpoints off',
+   active+(protectedNow?' protected by generation '+protectedRow.generation:storageIssue?' · protection unknown':' · not protected')];
+  if(queued)lines.push('Queued revision '+queued.revision+(queued.paused?' · paused during restore':''));
+  if(storageIssue){
+   lines.push(storageIssue);
+   if(knownRows.length)lines.push('Last verified here (currently unconfirmed) '+describeCheckpoint(knownRows[0]));
+  }
+  else{
+   lines.push(latest?'Latest recoverable city '+describeCheckpoint(latest):'No recoverable city');
+   if(previous)lines.push('Previous '+describeCheckpoint(previous));
+   if(inventory.damaged)lines.push(inventory.damaged+' unreadable checkpoint(s)');
+  }
+  if(lastFailure)lines.push(lastFailure);
+  if(message)lines.push(message);
+  recoveryPanel.textContent=lines.join('\n');
+  const warning=lastFailure||(recoveryEnabled&&(storageIssue||(inventory?.damaged?'Unreadable checkpoint detected.':'')));
+  backupWarning.hidden=!warning||!!protectedNow;
+  backupText.textContent=backupWarning.hidden?'':warning+' '+(storageIssue?'Recovery cannot be verified.':latest?'Last recoverable city is “'+latest.name+'”.':'No recoverable city.')+' Pending edits are excluded.';
+ }
  function syncRecovery(){
   try{
-   const state=recovery.inspect();el('nw-recovery-restore').disabled=!state.present;el('nw-recovery-previous').disabled=state.valid<2;el('nw-recovery-clear').disabled=!state.present;
-   return state;
-  }catch{for(const id of ['nw-recovery-restore','nw-recovery-previous','nw-recovery-clear'])el(id).disabled=true;recoveryStatus('Local storage unavailable or ambiguous checkpoints');return null;}
+   const state=recovery.checkpoints();
+   state.rows=state.rows.map(row=>knownRows.find(old=>old.generation===row.generation&&old.text===row.text)??row);
+   inventory=state;knownRows=state.rows;storageIssue='';
+  }catch(error){
+   inventory=null;
+   storageIssue=error.message==='Ambiguous recovery generations'?'Conflicting checkpoint generations.':'Local storage unavailable.';
+  }
+  if(!inventory?.rows.includes(protectedRow))protectedRow=null;
+  el('nw-recovery-restore').disabled=!inventory?.present;
+  el('nw-recovery-previous').disabled=!inventory||inventory.rows.length<2;
+  el('nw-recovery-clear').disabled=!inventory?.present;
+  recoveryStatus();
+  return inventory;
  }
- function flushRecovery(){
-  if(recoveryTimer!==null){win.clearTimeout(recoveryTimer);recoveryTimer=null;}
-  if(!recoveryEnabled||!host.view())return;
-  try{const saved=recovery.write(new TextEncoder().encode(integration.api.world.exportArchive()));syncRecovery();recoveryStatus('Local checkpoint saved · revision '+host.view().revision+' · '+saved.valid+' valid generation(s)');}
-  catch(error){syncRecovery();recoveryStatus('Checkpoint not saved; earlier valid checkpoints retained if available');integration.recordObservation('checkpoint',error);}
+ function cancelRecovery(){
+  if(queued)win.clearTimeout(queued.timer);
+  queued=null;
  }
- function scheduleRecovery(){if(!recoveryEnabled||restoringRecovery)return;if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=win.setTimeout(flushRecovery,750);}
+ function flushRecovery(task){
+  if(!task||task!==queued||task.paused)return;
+  cancelRecovery();
+  if(!recoveryEnabled||restoringRecovery)return;
+  const view=host.view();
+  if(view.session!==task.session||view.revision!==task.revision){scheduleRecovery();return;}
+  try{
+   const text=integration.api.world.exportArchive();
+   const saved=recovery.write(new TextEncoder().encode(text));
+   const latest=syncRecovery()?.rows[0];
+   if(!latest||latest.generation!==saved.generation||latest.text!==text)throw Error('Recovery verification failed');
+   latest.revision=view.revision;latest.time=new Date().toISOString();
+   protectedRow=latest;lastFailure='';
+   recoveryStatus('Local checkpoint saved');
+  }catch(error){
+   syncRecovery();
+   const reason=error.message==='Recovery checkpoint exceeds local limit'?'Exceeds the 1 MiB local recovery limit.':
+    error.name==='QuotaExceededError'?'Local storage is full.':storageIssue||'Could not write and verify the checkpoint.';
+   lastFailure='Checkpoint failed for “'+view.document.project.world.name+'” · revision '+view.revision+'. '+reason;
+   recoveryStatus('');integration.recordObservation('checkpoint',error);
+  }
+ }
+ function scheduleRecovery(message=''){
+  cancelRecovery();protectedRow=null;
+  if(recoveryEnabled&&!restoringRecovery){
+   const {session,revision}=host.view(),task={session,revision};
+   queued=task;task.timer=win.setTimeout(()=>flushRecovery(task),750);
+  }
+  recoveryStatus(message);
+ }
  function downloadBytes(bytes,name,type){const url=URL.createObjectURL(new Blob([bytes],{type})),a=doc.createElement('a');a.href=url;a.download=name;a.click();win.setTimeout(()=>URL.revokeObjectURL(url),1000);}
  function showRuntimeFault(error,fault){
   const prefix=fault.committed?'World accepted at revision '+fault.revision+' · '+fault.stage+' fault: ':'Application fault: ';
@@ -2362,14 +2442,18 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-journal-clear').addEventListener('click',()=>{integration.api.edit.clearDiagnosticJournal();el('nw-report-preview').textContent='Journal cleared';});
  el('nw-report-download').addEventListener('click',()=>{try{const include=el('nw-report-world').checked,archive=include?JSON.parse(integration.api.world.exportArchive()):undefined;const report=integration.bugReport(archive);downloadBytes(JSON.stringify(report,null,2),'mappo-bug-report.json','application/json');}catch(error){reportError(error);}});
  el('nw-recovery-enable').addEventListener('change',()=>{
-  recoveryEnabled=el('nw-recovery-enable').checked;if(!recoveryEnabled){if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=null;recoveryStatus('Automatic checkpoints off');return;}
-  const state=syncRecovery();if(!state)return;if(state.present)recoveryStatus('Existing checkpoints retained until next accepted edit · '+state.valid+' valid · '+state.damaged+' unreadable; restore or clear first if needed');else scheduleRecovery();
+  recoveryEnabled=el('nw-recovery-enable').checked;
+  cancelRecovery();
+  const state=syncRecovery();
+  if(!recoveryEnabled||!state){recoveryStatus('');return;}
+  if(state.present)recoveryStatus('Existing checkpoints retained until next accepted edit');
+  else scheduleRecovery();
  });
  function restoreRecovery(previous){
   if(!el('nw-recovery-consent').checked){recoveryStatus('Confirm replacing the current world first');return;}
   if(review||gesture||roadDraft||landDraft||insertionDraft||stampDraft){blocked();return;}
   const current=beginReplacement();
-  const refuse=error=>{recoveryStatus('Recovery refused; current city retained');reportError(error);};
+  const refuse=error=>{syncRecovery();recoveryStatus('Recovery refused; current city retained');reportError(error);};
   try{
    const chosen=recovery.readInfo(previous);if(!chosen)throw Error('No recovery checkpoint');
    const text=archiveText(chosen.bytes);
@@ -2378,17 +2462,43 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     if(!el('nw-recovery-consent').checked||!latest||latest.generation!==chosen.generation||
        latest.source!==chosen.source||archiveText(latest.bytes)!==text)throw Error('Checkpoint changed. Choose it again.');
     restoringRecovery=true;try{integration.api.world.importArchive({text,replace:true});}finally{restoringRecovery=false;}
-    if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=null;
-    el('nw-recovery-consent').checked=false;syncRecovery();
+    cancelRecovery();
+    el('nw-recovery-consent').checked=false;
+    protectedRow=syncRecovery()?.rows.find(row=>row.generation===chosen.generation&&row.text===text)??null;
     if(el('nw-status').textContent==='Native archive opened')status('Local recovery checkpoint restored');
     recoveryStatus(chosen.source==='fallback'?'Recovered surviving checkpoint · other generation unreadable':chosen.source==='previous'?'Previous checkpoint restored':'Latest checkpoint restored');
    },chosen.bytes,refuse);
+   // A write during the confirmation could evict the selected previous
+   // generation. Resume only if the user stays on this same revision.
+   if(prompt.open&&queued){
+    win.clearTimeout(queued.timer);queued.paused=true;recoveryStatus();
+   }
   }catch(error){refuse(error);}
  }
+ prompt.addEventListener('close',()=>{
+  if(!prompt.open&&queued?.paused)scheduleRecovery(notice);
+ });
  el('nw-recovery-restore').addEventListener('click',()=>restoreRecovery(false));
  el('nw-recovery-previous').addEventListener('click',()=>restoreRecovery(true));
- el('nw-recovery-clear').addEventListener('click',()=>{try{if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=null;recoveryEnabled=false;el('nw-recovery-enable').checked=false;el('nw-recovery-consent').checked=false;recovery.clear();syncRecovery();recoveryStatus('Local checkpoints cleared');}catch(error){syncRecovery();recoveryStatus('Checkpoint clear incomplete; automatic checkpoints off');reportError(error);}});
- win.addEventListener('pagehide',()=>{if(recoveryTimer!==null)flushRecovery();});
+ el('nw-recovery-clear').addEventListener('click',()=>{
+  cancelRecovery();recoveryEnabled=false;el('nw-recovery-enable').checked=false;el('nw-recovery-consent').checked=false;
+  try{
+   recovery.clear();lastFailure='';syncRecovery();recoveryStatus('Local checkpoints cleared');
+  }catch(error){syncRecovery();recoveryStatus('Checkpoint clear incomplete');reportError(error);}
+ });
+ win.addEventListener('pagehide',()=>flushRecovery(queued));
+ // Firefox can restore checkbox state across reloads. A new page must
+ // never inherit opt-in or replacement consent from a previous session.
+ for(const id of ['nw-recovery-enable','nw-recovery-consent'])el(id).setAttribute('autocomplete','off');
+ win.addEventListener('pageshow',event=>{
+  el('nw-recovery-enable').checked=recoveryEnabled;el('nw-recovery-consent').checked=false;
+  if(event.persisted){notice='';syncRecovery();}
+ });
+ win.addEventListener('storage',event=>{
+  if(event.key===null||event.key===NW_CHECKPOINT_KEY||event.key===NW_CHECKPOINT_ALTERNATE_KEY){
+   notice='';syncRecovery();
+  }
+ });
  syncRecovery();
  el('nw-save').addEventListener('click',saveCopy);
  function saveCopy(){

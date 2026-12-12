@@ -1,12 +1,12 @@
 # Royal Stewardship | Implementation guides
 
-**Ratified 2026-12-11.** The owner approved the balanced contract, S01–S10, O1–O8 and campaign sequence. Only [RS-01](RS-01-protect-world-replacement.md) is authorized for implementation, a push to the existing PR branch and CI after the prior run finishes. Each later batch requires separate approval.
+**Ratified 2026-12-11.** The owner approved the balanced contract, S01–S10, O1–O8 and campaign sequence. Following [RS-01](RS-01-protect-world-replacement.md), the owner authorized [RS-02](RS-02-recovery-status.md) for implementation, publication on the existing PR branch and CI. See the [RS-02 record](../../../development/reports/royal-stewardship-rs02.md). Each later batch requires separate approval.
 
 Use the guide for the authorized batch. The entry points are places to inspect, not a list of files that must change. Prefer the smallest change that passes all of the named controls. Keep every unrelated feature and prior approval intact.
 
 ## Start here
 
-1. Verify [PR #165](https://github.com/xbwtyz/Mappo/pull/165), its current SHA, the checked-out branch and the last applicable complete qualification. Read [AGENTS.md](../../../../AGENTS.md), [development rules](../../../contributing/development-rules.md), [coverage charter](../../../contributing/native-coverage-charter.md) and the current campaign checkpoint. A fast documentation push cannot qualify an executable.
+1. Verify [PR #165](https://github.com/Onyxiadust/Mappo/pull/165), its current SHA, the checked-out branch and the last applicable complete qualification. Read [AGENTS.md](../../../../AGENTS.md), [development rules](../../../contributing/development-rules.md), [coverage charter](../../../contributing/native-coverage-charter.md) and the current campaign checkpoint. A fast documentation push cannot qualify an executable.
 2. The independent audit examined `48a3f1939fb78e4855a3af012ad06d71d775c685`, API 0.70.0. These guides also inspect `f66633a87688cd44118b290007eebb845482a6e6`, API 0.71.0 with [RCV-09B4](../royal-canvas-rcv09b4.md). Its theme2 feature accepts empty scatter sources. Painting happens later. Reproduce each finding on the actual entry head. If already fixed, keep a regression witness and avoid a second fix.
 3. Follow I, II, III, IV and V in order. RS-07 planning can overlap I and II. Measure RS-08 after their integration. Compare RS-09 through RS-11 against that frozen baseline. Integrate them before structural changes. Reserve RS-14 for the combined candidate. F01 and F02 are deferred proposals outside the numbered sequence.
 4. Before implementation, record the authorized scope, baseline, tests, risks, rollback and permission for remote actions. An owner approval for documents does not authorize changes to runtime behavior, contracts, CI or limits.
@@ -16,7 +16,7 @@ Use the guide for the authorized batch. The entry points are places to inspect, 
 | Guide | User outcome | Entry condition | Audit IDs |
 |---|---|---|---|
 | [RS-01](RS-01-protect-world-replacement.md) | Protect a city before replacing it | First batch. Confirm O1 and O3. | D1, E2 |
-| [RS-02](RS-02-recovery-status.md) | Show which city recovery can restore | RS-01 replacement policy agreed. Confirm O2. | D2 |
+| [RS-02](RS-02-recovery-status.md) | Show which city recovery can restore | RS-01 replacement policy agreed. O2 ratified. | D2 |
 | [RS-03](RS-03-retain-drafts.md) | Retain scatter drawings when the city changes | RS-01 decision model defined. Preserve RCV-09B4. | E1, E2 |
 | [RS-04](RS-04-archive-domains.md) | Match archive declarations to actual city contents | Preservation policy from RS-01 and O4. | D3 |
 | [RS-05](RS-05-warped-artwork.md) | Keep warped stamps visible and out of exclusions | O4 and a preserved set of existing scatter saves. | R1 |

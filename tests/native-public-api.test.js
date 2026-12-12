@@ -793,3 +793,39 @@ test('Royal Archives: representative actual response shapes match the manifest',
  assert.throws(()=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id)),error=>{shape('Diagnostic',error.diagnostic);return error.diagnostic.code==='STALE_REVIEW';});
  shape('Receipt',api.edit.undo());shape('Receipt',api.edit.redo());
 });
+
+test('RS-02 checks UTF-8 payload boundaries and refuses ambiguous or unverified local recovery',()=>{
+ const {host}=fixture(),archive=JSON.parse(new TextDecoder().decode(host.save()));
+ archive.project.world.name='港湾 · Île';
+ const encoded=new TextEncoder().encode(JSON.stringify(archive));
+ const store=new Map(),keys=[NW_CHECKPOINT_KEY,NW_CHECKPOINT_ALTERNATE_KEY];
+ let writes=0;
+ const storage={getItem:key=>store.get(key)??null,setItem:(key,value)=>{writes++;store.set(key,value);}};
+ const slot=nwCreateRecoverySlot(()=>storage);
+ assert.equal(NW_CHECKPOINT_LIMIT,1048576);
+ for(const size of [1048575,1048576,1048577]){
+  const bytes=new Uint8Array(size).fill(32);bytes.set(encoded);
+  assert.equal(nwDecodeNativeDocument(bytes).document.project.world.name,archive.project.world.name);
+  if(size<=NW_CHECKPOINT_LIMIT){
+   const {generation}=slot.write(bytes);
+   assert.equal(generation,size-1048574);
+   assert.equal(store.get(keys[generation-1]),'mappo-recovery-v2:'+generation+'\n'+new TextDecoder().decode(bytes));
+   assert.deepEqual(slot.read(),bytes);
+   if(generation===1)assert.throws(()=>slot.readInfo(true),/No previous/);
+  }else{
+   const before=[...store];
+   assert.throws(()=>slot.write(bytes),/exceeds local limit/);assert.deepEqual([...store],before);
+  }
+ }
+ const before=[...store],get=storage.getItem;
+ storage.getItem=k=>{if(k===keys[1])throw Error('denied');return get(k);};
+ assert.throws(()=>slot.write(encoded),/denied/);assert.equal(writes,2);assert.deepEqual([...store],before);
+ storage.getItem=get;
+ store.set(keys[0],get(keys[1]));assert.throws(()=>slot.read(),/Ambiguous/);
+ assert.throws(()=>slot.write(encoded),/Ambiguous/);assert.equal(writes,2);
+ store.set(...before[0]);
+ storage.setItem=()=>{};assert.throws(()=>slot.write(encoded),/verification/);
+ assert.deepEqual([...store],before);
+ store.set(keys[1],'mappo-recovery-v2:02\n'+JSON.stringify(archive));
+ assert.equal(slot.readInfo().source,'fallback');assert.equal(slot.readInfo().generation,1);
+});

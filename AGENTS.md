@@ -1,3 +1,7 @@
+## Royal Stewardship RS-02 — owner approval 2026-12-11
+
+The owner resumed Stewardship for [RS-02](docs/development/reports/royal-stewardship-rs02.md) after the green RE-08 rerun at e49e70b. Keep local recovery opt-in, both existing generations and the 1 MiB payload limit. Verify full qualification on the published PR #165 commit. Royal Express is paused. RS-03, merge and release require separate approval.
+
 ## Royal Express II RE-08 — owner approval 2026-12-11
 
 Run the [paired Scout trial](docs/development/reports/royal-express-re08.md). Keep 16 logical Node shards and independent reports in eight jobs, plus 23 browser jobs. Preserve every test, engine, deadline and aggregate requirement. Grand stays separate. Measure normal qualifications before accepting performance results. Later changes, merge and release require separate approval.

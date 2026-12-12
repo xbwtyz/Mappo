@@ -179,6 +179,9 @@ for(const engine of [chromium,firefox]){
    await page.waitForFunction(()=>document.getElementById('nw-recovery-status').textContent.includes('checkpoint saved'));
    const old=await slots();assert(old[0]&&!old[1]);
    const vaultBase=await snapshot(),vaultParcel=vaultBase.project.world.entities.find(e=>e.kind==='parcel');
+   const vaultStatus=()=>get('nw-recovery-status').textContent();
+   assert.match(await vaultStatus(),/protected by generation 1/);
+   assert((await vaultStatus()).includes('Latest recoverable city “'+vaultBase.project.world.name+'”'));
    const move={operation:'translate',targetId:vaultParcel.id,dx:1,dy:0};
    const vp=await page.evaluate(q=>window.Mappo.edit.preview(q),move);assert.deepEqual(await slots(),old);assert.deepEqual(await snapshot(),vaultBase);
    await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),vp);
@@ -186,6 +189,8 @@ for(const engine of [chromium,firefox]){
    await page.evaluate(q=>window.Mappo.edit.preview(q),move);
    await page.waitForFunction(keys=>keys.every(k=>localStorage.getItem(k)),vaultKeys);
    const two=await slots();assert.equal(two[0],old[0]);assert(two[1].startsWith('mappo-recovery-v2:2\n'));
+   assert.match(await vaultStatus(),/protected by generation 2/);
+   assert.match(await vaultStatus(),/Previous .*generation 1/);
    const savedAccepted=JSON.parse(two[1].slice(two[1].indexOf('\n')+1));
    assert.deepEqual(nwCanonicalWorldBytes(savedAccepted.project),nwCanonicalWorldBytes(accepted.project));assert.deepEqual(await snapshot(),accepted);
    await get('nw-cancel').click();
@@ -197,9 +202,13 @@ for(const engine of [chromium,firefox]){
    await page.evaluate(k=>localStorage.setItem(k,'corrupt newest'),vaultKeys[1]);
    await get('nw-recovery-consent').check();await clickReplacingCity(get('nw-recovery-restore'));
    assert.match(await get('nw-recovery-status').textContent(),/surviving checkpoint/);assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(vaultBase.project));
+   assert.match(await vaultStatus(),/protected by generation 1/);
+   assert.match(await vaultStatus(),/1 unreadable checkpoint/);
    const survivor=await snapshot();await page.evaluate(k=>localStorage.setItem(k,'corrupt previous'),vaultKeys[0]);
    await get('nw-recovery-consent').check();await clickReplacingCity(get('nw-recovery-restore'));
    assert.match(await get('nw-recovery-status').textContent(),/Recovery refused/);assert.deepEqual(await snapshot(),survivor);
+   assert.match(await vaultStatus(),/No recoverable city/);
+   assert.doesNotMatch(await vaultStatus(),/protected by generation/);
    await get('nw-recovery-clear').click();assert.deepEqual(await slots(),[null,null]);assert(!(await get('nw-recovery-enable').isChecked()));
    await openReplacingCity(get('nw-open'),{name:'rp2-portable-backup.mappo.json',mimeType:'application/json',buffer:saved});
    await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');

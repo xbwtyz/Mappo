@@ -1,7 +1,7 @@
 # RS-02 | Show which city recovery can restore
 
-**I. The Keeper’s Promise** · Implementation proposal, no authority to start
-**Entry** — RS-01 replacement policy agreed. Confirm O2.
+**I. The Keeper’s Promise** · Implementation authorized 2026-12-11 · [Evidence](../../../development/reports/royal-stewardship-rs02.md)
+**Entry** — RS-01 replacement policy agreed. O2 ratified.
 **Findings** — D2
 **Qualification scenes** — Q02 Q03 Q11
 
