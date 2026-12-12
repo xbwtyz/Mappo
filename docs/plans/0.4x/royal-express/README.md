@@ -26,3 +26,5 @@ Measure the current schedule before changing assignments. Test the timer with de
 [RE-04 overhead measurements, verifier concurrency and rollback](../../../development/reports/royal-express-re04.md)
 
 [RE-05 focused local testing by risk and hosted handoff](../../../development/reports/royal-express-re05.md)
+
+[RE-06 hosted turnaround, runner time, coverage and failure analysis](../../../development/reports/royal-express-re06.md)

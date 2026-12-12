@@ -1,3 +1,7 @@
+## Royal Express RE-06 — owner approval 2026-12-11
+
+Read [the qualification comparison and evidence](docs/development/reports/royal-express-re06.md). Use ordinary completed batches for measurements. Preserve the focused local testing guide, full hosted gate and all failure evidence. Later work, merge and release remain separate decisions.
+
 ## Royal Express RE-05 — owner approval 2026-12-11
 
 Follow [the focused local testing guide](docs/development/reports/royal-express-re05.md) for native changes. Keep direct reproductions, relevant large fixtures and exact planner checks for CI changes. Completed batches still require full hosted qualification. RE-06 and later work require separate approval.
