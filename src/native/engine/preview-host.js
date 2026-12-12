@@ -158,13 +158,13 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  // meters and index scopes. No preflight result is trusted by open().
  function decodeForOpen(bytes){
   const m=nwCreateStructureMeter();
-  return admissionProof(m,()=>nwDecodeNativeDocument(bytes,m)).document;
+  return admissionProof(m,()=>nwDecodeNativeDocument(bytes,m));
  }
  function projectBytes(project){
   const m=nwCreateStructureMeter();
   return admissionProof(m,()=>nwCanonicalWorldBytes(project,m));
  }
- function stage(document,extra,imported=false){
+ function stage(document,extra,imported=false,addedDomains){
   // All fallible validation, identity creation and render preparation precede publication.
   const ex=new Set(extra),w=document.project.world;
   ex.add(w.id.slice(2));ex.add(document.documentId.slice(2));
@@ -177,7 +177,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   if(imported)admissionProof(m,()=>nwValidateRelationships(detached.project,m));
   else nwValidateRelationships(detached.project,m);
   const plan=nwHostFreeze(nwRenderPlan(detached.project,m));
-  const next=Object.freeze({document:detached,plan,session,revision:revision+1});
+  const next=Object.freeze({document:detached,plan,session,revision:revision+1,...(addedDomains?{addedDomains}:{})});
   used=new Set([...used,...ex]);revision++;accepted=next;pending=null;undoStack=[];redoStack=[];compactHistoryBytes=0;jurisdiction=null;lastPreparationBase=null;preparationBudget=null;lastPreparationWork=null;
   resetIndex();lastIndexReview=null;lastIndexApply=null;facts=nextFacts;adoptionWork=m.snapshot().spent;maintenanceWork=0;lastReviewWork=null;lastApplyWork=null;lastHistoryWork=null;return accepted;
  }
@@ -578,7 +578,10 @@ if(editorQualifiedProfile){nwAttachFacts(m,preparationBudget.facts);preparationB
    const current=accepted.document.project;
    return current===prior||sameBytes(projectBytes(current),projectBytes(prior),nwCreateStructureMeter());
   },
-  open(bytes){return stage(decodeForOpen(bytes),[],true);},
+  open(bytes){
+   const {document,evidence}=decodeForOpen(bytes);
+   return stage(document,[],true,evidence.addedDomains);
+  },
   previewScatterConversion(request){
    pending=null;const m=editMeter(REVIEW_WORK);let success=false;try{nwScatterValidateRequest(request,true,m);if(!accepted||accepted.revision!==request.expectedRevision||!accepted.document.scatter)throw new NwDiagnosticError('STALE_REVIEW','Scatter revision changed');const base=accepted,definition=base.document.project.world.entities.find(e=>{m.spend();return e.id===request.definitionId;});if(definition?.kind!=='assetDefinition'||definition.payload.assetKind!=='decorative-building')throw new NwDiagnosticError('INVALID_INPUT','Choose an existing decorative stamp');const derived=nwEvaluateScatter(base.document.scatter,base.document.project,m,base.document.palette??null),instance=derived.instances.find(i=>i.id===request.instanceId&&i.sourceKey===request.sourceKey);if(!instance)throw new NwDiagnosticError('INVALID_INPUT','Scatter instance absent or suppressed');const after=nwPaletteParseText(JSON.stringify(base.document.scatter),m),source=after.sources.find(s=>s.key===request.sourceKey);source.suppressed.push(instance.id);nwValidateScatterState(after,base.document.project,m,base.document.palette??null);const intent={operation:'asset-instantiate',definitionId:request.definitionId,x:instance.x,y:instance.y,angleDegrees:instance.rotationDegrees,scale:instance.scale},conversion=nwHostFreeze({request:{...request},after,instance,debt:m.snapshot().spent});success=true;return prepare(intent,'land',false,false,conversion);
    }finally{if(!success)lastReviewWork=Object.freeze({success:false,limit:REVIEW_WORK,...m.snapshot()});}

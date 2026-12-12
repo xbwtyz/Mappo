@@ -1,5 +1,5 @@
 import {nwCreateEditorHost as nwCreateActiveEditorHost} from '../src/native/engine/preview-host.js';
-import {nwDecodeNativeDocument as nwDecodeActiveDocument} from '../src/native/engine/world-archive.js';
+import {nwDecodeNativeDocument as nwDecodeActiveDocument,nwEncodeNativeDocument as nwEncodeActiveDocument,NW_ARCHIVE_LIMITS} from '../src/native/engine/world-archive.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nwEmptyProject,nwCreateStructureMeter,NW_LIMITS} from '../src/native/engine/world-structure.js';
@@ -441,4 +441,94 @@ test('RW05 2K receipts reject missing actions smaller cities absent recovery fak
 test('RW05 shifted private history anchors preserve every byte with insertions deletions scattered changes collisions and owned buffers',async()=>{
  const {nwPackHistoryBytes,nwPackFluentHistoryBytes,nwUnpackHistoryBytes}=await import('../src/native/engine/world-history-bytes.js');let seed=31;const before=Uint8Array.from({length:262144},()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed>>>24;}),join=(...parts)=>{const out=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let k=0;for(const p of parts){out.set(p,k);k+=p.length;}return out;};let retained=[];
  for(const after of [join(before.subarray(0,4096),new Uint8Array([1,2,3,4,5]),before.subarray(4096)),join(before.subarray(0,8192),before.subarray(8211)),join(new Uint8Array([9]),before.subarray(0,32768),new Uint8Array([8,7]),before.subarray(32776)),new Uint8Array(before.length+17).fill(42)]){const source=before.slice(),target=after.slice(),reference=nwPackHistoryBytes(source,target,[],nwCreateStructureMeter()),packed=nwPackFluentHistoryBytes(source,target,retained,nwCreateStructureMeter());assert.deepEqual(nwUnpackHistoryBytes(packed,0,nwCreateStructureMeter()),before);assert.deepEqual(nwUnpackHistoryBytes(packed,1,nwCreateStructureMeter()),nwUnpackHistoryBytes(reference,1,nwCreateStructureMeter()));source.fill(0);target.fill(0);assert.deepEqual(nwUnpackHistoryBytes(packed,0,nwCreateStructureMeter()),before);assert.deepEqual(nwUnpackHistoryBytes(packed,1,nwCreateStructureMeter()),after);retained=[packed];}assert.throws(()=>nwPackFluentHistoryBytes(before,before,retained,nwCreateStructureMeter(1)),/exhausted/);
+});
+
+const rs04Bytes=d=>new TextEncoder().encode(JSON.stringify(d));
+function refuseDomains(d){
+ const unsupported=e=>e.diagnostic?.code==='UNSUPPORTED_CAPABILITY';
+ assert.throws(()=>nwDecodeActiveDocument(rs04Bytes(d)),unsupported);
+ assert.throws(()=>nwEncodeActiveDocument(d),unsupported);
+}
+test('RS-04 active reader and independent writer restore only the omitted water declaration',async()=>{
+ const {lakeVariants}=await import('../scripts/development/royal-stewardship-rs04-fixtures.mjs');
+ const {A,B,C}=lakeVariants(),raw=rs04Bytes(B),original=raw.slice();
+ assert.deepEqual(A.requiredDomains,['mappo.waters/1','mappo.palette-city/1','mappo.palette-updates/1']);
+ assert.equal(B.project.world.entities.at(-1).id,'e:00000000000000000000000000000002:909');
+ const decoded=nwDecodeActiveDocument(raw),canonical=nwEncodeActiveDocument(A);
+ assert.deepEqual(decoded.document,A);
+ assert.deepEqual(decoded.evidence.addedDomains,['mappo.waters/1']);
+ assert.deepEqual(nwEncodeActiveDocument(B),canonical);
+ assert.deepEqual(rs04Bytes(B),original);
+ assert.deepEqual(raw,original);
+ assert.equal(nwDecodeActiveDocument(canonical).evidence.addedDomains,undefined);
+ const h=nwCreateActiveEditorHost({now:()=>B.savedAt}),accepted=h.open(raw);
+ assert.deepEqual(accepted.addedDomains,['mappo.waters/1']);
+ assert.deepEqual(h.save(),canonical);
+ assert.equal(h.open(canonical).addedDomains,undefined);
+ const before=h.view();
+ for(const bad of [C,{...B,requiredDomains:[]},{...B,requiredDomains:['mappo.bridges/1',...B.requiredDomains]},
+  {...B,requiredDomains:B.requiredDomains.slice(0,1)},{...B,requiredDomains:B.requiredDomains.toReversed()}]){
+  refuseDomains(bad);
+  assert.throws(()=>h.open(rs04Bytes(bad)),/domain/);
+  assert.equal(h.view(),before);
+ }
+ const invalid=structuredClone(B);invalid.workspace.view.camera.zoom=0;
+ assert.throws(()=>h.open(rs04Bytes(invalid)));
+ assert.throws(()=>nwEncodeActiveDocument(invalid));
+ assert.equal(h.view(),before);
+ assert.deepEqual(h.save(),canonical);
+});
+test('RS-04 formats 1–8 preserve legal combinations and reject malformed dependency lists on both paths',async()=>{
+ const {envelopeCases}=await import('../scripts/development/royal-stewardship-rs04-fixtures.mjs');
+ const cases=envelopeCases();
+ assert.deepEqual(cases.map(d=>d.formatVersion),[1,2,3,4,5,6,7,8]);
+ for(const d of cases){
+  const expected=d.requiredDomains,raw=rs04Bytes(d);
+  const decoded=nwDecodeActiveDocument(raw);
+  assert.deepEqual(decoded.document.requiredDomains,expected);
+  assert.equal(decoded.evidence.addedDomains,undefined);
+  const canonical=nwEncodeActiveDocument(d);
+  assert.deepEqual(nwEncodeActiveDocument(decoded.document),canonical);
+  assert.deepEqual(nwDecodeActiveDocument(canonical).document.requiredDomains,expected);
+  const list=expected??[];
+  const extra=[...list];extra.splice(7,0,'mappo.image-warp/1');
+  for(const requiredDomains of [[],extra,[...list,'mappo.unknown/1']])refuseDomains({...d,requiredDomains});
+  if(d.formatVersion===1){
+   refuseDomains({...d,requiredDomains:['mappo.waters/1']});
+   const f=city();f.water();refuseDomains({...d,project:f.d.project});
+   continue;
+  }
+  const {requiredDomains,...missing}=d;refuseDomains(missing);
+  // A surplus minimum is compatible even when another feature determines the format.
+  const surplus=[...list];surplus.splice(4,0,'mappo.functional-assets/1');
+  const extraMinimum={...d,requiredDomains:surplus};
+  assert.deepEqual(nwDecodeActiveDocument(nwEncodeActiveDocument(extraMinimum)).document.requiredDomains,surplus);
+  for(const bad of [list.slice(1),list.slice(0,-1),[list[0],...list],[list[1],list[0],...list.slice(2)]]){
+   refuseDomains({...d,requiredDomains:bad});
+  }
+ }
+});
+test('RS-04 surplus minimum domains survive a round trip and removing the last lake updates Save and Undo',()=>{
+ const f=city(),h=nwCreateActiveEditorHost();
+ h.open(rs04Bytes(f.d));
+ assert.deepEqual(nwDecodeActiveDocument(h.save()).document.requiredDomains,['mappo.waters/1']);
+ const lake=f.water();h.open(rs04Bytes(f.d));
+ const r=h.previewLand({operation:'container-retire',targetId:lake.id});
+ h.applyMove(r,r.effects.map(e=>e.id));
+ const dry=nwDecodeActiveDocument(h.save()).document;
+ assert.equal(dry.formatVersion,1);assert(!Object.hasOwn(dry,'requiredDomains'));
+ h.undo();
+ const wet=nwDecodeActiveDocument(h.save()).document;
+ assert.deepEqual(wet.requiredDomains,['mappo.waters/1']);
+ assert.deepEqual(wet.project.world.entities,[lake]);
+ h.redo();assert.equal(nwDecodeActiveDocument(h.save()).document.formatVersion,1);
+});
+test('RS-04 exact and excessive input bytes retain the archive ceiling through normalization',async()=>{
+ const {lakeVariants}=await import('../scripts/development/royal-stewardship-rs04-fixtures.mjs');
+ const {A,B}=lakeVariants(),h=nwCreateActiveEditorHost({now:()=>A.savedAt});
+ const bytes=new Uint8Array(NW_ARCHIVE_LIMITS.bytes+1).fill(32);bytes.set(rs04Bytes(B));
+ const before=h.open(bytes.subarray(0,-1));
+ assert.deepEqual(before.document,A);
+ assert.throws(()=>h.open(bytes),/file byte limit/);
+ assert.equal(h.view(),before);assert.deepEqual(h.save(),nwEncodeActiveDocument(A));
 });

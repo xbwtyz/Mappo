@@ -1,3 +1,7 @@
+## Royal Stewardship RS-04 — owner approval 2026-12-11
+
+The owner approved [RS-04](docs/development/reports/royal-stewardship-rs04.md) on PR #165 after ae7cb4b passed 33/33. Preserve supported Schema 12 archives and report the missing water declaration on Open. Check full qualification against the published commit. RS-05, merge and release need separate approval. Royal Express remains paused.
+
 ## Royal Stewardship RS-03 — owner approval 2026-12-11
 
 The owner approved [RS-03](docs/development/reports/royal-stewardship-rs03.md) on PR #165 after b734daf passed 33/33. Preserve unfinished Visual detail work across reviews and same-city revisions. Check full qualification against the published commit. RS-04, merge and release need separate approval. Royal Express remains paused.

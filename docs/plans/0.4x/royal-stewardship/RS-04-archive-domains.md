@@ -1,6 +1,6 @@
 # RS-04 | Match archive declarations to actual city contents
 
-**II. The Honest Map** · Implementation proposal, no authority to start
+**II. The Honest Map** · [Approved 2026-12-11](../../../development/reports/royal-stewardship-rs04.md)
 **Entry** — Preservation policy from RS-01 and O4.
 **Findings** — D3
 **Qualification scenes** — Q02 Q05 Q11

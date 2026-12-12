@@ -1307,7 +1307,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function requestPublicOpen(bytes){
   if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
   const result=host.open(bytes);
-  return finishAccepted(result,'open',()=>{clearReview();show(result);status('Native archive opened');});
+  return finishAccepted(result,'open',()=>{clearReview();show(result);status(result.addedDomains?
+   'Native archive opened. Added '+result.addedDomains.join(', ')+' to the required domains in memory. Save a copy to keep this correction.':
+   'Native archive opened');});
  }
  function requestPublicGenerate(spec){
   if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');

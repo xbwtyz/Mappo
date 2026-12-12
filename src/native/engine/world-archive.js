@@ -83,9 +83,9 @@ function nwArchiveEnvelope(document,m){
  if((domains?.includes('mappo.palette-updates/1')===true)!==(paletteDomain&&nwHasPaletteUpdates(d.palette,m))){
   nwArchiveFail('local update resources require their matching portable domain','UNSUPPORTED_CAPABILITY');
  }
- let hasAppearance=false,hasBridge=false;for(const e of d.project.world.entities){m.spend();if(e.kind==='bridgeSpan'){hasBridge=true;if(Object.hasOwn(e.payload,'appearance'))hasAppearance=true;}}if(hasAppearance&&d.requiredDomains?.[2]!=='mappo.bridge-appearance/1')nwArchiveFail('bridge appearance requires supported format2 appearance domain','UNSUPPORTED_CAPABILITY');
+ let hasWater=false,hasAppearance=false,hasBridge=false;for(const e of d.project.world.entities){m.spend();if(e.kind==='waterBody')hasWater=true;if(e.kind==='bridgeSpan'){hasBridge=true;if(Object.hasOwn(e.payload,'appearance'))hasAppearance=true;}}if(hasAppearance&&d.requiredDomains?.[2]!=='mappo.bridge-appearance/1')nwArchiveFail('bridge appearance requires supported format2 appearance domain','UNSUPPORTED_CAPABILITY');
 
- if(d.formatVersion===1&&d.project.world.entities.some(e=>{m.spend();return e.kind==='waterBody'||e.kind==='bridgeSpan';}))nwArchiveFail('water or bridge requires portable format2','UNSUPPORTED_CAPABILITY');
+ if(d.formatVersion===1&&(hasWater||hasBridge))nwArchiveFail('water or bridge requires portable format2','UNSUPPORTED_CAPABILITY');
  if(hasBridge&&(d.formatVersion<2||d.requiredDomains?.[1]!=='mappo.bridges/1'))nwArchiveFail('bridge requires supported portable format2 bridge domain','UNSUPPORTED_CAPABILITY');
  if(d.project.world.entities.some(e=>{m.spend();return e.kind==='assetDefinition'||Object.hasOwn(e.payload,'assetDefinitionId');})&&(d.formatVersion<2||!domains.includes('mappo.assets/1')))nwArchiveFail('assets require supported portable format2 assets domain','UNSUPPORTED_CAPABILITY');
  if(d.project.world.entities.some(e=>{m.spend();return e.kind==='assetDefinition'&&e.payload.assetKind==='functional-building';})&&(d.formatVersion<2||!domains.includes('mappo.functional-assets/1')))nwArchiveFail('functional stamps require supported functional asset domain','UNSUPPORTED_CAPABILITY');
@@ -106,7 +106,14 @@ function nwArchiveEnvelope(document,m){
  const suffix=d.documentId.slice(2);
  if(d.project.world.id==='w:'+suffix||d.project.world.allocation.namespaces.some(n=>n.namespace===suffix))nwArchiveFail('document and world/allocator identity must be distinct');
  if(Object.hasOwn(d,'workspace'))nwArchiveWorkspace(d.workspace,m);
- return evidence;
+ // Older writers could omit water from an otherwise valid domain list.
+ // Only add it after validation so no malformed list or dependency is rescued.
+ if(hasWater&&!domains.includes(known[0])){
+  m.spend(1+domains.length);
+  const addedDomains=Object.freeze([known[0]]);
+  return {document:{...d,requiredDomains:[...addedDomains,...domains]},evidence:{...evidence,addedDomains}};
+ }
+ return {document:d,evidence};
 }
 // Strict scanner with per-token JSON string decoding. Duplicate keys are
 // detected on decoded names, before constructing the value at that key.
@@ -297,7 +304,7 @@ export function nwCheckCombinedPaletteArchive(document,physicalBytes,m){
  }
 }
 export function nwEncodeNativeDocument(document,m=nwCreateStructureMeter()){
- nwArchiveEnvelope(document,m);
+ document=nwArchiveEnvelope(document,m).document;
  if(document.artworkUpdates)document={...document,artworkUpdates:nwCanonicalArtworkUpdates(document.artworkUpdates,m,document.artwork??null)};
  if(document.presetUpdates)document={...document,presetUpdates:nwCanonicalPresetUpdates(document.presetUpdates,m)};
  if(document.canvas)document={...document,canvas:nwCanonicalCanvas(document.canvas,m)};
@@ -306,15 +313,14 @@ export function nwEncodeNativeDocument(document,m=nwCreateStructureMeter()){
  return nwArchiveWrite({...document,project:nwArchiveCanonicalProject(document.project,m)},m,NW_SCRIBE_SCOPES.get(m)?.fragments??null);
 }
 export function nwDecodeNativeDocument(bytes,m=nwCreateStructureMeter()){
- let document=nwArchiveParse(bytes,m);
- const evidence=nwArchiveEnvelope(document,m);
+ let {document,evidence}=nwArchiveEnvelope(nwArchiveParse(bytes,m),m);
  if(document.artworkUpdates)document={...document,artworkUpdates:nwCanonicalArtworkUpdates(document.artworkUpdates,m,document.artwork??null)};
  if(document.presetUpdates)document={...document,presetUpdates:nwCanonicalPresetUpdates(document.presetUpdates,m)};
  if(document.canvas)document={...document,canvas:nwCanonicalCanvas(document.canvas,m)};
  if(document.artwork)document={...document,artwork:nwCanonicalArtwork(document.artwork,m)};
  if(document.matching)document={...document,matching:nwCanonicalMatching(document.matching,m)};
  // Detached validated candidate only. No entropy/session/host mutation,
- // no repair, no regeneration, no trusted receipt from persisted content.
+ // no project repair, no regeneration, no trusted receipt from persisted content.
  return {document,evidence:Object.freeze({...evidence,stage:'archive',work:m.snapshot()})};
 }
 
