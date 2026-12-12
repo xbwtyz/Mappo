@@ -309,3 +309,16 @@ test('Swift Messenger reports portable test paths without accepting a foreign fi
  assert.equal(verifyFastTestEvents(plan,[rows[0]]),1);
  assert.throws(()=>verifyFastTestEvents(plan,[rows[1]]),/Foreign fast test file/);
 });
+
+test('Frugal Steward requires references to finish successfully and rejects missing or failed workers',async()=>{
+ const {Worker}=await import('node:worker_threads');
+ const {referenceResult,buildCurrentReference}=await import('../scripts/development/native-current-references.mjs');
+ const run=source=>referenceResult(new Worker(source,{eval:true}),'test');
+ assert.deepEqual(await run("require('node:worker_threads').parentPort.postMessage({hash:'expected'});"),{hash:'expected'});
+ await assert.rejects(run('process.exit(0);'),/without a result/);
+ await assert.rejects(run("require('node:worker_threads').parentPort.postMessage({hash:'expected'});process.exit(1);"),/without a result/);
+ await assert.rejects(run("throw Error('reference failed');"),/reference failed/);
+ await assert.rejects(buildCurrentReference('unknown'),/Unknown reference task/);
+ const worker=new Worker(new URL('../scripts/development/native-current-references.mjs',import.meta.url),{workerData:{kind:'native-current-reference-v1',task:'unknown'}});
+ await assert.rejects(referenceResult(worker,'unknown'),/Unknown reference task/);
+});

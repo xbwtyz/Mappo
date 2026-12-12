@@ -1,3 +1,7 @@
+## Royal Express RE-04 — owner approval 2026-12-11
+
+Approved overhead measurement and optimization after RE-03 at e4b3281. Read [the measurements, independent verification change and rollback](docs/development/reports/royal-express-re04.md). Two reference threads use the existing final runner. Retain all jobs, independent checks and failure evidence. Later batches, merge and release require separate approval.
+
 ## Royal Express RE-03 — owner approval 2026-12-11
 
 Approved after RE-02 qualified at 2abd282. See [the draft browser routing and evidence rules](docs/development/reports/royal-express-re03.md). Full qualification remains mandatory for completed batches. Measure ordinary fast runs separately. Later batches, release and merge require separate approval.

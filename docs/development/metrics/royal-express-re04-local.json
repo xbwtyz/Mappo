@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "batch": "RE-04",
+  "referenceSource": "e4b328193a1de6d267618f348232da0c421c7417",
+  "artifactSource": "2abd2829cd993d622d2432b41ef866a52f2fa233",
+  "artifactRun": 48900149917,
+  "artifactAttempt": 1,
+  "browserWorkers": 23,
+  "groups": 177,
+  "htmlSha256": "affbf279d2959077d7bd6dbf9cc11439fcbedbc3eaf757915846b6b5368c194b",
+  "localCombineMs": {
+    "profiledSequential": 72892.801672,
+    "unprofiledSequential": 74168.791331,
+    "concurrentFirst": 36220.802484,
+    "concurrentFinal": 32087.71031
+  },
+  "combinedEvidenceIdentical": true,
+  "retainedVerifierCalls": 58,
+  "scope": "local replay only; hosted results and repeated runner-cost comparison pending"
+}
