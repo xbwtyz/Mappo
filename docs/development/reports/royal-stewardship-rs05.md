@@ -49,3 +49,11 @@ node scripts/development/royal-stewardship-rs05.mjs
 The four Node runs passed 60, 40, 1 and 7 tests with zero skips. Both desktop engines passed the RS-03 journeys, mounted RCV-07, RCV-09B3/B4 law groups and all 16 RP-10 renderer comparisons per engine at DPR 1 and 2. The RS-05 mounted trip and the additional real-drag check passed in both engines. Local Playwright used the installed Chromium executable. No hosted job or deadline changed.
 
 For RS-12 keep the independently calculated corners and legacy vectors in [the palette tests](../../../tests/native-palette.test.js) and the [browser pixel and exchange checks](../../../scripts/development/royal-stewardship-rs05.mjs) through geometry extraction.
+
+## Frozen reader qualification correction
+
+[Run 48934990017](https://github.com/Onyxiadust/Mappo/actions/runs/48934990017) cleared the Node catalog checks. Both browser supplements timed out in SP09 waiting for API 0.69.0 to open a city containing new placement rules. BT09 had the same assumption for API 0.70.0. Both readers reported `Scatter: unsupported algorithm` on the corresponding new city.
+
+The [reader checks](../../../scripts/development/royal-stewardship-rs05-readers.mjs) use real [preset](../../../tests/fixtures/royal-stewardship/rs05-preset-legacy.json) and [theme](../../../tests/fixtures/royal-stewardship/rs05-theme-legacy.json) exports from b6be529. To reproduce them, run the SP09 and BT09 supplement journeys at that commit and serialize each fixed-time `latest` archive with `JSON.stringify` immediately before opening it in the frozen reader. The checks pin the resulting bytes and compare the complete legacy and newly generated documents apart from the explicitly asserted source algorithms.
+
+For each journey the current build must reopen and re-export the legacy document unchanged. The frozen build must open that export, refuse the standalone preset or theme, then reject the new city for the exact placement error. Both refusals must preserve the loaded archive, snapshot and history. Each browser receipt requires both the successful round trip and the intact refusal. The application, format versions, test schedule and deadlines are unchanged.
