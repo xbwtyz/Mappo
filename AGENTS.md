@@ -1,3 +1,7 @@
+## Royal Express RE-05 — owner approval 2026-12-11
+
+Follow [the focused local testing guide](docs/development/reports/royal-express-re05.md) for native changes. Keep direct reproductions, relevant large fixtures and exact planner checks for CI changes. Completed batches still require full hosted qualification. RE-06 and later work require separate approval.
+
 ## Royal Express RE-04 — owner approval 2026-12-11
 
 Approved overhead measurement and optimization after RE-03 at e4b3281. Read [the measurements, independent verification change and rollback](docs/development/reports/royal-express-re04.md). Two reference threads use the existing final runner. Retain all jobs, independent checks and failure evidence. Later batches, merge and release require separate approval.

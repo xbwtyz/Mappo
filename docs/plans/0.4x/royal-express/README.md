@@ -24,3 +24,5 @@ Measure the current schedule before changing assignments. Test the timer with de
 [RE-03 draft browser scope, verification and rollback](../../../development/reports/royal-express-re03.md)
 
 [RE-04 overhead measurements, verifier concurrency and rollback](../../../development/reports/royal-express-re04.md)
+
+[RE-05 focused local testing by risk and hosted handoff](../../../development/reports/royal-express-re05.md)
