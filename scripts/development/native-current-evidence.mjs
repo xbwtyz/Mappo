@@ -1,3 +1,4 @@
+import {qualifyParity,verifyParityReceipt} from './royal-stewardship-rs07-browser.mjs';
 import {startCurrentReferences,currentBlockerInput,currentBlockerIdentity} from './native-current-references.mjs';
 import {canvasAssignments,canvasLane,canvasTimingName,verifyScheduledFiles} from './royal-express-schedule.mjs';
 import {browserClock,publishBrowserSummary} from './royal-express-timing.mjs';
@@ -131,6 +132,10 @@ for(const engine of ['chromium','firefox']){
  const themeUpdateIdentity=await rcv09c3aIdentity();for(const engine of ['chromium','firefox'])for(const group of Object.keys(RCV09C3A_GROUPS)){const lane=canvasLane('09c3a',engine,group),receipt=JSON.parse(await readFile(resolve(directory,prefix+lane,'royal-canvas-rcv09c3a-'+engine+'-'+group+'.json')));verifyRcv09c3a(receipt,{...manifest,...identity,...themeUpdateIdentity,engine,group});}
  const [mixed,inputs]=await references.finish();
  const baseInputs={baseInputSha256:hash(JSON.stringify(base.document)),...mixed};
+ for(const engine of ['chromium','firefox']){
+  const path=resolve(directory,prefix+'current-api-'+engine,'rs07-parity-'+engine+'.json');
+  await verifyParityReceipt(JSON.parse(await readFile(path)),{engine,source:identity.source,sha256:manifest.sha256,runId:identity.runId,attempt:identity.attempt});
+ }
  const core=verifyCurrentWorkers(workers,manifest,identity,build,baseInputs,inputs);
  publishBrowserSummary(directory,prefix,expected,{...identity,sha256:manifest.sha256});
  await writeFile('artifacts/native-preview/browser-scout-evidence.json',JSON.stringify(core,null,2)+'\n');console.log('CURRENT_F_COMBINED '+JSON.stringify({...identity,sha256:manifest.sha256,active:true,workers:expected.length,apiPerEngine:30,mixedPerEngine:2,controlsPerEngine:2,blockersPerEngine:2}));console.log('RE04_VERIFICATION '+JSON.stringify({durationMs:Math.round(performance.now()-verificationStart)}));return core;
@@ -234,6 +239,8 @@ async function executeCurrentWorker(lane,measure){
    result=r;
   }
   else if(lane.startsWith('current-api-')){
+   const manifest=await verifyNativePreview();
+   await measure('qualifyParity',engine,()=>qualifyParity(browser,engine,directory,manifest));
    const r=await measure('qualifyCurrentApi',engine,()=>qualifyCurrentApi(browser,engine,dir,null,preparedMixed));
    await measure('qualifyResponsivenessBrowser',engine,()=>qualifyResponsivenessBrowser(browser,engine,directory));
    await measure('rcv02WorkflowWitness',engine,()=>rcv02WorkflowWitness(browser,engine,directory));

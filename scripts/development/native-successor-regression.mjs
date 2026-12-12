@@ -312,7 +312,12 @@ function context(env){
 async function cli(mode,args,env=process.env){
  if(mode==='full-browser'&&args.length===0)return fullBrowser(env);
  const {identity,inventory,weights,inactiveTwoK,coronation,budgetF,inactiveF}=context(env);
- if(mode==='browser-combine'&&args.length===1&&identity.tier==='scout'){await combineCurrentWorkflow(args[0],identity);return;}
+ if(mode==='browser-combine'&&args.length===1&&identity.tier==='scout'){
+  await combineCurrentWorkflow(args[0],identity);
+  const {sealBrowser}=await import('./royal-stewardship-rs07-coverage.mjs');
+  await sealBrowser(args[0],identity,await verifyNativePreview(undefined,identity.source));
+  return;
+ }
  if(mode==='browser-combine'&&args.length===1){
   const manifest=await verifyNativePreview(undefined,identity.source),expected=currentBrowserLanes(identity.tier).map(lane=>'successor-browser-'+identity.runId+'-'+identity.attempt+'-'+lane).sort();
   if(!same(readdirSync(args[0]).sort(),expected))throw Error('Missing,extra or duplicate browser artifacts');
@@ -344,7 +349,10 @@ async function cli(mode,args,env=process.env){
   }
   const browser=identity.tier==='grand'?combineFullBrowserLanes(payloads,manifest,identity):combineScoutWorkers(payloads.map((payload,i)=>({lane:expected[i].slice(('successor-browser-'+identity.runId+'-'+identity.attempt+'-').length),payload})).filter(w=>!w.lane.startsWith('native-f-')),manifest,identity,{inactiveTwoK,nativeIdentity,coronation,coronationInputs});
   if(nativeIdentity)console.log('NATIVE_INACTIVE_COMBINED '+JSON.stringify({...identity,artifactSha256:nativeIdentity.sha256,playableSha256:nativeIdentity.playableSha256,inventorySha256:nativeIdentity.inventorySha256,active:false,workers:payloads.filter(p=>p.profile==='royal-breakthrough-e-inactive').map(p=>({engine:p.engine,workflows:p.workflows.length,mixed:p.mixed.length,controls:p.controls.length}))}));
-  writeFileSync(resolve('artifacts/native-preview',identity.tier==='grand'?'browser-full-evidence.json':'browser-scout-evidence.json'),JSON.stringify(browser,null,2)+'\n');return;
+  writeFileSync(resolve('artifacts/native-preview',identity.tier==='grand'?'browser-full-evidence.json':'browser-scout-evidence.json'),JSON.stringify(browser,null,2)+'\n');
+  const {sealBrowser}=await import('./royal-stewardship-rs07-coverage.mjs');
+  await sealBrowser(args[0],identity,manifest);
+  return;
  }
  if(mode==='plan'&&args.length===1){
   const plan=deriveSuccessorPlan(inventory,weights,identity);
@@ -385,6 +393,8 @@ async function cli(mode,args,env=process.env){
   const reports=names.map(n=>json(resolve(args[1],n)));
   if(mode==='combined'){
    const evidence=(identity.tier==='grand'?verifySuccessorFull:verifySuccessorCombined)(plan,reports,json(args[2]),manifest,inventory,weights,identity);
+   const {verifyBrowserIndex}=await import('./royal-stewardship-rs07-coverage.mjs');
+   evidence.qualification=await verifyBrowserIndex('browser-workers',identity,manifest,args[2]);
    writeFileSync(args[3],JSON.stringify(evidence,null,2)+'\n');
    console.log('NATIVE_SUCCESSOR_COMBINED '+JSON.stringify({source:evidence.source,tier:evidence.tier,files:evidence.node.activeFiles,tests:evidence.node.node.tests,engines:evidence.browser.engines,witnesses:evidence.browser.witnesses.length,representativeTrials:evidence.browser.representativeTrials,rotationTrials:evidence.browser.rotationTrials,momentum:evidence.browser.momentum}));
   }else{

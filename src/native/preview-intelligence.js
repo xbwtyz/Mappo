@@ -18,22 +18,22 @@ function work(w){
  if(!w||!Number.isSafeInteger(w.spent)||w.spent<0)return null;
  const limit=w.limit??w.budget;return {spent:w.spent,...(Number.isSafeInteger(limit)&&limit>=w.spent?{limit}:{}),...(typeof w.success==='boolean'?{success:w.success}:{})};
 }
-function freeze(v){if(v&&typeof v==='object'){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;}
+function nwJournalFreeze(v){if(v&&typeof v==='object'){for(const x of Object.values(v))nwJournalFreeze(x);Object.freeze(v);}return v;}
 export function nwCreateDiagnosticJournal(){
  let entries=[],bytes=0,sequence=0;
  return Object.freeze({
   record({stage,operation,revision,session,success,committed,error,work:meter}){
    const d=nwGetDiagnostic(error),causes=nwGetDiagnosticCauses(error);
-   const entry=freeze({sequence:++sequence,stage:stages.has(stage)?stage:'runtime',operation:operations.has(operation)?operation:null,revision:Number.isSafeInteger(revision)?revision:null,session:typeof session==='string'&&/^[a-f0-9]{32}$/.test(session)?session:null,success:success===true,committed:committed===true,diagnostic:diagnostic(d),causes:causes.slice(0,16).map(diagnostic),work:work(meter)});
+   const entry=nwJournalFreeze({sequence:++sequence,stage:stages.has(stage)?stage:'runtime',operation:operations.has(operation)?operation:null,revision:Number.isSafeInteger(revision)?revision:null,session:typeof session==='string'&&/^[a-f0-9]{32}$/.test(session)?session:null,success:success===true,committed:committed===true,diagnostic:diagnostic(d),causes:causes.slice(0,16).map(diagnostic),work:work(meter)});
    const size=encoder.encode(JSON.stringify(entry)).length+1;
    if(size>NW_JOURNAL_LIMITS.bytes)return;
    while(entries.length&&(entries.length>=NW_JOURNAL_LIMITS.records||bytes+size>NW_JOURNAL_LIMITS.bytes))bytes-=entries.shift().size;
    entries.push({entry,size});bytes+=size;
   },
-  snapshot(){return freeze({version:1,entries:entries.map(x=>x.entry),bytes,limits:NW_JOURNAL_LIMITS});},
+  snapshot(){return nwJournalFreeze({version:1,entries:entries.map(x=>x.entry),bytes,limits:NW_JOURNAL_LIMITS});},
   clear(){entries=[];bytes=0;},
   report({apiVersion,revision,session,archive}){
-   return freeze({format:'mappo-bug-report',version:1,apiVersion,schemaVersion:12,revision,session,journal:this.snapshot(),...(archive?{archive}: {})});
+   return nwJournalFreeze({format:'mappo-bug-report',version:1,apiVersion,schemaVersion:12,revision,session,journal:this.snapshot(),...(archive?{archive}: {})});
   }
  });
 }

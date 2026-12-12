@@ -9,7 +9,7 @@ import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
 
 // RE-10C: detached candidates only. Never grants host or Apply authority.
-function fail(message,code='CANDIDATE_UNAVAILABLE',id){
+function nwScaleEditFail(message,code='CANDIDATE_UNAVAILABLE',id){
  throw new NwDiagnosticError(code,'Native scaling: '+message,id?{affectedRecordIds:[id]}:{},'scale-edit');
 }
 function equal(a,b,m){
@@ -24,7 +24,7 @@ function bounds(building,m){
  return b;
 }
 export function nwBuildScale(base,request,m,strategy='direct',reviewed=null,preferBetter=false){
- if(!['direct','same-provider','alternate-provider'].includes(strategy))fail('unknown strategy','INTERNAL_VERIFICATION_DEFECT');
+ if(!['direct','same-provider','alternate-provider'].includes(strategy))nwScaleEditFail('unknown strategy','INTERNAL_VERIFICATION_DEFECT');
  const stage=nwStageScaleRoots(base,request,m),w=base.world,changed=new Set(stage.changedIds);
  const bridges=[],old=new Map(),after=new Map(),bindings=new Map(),connections=new Map(),effects=new Map(),edges=new Map(),rows=new Map(),reassignments=[];
  for(const e of w.entities){m.spend();old.set(e.id,e);if(e.kind==='bridgeSpan')bridges.push(e);}
@@ -35,8 +35,8 @@ export function nwBuildScale(base,request,m,strategy='direct',reviewed=null,pref
   if(r.kind==='connection'){const list=connections.get(r.sourceId)||[];list.push(r);connections.set(r.sourceId,list);}
  }
  if(reviewed!==null){
-  if(strategy!=='alternate-provider'||!Array.isArray(reviewed)||!reviewed.length)fail('invalid reviewed alternate list','INTERNAL_VERIFICATION_DEFECT');
-  for(const row of reviewed){m.spend();if(!row||typeof row.connectionId!=='string'||rows.has(row.connectionId))fail('invalid reviewed alternate row','INTERNAL_VERIFICATION_DEFECT');rows.set(row.connectionId,row);}
+  if(strategy!=='alternate-provider'||!Array.isArray(reviewed)||!reviewed.length)nwScaleEditFail('invalid reviewed alternate list','INTERNAL_VERIFICATION_DEFECT');
+  for(const row of reviewed){m.spend();if(!row||typeof row.connectionId!=='string'||rows.has(row.connectionId))nwScaleEditFail('invalid reviewed alternate row','INTERNAL_VERIFICATION_DEFECT');rows.set(row.connectionId,row);}
  }
  const authority=nwCreateAuthority(w,m);
  const check=(id,action,actor='automated',options={})=>nwRequireAuthority(authority,{id,action,actor},{defaultAllowed:true,...options});
@@ -56,11 +56,11 @@ export function nwBuildScale(base,request,m,strategy='direct',reviewed=null,pref
  for(const [pathId,bs] of bindings){
   m.spend();if(!bs.some(b=>{m.spend();return changed.has(b.sourceId);}))continue;
   const cs=connections.get(pathId)||[];
-  if(bs.length!==1||cs.length!==1)fail('exclusive complete access route required','CANDIDATE_UNSUPPORTED',pathId);
+  if(bs.length!==1||cs.length!==1)nwScaleEditFail('exclusive complete access route required','CANDIDATE_UNSUPPORTED',pathId);
   const binding=bs[0],edge=cs[0],path=old.get(pathId),consumer=after.get(binding.sourceId),road=old.get(edge.targetId);
-  if(path?.kind!=='accessPath'||road?.kind!=='road'||binding.payload.providerPort.end===edge.payload.sourcePort.end)fail('unsupported access terminals','CANDIDATE_UNSUPPORTED',pathId);
+  if(path?.kind!=='accessPath'||road?.kind!=='road'||binding.payload.providerPort.end===edge.payload.sourcePort.end)nwScaleEditFail('unsupported access terminals','CANDIDATE_UNSUPPORTED',pathId);
   const port=consumer.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});
-  if(!port)fail('missing named entrance','INTERNAL_VERIFICATION_DEFECT',consumer.id);
+  if(!port)nwScaleEditFail('missing named entrance','INTERNAL_VERIFICATION_DEFECT',consumer.id);
   const entry={...nwPosePoint(port.point,consumer.geometry.transform),z:0};
   let points=[...path.geometry.points],replacement=edge;
   const k=binding.payload.providerPort.end==='start'?0:points.length-1;
@@ -87,8 +87,8 @@ export function nwBuildScale(base,request,m,strategy='direct',reviewed=null,pref
    effects.set(edge.id,{id:edge.id,kind:edge.kind,action:'rebind',actor:'automated'});
   }
  }
- if(rows.size)fail('unused reviewed alternate','INTERNAL_VERIFICATION_DEFECT');
- if(strategy==='alternate-provider'&&!reassignments.length)fail('no alternate provider required');
+ if(rows.size)nwScaleEditFail('unused reviewed alternate','INTERNAL_VERIFICATION_DEFECT');
+ if(strategy==='alternate-provider'&&!reassignments.length)nwScaleEditFail('no alternate provider required');
  for(const r of w.relations){
   m.spend();if(!effects.has(r.id)&&(effects.has(r.sourceId)||effects.has(r.targetId)))guard(r.id);
  }
@@ -127,20 +127,20 @@ function scalePlan(plan,m){
  if(!plan||!['direct','same-provider','alternate-provider'].includes(plan.strategy)||
     !Array.isArray(plan.reassignments)||Object.keys(plan).length!==2||
     (plan.strategy==='alternate-provider')!==Boolean(plan.reassignments.length))
-  fail('invalid reviewed scale plan','INTERNAL_VERIFICATION_DEFECT');
+  nwScaleEditFail('invalid reviewed scale plan','INTERNAL_VERIFICATION_DEFECT');
  const rows=new Map();
  for(const row of plan.reassignments){
   m.spend();
   if(!row||typeof row.connectionId!=='string'||typeof row.roadId!=='string'||
      !Number.isFinite(row.distance)||rows.has(row.connectionId)||Object.keys(row).length!==4)
-   fail('invalid reviewed station','INTERNAL_VERIFICATION_DEFECT');
+   nwScaleEditFail('invalid reviewed station','INTERNAL_VERIFICATION_DEFECT');
   rows.set(row.connectionId,row);
  }
  return rows;
 }
 export function nwBuildReviewedScale(base,request,plan,m){
  if(plan?.strategy==='access-lifecycle-collection'){
-  const intent=nwNormalizeScaleIntent(request,m);if(!intent.allowAccessLoss)fail('scale lifecycle not authorized','CONSENT_REQUIRED');
+  const intent=nwNormalizeScaleIntent(request,m);if(!intent.allowAccessLoss)nwScaleEditFail('scale lifecycle not authorized','CONSENT_REQUIRED');
   const [stage,build]=nwScaleRecoveryArgs(intent);return nwBuildAccessRecoveryCollection(base,stage,build,plan,m,true);
  }
  scalePlan(plan,m);
@@ -151,11 +151,11 @@ export function nwBuildReviewedScale(base,request,plan,m){
 // detached geometry arithmetic and the fixed-station access primitives.
 export function nwVerifyReviewedScaleDelta(base,after,request,plan,reported,m){
  if(plan?.strategy==='access-lifecycle-collection'){
-  const intent=nwNormalizeScaleIntent(request,m);if(!intent.allowAccessLoss)fail('scale lifecycle not authorized','CONSENT_REQUIRED');
+  const intent=nwNormalizeScaleIntent(request,m);if(!intent.allowAccessLoss)nwScaleEditFail('scale lifecycle not authorized','CONSENT_REQUIRED');
   const [stage,build,verify]=nwScaleRecoveryArgs(intent);return nwVerifyAccessRecoveryCollection(base,after,stage,build,verify,plan,reported,m,true);
  }
  const rows=scalePlan(plan,m),stage=nwStageScaleRoots(base,request,m),a=base.world,b=after.world;
- const eq=(x,y)=>equal(x,y,m),bad=(msg,id)=>fail(msg,'INTERNAL_VERIFICATION_DEFECT',id);
+ const eq=(x,y)=>equal(x,y,m),bad=(msg,id)=>nwScaleEditFail(msg,'INTERNAL_VERIFICATION_DEFECT',id);
  if(!eq({...base,world:null},{...after,world:null})||
     !eq({...a,entities:null,relations:null},{...b,entities:null,relations:null})||
     a.entities.length!==b.entities.length||a.relations.length!==b.relations.length)bad('world metadata or lifecycle changed');

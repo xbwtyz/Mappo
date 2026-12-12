@@ -1,3 +1,7 @@
+## Royal Stewardship RS-07 — owner approval 2026-12-11
+
+The owner approved [RS-07](docs/development/reports/royal-stewardship-rs07.md) on PR #165 after 12a2928 passed 33/33. Verify the compiled graph, distinguish historical controls and bind named browser claims to the qualified build. Keep the existing compiler, workflow and lanes. Confirm completed-batch CI on the published SHA. RS-08, Grand, merge and release remain separate. Royal Express stays paused.
+
 ## Royal Stewardship RS-06 — owner approval 2026-12-11
 
 The owner approved [RS-06](docs/development/reports/royal-stewardship-rs06.md) on PR #165 after f494662 passed 33/33. Explain road width contact without changing admission. Keep current limits and historical guides intact. Verify full qualification on the published commit. RS-07, merge and release require separate approval. Royal Express remains paused.

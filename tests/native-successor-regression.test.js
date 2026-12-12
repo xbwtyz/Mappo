@@ -296,3 +296,79 @@ test('RE-08 Scout pairs preserve independent logical reports, isolated outputs a
  }
  assert(job.includes('path: ${{ runner.temp }}/second-shard/successor-${{ matrix.second }}.json'));
 });
+
+test('RS-07 requires the named behavior on the same build and distinguishes out-of-tier omissions',async()=>{
+ const {catalogue,keyOf}=await import('../scripts/development/royal-stewardship-rs07-catalogue.mjs');
+ const {indexRows,verifyIndex,verifyBrowserUnion,observation}=await import('../scripts/development/royal-stewardship-rs07-coverage.mjs');
+ const {digest}=await import('../scripts/development/royal-stewardship-rs07-parity.mjs');
+ const required=await catalogue();
+ const cases=JSON.parse(readFileSync(new URL('../scripts/development/royal-stewardship-rs07-cases.json',import.meta.url)));
+ assert.deepEqual(cases.grand,FULL_BROWSER_WITNESSES);
+ for(const file of new Set(required.map(r=>r.test)))assert(readFileSync(new URL('../'+file,import.meta.url)).length);
+ // Pin names, parameters, expected values, selectors, browser and assignment.
+ assert.equal(digest(required),'dcd57952af381d36efb438ff80c0374366a4503e9313ad1587ec1123571442dc');
+ const build={source:'a'.repeat(40),sha256:'b'.repeat(64),graphSha256:'c'.repeat(64),attempt:'1'};
+ // In-memory protocol fixtures only. They never reach an artifact or the CLI.
+ const fixture=r=>({inputKind:'test',inputSha256:digest(keyOf(r)),receiptSha256:digest(r),observed:true});
+ const scout=indexRows(required,{...build,runId:'11',tier:'scout'},fixture);
+ const grand=indexRows(required,{...build,runId:'12',tier:'grand'},fixture);
+ assert.equal(scout.rows.length,1912);assert.equal(grand.rows.length,288);
+ assert.equal(scout.omissions.length,288);assert.equal(grand.omissions.length,1912);
+ const expected={scout,grand};
+ assert.equal(verifyBrowserUnion(required,[scout,grand],expected),2200);
+ for(const index of [scout,grand])assert.throws(()=>verifyBrowserUnion(required,[index],expected),/both tiers/);
+ const broken=structuredClone(grand);broken.build.sha256='d'.repeat(64);
+ assert.throws(()=>verifyBrowserUnion(required,[scout,broken],expected),/different sha256|wrong build/);
+ const sp=r=>r.scenario==='SP09'&&r.engine==='firefox';
+ const rotation=r=>r.feature==='rotation'&&r.scenario.startsWith('large:')&&r.engine==='chromium';
+ for(const [index,remove] of [[scout,sp],[grand,rotation]]){
+  const changed=structuredClone(index);
+  changed.rows=changed.rows.filter(r=>!remove(r));
+  assert.throws(()=>verifyIndex(changed,index),/missing/);
+ }
+ assert.throws(()=>indexRows(required,scout.build,r=>sp(r)?null:fixture(r)),/missing required/);
+ for(const [mutate,reason] of [
+  [i=>i.rows.push(i.rows[0]),/duplicate/],
+  [i=>i.rows.find(sp).engine='chromium',/duplicate/],
+  [i=>i.rows.find(sp).historical=true,/historical/],
+  [i=>i.rows.find(sp).attempt='2',/wrong evidence/],
+  [i=>i.rows.find(sp).runId='17',/wrong evidence/],
+  [i=>i.rows.find(sp).inputSha256='d'.repeat(64),/wrong evidence/],
+  [i=>i.rows.find(sp).observed=false,/wrong evidence/],
+  [i=>i.build.source='d'.repeat(40),/wrong build/],
+  [i=>i.build.sha256='d'.repeat(64),/wrong build/],
+  [i=>i.build.graphSha256='d'.repeat(64),/wrong build/],
+  [i=>i.omissions.pop(),/incorrect omission/],
+  [i=>i.omissions.push({key:keyOf(i.rows.pop()),reason:'waived'}),/missing/]
+ ]){
+  const changed=structuredClone(scout);mutate(changed);
+  assert.throws(()=>verifyIndex(changed,scout),reason);
+ }
+ const requirement=required.find(sp),row={id:'SP09',...requirement.expected};
+ observation(requirement,{rows:[row]});
+ assert.throws(()=>observation(requirement,{rows:[row,row]}),/duplicate scenario/);
+ assert.throws(()=>observation(requirement,{rows:[{...row,evidence:{}}]}),/SP09/);
+});
+
+test('RS-07 independently links Engine F, rejects broken bindings and repeats the clean offline build',async t=>{
+ const {execFileSync}=await import('node:child_process');
+ const {mkdtemp,rm}=await import('node:fs/promises');
+ const {tmpdir}=await import('node:os');
+ const {join}=await import('node:path');
+ const {writeNativePreview,verifyNativePreview}=await import('../scripts/development/native-playable.mjs');
+ const {checkParity}=await import('../scripts/development/royal-stewardship-rs07-parity.mjs');
+ const env={...process.env};delete env.NODE_TEST_CONTEXT;
+ execFileSync(process.execPath,['--no-warnings','--experimental-vm-modules','scripts/development/royal-stewardship-rs07-graph.mjs','controls'],{env});
+ const {graph,profiles}=checkParity();
+ assert.notEqual(profiles.current.results.omitted.result,profiles.historical.results.omitted.result);
+ const root=await mkdtemp(join(tmpdir(),'rs07-'));
+ t.after(()=>rm(root,{recursive:true,force:true}));
+ const builds=[];
+ for(const name of ['first','second']){
+  const dir=join(root,name),m=await writeNativePreview(dir);
+  assert.deepEqual(await verifyNativePreview(dir),m);
+  assert.equal(m.sha256,graph.htmlSha256);
+  builds.push(readFileSync(join(dir,'mappo-new-world.html')));
+ }
+ assert(builds[0].equals(builds[1]));
+});

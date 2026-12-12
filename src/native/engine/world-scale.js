@@ -7,7 +7,7 @@ import { nwPoseBasis } from './world-pose.js';
 
 // RE-10A detached uniform planar scaling. Not a transaction or API entry.
 const NW_SCALE_MIN=0.01,NW_SCALE_MAX=100;
-function fail(message,code='INVALID_INPUT',id){
+function nwScaleIntentFail(message,code='INVALID_INPUT',id){
  return new NwDiagnosticError(code,'Native scale: '+message,id?{affectedRecordIds:[id]}:{});
 }
 export function nwNormalizeScaleIntent(request,m){
@@ -20,26 +20,26 @@ export function nwNormalizeScaleIntent(request,m){
  if(!request||typeof request!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(request))||
    Reflect.ownKeys(request).length!==keys.length||keys.some(k=>{
     const d=Object.getOwnPropertyDescriptor(request,k);return !d?.enumerable||!Object.hasOwn(d,'value');
-   }))throw fail('invalid intent fields');
- if(Object.hasOwn(request,'allowAccessLoss')&&typeof request.allowAccessLoss!=='boolean')throw fail('invalid access loss permission');
+   }))throw nwScaleIntentFail('invalid intent fields');
+ if(Object.hasOwn(request,'allowAccessLoss')&&typeof request.allowAccessLoss!=='boolean')throw nwScaleIntentFail('invalid access loss permission');
  const {operation,mode,targetIds,factor,factorX,factorY}=request;
- if(operation!=='scale'||!['resize','group','spacing'].includes(mode))throw fail('unsupported scale mode','UNSUPPORTED_CAPABILITY');
+ if(operation!=='scale'||!['resize','group','spacing'].includes(mode))throw nwScaleIntentFail('unsupported scale mode','UNSUPPORTED_CAPABILITY');
  const valid=f=>Number.isFinite(f)&&f>=NW_SCALE_MIN&&f<=NW_SCALE_MAX;
  if(independent){
-  if(mode==='spacing')throw fail('independent footprint scaling requires resize or group mode','UNSUPPORTED_CAPABILITY');
-  if(Object.hasOwn(request,'axisSpace')&&(request.axisSpace!=='local'||mode!=='resize'))throw fail('local axes require independent single-building resize');
-  if(!valid(factorX)||!valid(factorY)||factorX===1&&factorY===1)throw fail('axis factors must be between 0.01 and 100, with at least one change');
- }else if(!valid(factor)||factor===1)throw fail('factor must be between 0.01 and 100, excluding 1');
+  if(mode==='spacing')throw nwScaleIntentFail('independent footprint scaling requires resize or group mode','UNSUPPORTED_CAPABILITY');
+  if(Object.hasOwn(request,'axisSpace')&&(request.axisSpace!=='local'||mode!=='resize'))throw nwScaleIntentFail('local axes require independent single-building resize');
+  if(!valid(factorX)||!valid(factorY)||factorX===1&&factorY===1)throw nwScaleIntentFail('axis factors must be between 0.01 and 100, with at least one change');
+ }else if(!valid(factor)||factor===1)throw nwScaleIntentFail('factor must be between 0.01 and 100, excluding 1');
  if(!Array.isArray(targetIds)||Object.getPrototypeOf(targetIds)!==Array.prototype||targetIds.length>NW_LIMITS.entities||
-   (mode==='resize'?targetIds.length!==1:targetIds.length<2))throw fail('invalid target count');
+   (mode==='resize'?targetIds.length!==1:targetIds.length<2))throw nwScaleIntentFail('invalid target count');
  m.spend(targetIds.length);
- if(Reflect.ownKeys(targetIds).length!==targetIds.length+1)throw fail('invalid target list fields');
+ if(Reflect.ownKeys(targetIds).length!==targetIds.length+1)throw nwScaleIntentFail('invalid target list fields');
  const unique=new Set();
  for(let i=0;i<targetIds.length;i++){
   m.spend();const d=Object.getOwnPropertyDescriptor(targetIds,String(i));
-  if(!d?.enumerable||!Object.hasOwn(d,'value'))throw fail('invalid target ID');
+  if(!d?.enumerable||!Object.hasOwn(d,'value'))throw nwScaleIntentFail('invalid target ID');
   nwParseAddress(d.value);
-  if(unique.has(d.value))throw fail('duplicate selected root','INVALID_INPUT',d.value);
+  if(unique.has(d.value))throw nwScaleIntentFail('duplicate selected root','INVALID_INPUT',d.value);
   unique.add(d.value);
  }
  return Object.freeze({operation,mode,targetIds:Object.freeze(nwGroupCanonicalSort(unique,id=>id,m)),...(independent?{factorX,factorY,...(Object.hasOwn(request,'axisSpace')?{axisSpace:request.axisSpace}:{})}:{factor}),...(Object.hasOwn(request,'pivot')?{pivot:nwNormalizeTransformPivot(request.pivot,m)}:{}),...(request.allowAccessLoss===true?{allowAccessLoss:true}:{})});
@@ -50,18 +50,18 @@ export function nwResolveScalePivot(project,intent,m){
  const selected=new Set(intent.targetIds),found=new Set();
  for(const e of project.world.entities){
   m.spend();if(!selected.has(e.id))continue;
-  if(!['parcel','building','region','settlement'].includes(e.kind))throw fail('unsupported selected root','UNSUPPORTED_CAPABILITY',e.id);
-  if(intent.axisSpace==='local'&&e.kind!=='building')throw fail('local axes require a building pose','UNSUPPORTED_CAPABILITY',e.id);
+  if(!['parcel','building','region','settlement'].includes(e.kind))throw nwScaleIntentFail('unsupported selected root','UNSUPPORTED_CAPABILITY',e.id);
+  if(intent.axisSpace==='local'&&e.kind!=='building')throw nwScaleIntentFail('local axes require a building pose','UNSUPPORTED_CAPABILITY',e.id);
   found.add(e.id);
  }
- for(const id of selected){m.spend();if(!found.has(id))throw fail('unknown selected root','INVALID_INPUT',id);}
+ for(const id of selected){m.spend();if(!found.has(id))throw nwScaleIntentFail('unknown selected root','INVALID_INPUT',id);}
  return nwResolveRotationPivot(project,intent,m);
 }
 export function nwScalePoint(point,pivot,factor,m,factorY=factor){
  m.spend();
  const x=pivot.x+(point.x-pivot.x)*factor,y=pivot.y+(point.y-pivot.y)*factorY;
- if(!Number.isFinite(x)||!Number.isFinite(y))throw fail('non-finite transformed point','INTERNAL_VERIFICATION_DEFECT');
- if(Math.abs(x)>NW_LIMITS.coordinate||Math.abs(y)>NW_LIMITS.coordinate)throw fail('coordinate outside world envelope','GEOMETRIC_CONFLICT');
+ if(!Number.isFinite(x)||!Number.isFinite(y))throw nwScaleIntentFail('non-finite transformed point','INTERNAL_VERIFICATION_DEFECT');
+ if(Math.abs(x)>NW_LIMITS.coordinate||Math.abs(y)>NW_LIMITS.coordinate)throw nwScaleIntentFail('coordinate outside world envelope','GEOMETRIC_CONFLICT');
  return {...point,x:x||0,y:y||0};
 }
 // For spacing-only scaling, translate each root's accepted centre rather
@@ -135,7 +135,7 @@ function stageRoot(entity,intent,pivot,m){
    }
   }
   if((sourceFaces||nwGeometryPointLocation(previous,g.polygons,m)==='boundary')&&(sourceFaces!==1||matchingFaces!==1))
-   throw fail('scaled entrance loses its local boundary','GEOMETRIC_CONFLICT',entity.id);
+   throw nwScaleIntentFail('scaled entrance loses its local boundary','GEOMETRIC_CONFLICT',entity.id);
  }
  const before=JSON.stringify(entity),after=JSON.stringify(next);
  m.spend(1+Math.ceil((before.length+after.length)/32));
@@ -147,6 +147,6 @@ export function nwStageScaleRoots(project,request,m){
   m.spend();if(!selected.has(e.id))return e;
   const next=stageRoot(e,intent,pivot,m);if(next!==e)changedIds.push(e.id);return next;
  });
- if(!changedIds.length)throw fail('no representable scale change','GEOMETRIC_CONFLICT');
+ if(!changedIds.length)throw nwScaleIntentFail('no representable scale change','GEOMETRIC_CONFLICT');
  return {intent,pivot,changedIds:nwGroupCanonicalSort(changedIds,id=>id,m),project:{...project,world:{...project.world,entities}}};
 }

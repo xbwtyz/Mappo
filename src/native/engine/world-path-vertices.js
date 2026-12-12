@@ -9,7 +9,7 @@ import { nwInteriorSplitPoint,nwRoadCentreline } from './world-geometry.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwRepairReshapedRoadDependents } from './world-access.js';
-function fail(message,code='INVALID_INPUT',id,geometryRefs){
+function nwPathVerticesFail(message,code='INVALID_INPUT',id,geometryRefs){
  throw new NwDiagnosticError(code,'Native path points: '+message,id?{affectedRecordIds:[id],...(geometryRefs?{geometryRefs}:{})}:{},'path-vertices');
 }
 function eq(a,b,m){
@@ -18,40 +18,40 @@ function eq(a,b,m){
 function fields(q,keys){
  return !!q&&typeof q==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(q))&&Reflect.ownKeys(q).length===keys.length&&keys.every(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return d?.enumerable&&Object.hasOwn(d,'value');});
 }
-function index(v,min,max){if(!Number.isSafeInteger(v)||Object.is(v,-0)||v<min||v>max)fail('invalid point or segment index');return v;}
+function index(v,min,max){if(!Number.isSafeInteger(v)||Object.is(v,-0)||v<min||v>max)nwPathVerticesFail('invalid point or segment index');return v;}
 function context(base,q,m){
  m.spend();
  const op=q&&Object.getOwnPropertyDescriptor(q,'operation');
- if(!op?.enumerable||!Object.hasOwn(op,'value'))fail('invalid operation');
+ if(!op?.enumerable||!Object.hasOwn(op,'value'))nwPathVerticesFail('invalid operation');
  const operation=op.value,insert=operation==='path-point-insert',move=operation==='path-point-move',remove=operation==='path-point-delete';
- if(!insert&&!move&&!remove)fail('unsupported path edit','UNSUPPORTED_CAPABILITY');
+ if(!insert&&!move&&!remove)nwPathVerticesFail('unsupported path edit','UNSUPPORTED_CAPABILITY');
  const keys=['operation','targetId',...(insert?['segmentIndex','fraction']:move?['pointIndices','dx','dy']:['pointIndices'])];
- if(!fields(q,keys))fail('invalid intent fields');
+ if(!fields(q,keys))nwPathVerticesFail('invalid intent fields');
  nwParseAddress(q.targetId);
  const es=new Map();let waters=false;for(const e of base.world.entities){m.spend();es.set(e.id,e);if(e.kind==='bridgeSpan'||e.kind==='waterBody')waters=true;}
  const root=es.get(q.targetId);
- if(!root)fail('unknown target');
- if(!['road','accessPath'].includes(root.kind))fail('path target required','UNSUPPORTED_CAPABILITY',root.id);
+ if(!root)nwPathVerticesFail('unknown target');
+ if(!['road','accessPath'].includes(root.kind))nwPathVerticesFail('path target required','UNSUPPORTED_CAPABILITY',root.id);
  const road=root.kind==='road',points=road?nwRoadCentreline(root,es):root.geometry.points,n=points.length;
  let intent,point,indices=new Set();
  if(insert){
   const i=index(q.segmentIndex,0,n-2),f=q.fraction;
-  if(!Number.isFinite(f)||f<=0||f>=1)fail('split fraction must be within segment');
-  if(n>=NW_LIMITS.path)fail('path point limit reached','GEOMETRIC_CONFLICT',root.id);
+  if(!Number.isFinite(f)||f<=0||f>=1)nwPathVerticesFail('split fraction must be within segment');
+  if(n>=NW_LIMITS.path)nwPathVerticesFail('path point limit reached','GEOMETRIC_CONFLICT',root.id);
   const a=points[i],b=points[i+1],split=nwInteriorSplitPoint(a,b,f,m);
-  if(!split)fail('split must retain two nondegenerate child segments','GEOMETRIC_CONFLICT',root.id,[{recordId:root.id,part:'path-segment',index:i}]);
+  if(!split)nwPathVerticesFail('split must retain two nondegenerate child segments','GEOMETRIC_CONFLICT',root.id,[{recordId:root.id,part:'path-segment',index:i}]);
   point={...split,z:0};
   intent=Object.freeze({operation,targetId:root.id,segmentIndex:i,fraction:f});
  }else{
   const list=q.pointIndices;
-  if(!Array.isArray(list)||Object.getPrototypeOf(list)!==Array.prototype||!list.length||list.length>n-2)fail('select one or more interior points');
-  m.spend(list.length);if(Reflect.ownKeys(list).length!==list.length+1)fail('invalid point list fields');
+  if(!Array.isArray(list)||Object.getPrototypeOf(list)!==Array.prototype||!list.length||list.length>n-2)nwPathVerticesFail('select one or more interior points');
+  m.spend(list.length);if(Reflect.ownKeys(list).length!==list.length+1)nwPathVerticesFail('invalid point list fields');
   for(let i=0;i<list.length;i++){
    m.spend();const d=Object.getOwnPropertyDescriptor(list,String(i));
-   if(!d?.enumerable||!Object.hasOwn(d,'value'))fail('sparse or accessor point selection');
-   const k=index(d.value,1,n-2);if(indices.has(k))fail('duplicate point');indices.add(k);
+   if(!d?.enumerable||!Object.hasOwn(d,'value'))nwPathVerticesFail('sparse or accessor point selection');
+   const k=index(d.value,1,n-2);if(indices.has(k))nwPathVerticesFail('duplicate point');indices.add(k);
   }
-  if(move&&(![q.dx,q.dy].every(v=>Number.isFinite(v)&&Math.abs(v)<=100)||(!q.dx&&!q.dy)))fail('nonzero displacement up to 100 m per axis required');
+  if(move&&(![q.dx,q.dy].every(v=>Number.isFinite(v)&&Math.abs(v)<=100)||(!q.dx&&!q.dy)))nwPathVerticesFail('nonzero displacement up to 100 m per axis required');
   const ordered=Object.freeze([...indices].sort((a,b)=>{m.spend();return a-b;}));
   intent=Object.freeze({operation,targetId:root.id,pointIndices:ordered,...(move?{dx:q.dx||0,dy:q.dy||0}:{})});
  }
@@ -65,7 +65,7 @@ function context(base,q,m){
 }
 function moved(p,c,m){
  m.spend();const x=p.x+c.intent.dx||0,y=p.y+c.intent.dy||0;
- if(Math.abs(x)>NW_LIMITS.coordinate||Math.abs(y)>NW_LIMITS.coordinate||(x===p.x&&y===p.y))fail('point displacement not representable','GEOMETRIC_CONFLICT',c.root.id);
+ if(Math.abs(x)>NW_LIMITS.coordinate||Math.abs(y)>NW_LIMITS.coordinate||(x===p.x&&y===p.y))nwPathVerticesFail('point displacement not representable','GEOMETRIC_CONFLICT',c.root.id);
  return {x,y,z:p.z};
 }
 function nextRoot(c,points){
@@ -91,7 +91,7 @@ export function nwBuildPathPointEdit(base,request,m=nwCreateStructureMeter()){
 }
 export function nwVerifyPathPointDelta(base,after,request,reported,m=nwCreateStructureMeter()){
  const c=context(base,request,m),a=base.world,b=after.world,op=c.intent.operation;
- const bad=()=>fail('path edit delta mismatch','INTERNAL_VERIFICATION_DEFECT',c.root.id);
+ const bad=()=>nwPathVerticesFail('path edit delta mismatch','INTERNAL_VERIFICATION_DEFECT',c.root.id);
  // Reconstruct the ordered point sequence from the accepted intent, not
  // the proposal's geometry, using reverse splices rather than streaming.
  m.spend(c.points.length);const points=[...c.points];

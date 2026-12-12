@@ -1,6 +1,6 @@
 # RS-07 | Prove which code and behavior the tests cover
 
-**III. The Proving Ground** · Implementation proposal, no authority to start
+**III. The Proving Ground** · [Approved 2026-12-11](../../../development/reports/royal-stewardship-rs07.md)
 **Entry** — Plan early. Integrate after I and II and before RS-08.
 **Findings** — A3, T3
 **Qualification scenes** — Q05 Q11 Q12
