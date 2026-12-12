@@ -31,8 +31,8 @@ Measure the current schedule before changing assignments. Test the timer with de
 
 ## Royal Express II
 
-[RE-07 allocation study and proposed trial](../../../development/reports/royal-express-re07.md) compares worker splits within the existing 39-worker ceiling. Only modeling is approved. The current schedule stays active pending the RE-08 decision.
+[RE-07 allocation study and proposed trial](../../../development/reports/royal-express-re07.md) compares worker splits within the existing 39-worker ceiling. This historical study informed the RE-08 decision.
 
 The owner approved [RE-08, the paired Scout trial](../../../development/reports/royal-express-re08.md) after RE-07. The trial retains 16 logical Node shards across eight jobs and moves four browser supplement groups within the existing 23 workers. Measure the result on normal completed batches.
 
-[Scout capacity study and proposed RE-09 through RE-11](../../../development/reports/royal-express-scale.md) models up to 200 concurrent jobs. The expansion and any runner budget change await approval.
+[Scout capacity study and proposed RE-09 through RE-11](../../../development/reports/royal-express-scale.md) models up to 200 concurrent jobs. The [updated speed study](../../../development/reports/royal-express-speed.md) proposes 53 workers after splitting independent Scout and API checks. The live schedule remains RE-08.
