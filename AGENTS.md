@@ -1,3 +1,7 @@
+## Royal Express II RE-07 — owner approval 2026-12-11
+
+[RE-07](docs/development/reports/royal-express-re07.md) models allocation choices offline. Keep 16 Node jobs and 23 browser workers live. The paired trial, expanded moves, later work, merge and release require separate approval.
+
 ## Royal Express RE-06 — owner approval 2026-12-11
 
 Read [the qualification comparison and evidence](docs/development/reports/royal-express-re06.md). Use ordinary completed batches for measurements. Preserve the focused local testing guide, full hosted gate and all failure evidence. Later work, merge and release remain separate decisions.
